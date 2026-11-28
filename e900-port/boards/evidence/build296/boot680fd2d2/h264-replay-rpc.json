@@ -1,0 +1,18 @@
+[
+  {
+    "method": "Player.GetActivePlayers",
+    "reply": {
+      "id": 29612,
+      "jsonrpc": "2.0",
+      "result": []
+    }
+  },
+  {
+    "method": "Player.Open",
+    "reply": {
+      "id": 29613,
+      "jsonrpc": "2.0",
+      "result": "OK"
+    }
+  }
+]

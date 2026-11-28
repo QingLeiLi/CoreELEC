@@ -55,4 +55,4 @@
 
 用户同意软重启后，新boot=`680fd2d2-f77f-42d7-839b-b468889c0414`：amstream=255、wcnlog=498，/dev/amstream_vbuf和vframe均出现，mesonstream成功绑定。日志5.855s先初始化A/V stream，5.895s WCN静态号申请失败后动态分配成功；确认此前的加载顺序解释，不只是主机模型。Kodi/OSD服务active，wlan0重新获得192.168.31.102，绑定无线网关3包无丢失。证据见[新boot记录](evidence/build296/boot680fd2d2/)。
 
-用户允许再次播放60秒H.264彩条，实际vdec为ammvdec_h264-00、1280×720/30fps，采样frame count328、drop/frame error/hw error均0，已从“无法打开解码器”恢复为实际解码。用户已确认首播“流畅”。随后用户允许重播，首播此时已自然结束（GetActivePlayers=[]），所以这是EOF后重播，并非运行中Stop对照；第二次实际硬解393帧、丢帧/错误0，画面反馈待回，不能扩大到所有视频/HEVC通过。未重编/替换内核或模块，尚未验证源码动态major补丁；本轮实机是顺序workaround。
+用户允许再次播放60秒H.264彩条，实际vdec为ammvdec_h264-00、1280×720/30fps，采样frame count328、drop/frame error/hw error均0，已从“无法打开解码器”恢复为实际解码。用户已确认首播“流畅”。随后用户允许重播，首播此时已自然结束（GetActivePlayers=[]），所以这是EOF后重播，并非运行中Stop对照；第二次实际硬解393帧、丢帧/错误0，用户再次确认“流畅”；首播/EOF重播通过，不能扩大到所有视频/HEVC通过。未重编/替换内核或模块，尚未验证源码动态major补丁；本轮实机是顺序workaround。
