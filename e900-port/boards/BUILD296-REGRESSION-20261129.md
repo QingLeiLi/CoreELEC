@@ -35,3 +35,5 @@ USB空间不足以放三套系统，所以build294归档至USB数据区后才放
 ## USB部署完成
 
 部署结果见[deployed.json](evidence/build296/deployed.json)。USB入口已选SYSTEM296/Image296，剩余100851712字节（96.2MiB）；build295四文件原位保留、build294已归档。旧USB runtime OSD drop-in已备份移除。当前仍为SD boot60d9258b，未重启、未写SD/eMMC/env。正在等待用户确认可安全关机取SD，尚未进行新镜像启动或播放验证。
+
+用户回复“执行吧”后，已执行`sync && systemctl poweroff`，SSH由远端断开。等待用户关机后断电、取SD、保留USB/有线/HDMI重新上电；尚无新USB启动结果。
