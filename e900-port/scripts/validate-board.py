@@ -110,6 +110,12 @@ def validate(path):
     assert radio["compatible"] == b"sprd,unisoc-wifi\0" and cells(radio["reg"]) == [1]
     hdmi = nodes["/amhdmitx"]
     assert cells(hdmi["ic_type"]) == [3] and "amlogic,gxlx2-direct-hdmi" in hdmi
+    sdio = nodes["/sdio@d0070000"]
+    assert cells(sdio["max-frequency"]) == [50000000]
+    legacy_sdio = nodes["/sdio@d0070000/sdio"]
+    assert cells(legacy_sdio["f_max"]) == [50000000]
+    assert b"MMC_CAP_UHS_" not in legacy_sdio["caps"]
+    assert b"MMC_CAP_SD_HIGHSPEED\0" in legacy_sdio["caps"]
     ethernet = nodes["/ethernet@0xc9410000"]
     assert cells(ethernet["internal_phy"]) == [1] and ethernet["phy-mode"] == b"rmii\0"
     assert cells(ethernet["wol"]) == [1]
