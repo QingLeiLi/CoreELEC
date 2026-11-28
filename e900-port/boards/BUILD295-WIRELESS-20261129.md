@@ -30,3 +30,11 @@
 ## 50MHz对照已部署，启动结果待回
 
 用户确认“菜单正常，可以重启”，证明首个295启动菜单可用。已将只改SDIO父/子时钟上限的50MHz DTB写入/flash/e900-dtb295，原DTB备份/storage/e900-build295/e900-dtb295-before50m，sync并回只读后收到DEPLOYED_SDIO_50M。内核/SYSTEM和引导脚本不变。随后systemctl reboot，SSH正常断开，但观察窗口内ping/22端口未恢复，尚无新boot证据。原调谐线程可能阻塞关机只是候选，不能认定新DTB导致启动失败；已询问用户电视状态，等待回复，不重复重启或要求直接断电。
+
+## 50MHz对照结果
+
+用户报告HDMI无信号，询问后用户重启，再获新boot `f160f93f-7501-4a22-a660-7e6aff6d4595`。用户只说“重启了”，不将本次确定标为真实断电启动。SSH有线恢复，运行时子f_max=50000000，源日志也报告实际49.8MHz、请求50MHz。先保存before-load，后台单次modprobe sprdwl_ng并记录退出码，避免交互shell继续排队其它动作。
+
+约77.07s供电请求，77.48s开始50MHz调谐，两次全窗0..19后出现空窗，77.522s明确tuning failed/error -1；sdio_reinit返回后，83.216s WCN报rescan timeout/chip power on fail。modprobe退出0但未出现SDIO设备、ttyBT0或hci0，不算功能成功。有线和No vdec保持，未再改显示/重启/加载BT。完整本次内核记录在[sdio-50m-after-load.log](evidence/build295/sdio-50m-after-load.log)。
+
+结论：只降频可以使本次调谐有限失败，不足以建立通信。继承caps仍包括UHS_SDR104，50MHz上限并未关闭高速模式选择/调谐。下一单变量应保持50MHz上限和供电脚不变，关闭SDIO子节点UHS caps以走普通SD high-speed，先核对实际路径和是否枚举，不能同时改PWM/复位等。再次需要重启，必须先获用户确认；本轮停在日志保存，尚未部署该下一DTB。

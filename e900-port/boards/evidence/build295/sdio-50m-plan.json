@@ -1,5 +1,5 @@
 {
-  "status": "deployed-reboot-requested-network-not-yet-returned",
+  "status": "booted-and-tested",
   "single_variable": "SDIO clock ceiling, parent and legacy child consistent",
   "changes": [
     {
@@ -18,5 +18,6 @@
   "previous_dtb": "/storage/e900-build295/e900-dtb295-before50m",
   "applied_to": "/flash/e900-dtb295",
   "reboot": "systemctl reboot",
-  "result": "pending user screen observation; no successful new boot observed"
+  "result": "50MHz confirmed; tuning fails finitely; no SDIO card or hci0; module return0 is not radio success",
+  "boot_id": "f160f93f-7501-4a22-a660-7e6aff6d4595"
 }

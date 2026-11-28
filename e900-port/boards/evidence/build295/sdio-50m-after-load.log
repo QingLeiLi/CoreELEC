@@ -1,0 +1,1002 @@
+[    0.000000@0]d Booting Linux on physical CPU 0x0
+[    0.000000@0]d Linux version 4.9.269 (runner@runnervm9f4oe) (gcc version 13.2.0 (GCC) ) #1 SMP PREEMPT Sat Nov 28 14:38:08 UTC 2026
+[    0.000000@0]d Boot CPU: AArch64 Processor [410fd034]
+[    0.000000@0]d CoreELEC dt-id: gxlx2_p291_1g_e900v21c
+[    0.000000@0]d Machine model: Skyworth E900V21C (GXLX2, experimental USB)
+[    0.000000@0]d 	3dc00000 - 40000000,    36864 KB, linux,meson-fb
+[    0.000000@0]d 	07400000 - 07500000,     1024 KB, ramoops@0x07400000
+[    0.000000@0]d 	10000000 - 10200000,     2048 KB, firmware_secmon@10000000
+[    0.000000@0]d 	39000000 - 3dc00000,    77824 KB, linux,ion-dev
+[    0.000000@0]d 	36800000 - 39000000,    40960 KB, linux,di_cma
+[    0.000000@0]d Reserved memory: created DMA memory pool at 0x0000000036800000, size 0 MiB
+[    0.000000@0]d 	36800000 - 36800000,        0 KB, linux,ppmgr
+[    0.000000@0]d __reserved_mem_alloc_size, start:0x0000000005000000, end:0x0000000005400000, len:4 MiB
+[    0.000000@0]d 	05000000 - 05400000,     4096 KB, linux,secmon
+[    0.000000@0]d 	26800000 - 33800000,   212992 KB, linux,codec_mm_cma
+[    0.000000@0]d 	36800000 - 36800000,        0 KB, linux,codec_mm_reserved
+[    0.000000@0]d 	35400000 - 36800000,    20480 KB, linux,vdin1_cma
+[    0.000000@0]d 	3dc00000 - 40000000,    36864 KB, linux,meson-fb
+[    0.000000@0]d cma: Reserved 8 MiB at 0x0000000034c00000
+[    0.000000@0]d On node 0 totalpages: 261376
+[    0.000000@0]d   DMA zone: 4092 pages used for memmap
+[    0.000000@0]d   DMA zone: 0 pages reserved
+[    0.000000@0]d   DMA zone: 261376 pages, LIFO batch:31
+[    0.000000@0]d psci: probing for conduit method from DT.
+[    0.000000@0]d psci: PSCIv0.2 detected in firmware.
+[    0.000000@0]d psci: Using standard PSCI v0.2 function IDs
+[    0.000000@0]d psci: Trusted OS migration not required
+[    0.000000@0]d percpu: Embedded 21 pages/cpu s47576 r8192 d30248 u86016
+[    0.000000@0]d pcpu-alloc: s47576 r8192 d30248 u86016 alloc=21*4096
+[    0.000000@0]d pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+[    0.000000@0]d Detected VIPT I-cache on CPU0
+[    0.000000@0]d CPU features: enabling workaround for ARM erratum 845719
+[    0.000000@0]d Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 257284
+[    0.000000@0]d Kernel command line: boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM295 BOOT_IMAGE=e900-Image295 ssh panic=10 loglevel=4 systemd.show_status=auto
+[    0.000000@0]d vout: 1080p60hz
+[    0.000000@0]d vout: en: 1
+[    0.000000@0]d fb: osd0
+[    0.000000@0]d fb: loaded
+[    0.000000@0]d fb: 0x3dc00000
+[    0.000000@0]d am_vecm: boot hdr_policy: 1
+[    0.000000@0]d PID hash table entries: 4096 (order: 3, 32768 bytes)
+[    0.000000@0]d Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes)
+[    0.000000@0]d Inode-cache hash table entries: 65536 (order: 7, 524288 bytes)
+[    0.000000@0]d Memory: 587384K/1045504K available (13822K kernel code, 2408K rwdata, 6076K rodata, 6016K init, 4781K bss, 56712K reserved, 401408K cma-reserved)
+[    0.000000@0]d Virtual kernel memory layout:
+[    0.000000@0]d     modules : 0xffffff8000000000 - 0xffffff8008000000   (   128 MB)
+[    0.000000@0]d     vmalloc : 0xffffff8008000000 - 0xffffffbebfff0000   (   250 GB)
+[    0.000000@0]d       .text : 0xffffff8009080000 - 0xffffff8009e00000   ( 13824 KB)
+[    0.000000@0]d     .rodata : 0xffffff8009e00000 - 0xffffff800a400000   (  6144 KB)
+[    0.000000@0]d       .init : 0xffffff800a400000 - 0xffffff800a9e0000   (  6016 KB)
+[    0.000000@0]d       .data : 0xffffff800a9e0000 - 0xffffff800ac3a008   (  2409 KB)
+[    0.000000@0]d        .bss : 0xffffff800ac3a008 - 0xffffff800b0e5624   (  4782 KB)
+[    0.000000@0]d     fixed   : 0xffffffbefe7fd000 - 0xffffffbefec00000   (  4108 KB)
+[    0.000000@0]d     PCI I/O : 0xffffffbefee00000 - 0xffffffbeffe00000   (    16 MB)
+[    0.000000@0]d     vmemmap : 0xffffffbf00000000 - 0xffffffc000000000   (     4 GB maximum)
+[    0.000000@0]d               0xffffffbf00004000 - 0xffffffbf01000000   (    15 MB actual)
+[    0.000000@0]d     memory  : 0xffffffc000100000 - 0xffffffc040000000   (  1023 MB)
+[    0.000000@0]d SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000@0]d Preemptible hierarchical RCU implementation.
+[    0.000000@0]d 	Build-time adjustment of leaf fanout to 64.
+[    0.000000@0]d 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=4.
+[    0.000000@0]d RCU: Adjusting geometry for rcu_fanout_leaf=64, nr_cpu_ids=4
+[    0.000000@0]d NR_IRQS:64 nr_irqs:64 0
+[    0.000000@0]d irq_meson_gpio: 110 to 8 gpio interrupt mux initialized
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_gpu: register meson gpu clk
+[    0.000000@0]d amlogic_init_media: register meson media clk
+[    0.000000@0]d amlogic_init_misc: register meson misc clk
+[    0.000000@0]d gxl_clkc_init initialization complete
+[    0.000000@0]d arm_arch_timer: Architected cp15 timer(s) running at 24.00MHz (phys).
+[    0.000000@0]d clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000004@0]d sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000039@0]d meson_bc_timer: mclk->mux_reg =        (ptrval),mclk->reg =        (ptrval)
+[    0.000503@0]- Console: colour dummy device 80x25
+[    0.000602@0]- console [tty0] enabled
+[    0.000616@0]- Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.000624@0]- pid_max: default: 32768 minimum: 301
+[    0.000716@0]- Security Framework initialized
+[    0.000723@0]- SELinux:  Initializing.
+[    0.000754@0]- SELinux:  Starting in permissive mode
+[    0.000783@0]- Mount-cache hash table entries: 2048 (order: 2, 16384 bytes)
+[    0.000787@0]- Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes)
+[    0.001405@0]- ftrace: allocating 43711 entries in 171 pages
+[    0.075881@0]- sched-energy: CPU device node has no sched-energy-costs
+[    0.087598@0]- ASID allocator initialised with 65536 entries
+[    0.116754@0]- secmon: can't fine clear_range
+[    0.118798@0]- chip version = 2A:E - C5:0
+[    0.163987@1]d Detected VIPT I-cache on CPU1
+[    0.164042@1]d CPU1: Booted secondary processor [410fd034]
+[    0.196049@2]d Detected VIPT I-cache on CPU2
+[    0.196096@2]d CPU2: Booted secondary processor [410fd034]
+[    0.228106@3]d Detected VIPT I-cache on CPU3
+[    0.228148@3]d CPU3: Booted secondary processor [410fd034]
+[    0.228228@0]- Brought up 4 CPUs
+[    0.228233@0]- SMP: Total of 4 processors activated.
+[    0.228238@0]- CPU features: detected feature: 32-bit EL0 Support
+[    0.228315@0]- CPU: All CPU(s) started at EL2
+[    0.228338@0]d alternatives: patching kernel code
+[    0.229074@0]- devtmpfs: initialized
+[    0.240727@0]- clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.240741@0]- futex hash table entries: 1024 (order: 4, 65536 bytes)
+[    0.240866@0]- pinctrl core: initialized pinctrl subsystem
+[    0.241914@0]- NET: Registered protocol family 16
+[    0.242466@2]- schedtune: init normalization constants...
+[    0.242471@2]- schedtune: no energy model data
+[    0.242473@2]- schedtune: disabled!
+[    0.260292@2]- cpuidle: using governor menu
+[    0.260388@2]- register canvas platform driver
+[    0.260445@2]- register rdma platform driver
+[    0.261015@2]- vdso: 2 pages (1 code @         (ptrval), 1 data @         (ptrval))
+[    0.261032@2]- hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.261972@2]- DMA: preallocated 2048 KiB pool for atomic allocations
+[    0.262180@2]- clkmsr: clkmsr: driver init
+[    0.262182@2]- codec_mm_module_init
+[    0.262229@2]- media_configs_system_init
+[    0.262701@2]- pstore: using zlib compression
+[    0.262772@2]- console [pstore-1] enabled
+[    0.262775@2]- pstore: Registered ramoops as persistent store backend
+[    0.262779@2]- ramoops: attached 0x100000@0x7400000, ecc: 0/0
+[    0.264546@2]- aml_iomap: amlogic iomap probe done
+[    0.265247@2]- meson_mhu: mhu ffffffc00037fc10 to scp done 0x1
+[    0.267630@2]- vpu: driver version: v20210916(2-gxl)
+[    0.267639@2]- vpu: load vpu_clk: 666666667Hz(7)
+[    0.267795@2]- vpu: clktree_init
+[    0.267965@2]- vpu: set vpu clk: 666666667Hz(7), readback: 664000000Hz(0x2000300)
+[    0.268033@2]- vpu: vpu_probe OK
+[    0.271086@2]- clkmsr: msr_clk_reg0=        (ptrval),msr_clk_reg2=        (ptrval)
+[    0.271097@2]- clkmsr c110875c.meson_clk_msr: failed to get msr ring reg0
+[    0.272479@2]- aml_vdac_config_probe: cpu_id:0, name:meson-gx_l_m-vdac
+[    0.272669@2]- aml_vdac_probe: ok
+[    0.276779@2]- cvbs_out: cvbsout_probe, cpu_id:0,name:meson-gxl-cvbsout
+[    0.276885@2]- cvbs_out: find performance_pal config
+[    0.276893@2]- cvbs_out: register cvbs module server ok
+[    0.276896@2]- cvbs_out: register cvbs module vout2 server ok
+[    0.276901@2]- cvbs_out: chrdev devno 264241152 for disp
+[    0.277123@2]- cvbs_out: create cdev cvbs
+[    0.277128@2]- cvbs_out: cvbsout_probe OK
+[    0.278045@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.278124@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.278127@2]- codec_mm_probe ok
+[    0.278348@2]- canvas_probe reg=        (ptrval),size=400
+[    0.278366@2]- canvas maped reg_base =        (ptrval)
+[    0.280895@2]- rdma_probe,cpu_type:0, ver:0, len:8,rdma_table_size:65536
+[    0.280903@2]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 57
+[    0.281181@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e00000 reg_buf         (ptrval)
+[    0.281187@2]- rdma_register success, handle 1 table_size 65536
+[    0.281190@2]- set_rdma_handle video rdma handle = 1.
+[    0.281314@2]- classs created ok
+[    0.281324@2]- classs file created ok
+[    0.510864@2]- SCSI subsystem initialized
+[    0.511032@2]- libata version 3.00 loaded.
+[    0.511327@2]- usbcore: registered new interface driver usbfs
+[    0.511377@2]- usbcore: registered new interface driver hub
+[    0.511420@2]- usbcore: registered new device driver usb
+[    0.511561@2]- media: Linux media interface: v0.10
+[    0.511609@2]- Linux video capture interface: v2.00
+[    0.511709@2]- pps_core: LinuxPPS API ver. 1 registered
+[    0.511712@2]- pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.511739@2]- PTP clock support registered
+[    0.512238@2]- secmon: reserve_mem_size:0x300000
+[    0.512311@2]- secmon secmon: assigned reserved memory node linux,secmon
+[    0.512518@2]- secmon: get page:        (ptrval), 5000
+[    0.512539@2]- secmon: share in base: 0xffffff8008378000, share out base: 0xffffff8008374000
+[    0.512541@2]- secmon: phy_in_base: 0x100fe000, phy_out_base: 0x100ff000
+[    0.512816@2]- fb: osd_init_module
+[    0.513258@2]- fb: viu vsync irq: 29
+[    0.513271@2]- fb: rdma irq: 37
+[    0.513476@2]- fb: osd_rdma_init: rdma_table p=0x34e10000,op=0x34e10000 , v=0x        (ptrval)
+[    0.513507@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e11000 reg_buf         (ptrval)
+[    0.513511@2]- rdma_register success, handle 2 table_size 4096
+[    0.513514@2]- fb: osd_rdma_init:osd reset rdma handle = 2.
+[    0.513537@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e12000 reg_buf         (ptrval)
+[    0.513540@2]- rdma_register success, handle 3 table_size 4096
+[    0.513543@2]- fb: osd_rdma_init:osd rdma handle = 3.
+[    0.513554@2]- fb: mem_size: 0x800000
+[    0.513556@2]- fb: mem_size: 0x1800000
+[    0.513557@2]- fb: mem_size: 0x100000
+[    0.513559@2]- fb: mem_size: 0x0
+[    0.513561@2]- fb: mem_size: 0x0
+[    0.513626@2]- meson-fb meson-fb: assigned reserved memory node linux,meson-fb
+[    0.513629@2]- fb: reserved memory base:0x000000003dc00000, size:2400000
+[    0.513768@2]- fb: init fbdev bpp is:32
+[    0.514572@2]- fb: set osd0 reverse as NONE
+[    0.521180@2]- fb: osd probe OK
+[    0.521698@2]- hdmitx: system: Ver: 20210902
+[    0.521797@2]- hdmitx: system: hdmitx_device.drm_feature : 0
+[    0.521822@2]- hdmitx: system: hpd irq = 30, viu1_vsync = -6
+[    0.521831@2]- amhdmitx amhdmitx: experimental GXLX2 HDMI register transport; GXL PHY retained
+[    0.522476@2]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 63
+[    0.522484@2]- hdmitx: hw: alread display in uboot 0x1f
+[    0.522514@2]- hdmitx: hw: avmute set to 1
+[    0.522575@2]- hdmitx: hdmitx_uboot_audio_en[604] data = 0xf
+[    0.524134@2]- vout: error: dummy_venc_clktree_probe: get enci_top_gate error
+[    0.524322@2]- vout: dummy_venc_probe OK
+[    0.525002@2]- hdmitx: hdmitx_set_current_vmode[5644]
+[    0.525008@2]- hdmitx: system: recalc before 1080p60hz 60 1, frac 0
+[    0.525013@2]- hdmitx: system: recalc after 1080p60hz 60 1, frac 0
+[    0.525015@2]- hdmitx: alread display in uboot
+[    0.525028@2]- hdmitx: system: update rx hdr info 0
+[    0.525031@2]- vout: init mode 1080p60hz set ok
+[    0.525036@2]- fb: current vmode=1080p60hz, cmd: 0x60000
+[    0.525039@2]- vout: aml_vout_probe OK
+[    0.525631@2]- chip type:0x2a
+[    0.525637@2]- can't find port descriptor,cpu:42
+[    0.525700@2]- bytes_per_cycle:16, reg:5b
+[    0.526160@2]- MEMORY:[100000+3ff00000]
+[    0.526167@2]- ramdump_probe, storage device:data
+[    0.526169@2]- NO valid ramdump args:0 0
+[    0.526190@2]- ramdump_probe, set sticky to 8400
+[    0.526470@2]- Advanced Linux Sound Architecture Driver Initialized.
+[    0.527439@2]- NetLabel: Initializing
+[    0.527445@2]- NetLabel:  domain hash size = 128
+[    0.527446@2]- NetLabel:  protocols = UNLABELED CIPSOv4
+[    0.527495@2]- NetLabel:  unlabeled traffic allowed by default
+[    0.528295@2]- clocksource: Switched to clocksource arch_sys_counter
+[    0.594111@0]- VFS: Disk quotas dquot_6.6.0
+[    0.594213@0]- VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.594326@0]- FS-Cache: Loaded
+[    0.599076@1]d hdmitx: edid: EDID Parser:
+[    0.599131@1]d hdmitx: edid: get dtd0 vic: 3
+[    0.599136@1]d hdmitx: edid: get dtd1 vic: 16
+[    0.599140@1]d hdmitx: edid: get dtd2 vic: 19
+[    0.599144@1]d hdmitx: edid: get dtd3 vic: 20
+[    0.599181@1]d hdmitx: edid: get dtd4 vic: 16
+[    0.599190@1]d hdmitx: hdmitx: get PMT vic: 16
+[    0.599194@1]d hdmitx: edid: find IEEEOUT
+[    0.599225@1]- hdmitx: edid: blk0 raw data
+[    0.599262@1]- hdmitx: edid: 
+[    0.599262@1]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[    0.599262@1]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[    0.599262@1]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[    0.599262@1]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[    0.599262@1]- 
+[    0.599262@1]- 
+[    0.599265@1]- hdmitx: edid: blk1 raw data
+[    0.599301@1]- hdmitx: edid: 
+[    0.599301@1]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[    0.599301@1]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[    0.599301@1]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[    0.599301@1]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[    0.599301@1]- 
+[    0.599301@1]- 
+[    0.599309@1]- hdmitx: system: update rx hdr info 0
+[    0.599736@1]- hdmitx: system: can't request viu1_vsync irq
+[    0.599755@1]- hdmitx: hdmitx: get vic 31 cscd 
+[    0.599764@1]- hdmitx: hdmitx: mode name 1920x1080p50hz
+[    0.599784@1]- hdmitx: hdmitx: tmds clock 148
+[    0.599786@1]- hdmitx: hdmitx: act clock: 148
+[    0.599808@0]h hdmitx: system: irq 80000002 0
+[    0.606610@0]h hdmitx: system: irq 80000002 0
+[    0.610098@0]- NET: Registered protocol family 2
+[    0.628665@0]- TCP established hash table entries: 8192 (order: 4, 65536 bytes)
+[    0.628741@0]- TCP bind hash table entries: 8192 (order: 5, 131072 bytes)
+[    0.628928@0]- TCP: Hash tables configured (established 8192 bind 8192)
+[    0.629054@0]- UDP hash table entries: 512 (order: 2, 16384 bytes)
+[    0.629075@0]- UDP-Lite hash table entries: 512 (order: 2, 16384 bytes)
+[    0.629396@0]- NET: Registered protocol family 1
+[    0.629972@0]- RPC: Registered named UNIX socket transport module.
+[    0.629979@0]- RPC: Registered udp transport module.
+[    0.629981@0]- RPC: Registered tcp transport module.
+[    0.629984@0]- RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.630001@0]- PCI: CLS 0 bytes, default 64
+[    0.632180@0]- not match wifi_pwm_config node
+[    0.632240@0]- aml_wifi wifi: [wifi_dev_probe] pwm_double_channel_conf_dt error
+[    0.632245@0]- Wifi: bcmdhd_init_wlan_mem: [dhd] STATIC-MSG) bcmdhd_init_wlan_mem : 101.10.361.10 (wlan=r892223-20210623-1)
+[    0.633007@0]- Wifi: bcmdhd_init_wlan_mem: [dhd] STATIC-MSG) bcmdhd_init_wlan_mem : prealloc ok: 3188736(3114K)
+[    0.635225@0]- Unpacking initramfs...
+[    0.664969@2]- clear:21400000, free:21400000, tick:123209 us
+[    0.757734@1]- Freeing initrd memory: 3804K
+[    0.758241@1]- efusekeynum: 4
+[    0.758258@1]- efusekeyname:             mac	offset:     0	size:     6
+[    0.758268@1]- efusekeyname:          mac_bt	offset:     6	size:     6
+[    0.758279@1]- efusekeyname:        mac_wifi	offset:    12	size:     6
+[    0.758289@1]- efusekeyname:            usid	offset:    18	size:    16
+[    0.758521@1]- efuse efuse: probe OK!
+[    0.759444@1]- unifykey: no efuse-version set, use default value: -1
+[    0.759792@1]- unifykey: aml_unifykeys_init done!
+[    0.760415@1]- hw perfevents: clusterb_enabled = 0
+[    0.760422@1]- hw perfevents: cpumasks 0xf, 0x0
+[    0.760448@1]- hw perfevents: cluster A irq = 15
+[    0.760531@1]- hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    0.762668@1]- audit: initializing netlink subsys (disabled)
+[    0.762733@1]- audit: type=2000 audit(0.712:1): initialized
+[    0.763521@1]- workingset: timestamp_bits=45 max_order=18 bucket_order=0
+[    0.771820@1]- squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.772573@1]- FS-Cache: Netfs 'nfs' registered for caching
+[    0.773196@1]- NFS: Registering the id_resolver key type
+[    0.773218@1]- Key type id_resolver registered
+[    0.773220@1]- Key type id_legacy registered
+[    0.773229@1]- nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.773232@1]- nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.773430@1]- FS-Cache: Netfs 'cifs' registered for caching
+[    0.774293@1]- SELinux:  Registering netfilter hooks
+[    0.777527@2]- NET: Registered protocol family 38
+[    0.777539@2]- Key type asymmetric registered
+[    0.777543@2]- Asymmetric key parser 'x509' registered
+[    0.777772@2]- Block layer SCSI generic (bsg) driver version 0.4 loaded (major 240)
+[    0.777778@2]- io scheduler noop registered (default)
+[    0.777781@2]- io scheduler deadline registered
+[    0.777938@2]- io scheduler cfq registered
+[    0.780236@3]d random: fast init done
+[    0.780312@3]- random: crng init done
+[    0.780517@2]- [drm] Initialized
+[    0.780631@2]- Unable to detect cache hierarchy for CPU 0
+[    0.785890@2]- loop: module loaded
+[    0.787137@2]- mtdoops: mtd device (mtddev=name/number) must be supplied
+[    0.787887@2]- libphy: Fixed MDIO Bus: probed
+[    0.789134@2]-  ee eth reset:Addr = 000000007179861e
+[    0.789361@2]- meson6-dwmac c9410000.ethernet: no reset control found
+[    0.789367@2]- stmmac - user ID: 0x11, Synopsys ID: 0x37
+[    0.789369@2]-  Ring mode enabled
+[    0.789372@2]-  DMA HW capability register supported
+[    0.789375@2]-  Normal descriptors
+[    0.789377@2]-  RX Checksum Offload Engine supported
+[    0.789379@2]- 	COE Type 2
+[    0.789380@2]-  TX Checksum insertion supported
+[    0.789382@2]-  Wake-Up On Lan supported
+[    0.789425@2]- eth%d: device MAC address 02:c9:28:d4:bc:8f
+[    0.789427@2]-  Enable RX Mitigation via HW Watchdog Timer
+[    0.790257@2]- libphy: yzhang..read phyaddr=8, phyid=01814400
+[    0.792546@2]- libphy: stmmac: probed
+[    0.792557@2]- eth%d: PHY ID 01814400 at 8 IRQ POLL (stmmac-0:08) active
+[    0.794311@2]- ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    0.794340@2]- ehci-pci: EHCI PCI platform driver
+[    0.794412@2]- ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[    0.794424@2]- ohci-pci: OHCI PCI platform driver
+[    0.794940@2]- usbcore: registered new interface driver cdc_acm
+[    0.794945@2]- cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+[    0.795006@2]- usbcore: registered new interface driver usb-storage
+[    0.795110@2]- usbcore: registered new interface driver usbserial
+[    0.795156@2]- usbcore: registered new interface driver usbserial_generic
+[    0.795185@2]- usbserial: USB Serial support registered for generic
+[    0.795562@2]- mousedev: PS/2 mouse device common for all mice
+[    0.795951@2]- i2c /dev entries driver
+[    0.797099@2]- cpu cpu0: bL_cpufreq_init: CPU 0 initialized
+[    0.798272@2]- arm_big_little: bL_cpufreq_register: Registered platform driver: scpi
+[    0.799748@2]- ledtrig-cpu: registered to indicate activity on CPUs
+[    0.800205@2]- hidraw: raw HID events driver (C) Jiri Kosina
+[    0.800626@2]- usbcore: registered new interface driver usbhid
+[    0.800631@2]- usbhid: USB HID core driver
+[    0.801074@2]- c81004c0.serial: clock gate not found
+[    0.801152@2]- meson_uart c81004c0.serial: ==uart0 reg addr = 000000004ba13024
+[    0.801191@2]- c81004c0.serial: ttyS0 at MMIO 0xc81004c0 (irq = 18, base_baud = 1500000) is a meson_uart
+[    0.801206@2]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 0 to 115200
+[    0.924021@0]h rdma_watchdog_setting rdma reset: 21, force flag:-1
+[    0.924029@0]h fb: osd rdma restart! 0x0
+[    0.926843@2]- console [ttyS0] enabled
+[    0.927383@2]- c11084c0.serial: clock gate not found
+[    0.931827@2]- meson_uart c11084c0.serial: ==uart1 reg addr = 0000000076ef20d7
+[    0.931878@2]- c11084c0.serial: ttyS1 at MMIO 0xc11084c0 (irq = 19, base_baud = 10375000) is a meson_uart
+[    0.933070@2]- amlogic-new-usb2 d0078000.usb2phy: USB2 phy probe:phy_mem:0xd0078000, iomap phy_base:0xffffff8008529000
+[    0.933308@2]- amlogic-new-usb3 d0078080.usb3phy: This phy has no usb port
+[    0.938588@2]- amlogic-new-usb3 d0078080.usb3phy: USB3 phy probe:phy_mem:0xd0078080, iomap phy_base:0xffffff800852d080
+[    0.940866@2]- aml_dma c883e000.aml_dma: Aml dma
+[    0.942397@2]- aml_aes_dma c883e000.aml_dma:aml_aes: Aml AES_dma
+[    0.943362@2]- aml_tdes_dma c883e000.aml_dma:aml_tdes: Aml TDES_dma
+[    0.946341@2]- ion_dev ion_dev: assigned reserved memory node linux,ion-dev
+[    0.946357@2]- ion-dev: failed get fb memory
+[    0.946365@2]- ion-dev: failed get secure memory
+[    0.946700@2]- ion-dev: add heap type:0 id:0
+[    0.946777@2]- ion-dev: add heap type:5 id:5
+[    0.946834@2]- ion-dev: add heap type:4 id:4
+[    0.946837@2]- ion-dev: dev_ion_probe, create 3 heaps
+[    0.947019@2]- ge2d: ge2d_init_module
+[    0.947795@2]- ge2d: ge2d clock is 398 MHZ
+[    0.947807@2]- ge2d: register address resource is not found
+[    0.947858@2]- ge2d: reserved mem is not used
+[    0.947908@2]- ge2d: ge2d start monitor
+[    0.948564@2]- new arch is :0.
+[    0.948678@2]- [tsync_pcr_init]init success.
+[    0.948975@2]- e900-video: legacy_blend=1 mif=legacy vd1_gen=0x1a50 vd1_canvas=0x1a51 vd1_fmt=0x1a68
+[    0.948986@2]- e900-hw-init: queued fixed register init; early probe retained
+[    0.949020@2]- amvideom vsync irq: 29, cpu_type:1
+[    0.949052@2]- create_ge2d_work_queue video task ok
+[    0.949054@2]- e900-hw-init: probe.complete
+[    0.949894@2]- create_video_receiver video_render.0  0000000016019299, path_id:2 success
+[    0.949901@2]- create_video_receiver video_render.1  000000009e546a82, path_id:3 success
+[    0.949968@2]- e900-hw-init: video_init.complete subscribe.begin
+[    0.949971@2]- e900-hw-init: notify.enter
+[    0.949975@2]- e900-hw-init: notify.locked ready_vc=0 ready_hhi=0 ready_dmc=0
+[    0.949977@2]- e900-hw-init: notify.exit ret=-11
+[    0.949979@2]- e900-hw-init: subscribe.end ret=0
+[    0.950314@2]- amvideocap_probe,amvideocap
+[    0.951818@2]- use cma buf.
+[    0.954876@2]- hdmitx: hdcp: hdmitx_hdcp_init
+[    0.955588@2]- DI: di_module_init ok.
+[    0.955810@2]- DI: di_probe:
+[    0.955820@2]- DI: di_probe: major 507
+[    0.956054@2]- match name: di_deinterlace:id[255]
+[    0.956129@2]- deinterlace deinterlace: assigned reserved memory node linux,di_cma
+[    0.956135@2]- di:flag_cma=1
+[    0.956137@2]- DI: CMA size 0x2800000.
+[    0.956158@2]- pre_irq:41
+[    0.956165@2]- post_irq:42
+[    0.956168@2]- DI: di_probe allocate rdma channel 0.
+[    0.956175@2]- di_get_vpu_clkb: get clk vpu error.
+[    0.959357@2]- DI: vpu clkb <250000000, 500000000>
+[    0.959361@2]- di_get_vpu_clkb: get vpu clkb gate error.
+[    0.964593@2]- DI:enable vpu clkb.
+[    0.964609@2]- DI: support multi decoding 219~220~221.
+[    0.964791@2]- DI: ic_id:0x11 [b]0
+[    0.964803@2]- DI: di_probe:Di use HRTIMER
+[    0.964985@2]- DI: di_probe:ok
+[    0.965084@2]- dim:dim_module_init
+[    0.965760@2]- dim:dim_module_init finish
+[    0.965764@2]- dil:dil_init.
+[    0.965980@2]- dil:dil_init ok.
+[    0.966437@2]- vdin_drv_init: vdin driver init done
+[    0.966837@2]- [viuin..]viuin_init_module done
+[    0.967103@2]- Reserved memory: failed to init DMA memory pool at 0x0000000036800000, size 0 MiB
+[    0.973355@2]- PPMGRDRV: info: ppmgr_dev major:505
+[    0.973728@2]- aml_vecm_init:module init
+[    0.974098@2]- VECM probe start
+[    0.974467@2]- Can't find  tv_mode.
+[    0.974474@2]- Can't find  lut3d_en.
+[    0.974480@2]- Can't find  blue stretch en.
+[    0.974526@2]- vlock clk not cfg
+[    0.988300@2]- vlock_status_init vlock_en:1
+[    0.988506@2]- aml_vecm_probe: ok
+[    0.988600@2]- amdolby_vision_init:module init
+[    0.990698@2]- meson-mmc: mmc driver version: 3.02, 2017-05-15: New Emmc Host Controller
+[    0.991835@2]- meson-mmc: gpio_cd = 1c1
+[    1.028326@2]- meson-mmc: meson_mmc_probe() : success!
+[    1.068312@2]- meson-mmc: meson_mmc_probe() : success!
+[    1.069240@2]- aml_vrtc rtc: rtc core: registered aml_vrtc as rtc0
+[    1.069422@2]- input: aml_vkeypad as /devices/platform/rtc/input/input0
+[    1.071184@2]- input: cec_input as /devices/virtual/input/input1
+[    1.071341@2]- cectx c810023c.aocec: not find 'port_num'
+[    1.071402@2]- get sleep state error!
+[    1.071404@2]- get A default state
+[    1.071423@2]- cectx c810023c.aocec: no clock regs
+[    1.079008@2]- cectx c810023c.aocec: wakeup_reason:0x0
+[    1.081016@2]- cectx c810023c.aocec: wakeup_data: 0x0 0x0
+[    1.086787@2]- audio_dsp: [dsp]register dsp to char divece(257)
+[    1.087009@2]- amaudio: amaudio: driver amaudio init!
+[    1.087441@2]- amaudio: amaudio_init - amaudio: driver amaudio succuess!
+[    1.088521@2]- sysled: module init
+[    1.088988@2]- meson_wdt c11098d0.watchdog: start watchdog
+[    1.088994@2]- meson_wdt c11098d0.watchdog: create hrtimer for watch dog
+[    1.089327@2]- meson_wdt c11098d0.watchdog: AML Watchdog Timer probed done
+[    1.090296@2]- not get gpio_en
+[    1.090301@2]- not get gpio_hostwake
+[    1.090303@2]- not get gpio_btwakeup
+[    1.090622@2]- input: input_btrcu as /devices/platform/bt-dev/input/input2
+[    1.092925@2]- can't get port desc
+[    1.093617@2]- defendkey c8834500.defendkey: Reserved memory is not enough!
+[    1.094992@2]- defendkey: probe of c8834500.defendkey failed with error -22
+[    1.096096@2]- bl301_manager: driver init
+[    1.096704@2]- usbcore: registered new interface driver snd-usb-audio
+[    1.098322@2]- aml_codec_T9015 c8832000.t9015: aml_T9015_audio_codec_probe
+[    1.098350@2]- T9015 acodec used by meson, tdmout:0
+[    1.099925@2]- snd_i2s_dai: clock source gate top_glue : 00000000e2b65f7c
+[    1.099955@2]- snd_i2s_dai: clock source gate aud_buf : 00000000234da380
+[    1.099980@2]- snd_i2s_dai: clock source gate i2s_out : 000000001aa93497
+[    1.100018@2]- snd_i2s_dai: clock source gate amclk_measure : 00000000743af2bb
+[    1.100052@2]- snd_i2s_dai: clock source gate aififo2 : 000000008a5c050e
+[    1.100089@2]- snd_i2s_dai: clock source gate aud_mixer : 00000000269d056d
+[    1.100129@2]- snd_i2s_dai: clock source gate mixer_reg : 000000003afcb026
+[    1.100172@2]- snd_i2s_dai: clock source gate adc : 00000000e19507b8
+[    1.100219@2]- snd_i2s_dai: clock source gate top_level : 00000000ba958619
+[    1.100270@2]- snd_i2s_dai: clock source gate aoclk : 00000000f2d8e9cb
+[    1.100374@2]- snd_i2s_dai: clock source gate aud_in : 00000000aa764a7f
+[    1.100384@2]- snd_i2s_dai: ignore aud_buf/vdac_clk gate
+[    1.100607@2]- aml-i2s-dai I2S: I2S Mic is in platform!
+[    1.101434@2]- snd_pcm_dai: pcm mode detection =1
+[    1.101627@2]- snd_pcm_dai: tdm config: 0x1, 0x1, 2, 16
+[    1.102127@2]- snd_spdif_dai: enterd aml_spdif_play,set_clock:-1,sample_rate=4
+[    1.102242@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[    1.102244@2]- snd_spdif_dai: set 958 audio clk div 4
+[    1.102921@2]- spdif-dit spdif_codec: audio_spdif_out_mute can't get pinctrl
+[    1.104454@2]- spdif-dit spdif_codec: audio_spdif_in_mute can't get pinctrl
+[    1.108480@1]- hdmitx: system: plugin
+[    1.111288@2]- spdif-dit spdif_codec: audio_spdif_in can't get pinctrl
+[    1.118445@2]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    1.118533@2]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    1.118639@2]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    1.204025@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    1.204032@0]h fb: osd rdma restart! 0x0
+[    1.232362@2]- meson-mmc: card IN
+[    1.233898@1]d hdmitx: edid: EDID Parser:
+[    1.233923@1]d hdmitx: edid: get dtd0 vic: 3
+[    1.233926@1]d hdmitx: edid: get dtd1 vic: 16
+[    1.233929@1]d hdmitx: edid: get dtd2 vic: 19
+[    1.233933@1]d hdmitx: edid: get dtd3 vic: 20
+[    1.233950@1]d hdmitx: edid: get dtd4 vic: 16
+[    1.233955@1]d hdmitx: hdmitx: get PMT vic: 16
+[    1.233959@1]d hdmitx: edid: find IEEEOUT
+[    1.233977@1]- hdmitx: edid: blk0 raw data
+[    1.234015@1]- hdmitx: edid: 
+[    1.234015@1]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[    1.234015@1]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[    1.234015@1]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[    1.234015@1]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[    1.234015@1]- 
+[    1.234015@1]- 
+[    1.234017@1]- hdmitx: edid: blk1 raw data
+[    1.234053@1]- hdmitx: edid: 
+[    1.234053@1]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[    1.234053@1]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[    1.234053@1]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[    1.234053@1]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[    1.234053@1]- 
+[    1.234053@1]- 
+[    1.234056@1]- hdmitx: system: update physical size: 1150 650
+[    1.236080@1]- hdmitx: E: ddc rd8b 0x50 0x00 0x00
+[    1.241104@1]- hdmitx: system: get current mode: 1080p60hz
+[    1.241107@1]- hdmitx: system: update physical size: 1150 650
+[    1.241130@1]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[    1.241150@1]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[    1.241155@1]- hdmitx: hw: div40: 0
+[    1.270301@1]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[    1.270307@1]- hdmitx: frac_rate = 0
+[    1.270312@1]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[    1.270368@1]- hdmitx: HPLL: 0xc00002b9
+[    1.270369@1]- hdmitx: config HPLL done
+[    1.270375@1]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[    1.270381@1]- hdmitx: j = 4  vid_clk_div = 1
+[    1.270398@1]- hdmitx: set enc for VIC: 16
+[    1.312299@1]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[    1.322391@1]- hdmitx: video: Sink is HDMI device
+[    1.322426@1]- hdmitx: hw: set audio
+[    1.322432@1]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[    1.322444@1]- hdmitx: fs = 3, cd = 6, tmds_clk = 148500
+[    1.322447@1]- hdmitx: hw: aud_n_para = 6144
+[    1.322455@1]- hdmitx: hw: set channel status
+[    1.322469@1]- hdmitx: hw: [0x10e3] = 0x1f
+[    1.322488@1]- hdmitx: audio: Audio Type: PCM
+[    1.322492@1]- hdmitx: system: update rx hdr info 0
+[    1.322494@1]- hdmitx: hw: set audio
+[    1.322496@1]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[    1.322507@1]- hdmitx: fs = 3, cd = 6, tmds_clk = 148500
+[    1.322509@1]- hdmitx: hw: aud_n_para = 6144
+[    1.322516@1]- hdmitx: hw: set channel status
+[    1.322530@1]- hdmitx: hw: [0x10e3] = 0x1f
+[    1.322548@1]- hdmitx: audio: Audio Type: PCM
+[    1.324568@3]- snd_card_meson: headphone detection disable=1
+[    1.324576@3]- snd_card_meson: no spk event delay time set
+[    1.325450@3]- aml_meson_snd_card aml_sound_meson: T9015-audio-hifi <-> I2S mapping ok
+[    1.326136@3]- aml_meson_snd_card aml_sound_meson: dit-hifi <-> SPDIF mapping ok
+[    1.326238@3]- snd_pcm: enter aml_pcm_new dai->name: PCM dai->id: 0
+[    1.326596@3]- aml_meson_snd_card aml_sound_meson: pcm2bt-pcm <-> PCM mapping ok
+[    1.326624@3]- aml_meson_snd_card aml_sound_meson: ASoC: no source widget found for LOUTL
+[    1.329209@3]- aml_meson_snd_card aml_sound_meson: ASoC: Failed to add route LOUTL -> direct -> Ext Spk
+[    1.337168@2]- meson-mmc: normal card in
+[    1.338521@3]- aml_meson_snd_card aml_sound_meson: ASoC: no source widget found for LOUTR
+[    1.346627@3]- aml_meson_snd_card aml_sound_meson: ASoC: Failed to add route LOUTR -> direct -> Ext Spk
+[    1.356126@3]- aml-spdif-dai SPDIF: ASoC: Failed to create S/PDIF Playback debugfs file
+[    1.356131@3]- aml-spdif-dai SPDIF: ASoC: Failed to create S/PDIF Capture debugfs file
+[    1.357474@3]- snd_card_meson: enable i2sclk in startup
+[    1.362480@3]- Register vad
+[    1.363035@3]- Initializing XFRM netlink socket
+[    1.363055@3]- IPsec XFRM device driver
+[    1.363583@3]- NET: Registered protocol family 10
+[    1.364679@3]- NET: Registered protocol family 17
+[    1.364757@3]- Key type dns_resolver registered
+[    1.365152@3]- Registered swp emulation handler
+[    1.365166@3]- Registered cp15_barrier emulation handler
+[    1.365173@3]- Registered setend emulation handler
+[    1.365218@3]- disable EAS feature
+[    1.365959@0]- registered taskstats version 1
+[    1.372856@2]- dwc3 c9000000.dwc3: Configuration mismatch. dr_mode forced to host
+[    1.376222@2]- xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    1.376252@2]- xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 1
+[    1.376700@2]- xhci-hcd xhci-hcd.0.auto: hcc params 0x0228f664 hci version 0x100 quirks 0x02010010
+[    1.376751@2]- xhci-hcd xhci-hcd.0.auto: irq 27, io mem 0xc9000000
+[    1.376907@2]- usb usb1: New USB device found, idVendor=1d6b, idProduct=0002
+[    1.376912@2]- usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.376916@2]- usb usb1: Product: xHCI Host Controller
+[    1.376920@2]- usb usb1: Manufacturer: Linux 4.9.269 xhci-hcd
+[    1.376923@2]- usb usb1: SerialNumber: xhci-hcd.0.auto
+[    1.377569@3]- hub 1-0:1.0: USB hub found
+[    1.377605@3]- hub 1-0:1.0: 2 ports detected
+[    1.377941@3]- xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    1.377956@3]- xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 2
+[    1.378023@3]- usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    1.378120@3]- usb usb2: New USB device found, idVendor=1d6b, idProduct=0003
+[    1.378125@3]- usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.378129@3]- usb usb2: Product: xHCI Host Controller
+[    1.378132@3]- usb usb2: Manufacturer: Linux 4.9.269 xhci-hcd
+[    1.378136@3]- usb usb2: SerialNumber: xhci-hcd.0.auto
+[    1.378714@0]- hub 2-0:1.0: USB hub found
+[    1.378747@0]- hub 2-0:1.0: config failed, hub doesn't have any ports! (err -19)
+[    1.380894@0]- usb usb2: Unsupported the hub
+[    1.385200@0]- aml_vrtc rtc: setting system clock to 2017-01-01 00:00:27 UTC (1483228827)
+[    1.385612@0]- dwc_otg c9100000.dwc2_a: dwc_otg_driver_probe(000000000702ff83)
+[    1.385644@0]- dwc_otg: usb0: type: 2 speed: 0, config: 0, dma: 0, id: 0, phy: d0078000, ctrl: 0
+[    1.385652@0]- dwc_otg_driver_probe host only, not probe usb_otg!!!
+[    1.387467@0]- cpucore_cooling_register, max_cpu_core_num:4
+[    1.393331@0]- gxbb_pm: enter meson_pm_probe!
+[    1.393350@0]- gxbb_pm: system suspend level: 1
+[    1.393358@0]- no vddio3v3_en pin
+[    1.393372@0]- pm-meson aml_pm: Can't get switch_clk81
+[    1.393452@0]- gxbb_pm: meson_pm_probe done
+[    1.393904@0]- e900-hw-init: notify.enter
+[    1.393910@0]- e900-hw-init: notify.locked ready_vc=1 ready_hhi=1 ready_dmc=1
+[    1.393913@0]- e900-hw-init: begin fixed video register completion
+[    1.393916@0]- e900-hw-init: step=1 read.begin reg=1d27
+[    1.393920@0]- e900-hw-init: step=1 read.end reg=1d27 value=fff00fff
+[    1.393923@0]- e900-hw-init: step=1 write.begin reg=1d27 value=fff00fff
+[    1.393926@0]- e900-hw-init: step=1 write.end reg=1d27
+[    1.393929@0]- e900-hw-init: step=2 write.begin reg=1d1a value=1000
+[    1.393931@0]- e900-hw-init: step=2 write.end reg=1d1a
+[    1.393933@0]- e900-hw-init: step=3 write.begin reg=1d1e value=1000
+[    1.393935@0]- e900-hw-init: step=3 write.end reg=1d1e
+[    1.393938@0]- e900-hw-init: step=4 write.begin reg=1d00 value=4080200
+[    1.393940@0]- e900-hw-init: step=4 write.end reg=1d00
+[    1.393942@0]- e900-hw-init: fifo/windows/dummy submitted
+[    1.393944@0]- e900-hw-init: step=5 write.begin reg=1d91 value=0
+[    1.393946@0]- e900-hw-init: step=5 write.end reg=1d91
+[    1.393949@0]- e900-hw-init: step=6 write.begin reg=1d92 value=0
+[    1.393951@0]- e900-hw-init: step=6 write.end reg=1d92
+[    1.393953@0]- e900-hw-init: step=7/8 skip SR0 sync; sr_support=0
+[    1.393954@0]- e900-hw-init: sharp/bypass submitted
+[    1.393957@0]- e900-hw-init: step=10 read.begin reg=1d22
+[    1.393959@0]- e900-hw-init: step=10 read.end reg=1d22 value=8080808
+[    1.393961@0]- e900-hw-init: step=11 read.begin reg=1d27
+[    1.393964@0]- e900-hw-init: step=11 read.end reg=1d27 value=fff00fff
+[    1.393966@0]- e900-hw-init: step=12 read.begin reg=1d1a
+[    1.393968@0]- e900-hw-init: step=12 read.end reg=1d1a value=1000
+[    1.393970@0]- e900-hw-init: step=13 read.begin reg=1d1e
+[    1.393973@0]- e900-hw-init: step=13 read.end reg=1d1e value=1000
+[    1.393976@0]- e900-hw-init: complete fifo=fff00fff vd1=1000 vd2=1000 hold=8
+[    1.393978@0]- e900-hw-init: notify.exit ret=0
+[    1.393981@0]- ALSA device list:
+[    1.393983@0]-   #0: AML-MESONAUDIO
+[    1.396331@0]- Freeing unused kernel memory: 6016K
+[    1.449379@3]- fb: malloc_osd_memory, cma:ffffff800acf57f8
+[    1.449388@3]- fb: malloc_osd_memory, 1224, base:0x000000003dc00000, size:37748736
+[    1.449424@3]- fb: malloc_osd_memory, 1255, fb_index=0,fb_rmem_size=25165824
+[    1.450133@3]- fb: malloc_osd_memory, cma mem
+[    1.450140@3]- fb: Frame buffer memory assigned at
+[    1.450151@3]- fb:  0, phy: 0x000000003e400000, vir:0xffffffc03e400000, size=24576K
+[    1.450151@3]- 
+[    1.450155@3]- fb: logo_index=0,fb_index=0
+[    1.450206@3]- fb: osd[0] canvas.idx =0x40
+[    1.450208@3]- fb: osd[0] canvas.addr=0x3e400000
+[    1.450210@3]- fb: osd[0] canvas.width=7680
+[    1.450212@3]- fb: osd[0] canvas.height=3240
+[    1.450213@3]- fb: osd[0] frame.width=1920
+[    1.450215@3]- fb: osd[0] frame.height=1080
+[    1.450216@3]- fb: osd[0] out_addr_id =0x0
+[    1.524173@2]- meson-aml-mmc d0072000.sd: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    1.524241@2]- meson-aml-mmc d0072000.sd: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    1.524256@2]- sd: new high speed SD card at address 0260
+[    1.528788@2]- sd: clock 49800000, 4-bit-bus-width
+[    1.528788@2]-  
+[    1.528789@2]- mmcblk0: sd:0260       1.89 GiB 
+[    1.530183@2]-  mmcblk0: p1
+[    1.704312@3]- usb 1-1: new high-speed USB device number 2 using xhci-hcd
+[    1.845209@3]- usb 1-1: New USB device found, idVendor=0dd8, idProduct=3708
+[    1.845213@3]- usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[    1.845216@3]- usb 1-1: Product: OnlyDisk
+[    1.845220@3]- usb 1-1: Manufacturer: Netac
+[    1.845223@3]- usb 1-1: SerialNumber: FC157462531726A0
+[    1.846364@3]- usb-storage 1-1:1.0: USB Mass Storage device detected
+[    1.846818@3]- scsi host0: usb-storage 1-1:1.0
+[    2.480597@3]- fb: osd_release now.index=0,open_count=1
+[    2.482437@1]- fb: malloc_osd_memory, cma:ffffff800acf57f8
+[    2.482446@1]- fb: malloc_osd_memory, 1224, base:0x000000003dc00000, size:37748736
+[    2.482451@1]- fb: malloc_osd_memory, 1255, fb_index=1,fb_rmem_size=1048576
+[    2.482708@1]- fb: malloc_osd_memory, cma mem
+[    2.482714@1]- fb: Frame buffer memory assigned at
+[    2.482722@1]- fb:  1, phy: 0x000000003fc00000, vir:0xffffffc03fc00000, size=1024K
+[    2.482722@1]- 
+[    2.482726@1]- fb: logo_index=0,fb_index=1
+[    2.482729@1]- fb: ---------------clear fb1 memory 000000006f698d49
+[    2.483146@1]- fb: osd[1] canvas.idx =0x43
+[    2.483148@1]- fb: osd[1] canvas.addr=0x3fc00000
+[    2.483150@1]- fb: osd[1] canvas.width=128
+[    2.483152@1]- fb: osd[1] canvas.height=32
+[    2.483154@1]- fb: osd[1] frame.width=32
+[    2.483156@1]- fb: osd[1] frame.height=32
+[    2.483158@1]- fb: osd[1] out_addr_id =0x0
+[    2.705783@0]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 12
+[    2.864931@1]- scsi 0:0:0:0: Direct-Access     Netac    OnlyDisk         3.00 PQ: 0 ANSI: 4
+[    2.865946@2]- sd 0:0:0:0: Attached scsi generic sg0 type 0
+[    2.866410@1]- sd 0:0:0:0: [sda] 60825600 512-byte logical blocks: (31.1 GB/29.0 GiB)
+[    2.866585@1]- sd 0:0:0:0: [sda] Write Protect is off
+[    2.866591@1]- sd 0:0:0:0: [sda] Mode Sense: 03 00 00 00
+[    2.866742@1]- sd 0:0:0:0: [sda] No Caching mode page found
+[    2.866795@1]- sd 0:0:0:0: [sda] Assuming drive cache: write through
+[    2.874951@1]-  sda: sda1 sda2
+[    2.877021@1]- sd 0:0:0:0: [sda] Attached SCSI removable disk
+[    3.504620@1]- fb: osd_release now.index=1,open_count=1
+[    3.784300@2]- lcd vlock_en=1, vlock_mode=0x4
+[    4.528653@2]- VID: VD1 off
+[    4.528835@2]- fb: osd[0] enable: 1 (platform_init)
+[    5.552544@2]- fb: osd[1] enable: 0 (platform_init)
+[    6.585664@1]- init: ### Loading kernel modules
+[    6.587989@2]- init: ### Loading kernel module font
+[    6.589564@3]- init: ### Loading kernel module softcursor
+[    6.591041@0]- init: ### Loading kernel module bitblit
+[    6.592668@1]- init: ### Loading kernel module fbcon
+[    7.600327@2]- Console: switching to colour frame buffer device 240x67
+[    7.624273@3]- init: ### Set console font
+[    7.627961@3]- init: ### Checking disk(s): LABEL=COREELEC LABEL=STORAGE
+[    8.022917@2]- init: ### STORAGE: clean, 1742/1867776 files, 611939/7471104 blocks
+[    8.023079@2]- init: ### fsck.fat 4.2 (2021-01-31)
+[    8.023262@2]- init: ### /dev/sda1: 189 files, 52773/65501 clusters
+[    8.024988@1]- init: ### No filesystem errors found, continuing...
+[    8.025151@1]- init: ### Mounting flash
+[    8.025248@1]- init: ### mount filesystem LABEL=COREELEC ...
+[    8.098242@2]- init: ### Cleaning up flash (if required)
+[    8.098881@2]- init: ### mount filesystem /flash/SYSTEM295 ...
+[    8.149597@2]- init: ### Mounting storage
+[    8.149839@2]- init: ### mount filesystem LABEL=STORAGE ...
+[    8.209779@1]- EXT4-fs (sda2): couldn't mount as ext3 due to feature incompatibilities
+[    8.210615@1]- EXT4-fs (sda2): couldn't mount as ext2 due to feature incompatibilities
+[    8.221979@1]- EXT4-fs (sda2): mounted filesystem with ordered data mode. Opts: (null)
+[    8.241436@1]- init: ### Loading bootsplash
+[    8.248616@1]- init: ### Checking for updates
+[    8.256863@1]- init: ### Preparing system
+[    8.314796@1]- ### BIG FAT WARNING
+[    8.314847@1]- ### sda2 is removable. suspend/resume may not work
+[    8.318821@1]- ### BIG FAT WARNING
+[    8.318868@1]- ### sda1 is removable. suspend/resume may not work
+[    8.503997@1]- kernel-overlays-setup: setup base modules
+[    8.608259@1]- kernel-overlays-setup: added modules from /usr/lib/kernel-overlays/base/lib/modules/4.9.269
+[    8.613840@3]- kernel-overlays-setup: added firmware from /usr/lib/kernel-overlays/base/lib/firmware
+[    8.614557@3]- kernel-overlays-setup: adding overlays from /storage/.cache/kernel-overlays
+[    8.616578@1]- kernel-overlays-setup: done
+[    8.823279@3]- systemd[1]: System time before build time, advancing clock.
+[    8.876330@3]- cgroup: cgroup2: unknown option "nsdelegate"
+[    8.885497@3]- systemd[1]: systemd 255.4 running in system mode (-PAM -AUDIT -SELINUX -APPARMOR -IMA -SMACK -SECCOMP -GCRYPT -GNUTLS -OPENSSL -ACL +BLKID -CURL -ELFUTILS -FIDO2 +IDN2 -IDN -IPTC +KMOD -LIBCRYPTSETUP -LIBFDISK -PCRE2 -PWQUALITY -P11KIT -QRENCODE -TPM2 -BZIP2 -LZ4 -XZ -ZLIB -ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=hybrid)
+[    8.885520@3]- systemd[1]: Detected architecture arm64.
+[    8.886925@1]- systemd[1]: Warning! Reported kernel version 4.9.269 is older than systemd's required baseline kernel version 4.15. Your mileage may vary.
+[    9.423195@1]- systemd[1]: Queued start job for default target kodi.target.
+[    9.460611@3]- Netfilter messages via NETLINK v0.30.
+[    9.505055@1]- systemd[1]: Created slice system-modprobe.slice.
+[    9.507980@1]- systemd[1]: Created slice system-wg\x2dquick.slice.
+[    9.510118@1]- systemd[1]: Created slice user.slice.
+[    9.510613@1]- systemd[1]: Started systemd-ask-password-console.path.
+[    9.510938@1]- systemd[1]: Started systemd-ask-password-wall.path.
+[    9.511263@1]- systemd[1]: Reached target nss-lookup.target.
+[    9.511376@1]- systemd[1]: Reached target paths.target.
+[    9.511524@1]- systemd[1]: Reached target slices.target.
+[    9.531224@1]- systemd[1]: Listening on rpcbind.socket.
+[    9.531475@1]- systemd[1]: Reached target rpcbind.target.
+[    9.532208@1]- systemd[1]: Listening on systemd-initctl.socket.
+[    9.533865@1]- systemd[1]: Listening on systemd-journald-dev-log.socket.
+[    9.535349@1]- systemd[1]: Listening on systemd-journald.socket.
+[    9.537851@1]- systemd[1]: Listening on systemd-udevd-control.socket.
+[    9.539053@1]- systemd[1]: Listening on systemd-udevd-kernel.socket.
+[    9.546949@1]- systemd[1]: Mounting dev-mqueue.mount...
+[    9.552093@1]- systemd[1]: Mounting sys-kernel-debug.mount...
+[    9.557176@1]- systemd[1]: Mounting sys-kernel-tracing.mount...
+[    9.563567@3]- systemd[1]: Mounting var.mount...
+[    9.571367@2]- systemd[1]: Starting kmod-static-nodes.service...
+[    9.585664@1]- systemd[1]: Starting machine-id.service...
+[    9.597281@3]- systemd[1]: Starting modprobe@configfs.service...
+[    9.603066@3]- systemd[1]: Starting modprobe@drm.service...
+[    9.610019@1]- systemd[1]: Starting modprobe@fuse.service...
+[    9.626260@2]- systemd[1]: Starting storage-log.service...
+[    9.640885@2]- systemd[1]: Starting swap.service...
+[    9.652752@3]- systemd[1]: Starting systemd-hwdb-update.service...
+[    9.662691@2]- systemd[1]: Starting systemd-modules-load.service...
+[    9.670799@1]- systemd[1]: Starting systemd-timesyncd-setup.service...
+[    9.677629@1]- systemd[1]: Starting systemd-udev-trigger.service...
+[    9.697480@0]- systemd[1]: Starting wait-time-sync.service...
+[    9.698346@3]- fuse init (API version 7.26)
+[    9.709778@0]- systemd[1]: Mounted dev-mqueue.mount.
+[    9.710665@0]- systemd[1]: Mounted sys-kernel-debug.mount.
+[    9.711422@0]- systemd[1]: Mounted sys-kernel-tracing.mount.
+[    9.712214@0]- systemd[1]: Mounted var.mount.
+[    9.714307@0]- systemd[1]: Finished kmod-static-nodes.service.
+[    9.716490@2]- systemd[1]: Finished machine-id.service.
+[    9.718178@2]- systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[    9.720023@2]- systemd[1]: Finished modprobe@configfs.service.
+[    9.722212@2]- systemd[1]: modprobe@drm.service: Deactivated successfully.
+[    9.724010@2]- systemd[1]: Finished modprobe@drm.service.
+[    9.726299@2]- systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[    9.727783@2]- systemd[1]: Finished modprobe@fuse.service.
+[    9.844158@1]- amlvideo-000: V4L2 device registered as video10
+[    9.844167@1]- amlvid:info: v4l2_dev.name=:amlvideo-001
+[    9.844803@1]- amlvideo-001: V4L2 device registered as video23
+[    9.865190@1]- systemd[1]: Mounting sys-fs-fuse-connections.mount...
+[    9.874794@2]- video_framerate_adapter: loading out-of-tree module taints kernel.
+[    9.876259@1]- Registered frame rate driver success.
+[    9.877597@0]- systemd[1]: Mounting sys-kernel-config.mount...
+[    9.878711@1]- register clk_set_setting cpu[42]
+[    9.886490@0]- systemd[1]: systemd-journald.service: bpf-firewall: Attaching egress BPF program to cgroup /sys/fs/cgroup/unified/system.slice/systemd-journald.service failed: Argument list too long
+[    9.888963@2]- Registered firmware driver success.
+[    9.890111@2]- Try to load video/h264_enc.bin  ...
+[    9.898841@2]- systemd[1]: Starting systemd-journald.service...
+[    9.900919@2]- load firmware size : 76288, Name : video/h264_enc.bin.
+[    9.901731@2]- Try to load video/video_ucode.bin  ...
+[    9.929651@2]- systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service...
+[    9.942374@2]- systemd[1]: Finished systemd-timesyncd-setup.service.
+[    9.944251@2]- systemd[1]: Finished storage-log.service.
+[    9.948141@2]- load firmware size : 1871104, Name : video/video_ucode.bin.
+[    9.948585@2]- The fw driver version (v0.2) is lower than the pkg version (v0.3).
+[    9.948590@2]- The driver version is too low that may affect the work please update asap.
+[    9.961346@2]- systemd[1]: Mounted sys-fs-fuse-connections.mount.
+[    9.963017@2]- systemd[1]: Mounted sys-kernel-config.mount.
+[    9.972828@0]- systemd[1]: var-log.mount was skipped because no trigger condition checks were met.
+[    9.977126@3]- systemd-journald[2318]: Collecting audit messages is disabled.
+[   10.016517@0]- Amlogic A/V streaming port init
+[   10.031582@2]- get gate demux control ok 0000000011724a52
+[   10.031599@2]- get gate parser_top control ok 00000000f65940aa
+[   10.031618@2]- get gate vdec control ok 00000000cb2d8979
+[   10.031642@2]- get gate clk_81 control ok 00000000c6bb9b41
+[   10.031667@2]- get gate clk_vdec_mux control ok 000000001843a7fd
+[   10.031696@2]- get gate clk_hcodec_mux control ok 00000000249d543e
+[   10.031728@2]- get gate clk_hevc_mux control ok 000000004f1fa7f2
+[   10.031735@2]- get gate clk_hevcb_mux control failed           (null)
+[   10.031743@2]- get gate ahbarb0 control failed           (null)
+[   10.031747@2]- get gate asyncfifo control failed           (null)
+[   10.031751@2]- get gate clk_hevcf_mux control failed           (null)
+[   10.031754@2]- get mux clk err.
+[   10.031756@2]- get mux clk err.
+[   10.031757@2]- get mux clk err.
+[   10.031759@2]- get mux clk err.
+[   10.060092@0]- amvdec_avs module init
+[   10.098902@3]- amvdec_h264 module init
+[   10.124698@0]- systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service.
+[   10.130220@3]- amvdec_h265 module init
+[   10.143300@0]- systemd[1]: Starting systemd-tmpfiles-setup-dev.service...
+[   10.160830@3]- ammvdec_h264 module init
+[   10.169308@3]- ammvdec_mpeg12 module init
+[   10.172503@3]- ammvdec_mpeg4_driver_init_module 
+[   10.174269@2]- systemd[1]: Finished swap.service.
+[   10.174875@2]- systemd[1]: Reached target swap.target.
+[   10.184785@1]- systemd[1]: Mounting tmp.mount...
+[   10.222812@3]- amvdec_vc1 module init
+[   10.239519@2]- systemd[1]: Mounted tmp.mount.
+[   10.244521@2]- systemd[1]: Started systemd-journald.service.
+[   10.256855@3]- amvdec_av1 module init
+[   10.282520@3]- amvdec_vp9 module init
+[   10.306769@2]- systemd-journald[2318]: Received client request to flush runtime journal.
+[   10.326402@3]- wireguard: WireGuard 1.0.20220627 loaded. See www.wireguard.com for information.
+[   10.326408@3]- wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[   13.370551@3]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 115200 to 115200
+[   13.370753@3]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 115200 to 115200
+[   13.547066@2]- Installing knfsd (copyright (C) 1996 okir@monad.swb.de).
+[   13.590847@1]- Console: switching to colour dummy device 80x25
+[   14.016169@0]- mali-utgard d00c0000.mali: set min pp to default 1
+[   14.016178@0]- mali-utgard d00c0000.mali: set min clk default to 0
+[   14.016407@0]- mali-utgard d00c0000.mali: max clk set 2
+[   14.016414@0]- mali-utgard d00c0000.mali: turbo clk set to 3
+[   14.052636@2]- thermal thermal_zone0: binding zone soc_thermal with cdev thermal-gpufreq-0 failed:-22
+[   14.052650@2]- gpu cooling register okay with err=0
+[   14.060156@0]- gpu core cooling register okay with err=0
+[   14.064045@0]- Mali: Mali device driver loaded
+[   14.893270@1]- FAT-fs (mmcblk0p1): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+[   16.001460@1]- Bluetooth: Core ver 2.22
+[   16.001624@1]- NET: Registered protocol family 31
+[   16.001631@1]- Bluetooth: HCI device and connection manager initialized
+[   16.001652@1]- Bluetooth: HCI socket layer initialized
+[   16.001661@1]- Bluetooth: L2CAP socket layer initialized
+[   16.001712@1]- Bluetooth: SCO socket layer initialized
+[   16.079800@0]- internal phy init
+[   16.149758@0]- internal phy init
+[   16.167621@2]- meson6-dwmac c9410000.ethernet eth0: fail to init PTP.
+[   16.174169@2]- IPv6: ADDRCONF(NETDEV_UP): eth0: link is not ready
+[   16.400029@3]- proc: unrecognized mount option "hidepid=invisible" or missing value
+[   16.803071@0]- Registered IR keymap rc-empty
+[   16.809635@0]- input: meson-ir as /devices/platform/c8100580.meson-ir/rc/rc0/input3
+[   16.810298@0]- rc rc0: meson-ir as /devices/platform/c8100580.meson-ir/rc/rc0
+[   16.814342@3]- meson-ir c8100580.meson-ir: receiver initialized
+[   16.830836@0]- lirc_dev: IR Remote Control driver registered, major 498
+[   16.844209@2]- rc rc0: lirc_dev: driver ir-lirc-codec (meson-ir) registered at minor = 0
+[   16.844223@2]- IR LIRC bridge handler initialized
+[   16.998974@3]- IR NEC protocol handler initialized
+[   17.034978@3]- IR RC6 protocol handler initialized
+[   17.168460@2]- wol_reg12[12]==0, error
+[   17.741588@1]- fb: reg[0x1110]: 0x00000120
+[   17.782929@1]- fb: reg[0x1106]: 0x34e10000
+[   17.825034@1]- fb: reg[0x1107]: 0x34e10107
+[   17.864621@1]- fb: reg[0x1110]: 0x00000120
+[   17.886017@1]- fb: reg[0x1110]: 0x010001a0 =0x010001a0
+[   18.107114@1]- fb: reg[0x1110]: 0x014001e0
+[   18.192796@2]d meson6-dwmac c9410000.ethernet eth0: Link is Up - 100Mbps/Full - flow control off
+[   18.192834@2]- IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready
+[   18.212348@1]- 8021q: 802.1Q VLAN Support v1.8
+[   18.348459@0]- fb: reg[0x1110]: 0x014001e0
+[   23.128750@1]- fb: osd_release now.index=0,open_count=1
+[   23.460553@3]- snd_spdif_dai: enterd aml_spdif_play,set_clock:4,sample_rate=4
+[   23.460586@3]- snd_spdif_dai: set 958 audio clk div 2
+[   23.492979@0]- audio_dsp: buf=0
+[   23.492989@0]- audio_dsp: IEC958_mode_raw=0
+[   23.500498@0]- snd_spdif_dai: set normal 512 fs /4 fs
+[   23.500507@0]- snd_spdif_dai: set 958 audio clk div 4
+[   23.500520@0]- hdmitx: hw: set audio
+[   23.500525@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[   23.500540@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[   23.500543@0]- hdmitx: hw: aud_n_para = 6272
+[   23.500551@0]- hdmitx: hw: set channel status
+[   23.500564@0]- hdmitx: hw: [0x10e3] = 0x1f
+[   23.500583@0]- hdmitx: audio: Audio Type: PCM
+[   23.500585@0]- hdmitx: audio: set audio param
+[   23.500881@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[   27.595272@2]- cectx c810023c.aocec: CEC framework ctrl enabled
+[   62.480304@2]- fb: mem_free_work, free memory: addr:800000
+[   76.535578@2]- WCN: marlin_init entry!
+[   76.536242@2]- WCN: wcn config bt wake host
+[   76.536258@2]- sdiohal:sdiohal_parse_dt adma_tx:0, adma_rx:0, pwrseq:0, irq type:gpio, gpio_num:0, blksize:512
+[   76.539325@2]- sdiohal err: sdio, BITS =64, PageSize =4096, order=3, 5
+[   76.539557@0]- sdiohal:sdiohal_host_irq_init sdio gpio irq num:46, trigger_type:high
+[   76.539561@0]- sdiohal:sdiohal_init ok
+[   76.539703@0]- WCN: failed to apply for static device number
+[   76.540257@0]- WCN: marlin_probe ok!
+[   76.563352@1]- sprdwl_ng: no symbol version for get_wcn_bus_ops
+[   76.567599@1]- WCN: start_marlin [MARLIN_WIFI]
+[   76.567610@1]- WCN: marlin power state:0, subsys: [MARLIN_WIFI] power 1
+[   76.567612@1]- WCN: the first power on start
+[   76.772314@1]- meson-mmc: [sdio_notify] finish
+[   76.980330@1]- meson-mmc: [sdio_notify] finish
+[   76.981740@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   76.981746@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   76.981776@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:52
+[   76.982810@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   76.982814@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   76.982832@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:52
+[   76.987465@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   76.987471@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   76.987490@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:8
+[   77.027412@1]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   77.027422@1]- meson-mmc: Data 1 aligned delay is 0
+[   77.027426@1]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.049114@1]- meson-mmc: sdio: adj_win: < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 >
+[   77.049120@1]- meson-mmc: aml_sd_emmc_execute_tuning_(), window is not sharp
+[   77.049125@1]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.069615@1]- meson-mmc: sdio: adj_win: < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 >
+[   77.069621@1]- meson-mmc: aml_sd_emmc_execute_tuning_(), window is not sharp
+[   77.069626@1]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.070099@1]- meson-mmc: sdio: adj_win: < >
+[   77.070101@1]- meson-mmc: sdio: final result of tuning failed
+[   77.070106@1]- meson-mmc: sdio: clock =0x1000254, delay=0x20, adjust=0x132000
+[   77.070109@1]- meson-mmc: sdio: tuning execution failed: -1
+[   77.070120@1]- meson-mmc: sdio: error -1 whilst initialising SDIO card
+[   77.070139@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.070143@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.070153@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.070178@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.070180@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.070189@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.070211@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.070213@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.070222@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.070245@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.070247@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.070256@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.070281@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.070283@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.070292@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:1
+[   77.071375@2]- meson-mmc: [sdio_reinit] finish
+[   77.071382@2]- WCN: marlin chip wifi power on
+[   77.071404@2]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Disable! 486
+[   77.176355@2]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Enable! 486
+[   77.176362@2]- WCN: marlin chip en pull up
+[   77.204298@2]- BT Enable! set_usb_bt_power 1
+[   77.244327@2]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Disable! 486
+[   77.352329@2]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Enable! 486
+[   77.352336@2]- WCN: marlin gnss chip en reset
+[   77.392318@2]- sdiohal:sdiohal_scan_card
+[   77.433366@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.433374@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.433400@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:52
+[   77.434427@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.434432@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.434449@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:52
+[   77.439064@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.439069@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.439090@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:8
+[   77.479544@2]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   77.479553@2]- meson-mmc: Data 1 aligned delay is 0
+[   77.479557@2]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.500956@2]- meson-mmc: sdio: adj_win: < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 >
+[   77.500963@2]- meson-mmc: aml_sd_emmc_execute_tuning_(), window is not sharp
+[   77.500968@2]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.521662@2]- meson-mmc: sdio: adj_win: < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 >
+[   77.521669@2]- meson-mmc: aml_sd_emmc_execute_tuning_(), window is not sharp
+[   77.521674@2]- meson-mmc: sdio: clk 50000000 SDR mode tuning start
+[   77.522171@2]- meson-mmc: sdio: adj_win: < >
+[   77.522173@2]- meson-mmc: sdio: final result of tuning failed
+[   77.522178@2]- meson-mmc: sdio: clock =0x1000254, delay=0x20, adjust=0x132000
+[   77.522181@2]- meson-mmc: sdio: tuning execution failed: -1
+[   77.522192@2]- meson-mmc: sdio: error -1 whilst initialising SDIO card
+[   77.522211@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.522215@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.522226@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.522248@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.522251@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.522261@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.522282@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.522284@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.522293@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.522316@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.522318@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.522327@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:55
+[   77.522357@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   77.522359@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   77.522368@3]- meson-mmc: meson_mmc_irq_thread 2800 sdio: cmd:1
+[   77.523443@1]- meson-mmc: [sdio_reinit] finish
+[   80.144475@1]- sdiohal err:wait scan card time out
+[   83.216310@1]- WCN_ERR: wait SDIO rescan card time out
+[   83.216316@1]- WCN_ERR: chip power on fail
+[   83.216322@1]- sdiohal:sdiohal_runtime_put entry
+[   83.216329@1]- sdiohal err:sdiohal_runtime_put line 1902 not have card
+[   83.216333@1]- BT Disable! set_usb_bt_power 0
+[   83.216337@1]- WCN_ERR: start_marlin[3952] Marlin Set Power Error
