@@ -25,3 +25,9 @@
 ## HEVC画面确认与软重启开始
 
 活跃Stop/replay硬解168帧/错误0的那次用户没注意画面，未记目视通过。用户明确要求再播后，第三次HEVC播放返回OK，用户确认“正常”；结合首播反馈，HEVC首播及再次播放画面正常，活跃Stop那一轮仅有软件/硬解证据。随后保存状态、停止播放、读回HDMI HPD=1，执行用户已授权的全程接HDMI软重启，等待新boot/菜单。没有切换UHS或休眠。
+
+## 全程HDMI软重启日志
+
+新boot0e9bd81b-174d-4693-afa5-5b32fec16647，HDMI1.107s plugin，OSD1.397s replay status2，约18.99s SYSTEM补偿already-completing（1089→1096），Kodi自动active。仅初始swapper约8ms提示，未出现前次无HDMI时的fbset/platform_init约1秒连串超时。等待用户菜单确认后再冷启动，不以软件日志替代画面。
+
+用户确认全程HDMI软重启菜单“正常，但是有点慢”。已保存systemd/单元monotonic耗时，不将主观慢直接归因缓存或U-Boot。按已授权冷启动步骤sync/poweroff，请用户断电约10秒、保持HDMI/USB/有线再上电；尚未收到冷启动结果。
