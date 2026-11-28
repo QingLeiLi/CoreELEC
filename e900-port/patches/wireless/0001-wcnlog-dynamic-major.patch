@@ -1,0 +1,17 @@
+Subject: [PATCH] wcn: allocate log major dynamically to avoid amstream 255
+
+Use the driver existing zero-major allocation path; retain device name,
+minors, file operations and cleanup using the allocated major.
+
+--- a/BSP/platform/wcn_log.c
++++ b/BSP/platform/wcn_log.c
+@@ -12,7 +12,8 @@
+ #include "wcn_misc.h"
+ 
+ #define MDBG_WRITE_SIZE			(64)
+-#define WCN_LOG_MAJOR 255
++/* Amlogic amstream owns major 255. Use the existing dynamic allocation path. */
++#define WCN_LOG_MAJOR 0
+ static int wcn_log_major = WCN_LOG_MAJOR;
+ static struct class		*wcnlog_class;
+ 

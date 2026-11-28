@@ -1,0 +1,72 @@
+Module                  Size  Used by
+ir_rc6_decoder         16384  0
+ir_nec_decoder         16384  0
+ir_lirc_codec          16384  0
+lirc_dev               24576  1 ir_lirc_codec
+meson_ir               16384  0
+8021q                  32768  0
+nfsd                  323584  5
+nfs_acl                16384  1 nfsd
+exportfs               16384  1 nfsd
+wireguard             135168  0
+ip6_udp_tunnel         16384  1 wireguard
+udp_tunnel             16384  1 wireguard
+mali                  315392  1
+amvdec_vp9            143360  0
+amvdec_av1            172032  0
+amvdec_vc1             77824  0
+amvdec_real            49152  0
+amvdec_ports          167936  0
+v4l2_mem2mem           28672  1 amvdec_ports
+amvdec_mpeg4           73728  0
+amvdec_mpeg12         131072  0
+amvdec_mmpeg4          49152  0
+amvdec_mmpeg12         53248  0
+amvdec_mmjpeg          32768  0
+amvdec_mjpeg           45056  0
+amvdec_mh264          184320  0
+amvdec_h265           176128  0
+amvdec_h264mvc         65536  0
+amvdec_h264           172032  0
+amvdec_mavs            61440  0
+amvdec_avs             81920  0
+amvdec_avs2           233472  0
+hci_uart              122880  1
+btqca                  16384  1 hci_uart
+btbcm                  16384  1 hci_uart
+btintel                24576  1 hci_uart
+stream_input          212992  13 amvdec_h265,amvdec_mavs,amvdec_mh264,amvdec_h264mvc,amvdec_av1,amvdec_ports,amvdec_real,amvdec_vp9,amvdec_h264,amvdec_avs2,amvdec_mpeg12,amvdec_avs,amvdec_mmpeg12
+bluetooth             622592  25 hci_uart,btintel,btqca,btbcm
+decoder_common        266240  19 amvdec_h265,amvdec_mavs,amvdec_mjpeg,amvdec_mh264,amvdec_mmpeg4,amvdec_h264mvc,amvdec_av1,amvdec_mmjpeg,amvdec_ports,amvdec_real,stream_input,amvdec_vp9,amvdec_h264,amvdec_avs2,amvdec_mpeg12,amvdec_avs,amvdec_vc1,amvdec_mmpeg12,amvdec_mpeg4
+sprdbt_tty             45056  2
+firmware               28672  19 amvdec_h265,amvdec_mavs,amvdec_mjpeg,amvdec_mh264,amvdec_mmpeg4,amvdec_h264mvc,amvdec_av1,amvdec_mmjpeg,decoder_common,amvdec_real,stream_input,amvdec_vp9,amvdec_h264,amvdec_avs2,amvdec_mpeg12,amvdec_avs,amvdec_vc1,amvdec_mmpeg12,amvdec_mpeg4
+media_clock            57344  17 amvdec_h265,amvdec_mavs,amvdec_mh264,amvdec_mmpeg4,amvdec_av1,amvdec_mmjpeg,decoder_common,amvdec_ports,firmware,stream_input,amvdec_vp9,amvdec_h264,amvdec_avs2,amvdec_mpeg12,amvdec_avs,amvdec_vc1,amvdec_mpeg4
+video_framerate_adapter    16384  1 decoder_common
+sprdwl_ng             397312  0
+uwe5621_bsp_sdio      249856  2 sprdbt_tty,sprdwl_ng
+amlvideodri            20480  1
+videobuf_res           16384  1 amlvideodri
+videobuf_core          32768  2 amlvideodri,videobuf_res
+fuse                  114688  1
+nfnetlink              16384  1
+fbcon                  57344  0
+bitblit                16384  1 fbcon
+softcursor             16384  1 bitblit
+font                   20480  1 fbcon
+/dev/amaudio
+/dev/amaudio_ctl
+/dev/amaudio_utils
+/dev/amhdmitx0
+/dev/amsubtitle
+/dev/amvdac
+/dev/amvecm
+/dev/amvideo
+/dev/amvideo_poll
+/dev/amvideocap0
+[    0.000000@0]d 	26800000 - 33800000,   212992 KB, linux,codec_mm_cma
+[    0.000000@0]d 	36800000 - 36800000,        0 KB, linux,codec_mm_reserved
+[    0.262306@2]- codec_mm_module_init
+[    0.277985@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.278068@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.278070@2]- codec_mm_probe ok
+[   11.289698@0]- Can't allocate major for amstreaming device

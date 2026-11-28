@@ -1,0 +1,18 @@
+Feb 28 01:26:07 CoreELEC systemd[1]: systemd-hwdb-update.service was skipped because no trigger condition checks were met.
+Feb 28 01:26:08 CoreELEC systemd[1]: Starting e900-wol.service...
+Feb 28 01:26:08 CoreELEC systemd[1]: Finished e900-wol.service.
+Feb 28 01:26:14 CoreELEC systemd[1]: Starting e900-osd-rdma-image.service...
+Nov 29 06:37:22 CoreELEC python3[3709]: {"boot": "738332e0-50e5-4b59-9964-366b8a261a90", "monotonic": 19.989189217, "check": false, "irq_before": [0, 0], "before": {"auto": "0x1000080", "start": "0x34e10000", "end": "0x34e1010f"}, "result": "refused-or-failed", "error": "Unexpected AUTO configuration"}
+Nov 29 06:37:23 CoreELEC systemd[1]: e900-osd-rdma-image.service: Main process exited, code=exited, status=1/FAILURE
+Nov 29 06:37:23 CoreELEC systemd[1]: e900-osd-rdma-image.service: Failed with result 'exit-code'.
+Nov 29 06:37:23 CoreELEC systemd[1]: Failed to start e900-osd-rdma-image.service.
+Nov 29 06:37:23 CoreELEC systemd[1]: Dependency failed for kodi.service.
+Nov 29 06:37:23 CoreELEC systemd[1]: kodi.service: Job kodi.service/start failed with result 'dependency'.
+Nov 29 06:38:05 CoreELEC systemd[1]: Starting e900-osd-rdma-image.service...
+Nov 29 06:38:05 CoreELEC python3[3905]: {"boot": "738332e0-50e5-4b59-9964-366b8a261a90", "monotonic": 62.95041432, "check": false, "irq_before": [28, 35], "result": "already-completing"}
+Nov 29 06:38:05 CoreELEC systemd[1]: Finished e900-osd-rdma-image.service.
+Nov 29 06:38:05 CoreELEC systemd[1]: Starting kodi.service...
+Nov 29 06:38:06 CoreELEC systemd[1]: Started kodi.service.
+Nov 29 06:38:06 CoreELEC (kodi.sh)[3923]: kodi.service: Referenced but unset environment variable evaluates to an empty string: KODI_DEBUG
+Nov 29 06:38:06 CoreELEC kodi.sh[3923]: KODI_AE_SINK env variable is deprecated and will be removed in the future.
+Nov 29 06:38:06 CoreELEC kodi.sh[3923]: Use the --audio-backend command line switch instead.

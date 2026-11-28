@@ -1,0 +1,20 @@
+Startup finished in 8.561s (kernel) + 11.793s (userspace) = 20.355s 
+kodi.target reached after 11.793s in userspace.
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+kodi.target @11.793s
+└─kodi-aml-hdmimonitor.service @11.792s
+  └─basic.target @3.569s
+    └─sockets.target @3.569s
+      └─lircd.socket @3.568s
+        └─sysinit.target @3.565s
+          └─systemd-sysctl.service @3.469s +94ms
+            └─systemd-modules-load.service @844ms +2.308s
+              └─systemd-journald.socket @724ms
+                └─-.mount @599ms
+                  └─-.slice @599ms
+-r--r--r--    1 root     root       11.7M Nov 29 03:53 /usr/lib/udev/hwdb.bin
+2
+ 29:       3465          0          0          0     GIC-0  35 Edge      osd-vsync, vsync
+ 37:       6926          0          0          0     GIC-0 121 Edge      rdma

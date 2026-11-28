@@ -1,0 +1,93 @@
+Character devices:
+255 wcnlog
+510 ge2d
+  1 mem
+511 media-configs-dev
+257 dsp
+258 firmware_vdec
+  4 /dev/vc/0
+  4 tty
+  5 /dev/tty
+  5 /dev/console
+  5 /dev/ptmx
+  7 vcs
+264 amvideo
+ 10 misc
+266 amaudio
+ 13 input
+ 14 sound
+269 vfm
+271 vad
+275 tsync
+ 21 sg
+ 29 fb
+550 framerate_dev
+ 81 video4linux
+ 89 i2c
+ 90 mtd
+116 alsa
+128 ptm
+136 pts
+166 ttyACM
+180 usb
+188 ttyUSB
+189 usb_device
+212 DVB
+226 drm
+235 secmem
+236 ttyS
+237 hidraw
+238 uio
+239 nvme
+240 bsg
+241 unifykeys
+242 efuse
+497 BaseRemoteCtl
+243 wifi_power
+498 amsubtitle
+244 watchdog
+499 ttyBT
+245 display
+500 audio_data_debug
+246 amhdmitx
+501 aocec
+247 iio
+502 smc_sc2
+248 ptp
+503 smc
+249 pps
+504 amvecm
+250 media
+505 ppmgr
+251 rtc
+506 vdin
+252 cvbs
+507 deinterlace
+253 amvdac
+508 amvideocap
+254 gpiochip
+509 amvideo_poll
+
+Block devices:
+259 blkext
+  7 loop
+  8 sd
+ 11 sr
+ 31 mtdblock
+ 65 sd
+ 66 sd
+ 67 sd
+ 68 sd
+ 69 sd
+ 70 sd
+ 71 sd
+128 sd
+129 sd
+130 sd
+131 sd
+132 sd
+133 sd
+134 sd
+135 sd
+179 mmc
+254 virtblk

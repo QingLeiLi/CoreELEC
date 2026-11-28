@@ -1,0 +1,8 @@
+boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM296 BOOT_IMAGE=e900-Image296 ssh panic=10 loglevel=4 systemd.show_status=auto
+738332e0-50e5-4b59-9964-366b8a261a90
+/dev/sda1 on /flash type vfat (ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro)
+/dev/sda2 on /storage type ext4 (rw,noatime,data=ordered)
+1080p60hz
+12
+ 29:       1021          0          0          0     GIC-0  35 Edge      osd-vsync, vsync
+ 37:       2038          0          0          0     GIC-0 121 Edge      rdma

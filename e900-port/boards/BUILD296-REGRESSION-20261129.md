@@ -37,3 +37,11 @@ USB空间不足以放三套系统，所以build294归档至USB数据区后才放
 部署结果见[deployed.json](evidence/build296/deployed.json)。USB入口已选SYSTEM296/Image296，剩余100851712字节（96.2MiB）；build295四文件原位保留、build294已归档。旧USB runtime OSD drop-in已备份移除。当前仍为SD boot60d9258b，未重启、未写SD/eMMC/env。正在等待用户确认可安全关机取SD，尚未进行新镜像启动或播放验证。
 
 用户回复“执行吧”后，已执行`sync && systemctl poweroff`，SSH由远端断开。等待用户关机后断电、取SD、保留USB/有线/HDMI重新上电；尚无新USB启动结果。
+
+## USB启动及首次播放结果
+
+用户取SD重新上电后，boot738332e0确认SYSTEM296/Image296、/flash与/storage来自USB。内核1.394s OSD重放status2、AUTO=0x1000080；开机HDMI报告plugout，19.99s补偿因完成数0且AUTO非旧缺陷状态而拒绝，Kodi依赖失败。62.22s出现HDMI plugin，自带aml-hdmimonitor.sh检测到插入后restart kodi，62.95s补偿already-completing、随后Kodi启动，用户确认菜单正常。监视脚本与同boot时序吻合，不能把这轮当成“HDMI一直连接时早期OSD修正仍失败”。未由本助手手工重启OSD/Kodi，只有只读--check；之前“被再次启动但来源未明”已在此收敛。
+
+hwdb预生成11.7MiB存在，systemd-hwdb-update按条件跳过；wlan0自动出现且连接192.168.31.102，绑定无线接口的网关3包无丢失；hci0出现但配对仍未验；WOL服务success但未休眠唤醒；NTP跳时后日期/上海时区正确，timedatectl因CE没有timedated不可用，不能据此称NTP缺失。TF卡取出尚未回归。不以systemd总耗时代替实际菜单时间。
+
+用户允许H.264首播后，底层解码器打开失败。已定位wcnlog固定major255抢先注册，amstream probe -EBUSY导致设备节点缺失；不是本轮已确认的VD1输出故障。已写最小动态major源码修正，未部署，详见[根因与回归判据](WCNLOG-AMSTREAM-MAJOR-20261129.md)。保存日志后结束失败播放，无第二次重播/HEVC实验。

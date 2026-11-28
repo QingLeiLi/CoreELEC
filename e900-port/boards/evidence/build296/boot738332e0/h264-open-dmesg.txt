@@ -1,0 +1,95 @@
+[   68.234065@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[   68.234094@0]- hdmitx: system: update physical size: 16 9
+[   69.284422@3]- cectx c810023c.aocec: CEC framework ctrl enabled
+[   69.438822@0]h hdmitx: system: irq 2 0
+[   69.964944@0]- hdmitx: system: plugin
+[   70.038752@0]d hdmitx: edid: EDID Parser:
+[   70.038782@0]d hdmitx: edid: get dtd0 vic: 3
+[   70.038786@0]d hdmitx: edid: get dtd1 vic: 16
+[   70.038789@0]d hdmitx: edid: get dtd2 vic: 19
+[   70.038793@0]d hdmitx: edid: get dtd3 vic: 20
+[   70.038809@0]d hdmitx: edid: get dtd4 vic: 16
+[   70.038815@0]d hdmitx: hdmitx: get PMT vic: 16
+[   70.038818@0]d hdmitx: edid: find IEEEOUT
+[   70.038838@0]- hdmitx: edid: blk0 raw data
+[   70.038876@0]- hdmitx: edid: 
+[   70.038876@0]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[   70.038876@0]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[   70.038876@0]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[   70.038876@0]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[   70.038876@0]- 
+[   70.038876@0]- 
+[   70.038879@0]- hdmitx: edid: blk1 raw data
+[   70.038915@0]- hdmitx: edid: 
+[   70.038915@0]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[   70.038915@0]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[   70.038915@0]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[   70.038915@0]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[   70.038915@0]- 
+[   70.038915@0]- 
+[   70.038919@0]- hdmitx: system: update physical size: 1150 650
+[   70.045976@0]- hdmitx: system: get current mode: 1080p60hz
+[   70.045984@0]- hdmitx: system: update physical size: 1150 650
+[   70.046007@0]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[   70.046032@0]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[   70.046036@0]- hdmitx: hw: div40: 0
+[   70.073173@0]h hdmitx: system: irq 80000001 0
+[   70.074953@0]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[   70.074965@0]- hdmitx: frac_rate = 0
+[   70.074972@0]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[   70.075028@0]- hdmitx: HPLL: 0xc00002b9
+[   70.075030@0]- hdmitx: config HPLL done
+[   70.075039@0]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[   70.075045@0]- hdmitx: j = 4  vid_clk_div = 1
+[   70.075060@0]- hdmitx: set enc for VIC: 16
+[   70.075078@0]h hdmitx: system: irq 80000001 0
+[   70.116947@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[   70.117055@0]h hdmitx: system: irq 80000001 0
+[   70.127058@0]- hdmitx: video: Sink is HDMI device
+[   70.127230@0]- hdmitx: hw: set audio
+[   70.127242@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[   70.127256@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[   70.127259@0]- hdmitx: hw: aud_n_para = 6272
+[   70.127267@0]- hdmitx: hw: set channel status
+[   70.127282@0]- hdmitx: hw: [0x10e3] = 0x1f
+[   70.127301@0]- hdmitx: audio: Audio Type: PCM
+[   70.127306@0]- hdmitx: system: update rx hdr info 0
+[   70.127308@0]- hdmitx: hw: set audio
+[   70.127311@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[   70.127322@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[   70.127324@0]- hdmitx: hw: aud_n_para = 6272
+[   70.127332@0]- hdmitx: hw: set channel status
+[   70.127347@0]- hdmitx: hw: [0x10e3] = 0x1f
+[   70.127366@0]- hdmitx: audio: Audio Type: PCM
+[   70.176980@0]- hdmitx: [0x10000104]: 0x00000001
+[   70.176990@0]- hdmitx: [0x10000180]: 0x000000ff
+[   70.176993@0]- hdmitx: [0x10000181]: 0x000000ff
+[   70.176995@0]- hdmitx: [0x10000182]: 0x00000003
+[   70.176998@0]- hdmitx: [0x10000183]: 0x00000007
+[   70.177000@0]- hdmitx: [0x10000184]: 0x0000003f
+[   70.177003@0]- hdmitx: [0x10000185]: 0x00000002
+[   70.177006@0]- hdmitx: [0x10000187]: 0x000000ff
+[   70.177008@0]- hdmitx: [0x10000188]: 0x00000003
+[  176.181615@2]- VID: VD1 off
+[  176.182526@2]- DI no support cmd di_debug_flag0x0
+[  176.182530@2]- supported cmd list:
+[  176.182532@2]- 	 vframe
+[  176.182533@2]- 	 state
+[  176.182535@2]- 	 prog_proc_config 0/1
+[  176.182536@2]- 	 init_flag 0/1
+[  176.182537@2]- 	 run
+[  176.182539@2]- 	 pause
+[  176.182540@2]- 	 step
+[  176.182541@2]- 	 prun
+[  176.182543@2]- 	 ppause
+[  176.182544@2]- 	 pstep
+[  176.182545@2]- 	 dumpreg
+[  176.182546@2]- 	 dumpmif
+[  176.182548@2]- 	 dumppostmif
+[  176.182549@2]- 	 recycle_buf
+[  176.182550@2]- 	 recycle_post
+[  176.182552@2]- 	 mem_map
+[  176.182553@2]- 	 reqafbc
+[  176.182554@2]- 	 rlsafbc
+[  176.182556@2]- 
+[  176.182556@2]-  trigger val

@@ -12,6 +12,7 @@ import sys
 PORT = pathlib.Path(__file__).resolve().parent.parent
 PINS = json.loads((PORT / "pins.json").read_text())
 LINUX_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/linux"
+WIRELESS_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/patches"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
 PROFILES = {
     "baseline": [],
@@ -63,7 +64,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0050-e900-verified-sdio-highspeed.patch",
                                          "linux/0051-gxlx2-sdio-bounded-tuning.patch",
                                          "linux/0052-gxlx2-sdio-verified-window.patch",
-                                         "linux/0053-gxlx2-emmc-readonly-probe.patch"]
+                                         "linux/0053-gxlx2-emmc-readonly-probe.patch",
+                                         "wireless/0001-wcnlog-dynamic-major.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")
@@ -144,6 +146,8 @@ def invalidated_packages(previous, state):
         packages.update(["linux", "media_modules-aml"])
     if any(name.startswith("media/") for name in changed):
         packages.add("media_modules-aml")
+    if any(name.startswith("wireless/") for name in changed):
+        packages.add("uwe5631-aml")
     old_sources = {entry["package"]: entry for entry in previous.get("source_downloads", [])}
     new_sources = {entry["package"]: entry for entry in state.get("source_downloads", [])}
     changed_sources = {name for name in old_sources.keys() | new_sources.keys()
@@ -500,7 +504,8 @@ def install(repo, profile):
     entries = []
     for relative in selected:
         source = PORT / "patches" / relative
-        dest_dir = LINUX_DIR if relative.startswith("linux/") else MEDIA_DIR
+        dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
+                    "wireless": WIRELESS_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
                             sha256=hashlib.sha256(source.read_bytes()).hexdigest()))

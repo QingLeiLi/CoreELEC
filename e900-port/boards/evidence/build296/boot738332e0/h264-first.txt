@@ -1,0 +1,73 @@
+192.47 626.38
+No vdec.
+               total        used        free      shared  buff/cache   available
+Mem:             975         257         446           6         337         717
+Swap:              0           0           0
+top - 06:40:15 up 3 min,  1 user,  load average: 0.59, 0.45, 0.19
+Tasks: 157 total,   1 running, 156 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  8.3 us,  6.2 sy,  0.0 ni, 85.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :    975.3 total,    444.0 free,    259.8 used,    338.5 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.    715.4 avail Mem 
+
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+ 3928 root      20   0  576836 115268  56484 S  33.3  11.5   0:28.34 kodi.bin
+ 4070 root      20   0    4284   3300   1568 R  16.7   0.3   0:00.05 top
+   34 root      20   0       0      0      0 S   8.3   0.0   0:00.22 kworker/u+
+    1 root      20   0    8380   7504   5840 S   0.0   0.8   0:05.44 systemd
+    2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+    3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kworker/0+
+    4 root       0 -20       0      0      0 S   0.0   0.0   0:00.03 kworker/0+
+    5 root      20   0       0      0      0 S   0.0   0.0   0:00.05 kworker/u+
+    6 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd+
+    7 root      20   0       0      0      0 S   0.0   0.0   0:00.17 rcu_preem+
+    8 root      20   0       0      0      0 S   0.0   0.0   0:00.08 rcu_sched
+    9 root      20   0       0      0      0 S   0.0   0.0   0:00.00 rcu_bh
+   10 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration+
+   11 root       0 -20       0      0      0 S   0.0   0.0   0:00.00 lru-add-d+
+   12 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 watchdog/0
+   13 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+   14 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+   15 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 watchdog/1
+   16 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration+
+   17 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd+
+   18 root      20   0       0      0      0 S   0.0   0.0   0:00.09 kworker/1+
+   19 root       0 -20       0      0      0 S   0.0   0.0   0:00.00 kworker/1+
+   20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+   21 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 watchdog/2
+   22 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration+
+   23 root      20   0       0      0      0 S   0.0   0.0   0:00.07 ksoftirqd+
+   24 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kworker/2+
+   25 root       0 -20       0      0      0 S   0.0   0.0   0:00.00 kworker/2+
+   26 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/3
+2026-11-29 06:38:10.069 T:3928     info <general>: special://masterprofile/playercorefactory.xml does not exist. Skipping.
+2026-11-29 06:38:10.069 T:3928     info <general>: removing tempfiles
+2026-11-29 06:38:10.084 T:3928     info <general>: initialize done
+2026-11-29 06:38:10.084 T:3928     info <general>: Running the application...
+2026-11-29 06:38:10.118 T:3928     info <general>: starting zeroconf publishing
+2026-11-29 06:38:10.121 T:3928     info <general>: JSONRPC Server: Successfully initialized
+2026-11-29 06:38:10.121 T:3958     info <general>: ES: Starting UDP Event server on port 9777
+2026-11-29 06:38:10.121 T:3958     info <general>: UDP: Listening on port 9777 (ipv6 : false)
+2026-11-29 06:38:11.188 T:3928     info <general>: GLES: Enabling VSYNC
+2026-11-29 06:38:11.963 T:3949     info <general>: Register - new cec device registered on cec->AOCEC: CEC Adapter (0000:0000)
+2026-11-29 06:38:13.586 T:3954     info <general>: ## CoreELEC Addon ## system::set_hostname ## CoreELEC
+2026-11-29 06:38:13.589 T:3954     info <general>: ## CoreELEC Addon ## system::set_keyboard_layout ## us
+2026-11-29 06:38:15.662 T:3954     info <general>: ## CoreELEC Addon ## updates::updateThread ## Started
+2026-11-29 06:38:15.664 T:3954     info <general>: ## CoreELEC Addon ## updates::set_auto_update ## auto
+2026-11-29 06:38:16.173 T:4020     info <general>: ## CoreELEC Addon ## _service_::run ## WAITING:
+2026-11-29 06:38:16.198 T:4019     info <general>: ## CoreELEC Addon ## xdbus Monitor started. ## 
+2026-11-29 06:39:40.789 T:3959     info <general>: JSONRPC Server: New connection added
+2026-11-29 06:39:40.790 T:3959     info <general>: JSONRPC Server: Disconnection detected
+2026-11-29 06:39:58.710 T:3959     info <general>: JSONRPC Server: New connection added
+2026-11-29 06:39:58.746 T:3959     info <general>: JSONRPC Server: Disconnection detected
+2026-11-29 06:39:58.778 T:3928     info <general>: VideoPlayer::OpenFile: /storage/videos/Test-H264-720p-60s.mp4
+2026-11-29 06:39:58.779 T:4062     info <general>: Creating InputStream
+2026-11-29 06:39:58.801 T:4062     info <general>: Creating Demuxer
+2026-11-29 06:39:58.854 T:4062     info <general>: Opening stream: 0 source: 256
+2026-11-29 06:39:58.854 T:4062     info <general>: Creating video codec with codec id: 27
+2026-11-29 06:39:58.854 T:4062     info <general>: CBitstreamConverter::Open bitstream to annexb init
+2026-11-29 06:39:58.860 T:4062     info <general>: DVDVideoCodecAmlogic: Opened Amlogic Codec
+2026-11-29 06:39:58.860 T:4062     info <general>: Creating video thread
+2026-11-29 06:39:58.860 T:4064     info <general>: running thread: video_thread
+2026-11-29 06:39:58.861 T:4064     info <general>: CDVDVideoCodecAmlogic::AddData: Open decoder: fps:30/1
+2026-11-29 06:39:58.862 T:4064     info <general>: CAMLCodec::OpenDecoder Amlogic device does not support DV, DV is enabled by user, display does not support DV, DV system is disabled
+2026-11-29 06:40:08.999 T:4064    error <general>: CDVDVideoCodecAmlogic::AddData: Failed to open Amlogic Codec

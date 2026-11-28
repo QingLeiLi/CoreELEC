@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**build296回归发现确定的设备号冲突（2026-11-29，当前）**：新USB boot738332e0已确认。HDMI开机plugout、62秒plugin，已有HDMI监视脚本重启Kodi后OSD完成持续增长，用户确认菜单；不是一直有HDMI条件下的OSD失败验收。hwdb跳过重建、Wi-Fi自动重连及无线网关通信通过，BT仅控制器未配对。H.264首播无法打开解码器，确认wcnlog与amstream都固定major255，前者先注册导致mesonstream -EBUSY、amstream节点缺失。新增无线补丁改WCN默认major0走已有动态分配，主机检查通过，ARM/实机未验。当前失败播放已结束，不自动重播；没有卸载WCN/重载媒体或写eMMC。见[源码根因与下一轮判据](WCNLOG-AMSTREAM-MAJOR-20261129.md)。
+
 **USB回归关机已执行（2026-11-29）**：用户回复“执行吧”后sync/poweroff，SSH由远端断开。已请等待约10秒后断电、取SD、保留USB/有线/HDMI上电，等待用户操作。build296是否成功启动和菜单尚未验证；没有写eMMC/env。
 
 **旧版构建USB回归准备（2026-11-29，当前）**：按用户要求先验已成功run46177203143/源码1e236f28ce，新配套build296含0048～0052与hwdb、不含0053。USB文件及入口已部署，保留295回退、294归档到USB数据区，余96.2MiB；SD救援不动，eMMC/env未写。当前仍SD boot60d9258b，旧image OSD补偿因AUTO=0拒绝导致Kodi依赖失败；本轮不改旧SD寄存器。已询问用户方便重启观察，等待回复后安全关机取SD、启动USB新构建。没有把SD运行+USB已接入当成同插优先级验收。见[回归计划与部署证据](BUILD296-REGRESSION-20261129.md)。

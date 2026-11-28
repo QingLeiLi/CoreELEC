@@ -1,0 +1,47 @@
+Sun Nov 29 06:38:58 CST 2026
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\       valid_lft forever preferred_lft forever
+3: wlan0    inet 192.168.31.102/24 brd 192.168.31.255 scope global wlan0\       valid_lft forever preferred_lft forever
+[   10.761111@1]- WCN: marlin_write_cali_data sync init_state:0x0
+[   10.789150@1]- WCN: marlin_write_cali_data sync init_state:0x0
+[   10.817639@1]- WCN: marlin_write_cali_data sync init_state:0xf0f0f0f1
+[   10.817646@1]- WCN: sdio_config rx mode:[sdma]
+[   10.817648@1]- WCN: sdio_config blksize:[512]
+[   10.817650@1]- WCN: sdio_config bt_wake_host trigger:[low]
+[   10.817652@1]- WCN: sdio_config sdio_irq:[esmd3]
+[   10.817654@1]- WCN: sdio_config sdio_irq trigger:[high]
+[   10.817658@1]- WCN: sdio_config wake_host_level_duration_time:[30ms]
+[   10.817662@1]- WCN: marlin_send_sdio_config_to_cp sdio_config:0x8c7931 (enable config)
+[   10.817895@1]- WCN: marlin_write_cali_data finish
+[   10.818019@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[   10.845104@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[   10.873131@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[   10.901080@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[   10.929104@1]- WCN: check_cp_ready sync val:0xf0f0f0ff, prj_type val:0xe0e0e0e0
+[   10.929118@1]- WCN: get_cp2_version entry!
+[   10.930402@1]- WCN: WCND at cmd read:WCN_VER:Platform Version:MARLIN3E_20A_W22.47.2~Project Version:uwe5623_marlin3E_ott~11-22-2022 10:03:59~
+[   10.930435@1]- WCN: switch_cp2_log - close entry!
+[   10.931323@1]- WCN: WCND at cmd read:OK
+[   10.931372@1]- WCN: then marlin download finished and run ok
+[   10.946864@1]- WCN: cali_ini_need_download return 1
+[   10.947658@1]- WCN: WCND at cmd read:3
+[   10.947701@3]- WCN: get_board_ant_num [three_ant]
+[   10.947713@3]- wifi ini path = /lib/firmware/unisoc/wifi_56630001_3ant.ini
+[   11.023669@1]- Registered firmware driver success.
+[   11.026999@1]- load firmware size : 76288, Name : video/h264_enc.bin.
+[   11.089943@0]- load firmware size : 1871104, Name : video/video_ucode.bin.
+[   11.117165@3]- uwe5621_bt_tty_init
+[   12.853076@0]- WCN: start_marlin [MARLIN_BLUETOOTH]
+[   12.853083@0]- WCN: marlin power state:4, subsys: [MARLIN_BLUETOOTH] power 1
+[   12.853085@0]- WCN: marlin have open, GNSS is closed
+[   12.987599@2]- WCN: start_marlin [MARLIN_BLUETOOTH]
+[   12.987606@2]- WCN: marlin power state:5, subsys: [MARLIN_BLUETOOTH] power 1
+[   12.987608@2]- WCN: marlin have open, GNSS is closed
+PING 192.168.31.1 (192.168.31.1): 56 data bytes
+64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.681 ms
+64 bytes from 192.168.31.1: seq=1 ttl=64 time=4.526 ms
+64 bytes from 192.168.31.1: seq=2 ttl=64 time=4.589 ms
+
+--- 192.168.31.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.681/3.598/4.589 ms

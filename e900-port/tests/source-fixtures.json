@@ -678,5 +678,13 @@
     "git_blob_sha1": "68af13d8db05c3c55c6920bbddcdee3962fc5491",
     "sha256": "340c78a1f764d3f7dd0dbde7c88fec1744b1f4da84c509ed9c3623ef8a0a02f4",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BSP/platform/wcn_log.c",
+    "git_blob_sha1": "1a78b5b035a49a5b77c2596b35fa7515d0a1da71",
+    "sha256": "13851607c3a8aab37314bf5a981c0370ccd4f5194f287a2359c35d965abcd615",
+    "verified": true
   }
 ]
