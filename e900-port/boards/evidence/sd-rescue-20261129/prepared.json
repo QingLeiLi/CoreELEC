@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "runtime": "build295",
+  "image": "/storage/e900-sd-rescue-20261129/e900-sd-rescue-build295.img",
+  "bytes": 1610612736,
+  "boot_uuid": "8A31-70B5",
+  "storage_uuid": "26d3d161-927d-4ad5-afec-a4b70313653e",
+  "backup": "/storage/e900-sd-backup-20261129/sd-files.tar",
+  "backup_bytes": 193159168,
+  "payload_sha256": {
+    "SYSTEM": "18ac7802ffbafceff1afd6405e44a123dcefae3e8758b03e4d1a74f489ea2cef",
+    "e900-rescue-Image": "24910b892ad5acb86db4d53455eb1b6e3707b89705825faad22695418186e334",
+    "e900-rescue-uInitrd": "3c4941a6dce9da7eae502066852c637d91ad29967415c998380830dcb0d09ebe",
+    "dtb.img": "7f855994771526fb74320a893d9211f749f05e565ce25c00738c35def3fb08f8"
+  },
+  "status": "image prepared only; SD write awaiting explicit confirmation",
+  "physical_boot": "not tested",
+  "sd_priority": "not tested",
+  "emmc_access": "disabled",
+  "persistent_env_writes": false,
+  "rebooted": false
+}
