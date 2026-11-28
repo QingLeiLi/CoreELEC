@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**SD救援菜单确认（2026-11-29）**：用户确认修正旧依赖后界面正常。SD独立启动及菜单通过；SD/USB优先级、eMMC访问未验。已单独整理[制作、更新与恢复手册](SD-RESCUE-GUIDE.md)，明确实体卡/脚本/原始img区别；USB旧img不可直接当最终成品复用。当前未做新实机操作。
+
 **SD独立引导通过、Kodi依赖修正（2026-11-29）**：新boot d6222caf，cmdline sd295、FLASH/STORAGE均来自mmcblk0救援UUID。用户报告停logo，查明多复制的旧Kodi drop-in Requires不存在的runtime OSD service；SYSTEM内置image service已recovered。已备份并移除旧依赖，用户允许后start Kodi为active，等待菜单反馈。制作脚本已修，USB原始img尚未同步修正；SD/USB优先级及eMMC访问仍未验。见[详情](SD-RESCUE-20261129.md)。
 
 **SD独立启动测试准备（2026-11-29）**：用户回复“方便”后已执行`sync && systemctl poweroff`，SSH由远端断开。已请用户等待关机后断电、拔USB、保留SD/网线重新上电。当前等待物理操作，尚无SD启动结果；未写eMMC或修改env。
