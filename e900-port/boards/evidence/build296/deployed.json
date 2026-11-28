@@ -1,0 +1,10 @@
+{
+  "run": 46177203143,
+  "commit": "1e236f28ce40f0a1211786dcc1253dba6a8fe2cf",
+  "state": "USB deployed, not booted",
+  "boot_before": "60d9258b-0449-4b28-bb44-a5720c819f79",
+  "sd_untouched": true,
+  "emmc_written": false,
+  "flash_free_bytes": 100851712,
+  "rollback": "build295 FAT payloads retained; old scripts/drop-in in previous; build294 archived on USB storage"
+}

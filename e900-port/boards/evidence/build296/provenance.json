@@ -1,0 +1,30 @@
+{
+  "run_id": 46177203143,
+  "commit": "1e236f28ce40f0a1211786dcc1253dba6a8fe2cf",
+  "build": "21.3-Omega_devel_20261128184455",
+  "files": {
+    "e900-Image296": {
+      "bytes": 29007880,
+      "sha256": "7ee8022414597aee2036b67eec69acff40107eb6ce47e99631a9b6d2de78ac9b"
+    },
+    "boot296.script": {
+      "bytes": 821,
+      "sha256": "171c1d2d4e710dfebed31b36a0cdce6f348e9d0979bdf18aeb9432b3a09663fd"
+    },
+    "e900-dtb296": {
+      "bytes": 57014,
+      "sha256": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7"
+    },
+    "SYSTEM296": {
+      "bytes": 174272512,
+      "sha256": "667cc8253e0fa985b6120c856346f06eb30ea27f575fd215240b743f434cd861"
+    },
+    "e900-uInitrd296": {
+      "bytes": 3897709,
+      "sha256": "c5e0f7ae06e556082cd9b7f25af141c5b1965bd5d2e69c8491fead5dbb99a802"
+    }
+  },
+  "emmc": false,
+  "includes0053": false,
+  "state": "prepared"
+}
