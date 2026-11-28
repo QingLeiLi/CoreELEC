@@ -54,7 +54,7 @@ if mmcinfo; then
   if fatload mmc 0:1 0x11000000 e900-rescue-Image; then
     if fatload mmc 0:1 0x15000000 e900-rescue-uInitrd; then
       if fatload mmc 0:1 0x18000000 dtb.img; then
-        setenv bootargs "boot=UUID={boot_uuid} disk=UUID={storage_uuid} console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM BOOT_IMAGE=e900-rescue-Image e900_rescue=sd295 ssh panic=10 loglevel=4"
+        setenv bootargs "boot=UUID={boot_uuid} disk=UUID={storage_uuid} console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM BOOT_IMAGE=e900-rescue-Image e900_rescue=sd295 ssh panic=10 loglevel=4 "
         booti 0x11000000 0x15000000 0x18000000
       fi
     fi
@@ -100,7 +100,6 @@ echo "SD rescue unavailable; return to existing bootloader fallback"
         for relative in ['.kodi/userdata/Lircmap.xml',
                          '.kodi/userdata/keymaps', '.config/remote.conf',
                          '.config/rc_maps.cfg', '.config/rc_keymaps',
-                         '.config/system.d/kodi.service.d',
                          '.config/system.d/kodi-waitonnetwork.service.d']:
             src, dst = Path('/storage')/relative, storage/relative
             if not src.exists():
