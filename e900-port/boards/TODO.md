@@ -4,7 +4,7 @@
 
 ## 1. 下一份完整镜像：构建与部署
 
-- [ ] 使用包含`789e9fd5f8`的源码构建：**decoder + image，VDIN capture勾选，source_trace不勾**。已经开始的旧任务不含后续提交，不必为此取消。
+- [ ] 使用包含Linux0053及本次AML探测修正的源码构建：**decoder + image，VDIN capture勾选，source_trace不勾**。已经开始的旧任务不含后续提交，不必为此取消。
 - [ ] 云端确认hwdb实际生成/查询测试及ARM完整构建通过。主机检查通过不能替代这两项。
 - [ ] 产物完成后，保留build294可回退入口，确认U盘空间，配套部署内核、initrd、SYSTEM及新DTB；不写eMMC。
 - [ ] 需要观察启动时先等用户确认，再重启；本次未自动安排实机操作。
@@ -63,6 +63,13 @@
 - [ ] SD/USB同插验证优先级；当前SD扫描优先级未验。USB原始救援img仍含旧依赖，复用前需修正/重生成。
 - [ ] SD独立引导通过后启用eMMC，先只读确认分区并备份；本次救援首版仍禁用eMMC。
 - [ ] eMMC迁移独立实施；保留厂商bootloader和SD/USB救援入口，尚未写入。
+
+## AML烧录包制作（已授权制作，未授权烧录）
+
+- [x] 已知可启动安卓底包解包；实际AML打包/检查/再解包，10个组件一致；待整合CE build295 payload及工具已准备。[制作说明](AML-BURN-PACKAGE.md)
+- [x] Linux0053只读原始eMMC探测入口和离线专用DTB；47项workflow主机检查通过，尚未ARM构建、未部署，默认eMMC仍关闭。
+- [ ] 构建包含0053的decoder/image配套产物，再另经用户准备好后启用专用探测入口；命令行必须带e900_emmc_probe_ro=1，不能将探测DTB配旧内核。
+- [ ] 只读备份现机MPT/env/bootloader、确定内部加载和设备密钥保留策略；然后生成/验收最终CE AML。当前没有可烧录CE成品，不使用Android往返镜像充当。
 
 ## 6. 暂缓，不自动恢复执行
 

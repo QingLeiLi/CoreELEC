@@ -1,0 +1,289 @@
+
+RUN tests/check-local.py
+PASS: all source patches apply sequentially to verified pinned source files
+PASS: real patched CPU header distinguishes GXLX2, GXL and G12A
+PASS: extracted patched HDMI map/dispatch preserves GXL buses and existing routes
+Profile identify: 2 candidate patches installed; board DTB: none.
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: installer is repeatable and refuses local edits/unpinned revisions
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+PASS: decoder installs board patch/options and protects local options
+PASS: keyutils mirror keeps the pinned checksum/cache filename and rejects version drift
+PASS: usbutils mirror keeps the pinned checksum/cache filename and rejects source drift
+PASS: ConnMan release override pins version/checksum and isolates its cache filename
+PASS: WireGuard mirror preserves version/checksum/cache filename and rejects source drift
+PASS: WireGuard tools pins Buildroot archive checksum and distinct cache filename
+PASS: Amlogic u-boot-tools mirror keeps the original version/checksum/cache filename
+PASS: megatools mirror preserves version/checksum/cache filename and rejects source drift
+HOST CHECKS PASSED. Full ARM64 kernel/module compilation and hardware tests remain pending.
+
+RUN tests/check-di-clock.py
+PASS: real DI function clears only GXLX2 ENOENT; valid, deferred and other-SoC paths preserved
+
+RUN tests/check-media-buses.py
+PASS: GXLX2 publishes no early buses, installs seven at late sync init and propagates failures; other SoC paths preserved
+PASS: all three VLD DMC paths share bit13 for GXLX2; other CPU masks preserved
+
+RUN tests/check-hevc-dmc-isolation.py
+PASS: real DMC stop/start preserves GXLX2 VPU bit8 for HEVC; only bit4 changes; other CPU/target results, read/write/stop/reset counts unchanged
+PENDING: GXLX2 port-map hardware confirmation, module ARM build, HEVC end/Stop/replay and GUI/RDMA regression
+
+RUN tests/check-post2.py
+PASS: real matrix functions suppress only GXLX2 POST2; all other CPU/selector writes match upstream byte-for-byte
+PASS: both initializer/setting, on/off, flush state and all matrix modes exercised; hardware map/full ARM build not covered
+
+RUN tests/check-video-pipeline.py
+PASS: actual VPP/MIF initialization blocks select legacy for GXLX2; all other CPU IDs and revision states match upstream
+PASS: boot-only MIF probe defaults to legacy; enabling it changes only GXLX2 MIF selection while retaining legacy blend policy
+PENDING: full ARM compilation, remaining family checks and physical playback
+
+RUN tests/check-legacy-csc-routing.py
+PASS: five actual CSC predicates select legacy only on GXLX2; other CPU IDs 0..127 unchanged; all helper/write bodies byte-identical; source matches successful 293L trial
+PENDING: source-built ARM, repeated playback/output edge and non-SDR format validation
+
+RUN tests/check-all-output-legacy.py
+PASS: real video_process/matrix_update output tails: LCD/HDMI/dummy ENCP, no/YUV/RGB frame, SDR/HDR, VD1/VD2, range/BS and 3DLUT states; GXLX2 skips all G12 tail calls; other CPUs keep the exact API call sequence
+PASS: 49 actual CSC/PQ/CM/VADJ predicates select legacy on GXLX2; other CPUs 0..127 unchanged
+PASS: 14 HDR2 entry guards plus histogram init reject GXLX2 before side effects; remaining write bodies unchanged
+PENDING: full ARM build, LCD/non-HDMI hardware, SDR regression and HDR10/HLG color validation
+
+RUN tests/check-idle-diagnostics.py
+baseline: idle CPU lookups=400000
+fast: idle CPU lookups=0
+PASS: 200000 idle GEN3+debug calls remove 400000 CPU lookups in host harness; GEN3 filter inlined at O2; active logs/budgets unchanged for CPU IDs 0..127
+LIMIT: operation-count/source proof only; no ARM speed, frame-rate or CPU-utilization improvement measured
+
+RUN tests/check-video-init-order.py
+PASS: original early video_init retained; only GXLX2 SR0 capability guard changes opt-out body
+PASS: fixed register writes wait for successful probe/init and complete bus publication
+PASS: early/late consumers, missing buses, allocation/subscription/readback errors, cancellation and duplicate events
+PASS: every fixed read/write has paired trace markers, including the read half of RMW
+PASS: diagnostic wait performs no MMIO until explicit release; rejects active frames and repeat execution
+Host models only: ARM build, IRQ timing, real MMIO and physical playback remain pending.
+
+RUN tests/check-netconsole.py
+PASS: real netpoll callback avoids waiting only on GXLX2; disable/poll/enable ordering preserved
+PASS: arming cannot release init; release stops Kodi and requires idle decoder; scripts parse
+Host checks only: ARM build, real UDP/netpoll and diagnostic-wait boot remain unverified.
+
+RUN tests/check-display-stage-hooks.py
+PASS: all patches apply; real stage hooks are default-off, bounded and read-only; absent buses/other CPUs/inactive or unsupported video cause no hardware reads
+PASS: lost-write accounting preserves dispatch and other CPUs; this is a host test, ARM build and hardware localization remain pending
+
+RUN tests/check-debug-foundation.py
+PASS: strict host compilation and execution, configuration enabled=0
+PASS: strict host compilation and execution, configuration enabled=1
+PASS: full patch application; real default-off/bounded CPU-scoped C event channel and fixed snapshot fragment compile and execute
+PASS: paired comparisons preserve missing/failed evidence and do not infer downstream pixels or a root cause
+ARM build, full driver linking, hardware timing and pixel calibration remain pending.
+PASS: actual ioctl consumer accepts pinned decimal completion enum and rejects in-progress frames
+
+RUN tests/check-gen3-rmw-osd.py
+PASS: actual direct GEN3 RMW preserves reads/writes, gated independent logs, queued intent; actual legacy OSD branch disables blend only for opted-in GXLX2 OSD1/no-AFBC and restores on enable. Full ARM/hardware pending.
+PASS: real control-only baseline/candidate runner avoids VDIN and restores OSD/player/log state on success and failure
+
+RUN tests/check-intermediate-pixels.py
+PASS: actual VSync probe state machine; 8 candidate taps/128 sparse points, two-VSync settling, guards, cancellation, pre-disable/deferred restore, contention, readback and paged output. Hardware calibration remains pending.
+PASS: real collector validates pages/generation, rejects failures/timeouts/incomplete results, preserves raw packing alternatives and labels sparse previews uncalibrated
+
+RUN tests/check-blend-boundary.py
+PASS: real blend helper preserves baseline, isolates pre/post and rejects17 unsafe states; ARM/hardware pending
+
+RUN tests/check-blend-transition.py
+PASS: actual transition recorder; delayed queue latch, disabled-blend reads,14 rejection states, leases, contention, deferred restore,512-row bound; mode2 global-off/restore, Stop guards and ZERO selector/color reads/writes; ARM/hardware pending
+
+RUN tests/check-transition-client.py
+PASS: real collector transition, generation wrap, timeout/cancel, no-reference refusal, global restore and strict export; hardware validity remains unknown
+
+RUN tests/check-register-transition-client.py
+PASS: mode2 export alignment, sysfs newline, before/off/restore windows, explicit baseline consent, timeouts/restore, generation wrap and foreign-session ownership
+
+RUN tests/check-loopback-pair.py
+PASS: real YUV decode/PNG pairs, moving positive reference, fresh completion/time, valid black-after images; no playback/start or clock recovery commands
+
+RUN tests/check-runtime-sr.py
+PASS: real scaler I/O matches upstream except unsupported GXLX2 SR accesses; 10 CPUs x4 masks x refresh/off/path/size cases; common sizing preserved; ARM/playback pending
+
+RUN tests/check-video-rdma-watchdog.py
+PASS: actual shared-watchdog starvation reproduced; independent video retry, healthy IRQ/mode/other-CPU traces unchanged, no hardware reset; ARM pending
+
+RUN tests/check-hdr-evidence.py
+PASS: HDR policy byte-for-byte preserved after removing diagnostics; actual flush/wrap/submission blocks exercised; hardware completion not claimed
+
+RUN tests/check-submit-tables.py
+PASS: actual config MMIO/return traces unchanged; ordered repeated coefficients, IRQ/clear attribution, bounds, generation and opt-in isolation; ARM pending
+
+RUN tests/check-submit-client.py
+PASS: strict sysfs export, duplicate/order/range checks, repeated coefficients, generation replacement, overflow refusal and non-causal comparison
+
+RUN tests/check-hdr-recovery.py
+HDR recovery state machine: PASS
+
+RUN tests/check-csc-signal-hold.py
+PASS: real CSC prefix defers GXLX2 VD1 cache while held; on/wait/force/VD2 and other CPU paths preserved. Production signal-cache block exercised; identical-metadata counterexample remains unfixed; full HDR/ARM/hardware pending.
+
+RUN tests/check-stop-hdr-whitebox.py
+matrix-in 1d04f
+eotf 1d047
+gamut 1d047
+ootf 1d045
+oetf 1d041
+matrix-out 1d041
+cgain 1c040
+PASS: source RMW produces d05f -> 1c040; bypass skips LUT payload writes; A-only addresses split 39 VD1 + 39 OSD + 1 wrap. Hardware meaning/causality of a particular bit remains unproved.
+
+RUN tests/check-playback-timeline.py
+Playback timeline ring: PASS
+0038 source hooks: PASS
+
+RUN tests/check-playback-audit.py
+PASS: raw pages/boot/phase/overflow and batch ownership validated; repeated values/mutable OSD writes and missing baseline preserved; no hardware verdict inferred
+PASS: TX getters require active H264/global/layer/mode/HPD; status never treated as physical pixel proof
+PASS: stage-local differences map to named registers/functions without promoting missing coverage or dynamic state to root cause
+PASS: on/off software-state path differences reported; frame-count-only variation retained without a false state fault
+
+RUN tests/check-playback-session.py
+PASS: Build292 incomplete windows rejected; same-session/VD1 display gates, live append/cross-page ownership, timeout and continuous Stop-replay checks
+PASS: production executor archives Stop timeout and never issues replay afterward
+PASS: actual session-first toggle note repeats on replay sessions, excludes fake frames and preserves upstream first_picture policy
+PASS: display experiment and verbose-channel preflight checks reject leftover state
+PASS: lifecycle epoch changes, bounded notification streams, split UTF-8, late replies and slow polling deadlines
+PASS: continuous replay endpoint invokes existing guarded HDMI collector; Stop endpoint performs no TX read
+PASS: invalid baseline blocks Stop; missing replay calls remain analyzable; confirmed black/zero FIFO snapshots perform no media mutation; frozen recorder blocks replay
+PASS: normal/black sampling uses identical value-neutral criteria; read-only outcome admits failed global restore without allowing a new playback trial
+PASS: Stop-phase write provenance survives replay; broken earlier exports do not suppress unpaired read-only outcome; old API/sparse coverage rejected
+PASS: HDR Stop guard refuses foreign state; async Stop timeout restores switch and forbids replay
+PASS: HEVC uses the same guarded readback/TX readiness; stopped HEVC is rejected
+
+RUN tests/check-vd1-call-boundaries.py
+PASS: real DCU/PPS wrappers preserve dispatch and unsupported/null behavior; only VD1 records paired entry/exit/skip
+
+RUN tests/check-downstream-returns.py
+PASS: DCU/PPS/CSC policy preserved; seven real return blocks retain conditional behavior and report VD1 reason/return code
+
+RUN tests/check-pixel-preview.py
+PASS: known red/white/black pixels across 64-bit packing boundaries; PNG payload and CRC; incomplete-row rejection
+Hardware layout calibration is separately recorded in LEGACY-LOOPBACK-CALIBRATION-20261124.md.
+
+RUN tests/check-toolchain-cache.py
+Toolchain fallback prepared: True; bounded full-state cache: True
+Restored installed toolchain and completed host/bootstrap stamps; target packages rebuild as needed
+Restored installed toolchain and completed host/bootstrap stamps; target packages rebuild as needed
+Toolchain fallback prepared: True; bounded full-state cache: False
+Toolchain fallback prepared: False; bounded full-state cache: False
+PASS: independent installed tools and host stamps roundtrip; no target stamps, oversized full cache, incompatible restore or existing-tree overwrite
+
+RUN tests/check-frame-capture.py
+PASS: actual capture/GE2D queue code completes GXLX2 work before Canvas release
+PASS: coordinates, all CPU IDs and both scaler build options preserve other SoC policy
+Host queue model only: real DMA, interrupted waits, full ARM build and patched-driver hardware remain pending.
+
+RUN tests/check-vdin-capture.py
+PASS: complete optional VDIN bundle applies to verified pinned Linux fixtures
+PASS: 48 actual snapshot/save cases; owned copy, geometry/target rejection, timeout/signal and I/O cleanup. DMA handback failure quarantines the frame.
+PASS: 7 actual DMA mapping/release cases; successful diagnostic pool is retained, failed mapping and other CPUs free normally.
+PASS: 16 actual service-function cases; errors propagate, failed start clears resources/flags, GXLX2 reserves IRQ before start.
+PASS: all 11 MODPOST dependencies have builtin providers; real GNU89 TVAFE helpers link across translation units; late runtime probe gate remains default-off.
+PASS: 6 actual frame-publication cases; capture ring gets frames without a display/V4L2 consumer notification.
+PASS: 38 client cases: packet/PNG validity, publication cleanup, shared-clock recovery and stale-IRQ rejection.
+PASS: 3456 actual matrix/HDR cases; non-GXLX2 traces match upstream, GXLX2 skips G12 HDR and uses matrix0 in capture mode
+PASS: 3456 actual matrix/HDR cases; non-GXLX2 traces match upstream, GXLX2 skips G12 HDR and uses matrix0 in capture mode
+PASS: matrix/HDR policies exercised with Dolby support both disabled and enabled
+PASS: real GXLX2 check observes latched completion before ACK and never succeeds without it; all other CPU/status call sequences match upstream
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+Incremental update: rebuild linux, media_modules-aml, uwe5631-aml; toolchain preserved
+Profile decoder: 55 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+Incremental update: rebuild linux, media_modules-aml, uwe5631-aml; toolchain preserved
+Profile decoder: 55 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+PASS: failed module-build cache migrates to built-in capture without discarding the toolchain
+Incremental update: rebuild linux, media_modules-aml, uwe5631-aml; toolchain preserved
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+PASS: capture enable/disable restores exact kernel config, protects local edits and preserves compatible toolchain/cache identity
+HOST CAPTURE CHECKS PASSED. Full ARM build, hardware completion/coherency and downstream pixels remain unverified.
+
+RUN tests/check-media-install.py
+PASS: hidden build root installs visible modules/firmware, excludes hidden files, rejects empty output and local edits
+PASS: install policy migration invalidates media only, preserving kernel and toolchain
+
+RUN tests/check-wireless.py
+PASS: real Unisoc installer below hidden build root installs 3 modules/4 firmware files; rejects missing modules and recipe edits
+PASS: driver migration preserves toolchain; subsequent kernel changes rebuild Unisoc modules too
+PASS: actual optional-wake probe/PM branches handle absent/present GPIO, IRQ mapping and request failures
+PENDING: full ARM kernel/module build, SDIO/firmware bring-up, Wi-Fi scan/connect and Bluetooth pair/audio
+
+RUN tests/check-sdio-tuning.py
+PASS: real tuning function bounds all 16 DAT1 starts, prevents DAT2 spill, restores delay/adjust on failure and preserves other CPU/card write sequences
+PASS: actual forty-transfer pattern matcher rejects command failure or corrupted CMD19 bytes at every sample index
+PASS: full windows keep original DAT1, choose one phase and require all forty fresh confirmations; partial confirmation rejects/restores
+PENDING: ARM compilation, real command/timing traces and UHS hardware success; normal E900 DT remains non-UHS
+
+RUN tests/check-emmc-probe.py
+PASS: real probe setup/family/card/write gates; raw disk RO and early exit before vendor writes
+PENDING: full ARM build, live enumeration, partition backup and hardware write-prevention validation
+
+RUN tests/check-osd-boot-recovery.py
+PASS: boot recovery preserves other channels, skips healthy/new builds/diagnostic mode, rejects unsafe states and rolls back failed completion
+PENDING: actual boot ordering, hardware completion and physical first menu
+PASS: packaged builds accept new timestamps only with the audited source contract; changed driver pins reject
+
+RUN tests/check-osd-bus-rearm.py
+PASS: real OSD start/stop/notifier preserves other CPUs, defers/replays once, cancels before release and validates live DMA/CH3/readback
+PASS: original OSD wait condition/timeout retained; diagnostics limited to timeout path
+PENDING: full ARM link, real notifier/IRQ concurrency, cold/warm boot timing and visible menu/playback
+
+RUN tests/check-osd-image-overlay.py
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+Profile decoder: 48 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+PASS: actual CE image copy installs helper, contract and Kodi dependency; overlay-only edits retain kernel/toolchain and reject local edits
+PENDING: full source image build and physical boot on that new image
+
+RUN tests/check-hwdb-image.py
+Precompiled E900 hwdb: 2 vendor files, 105 bytes; runtime user overrides retained
+PASS: final-image hook ordering/idempotence, local-edit protection and failed-retry cleanup
+PENDING on this host: real systemd generation, database queries and unit conditions (mandatory on Linux CI)
+
+RUN tests/check-build-cache.py
+Exported 42 artifacts to /var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-check-rq05i7n5/work/export/identify
+PASS: legacy native caches and a different host ISA cannot restore into the portable policy
+PASS: host, absolute build root and profile isolate incompatible toolchains
+PASS: squashfs-tools-only setup fallback preserves host/root/profile isolation; unknown setup changes cannot fall back
+PASS: board option changes alter build state without discarding compatible toolchains
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: installer refuses unsafe legacy host binaries without deleting the old build
+Profile identify: 2 candidate patches installed; board DTB: none.
+Incremental update: rebuild megatools; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: megatools source migration cleans only megatools and preserves the toolchain
+Incremental update: rebuild u-boot-tools; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: u-boot-tools source migration cleans only its host/target package state
+Incremental update: rebuild wireguard-linux-compat, wireguard-tools; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: WireGuard source migration cleans only its two packages, retaining kernel/toolchain
+Incremental update: rebuild connman; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: ConnMan source switch cleans only connman and preserves the toolchain
+Incremental update: rebuild usbutils; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: prior cached source schema resumes by cleaning only usbutils
+Incremental update: rebuild media_modules-aml; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: unchanged state resumes; media patch changes clean only media, retaining toolchain
+Incremental update: rebuild linux, media_modules-aml; toolchain preserved
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: kernel changes rebuild kernel and media; failed clean remains pending for retry
+PASS: cache invalidation rejects toolchain removal
+PASS: CLI cleanup is deterministic across seven hash seeds, deduplicates and keeps Linux last
+PASS: kernel/config/module outputs export from the real build tree, including failed-run status
+CACHE LOGIC CHECKS PASSED. GitHub restore/save still needs a workflow run.
+
+RUN tests/check-usb-image.py
+Exported 39 artifacts to /var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-usb-check-sjhebwhp/work/export/decoder
+Exported 39 artifacts to /var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-usb-check-sjhebwhp/work/export/decoder
+Exported 39 artifacts to /var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-usb-check-sjhebwhp/work/export/decoder
+PASS: partition bounds reject truncated images and non-FAT boot partitions
+PASS: U-Boot script validates source content, header CRC and data CRC
+PASS: boot payload checks reject truncated initramfs, wrong ARM64 header, load overlap and changed/invalid initrd
+PASS: old-run images, failed builds and media-only runs never export a ready USB image
+USB IMAGE GUARDS PASSED. FAT readback runs when preparing the actual image.

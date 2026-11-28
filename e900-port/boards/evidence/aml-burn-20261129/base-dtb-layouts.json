@@ -1,0 +1,995 @@
+[
+  {
+    "id": "gxl_p211_1g",
+    "bytes": 38868,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxl_p211_512m",
+    "bytes": 38924,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxl_p215_1g",
+    "bytes": 38950,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx_p261_1g",
+    "bytes": 40128,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx_p261_2g",
+    "bytes": 40052,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx_p261_512m",
+    "bytes": 39670,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx_p265_1g",
+    "bytes": 39684,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx_p265_2g",
+    "bytes": 39696,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx2_p291_1g",
+    "bytes": 40132,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx2_p291_2g",
+    "bytes": 40060,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx2_p291_512m",
+    "bytes": 39926,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/swdb",
+        "name": "swdb",
+        "size": 16777216
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx2_p295_1g",
+    "bytes": 39704,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  },
+  {
+    "id": "gxlx2_p295_2g",
+    "bytes": 39704,
+    "partitions": [
+      {
+        "node": "/partitions/logo",
+        "name": "logo",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/recovery",
+        "name": "recovery",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/rsv",
+        "name": "rsv",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/tee",
+        "name": "tee",
+        "size": 8388608
+      },
+      {
+        "node": "/partitions/crypt",
+        "name": "crypt",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/misc",
+        "name": "misc",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/instaboot",
+        "name": "instaboot",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/boot",
+        "name": "boot",
+        "size": 33554432
+      },
+      {
+        "node": "/partitions/system",
+        "name": "system",
+        "size": 1073741824
+      },
+      {
+        "node": "/partitions/cache",
+        "name": "cache",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/params",
+        "name": "params",
+        "size": 67108864
+      },
+      {
+        "node": "/partitions/ctc",
+        "name": "ctc",
+        "size": 314572800
+      },
+      {
+        "node": "/partitions/bootfiles",
+        "name": "bootfiles",
+        "size": 536870912
+      },
+      {
+        "node": "/partitions/data",
+        "name": "data",
+        "size": 18446744073709551615
+      }
+    ]
+  }
+]

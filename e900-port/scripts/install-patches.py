@@ -62,7 +62,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0049-e900-internal-phy-wol.patch",
                                          "linux/0050-e900-verified-sdio-highspeed.patch",
                                          "linux/0051-gxlx2-sdio-bounded-tuning.patch",
-                                         "linux/0052-gxlx2-sdio-verified-window.patch"]
+                                         "linux/0052-gxlx2-sdio-verified-window.patch",
+                                         "linux/0053-gxlx2-emmc-readonly-probe.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")

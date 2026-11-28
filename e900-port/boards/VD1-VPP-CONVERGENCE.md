@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**AML烧录包准备（2026-11-29）**：用户要求开始制作，已对E900V22E-YYFROM底包执行实际解包/打包/校验/再解包，10内容组件一致；CE待整合文件/已测HS DT和工具落在`../aml-burn-work/`。白盒发现eMMC厂商初始化可写调谐/修复key，新增默认关闭的Linux0053及专用离线DTB作为只读备份前置。47项workflow主机检查通过，ARM待验；未部署新内核、未写eMMC/env、未重启。下一步含0053的decoder/image构建后再安排探测，尚无可烧录的CE成品。见[详细制作与验证](AML-BURN-PACKAGE.md)。
+
 **SD救援菜单确认（2026-11-29）**：用户确认修正旧依赖后界面正常。SD独立启动及菜单通过；SD/USB优先级、eMMC访问未验。已单独整理[制作、更新与恢复手册](SD-RESCUE-GUIDE.md)，明确实体卡/脚本/原始img区别；USB旧img不可直接当最终成品复用。当前未做新实机操作。
 
 **SD独立引导通过、Kodi依赖修正（2026-11-29）**：新boot d6222caf，cmdline sd295、FLASH/STORAGE均来自mmcblk0救援UUID。用户报告停logo，查明多复制的旧Kodi drop-in Requires不存在的runtime OSD service；SYSTEM内置image service已recovered。已备份并移除旧依赖，用户允许后start Kodi为active，等待菜单反馈。制作脚本已修，USB原始img尚未同步修正；SD/USB优先级及eMMC访问仍未验。见[详情](SD-RESCUE-20261129.md)。

@@ -1,0 +1,56 @@
+{
+  "status": "all extracted payloads unchanged",
+  "note": "ANDROID container tooling test only, not CoreELEC firmware",
+  "items": [
+    {
+      "file": "DDR.USB",
+      "bytes": 49152,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    {
+      "file": "UBOOT.USB",
+      "bytes": 2047488,
+      "sha256": "b335e722bfb12adfcc775df2962a44b8cb66d9b1f75f49a701849e92b9027422"
+    },
+    {
+      "file": "boot.PARTITION",
+      "bytes": 8398848,
+      "sha256": "f4ce31ea251775c3eb42c0b1dd648232028c53e379b8c7bc63ad96e6212ca428"
+    },
+    {
+      "file": "bootloader.PARTITION",
+      "bytes": 2096640,
+      "sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6"
+    },
+    {
+      "file": "keys.conf",
+      "bytes": 5,
+      "sha256": "9b523cbd6f8e825ca28ddd574680e18fb36f638d384c9df256326093e2906660"
+    },
+    {
+      "file": "logo.PARTITION",
+      "bytes": 11039328,
+      "sha256": "41eadd83117d6cf64c1ca932d2d012b2ea4359406074335360696699c418b747"
+    },
+    {
+      "file": "meson1.dtb",
+      "bytes": 133120,
+      "sha256": "06b2e2981747cd0bc69978d17e902848a1cec0e6b860282a0ff26d7d948847b2"
+    },
+    {
+      "file": "platform.conf",
+      "bytes": 201,
+      "sha256": "89202ec0a07edd091b8aba6589bb1d40471bfde875a35dfe5a5571cb447ea701"
+    },
+    {
+      "file": "recovery.PARTITION",
+      "bytes": 11026432,
+      "sha256": "499278dabb8a8efbb4c94507cb264f4209160aab825071d50cf008625c5455f6"
+    },
+    {
+      "file": "system.PARTITION",
+      "bytes": 939798528,
+      "sha256": "c2d5ec3cc215aa35e0b309bb2e8159ee2f99d7b7088821e98ed95d68952b4087"
+    }
+  ]
+}

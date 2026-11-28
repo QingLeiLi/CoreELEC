@@ -670,5 +670,13 @@
     "git_blob_sha1": "aaf6cce105b344d3225453f668cdea041619f07f",
     "sha256": "cb2cb7f0336fb619aea6b35cb82377c4045ee9111d48f28aa71f108dcb217bfc",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/mmc/emmc_partitions.c",
+    "git_blob_sha1": "68af13d8db05c3c55c6920bbddcdee3962fc5491",
+    "sha256": "340c78a1f764d3f7dd0dbde7c88fec1744b1f4da84c509ed9c3623ef8a0a02f4",
+    "verified": true
   }
 ]

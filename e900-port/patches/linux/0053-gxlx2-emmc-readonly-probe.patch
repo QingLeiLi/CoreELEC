@@ -1,0 +1,73 @@
+Subject: [PATCH] mmc: add opt-in GXLX2 raw eMMC probe without vendor writes
+
+Default behavior is unchanged. Use e900_emmc_probe_ro=1 only with a
+separate eMMC-enabled DTB; not an installer or hardware write lock.
+
+--- a/drivers/amlogic/mmc/emmc_partitions.c
++++ b/drivers/amlogic/mmc/emmc_partitions.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include <linux/init.h>
+ #include <linux/types.h>
+ #include <linux/stddef.h>
+ #include <linux/mtd/mtd.h>
+@@ -55,6 +56,28 @@
+ 
+ #define GPT_HEADER_SIGNATURE 0x5452415020494645ULL
+ 
++/* Opt-in raw inspection only. The normal vendor init writes tuning data and
++ * may repair key copies; do not run it before the original eMMC is backed up.
++ * This is software write prevention, not permanent hardware write protection.
++ */
++static bool e900_emmc_probe_ro;
++
++static int __init e900_emmc_probe_setup(char *value)
++{
++	if (strcmp(value, "1"))
++		return 0;
++	e900_emmc_probe_ro = true;
++	return 1;
++}
++__setup("e900_emmc_probe_ro=", e900_emmc_probe_setup);
++
++static bool e900_emmc_probe_active(struct mmc_card *card)
++{
++	return e900_emmc_probe_ro &&
++		get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX2 &&
++		is_card_emmc(card);
++}
++
+ struct aml_dtb_rsv {
+ 	u8 data[DTB_BLK_SIZE*DTB_BLK_CNT - 4*sizeof(unsigned int)];
+ 	unsigned int magic;
+@@ -731,6 +754,10 @@
+ 	struct mmc_command stop = {0};
+ 	struct mmc_data data = {0};
+ 	int ret;
++
++	if (write && e900_emmc_probe_active(card))
++		return -EROFS;
++
+ 	cur_part_number = card->ext_csd.part_config
+ 		&EXT_CSD_PART_CONFIG_ACC_MASK;
+ 	if (cur_part_number != user_part_number) {
+@@ -1386,6 +1413,17 @@
+ 	if (is_card_emmc(card) == 0) /* not emmc, nothing to do */
+ 		return 0;
+ 
++	/* Expose the existing raw disk without key/DTB/DDR initialization or
++	 * tuning writes. Parse/backup the vendor MPT from userspace first.
++	 * Standard block writes are rejected; raw ioctl overrides are not a
++	 * security boundary and must not be used during the probe.
++	 */
++	if (e900_emmc_probe_active(card)) {
++		set_disk_ro(disk, 1);
++		pr_info("e900-emmc-probe: read-only raw disk; vendor init skipped\n");
++		return 0;
++	}
++
+ 	buffer = kmalloc(512, GFP_KERNEL);
+ 	if (!buffer)
+ 		return -ENOMEM;
