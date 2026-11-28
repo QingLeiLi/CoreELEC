@@ -1,5 +1,5 @@
 {
-  "status": "prepared-not-deployed",
+  "status": "deployed-reboot-requested-network-not-yet-returned",
   "single_variable": "SDIO clock ceiling, parent and legacy child consistent",
   "changes": [
     {
@@ -14,5 +14,9 @@
       "old": 200000000,
       "new": 50000000
     }
-  ]
+  ],
+  "previous_dtb": "/storage/e900-build295/e900-dtb295-before50m",
+  "applied_to": "/flash/e900-dtb295",
+  "reboot": "systemctl reboot",
+  "result": "pending user screen observation; no successful new boot observed"
 }
