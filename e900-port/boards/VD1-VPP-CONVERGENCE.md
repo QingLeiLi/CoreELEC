@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**HDMI软/冷启动通过、开始SDR25对照（2026-11-29，当前）**：HEVC首播及再次播放用户确认正常，活跃Stop那轮仅解码数据正常。HDMI全程软重启boot0e9bd81b、真实断电boote00faaa2菜单均确认正常；无连续1秒OSD等待，补偿already-completing。Linux起算target分别20.120/11.309s，不是整机菜单时间。经用户确认继续，当前激活独立SDR25@50 DT，保留原入口回退；只改变UHS模式能力，等待新boot与SDIO实际模式/联网结果。WOL尚未休眠，eMMC无0053仍关闭。见[扩展回归记录](BUILD296-EXTENDED-REGRESSION-20261129.md)。
+
 **扩展回归已重新授权（2026-11-29，当前）**：用户要求HEVC、HDMI全程软/冷启动，并将UHS/WOL/eMMC纳入验证，已确认人在设备旁能断电恢复。旧WOL暂缓不再作为本轮禁止项。当前boot680fd2d2普通50MHz+临时major加载顺序基准；HEVC SDR首播用户确认正常、活跃Stop/replay硬解168帧/错误0，重播画面待反馈，再进软重启。UHS试验DT只暂存未激活；WOL仅配置读回，未睡眠；eMMC无0053构建先不启用，仍不写盘。见[明确顺序、恢复和判据](BUILD296-EXTENDED-REGRESSION-20261129.md)。
 
 **major255冲突临时解除（2026-11-29，当前）**：用户要求临时处理，加入可撤销modprobe softdep和modules-load顺序覆盖（stream_input先于WCN）；用户同意软重启后boot680fd2d2，amstream255、wcnlog498、解码节点/mesonstream绑定恢复，Wi-Fi自动重连且无线网关3包无损，Kodi/OSD active。用户允许H.264首播后已实际硬解720p30，328帧/丢帧及错误0；用户确认首播流畅；经允许进行EOF后重播，393帧/丢帧及错误0，用户确认重播流畅，未做活跃Stop对照。现机仍原build296二进制，源码动态major补丁尚未构建部署；新固件验收后再移除临时配置。未写eMMC/env/SD。见[临时配置与实测](WCNLOG-AMSTREAM-MAJOR-20261129.md)。

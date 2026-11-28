@@ -31,3 +31,9 @@
 新boot0e9bd81b-174d-4693-afa5-5b32fec16647，HDMI1.107s plugin，OSD1.397s replay status2，约18.99s SYSTEM补偿already-completing（1089→1096），Kodi自动active。仅初始swapper约8ms提示，未出现前次无HDMI时的fbset/platform_init约1秒连串超时。等待用户菜单确认后再冷启动，不以软件日志替代画面。
 
 用户确认全程HDMI软重启菜单“正常，但是有点慢”。已保存systemd/单元monotonic耗时，不将主观慢直接归因缓存或U-Boot。按已授权冷启动步骤sync/poweroff，请用户断电约10秒、保持HDMI/USB/有线再上电；尚未收到冷启动结果。
+
+## 冷启动及SDR25对照开始
+
+用户完成真实断电上电，新boote00faaa2-651f-4d53-8077-87fee3f685b5，随后确认菜单正常。HDMI1.104s plugin，OSD1.402s重放status2，约10.85s SYSTEM补偿already-completing（570→577），amstream255/WCN498和Wi-Fi重连保持。systemd计时：软重启Linux起算至target20.120s，冷启动11.309s；二者不含U-Boot且target不等于菜单首帧，不能从此承诺整机启动耗时。
+
+用户确认可继续UHS后，准备/激活SDR25@50MHz独立DTB，原三入口备份于`/storage/e900-build296/hevc-boot-uhs-wol/uhs-sdr25-50m/previous`。控制脚本prepare/activate/restore均不自己重启；本次activate成功后才执行已授权reboot。频率、内核/SYSTEM、无线电源引脚及major临时修复不变，下一步检查新boot标记、真实ios与无线通信。若协商失败即停本矩阵，先恢复普通高速基准，不叠加WOL。
