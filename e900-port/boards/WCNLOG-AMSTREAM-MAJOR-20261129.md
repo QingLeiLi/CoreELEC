@@ -35,3 +35,24 @@
 3. 用户准备好后静音H.264首播有实际decoder状态及画面，再Stop/replay；随后独立HEVC SDR对照。
 
 本轮未卸载无线、未解绑媒体、未复位WCN、未改运行中寄存器。修正尚未编译部署；当前盒子保留build296菜单，eMMC不动。
+
+## build296不重编译的临时顺序修复
+
+用户要求临时处理后，确认当前无vdec、SSH回程经wlan0。没有在线卸载共享BSP或强绑失败probe（源码失败分支也未完整注销amstream_class），避免断连和残留状态。
+
+在USB storage增加两项可撤销配置：
+
+- `/storage/.config/modprobe.d/90-e900-wcnlog-order-temporary.conf`：`softdep uwe5621_bsp_sdio pre: stream_input`。
+- `/storage/.config/modules-load.d/e900-unisoc.conf`覆盖同名SYSTEM配置，顺序为`stream_input`、`sprdwl_ng`。
+
+`modprobe --show-depends uwe5621_bsp_sdio`实际输出先video_framerate_adapter/media_clock/firmware/decoder_common/stream_input，最后BSP，确认kmod已识别顺序，无依赖环。此时尚未实际重载驱动；用户明确同意后已执行sync/reboot，启动结果待采集。
+
+原有用户文件若存在已备份，回退清单在`/storage/e900-build296/wcnlog-order-workaround/rollback.json`；本次两项此前均不存在。临时配置不是永久源码修复：待动态major版本验收后删除这两个用户文件，使SYSTEM默认加载配置重新生效。删除配置本身不改变已加载的模块，下一次启动才改变顺序；不要为回退在线强拆无线。
+
+重启验收：新boot、amstream=255、wcnlog为其它设备号、/dev/amstream_*存在，wlan0自动重连并可通信；然后另等用户同意再播放。不将配置解析成功当实机修复通过。eMMC/引导入口/SD均未修改。
+
+### 临时顺序修复实机结果
+
+用户同意软重启后，新boot=`680fd2d2-f77f-42d7-839b-b468889c0414`：amstream=255、wcnlog=498，/dev/amstream_vbuf和vframe均出现，mesonstream成功绑定。日志5.855s先初始化A/V stream，5.895s WCN静态号申请失败后动态分配成功；确认此前的加载顺序解释，不只是主机模型。Kodi/OSD服务active，wlan0重新获得192.168.31.102，绑定无线网关3包无丢失。证据见[新boot记录](evidence/build296/boot680fd2d2/)。
+
+用户允许再次播放60秒H.264彩条，实际vdec为ammvdec_h264-00、1280×720/30fps，采样frame count328、drop/frame error/hw error均0，已从“无法打开解码器”恢复为实际解码。用户已确认首播“流畅”。随后用户允许重播，首播此时已自然结束（GetActivePlayers=[]），所以这是EOF后重播，并非运行中Stop对照；第二次实际硬解393帧、丢帧/错误0，画面反馈待回，不能扩大到所有视频/HEVC通过。未重编/替换内核或模块，尚未验证源码动态major补丁；本轮实机是顺序workaround。

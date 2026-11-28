@@ -45,3 +45,7 @@ USB空间不足以放三套系统，所以build294归档至USB数据区后才放
 hwdb预生成11.7MiB存在，systemd-hwdb-update按条件跳过；wlan0自动出现且连接192.168.31.102，绑定无线接口的网关3包无丢失；hci0出现但配对仍未验；WOL服务success但未休眠唤醒；NTP跳时后日期/上海时区正确，timedatectl因CE没有timedated不可用，不能据此称NTP缺失。TF卡取出尚未回归。不以systemd总耗时代替实际菜单时间。
 
 用户允许H.264首播后，底层解码器打开失败。已定位wcnlog固定major255抢先注册，amstream probe -EBUSY导致设备节点缺失；不是本轮已确认的VD1输出故障。已写最小动态major源码修正，未部署，详见[根因与回归判据](WCNLOG-AMSTREAM-MAJOR-20261129.md)。保存日志后结束失败播放，无第二次重播/HEVC实验。
+
+用户要求临时处理后，已采用可撤销的先stream_input后WCN加载顺序；经允许软重启为boot680fd2d2，设备号/节点/无线共存恢复。经允许H.264首播实际硬解720p30，328帧且丢帧/错误0，画面反馈待回、重播未做。源码修复未编译，不能混淆两个验证对象。见[临时修复结果](WCNLOG-AMSTREAM-MAJOR-20261129.md)。
+
+用户确认临时修复后的H.264首播流畅；允许重播时首播已自然结束（active player为空），故实际为EOF重播。第二次硬解采样393帧、丢帧/错误0，目视反馈待回，不记作Stop/replay通过。

@@ -1,0 +1,8 @@
+Feb 28 01:26:13 CoreELEC systemd[1]: Starting e900-osd-rdma-image.service...
+Nov 29 06:51:33 CoreELEC python3[3751]: {"boot": "680fd2d2-f77f-42d7-839b-b468889c0414", "monotonic": 22.963401717, "check": false, "irq_before": [1298, 1305], "result": "already-completing"}
+Nov 29 06:51:33 CoreELEC systemd[1]: Finished e900-osd-rdma-image.service.
+Nov 29 06:51:33 CoreELEC systemd[1]: Starting kodi.service...
+Nov 29 06:51:33 CoreELEC systemd[1]: Started kodi.service.
+Nov 29 06:51:33 CoreELEC (kodi.sh)[3825]: kodi.service: Referenced but unset environment variable evaluates to an empty string: KODI_DEBUG
+Nov 29 06:51:33 CoreELEC kodi.sh[3825]: KODI_AE_SINK env variable is deprecated and will be removed in the future.
+Nov 29 06:51:33 CoreELEC kodi.sh[3825]: Use the --audio-backend command line switch instead.

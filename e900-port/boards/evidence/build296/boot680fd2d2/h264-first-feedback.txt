@@ -1,0 +1,6 @@
+186.09 624.21
+No vdec.
+255 amstream
+498 wcnlog
+ 29:      11130          0          0          0     GIC-0  35 Edge      osd-vsync, vsync
+ 37:      22170          0          0          0     GIC-0 121 Edge      rdma
