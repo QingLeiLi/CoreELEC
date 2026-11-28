@@ -1,0 +1,28 @@
+# build295无线首次部署与阻塞
+
+2026-11-29，用户“wifi和蓝牙构建完了，先测下”，确认方便重启观察，后续“继续”。使用成功run46154210925，源57e63a7f174da2581b2f59f90b3b8e9803d58fe4，CE21.3-Omega_devel_20261128142456；含无线接入和SYSTEM内OSD补偿，不含后续hwdb/OSD0048/WOL0049。GitHub匿名API限流后经公开网页及nightly.link取得产物。
+
+从同一USB-TEST镜像读取Image/initrd/SYSTEM/DTB，文件提取记录在[evidence](evidence/build295/extracted.json)，确认SYSTEM有三UWE模块、wcnmodem.bin及sprd服务。没有二进制修改内核；引导脚本只改文件名和SYSTEM_IMAGE/BOOT_IMAGE选择295组，保持wait0/log4。
+
+当前294活动组保留在FLASH供回退，293闲置组先归档到/storage/e900-build295/archived293后移出FLASH；旧入口备份在previous/，回退脚本/storage/e900-build295/rollback.sh。新组上传到STORAGE再写FLASH，入口最后切换，写完sync，余99.4MiB。不写eMMC。用户已确认观察窗口后重启，新bootfc9a3767-c721-449f-b06e-cdc3ff8d7f1c，cmdline选择SYSTEM295/Image295。有线SSH正常，镜像OSD补偿service success/recovered；用户可见菜单反馈仍待回复，不能以服务结果替代画面。
+
+## 首个故障点：SDIO枚举/调谐
+
+启动后sdio和sd两个host存在，TF卡mmcblk0枚举，但/sys/bus/sdio/devices为空、无ttyBT0/hci0、sprd服务未触发，ConnMan只有有线。三个无线模块文件确实存在，非打包遗漏。
+
+手动modprobe sprdwl_ng触发BSP供电和sdio_reinit，内核反复打印200MHz tuning/all window 0..4/window is not sharp；modprobe阻塞在sdio_reinit→flush_work，未进入已确认的WCN固件下载/芯片ID阶段。sprdwl_ng与uwe5621_bsp_sdio在lsmod出现不代表初始化完成。后续sprdbt_tty/hci_uart命令排在同一shell首条后面，尚未报告完成，不当成蓝牙驱动失败。
+
+[原始保存的日志](evidence/build295/wireless-first-load.log)因高频循环覆盖ring，仅保留故障稳态，不含完整首次供电前缀；不将该文件当作初始全过程。没有卸载正在初始化的模块、共享复位、改显示、关机或WOL实验。
+
+源码明确两点：
+
+1. P212继承父节点max-frequency100MHz，但旧驱动实际从子节点sdio/f_max读取200MHz并赋mmc->f_max；只改父属性不能限制本驱动。
+2. aml_sd_emmc_execute_tuning_在best_win_size==clk_div时，d1_dly从寄存器4位读出，条件d1_dly<16永真；15加到16写回4位字段后可回绕，再goto tunning。现场全窗反复命中与该路径一致。尚未修改此内核代码，不据此宣称所有硬件错误均来自这里。
+
+## 下一项已准备但未部署
+
+单变量将SDIO上限降至50MHz，同时一致修改父max-frequency和旧子f_max；保持其它caps/供电脚/驱动不变，计划在[sdio-50m-plan.json](evidence/build295/sdio-50m-plan.json)。派生DTB位于本机trial-build295/e900-dtb295-50m，尚未上传/切换，不需全量编译。
+
+已询问用户菜单状态及能否继续一次重启，**等明确回复**后才执行：若菜单正常且方便，保存原DT，部署派生DT并重启，先看实际SDIO频率、是否仍调谐循环；然后加载驱动，确认枚举/芯片ID/固件下载，再扫Wi-Fi/BT。若仍失败，保存新boot日志并停止，不能叠加PWM/电源猜测。驱动init卡住可能令普通软重启不完成，如需用户断电仍先等回复。
+
+当前未验Wi-Fi扫描/连接、蓝牙扫描/配对、射频能力/地址唯一性。下一次要修源代码的调谐边界并补有限失败机制，但本轮先用对照判定低速路径可否使芯片初始化推进；不把50MHz临时方案直接当正式高速适配。

@@ -1,0 +1,19 @@
+{
+  "run_id": 46154210925,
+  "source_commit": "57e63a7f174da2581b2f59f90b3b8e9803d58fe4",
+  "image": "21.3-Omega_devel_20261128142456",
+  "wireless_modules_present": [
+    "uwe5621_bsp_sdio",
+    "sprdwl_ng",
+    "sprdbt_tty"
+  ],
+  "includes_early_osd0048": false,
+  "includes_hwdb_prebuild": false,
+  "includes_wol0049": false,
+  "rollback": "build294",
+  "deployment_state": "booted",
+  "boot_id": "fc9a3767-c721-449f-b06e-cdc3ff8d7f1c",
+  "wireless_state": "manual sprdwl_ng load blocked in SDIO 200MHz tuning",
+  "osd_image_service": "recovered",
+  "flash_free_mib": 99.4
+}

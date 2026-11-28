@@ -1,0 +1,18 @@
+{
+  "status": "prepared-not-deployed",
+  "single_variable": "SDIO clock ceiling, parent and legacy child consistent",
+  "changes": [
+    {
+      "node": "/sdio@d0070000",
+      "property": "max-frequency",
+      "old": 100000000,
+      "new": 50000000
+    },
+    {
+      "node": "/sdio@d0070000/sdio",
+      "property": "f_max",
+      "old": 200000000,
+      "new": 50000000
+    }
+  ]
+}

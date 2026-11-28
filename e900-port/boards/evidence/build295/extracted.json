@@ -1,0 +1,34 @@
+{
+  "aml_autoscript": {
+    "sha256": "3732ab8c56327e4312cccabfd8721b59205a11ea45217f3486d8026ef785ccb5",
+    "bytes": 763
+  },
+  "cfgload": {
+    "sha256": "3732ab8c56327e4312cccabfd8721b59205a11ea45217f3486d8026ef785ccb5",
+    "bytes": 763
+  },
+  "kernel.img": {
+    "sha256": "8c9ce6ee0078715534ed4cc80c3fb9a5e2967f1a83a384544c5c2537ed635748",
+    "bytes": 18010112
+  },
+  "SYSTEM": {
+    "sha256": "18ac7802ffbafceff1afd6405e44a123dcefae3e8758b03e4d1a74f489ea2cef",
+    "bytes": 171548672
+  },
+  "dtb.img": {
+    "sha256": "79f104f2c109e5757ced2f193ed54ba425f05130dfd6cd248efec4a4c0488d21",
+    "bytes": 57066
+  },
+  "e900-Image": {
+    "sha256": "24910b892ad5acb86db4d53455eb1b6e3707b89705825faad22695418186e334",
+    "bytes": 29073416
+  },
+  "e900-uInitrd": {
+    "sha256": "3c4941a6dce9da7eae502066852c637d91ad29967415c998380830dcb0d09ebe",
+    "bytes": 3897698
+  },
+  "s905_autoscript": {
+    "sha256": "3732ab8c56327e4312cccabfd8721b59205a11ea45217f3486d8026ef785ccb5",
+    "bytes": 763
+  }
+}
