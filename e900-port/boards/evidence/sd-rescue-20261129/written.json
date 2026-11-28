@@ -1,0 +1,14 @@
+{
+  "status": "written and full image readback matched",
+  "device": "/dev/mmcblk0",
+  "bytes": 1610612736,
+  "sha256": "87933b8899660821f8547f9a71cbba6d68083ea2c4a8d77bb66ffc295e53a895",
+  "elapsed_seconds": 321.7,
+  "boot_uuid": "8A31-70B5",
+  "storage_uuid": "26d3d161-927d-4ad5-afec-a4b70313653e",
+  "boot_id": "b32af6c0-62cb-45d9-b4af-5b3e4b01595f",
+  "boot_test": "pending",
+  "sd_priority": "pending",
+  "emmc_written": false,
+  "rebooted": false
+}
