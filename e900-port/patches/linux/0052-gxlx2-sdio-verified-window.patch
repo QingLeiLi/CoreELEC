@@ -1,0 +1,66 @@
+Subject: [E900] validate passing SDIO tuning windows without DAT1 sharpening
+
+Only GXLX2 SDIO: preserve the original lane delay, choose the passing
+window midpoint (including full windows), then repeat the real tuning
+transfer at that programmed point before accepting it. Keep failure
+restoration and the normal non-UHS board baseline. Hardware tests pending.
+
+diff --git a/drivers/amlogic/mmc/aml_sd_emmc.c b/drivers/amlogic/mmc/aml_sd_emmc.c
+--- a/drivers/amlogic/mmc/aml_sd_emmc.c
++++ b/drivers/amlogic/mmc/aml_sd_emmc.c
+@@ -789,19 +789,11 @@
+ 			mmc_hostname(host->mmc));
+ 		goto tunning;
+ 	/* fixme, debug code for sharping delay cell */
+-	} else if (best_win_size == clk_div) {
++	} else if (best_win_size == clk_div && !gxlx2_sdio) {
+ 		pr_debug("%s(), d1_dly %d, window start %d, size %d\n",
+ 			__func__, d1_dly, best_win_start, best_win_size);
+ 		dly = readl(host->base + SD_EMMC_DELAY);
+ 		d1_dly = (dly >> 4) & 0xF;
+-		if (gxlx2_sdio && d1_dly == 0xf) {
+-			/* All phase samples matching does not justify spilling into
+-			 * DAT2 or reporting an unvalidated timing point as success.
+-			 */
+-			pr_err("e900-sdio-tuning: full window exhausted DAT1 delay at div=%u opcode=%u\n",
+-				clk_div, opcode);
+-			goto gxlx2_tuning_failed;
+-		}
+ 		if (d1_dly < 16) {
+ 			d1_dly++;
+ 			dly &= ~(0xF << 4);
+@@ -816,7 +808,7 @@
+ 			mmc_hostname(host->mmc), best_win_start, best_win_size);
+ 	}
+ 
+-	if ((best_win_size != clk_div)
++	if (gxlx2_sdio || (best_win_size != clk_div)
+ 		|| (aml_card_type_sdio(pdata)
+ 			&& ((host->data->chip_type == MMC_CHIP_GXM)
+ 			|| (host->data->chip_type == MMC_CHIP_GXL)))) {
+@@ -842,6 +834,25 @@
+ 	writel(adjust, host->base + SD_EMMC_ADJUST);
+ 	/* restore aligned data */
+ 	writel(old_dly, host->base + SD_EMMC_DELAY);
++	if (gxlx2_sdio) {
++		u32 verified;
++
++		/* Every passing phase already matched CMD19's pattern forty
++		 * times. A full window is usable, not a reason to perturb DAT1
++		 * until failure. Confirm the chosen point at the ORIGINAL lane
++		 * delay, after programming its phase, before reporting success.
++		 */
++		host->is_tunning = 1;
++		verified = aml_sd_emmc_tuning_transfer(mmc, opcode,
++			tuning_data->blk_pattern, host->blk_test,
++			tuning_data->blksz);
++		host->is_tunning = 0;
++		pr_info("e900-sdio-tuning: verify point=%u window=%d/%d div=%u matches=%u/%u delay=%x\n",
++			adj_delay_find, best_win_start, best_win_size,
++			clk_div, verified, TUNING_NUM_PER_POINT, old_dly);
++		if (verified != TUNING_NUM_PER_POINT)
++			goto gxlx2_tuning_failed;
++	}
+ 	/* fixme, yyh for retry flow. */
+ 	emmc_adj->adj_win_start = best_win_start;
+ 	emmc_adj->adj_win_len = best_win_size;
