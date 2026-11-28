@@ -38,3 +38,11 @@
 约77.07s供电请求，77.48s开始50MHz调谐，两次全窗0..19后出现空窗，77.522s明确tuning failed/error -1；sdio_reinit返回后，83.216s WCN报rescan timeout/chip power on fail。modprobe退出0但未出现SDIO设备、ttyBT0或hci0，不算功能成功。有线和No vdec保持，未再改显示/重启/加载BT。完整本次内核记录在[sdio-50m-after-load.log](evidence/build295/sdio-50m-after-load.log)。
 
 结论：只降频可以使本次调谐有限失败，不足以建立通信。继承caps仍包括UHS_SDR104，50MHz上限并未关闭高速模式选择/调谐。下一单变量应保持50MHz上限和供电脚不变，关闭SDIO子节点UHS caps以走普通SD high-speed，先核对实际路径和是否枚举，不能同时改PWM/复位等。再次需要重启，必须先获用户确认；本轮停在日志保存，尚未部署该下一DTB。
+
+## 50MHz普通SD高速模式：枚举/固件/扫描通过
+
+用户授权直接软重启后，仅从50MHz派生DT的子sdio/caps去除SDR12/25/50/104四个UHS能力，保留其它属性、父子50MHz上限和内核/SYSTEM。备份/storage/e900-build295/e900-dtb295-before-hs后替换同名DT，软重启完成，新boot `b32af6c0-62cb-45d9-b4af-5b3e4b01595f`。运行时caps确认不含UHS。单次手动modprobe sprdwl_ng成功完成，SDIO设备sdio:8800:1出现，WCN固件ready并报告MARLIN3E_20A_W22.47.2，读取three_ant并使用wifi_56630001_3ant.ini；wlan0创建，udev自动加载BT tty/hci_uart，hciattach服务正常，蓝牙控制器48:7E:48:12:8E:EC powered=yes。原始日志见[sdio-hs-after-load.log](evidence/build295/sdio-hs-after-load.log)。
+
+ConnMan Wi-Fi扫描成功，能发现多个2.4/5GHz网络；未将周边SSID完整写入正式文档。Wi-Fi MAC为48:7e:48:12:8e:eb；是否出厂唯一仍待核实，不能批量复制默认地址。当前用户要求先不配对蓝牙，改验Wi-Fi连接。已请求用户通过电视连接或提供SSID/凭据；暂未取得IPv4，没有把扫描通过当作联网通过。没有发起蓝牙配对或切断有线连接。
+
+下一步：收到已连接反馈后核对关联/BSSID、DHCP、经wlan0绑定的网关/外网通信及稳定性；保持eth0 SSH。随后将已验证的SDIO配置和必要的主动驱动加载入口落地源码；仅靠SDIO枚举后的udev加载会在本板形成启动依赖环，需要启动前主动加载BSP/Wi-Fi，但具体持久入口尚未安装。
