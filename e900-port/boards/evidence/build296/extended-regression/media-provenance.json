@@ -1,0 +1,15 @@
+{
+  "file": "Test-HEVC-SDR-720p-60s.mp4",
+  "bytes": 245811,
+  "sha256": "296b839661276a79199ce59f4f09b06fdb256fa29c1ce4adf8061b0a0b22bb76",
+  "source": "trial-build290/Test-H264-720p-60s.mp4",
+  "codec": "HEVC Main",
+  "pixel_format": "yuv420p 8bit",
+  "color": "limited BT709 primaries/transfer/matrix, verified from HEVC VUI",
+  "duration_seconds": 60,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 30
+}

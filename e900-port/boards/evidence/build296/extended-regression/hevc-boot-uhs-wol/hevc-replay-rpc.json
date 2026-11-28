@@ -1,0 +1,32 @@
+[
+  {
+    "method": "Player.GetActivePlayers",
+    "reply": {
+      "id": 29630,
+      "jsonrpc": "2.0",
+      "result": [
+        {
+          "playerid": 1,
+          "playertype": "internal",
+          "type": "video"
+        }
+      ]
+    }
+  },
+  {
+    "method": "Player.Stop",
+    "reply": {
+      "id": 29631,
+      "jsonrpc": "2.0",
+      "result": "OK"
+    }
+  },
+  {
+    "method": "Player.Open",
+    "reply": {
+      "id": 29632,
+      "jsonrpc": "2.0",
+      "result": "OK"
+    }
+  }
+]

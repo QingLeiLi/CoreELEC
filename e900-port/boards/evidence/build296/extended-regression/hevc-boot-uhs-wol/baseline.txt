@@ -1,0 +1,16 @@
+680fd2d2-f77f-42d7-839b-b468889c0414
+clock:		50000000 Hz
+actual clock:	49800000 Hz
+vdd:		21 (3.3 ~ 3.4 V)
+bus mode:	2 (push-pull)
+chip select:	0 (don't care)
+power mode:	1 (up)
+bus width:	2 (4 bits)
+timing spec:	2 (sd high-speed)
+signal voltage:	0 (3.30 V)
+driver type:	0 (driver type B)
+	Supports Wake-on: ug
+	Wake-on: g
+	Link detected: yes
+enabled
+freeze mem

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "status": "experimental-not-hardware-validated",
+  "mode": "sdr25",
+  "frequency": 50000000,
+  "required_kernel_patches": [
+    "0051",
+    "0052"
+  ],
+  "source_sha256": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7",
+  "output_sha256": "fa89049e8862b4211b9bf3d245b7d80ca5456a03b605a11ba81fe946509eb28c",
+  "deployment_performed": false
+}

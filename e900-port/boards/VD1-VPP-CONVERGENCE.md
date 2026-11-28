@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**扩展回归已重新授权（2026-11-29，当前）**：用户要求HEVC、HDMI全程软/冷启动，并将UHS/WOL/eMMC纳入验证，已确认人在设备旁能断电恢复。旧WOL暂缓不再作为本轮禁止项。当前boot680fd2d2普通50MHz+临时major加载顺序基准；HEVC SDR首播用户确认正常、活跃Stop/replay硬解168帧/错误0，重播画面待反馈，再进软重启。UHS试验DT只暂存未激活；WOL仅配置读回，未睡眠；eMMC无0053构建先不启用，仍不写盘。见[明确顺序、恢复和判据](BUILD296-EXTENDED-REGRESSION-20261129.md)。
+
 **major255冲突临时解除（2026-11-29，当前）**：用户要求临时处理，加入可撤销modprobe softdep和modules-load顺序覆盖（stream_input先于WCN）；用户同意软重启后boot680fd2d2，amstream255、wcnlog498、解码节点/mesonstream绑定恢复，Wi-Fi自动重连且无线网关3包无损，Kodi/OSD active。用户允许H.264首播后已实际硬解720p30，328帧/丢帧及错误0；用户确认首播流畅；经允许进行EOF后重播，393帧/丢帧及错误0，用户确认重播流畅，未做活跃Stop对照。现机仍原build296二进制，源码动态major补丁尚未构建部署；新固件验收后再移除临时配置。未写eMMC/env/SD。见[临时配置与实测](WCNLOG-AMSTREAM-MAJOR-20261129.md)。
 
 **build296回归发现确定的设备号冲突（2026-11-29，当前）**：新USB boot738332e0已确认。HDMI开机plugout、62秒plugin，已有HDMI监视脚本重启Kodi后OSD完成持续增长，用户确认菜单；不是一直有HDMI条件下的OSD失败验收。hwdb跳过重建、Wi-Fi自动重连及无线网关通信通过，BT仅控制器未配对。H.264首播无法打开解码器，确认wcnlog与amstream都固定major255，前者先注册导致mesonstream -EBUSY、amstream节点缺失。新增无线补丁改WCN默认major0走已有动态分配，主机检查通过，ARM/实机未验。当前失败播放已结束，不自动重播；没有卸载WCN/重载媒体或写eMMC。见[源码根因与下一轮判据](WCNLOG-AMSTREAM-MAJOR-20261129.md)。

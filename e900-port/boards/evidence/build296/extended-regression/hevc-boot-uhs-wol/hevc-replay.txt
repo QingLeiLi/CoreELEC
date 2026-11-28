@@ -1,0 +1,41 @@
+647.23 2403.28
+vdec channel 0 statistics:
+  device name : amvdec_h265
+  frame width : 1280
+ frame height : 720
+   frame rate : 30 fps
+     bit rate : 0 kbps
+       status : 5
+    frame dur : 3200
+   frame data : 0 KB
+  frame count : 167
+   drop count : 0
+fra err count : 0
+ hw err count : 0
+   total data : 0 KB
+ratio_control : 9000
+
+2026-11-29 07:01:51.630 T:4100     info <general>: CBitstreamConverter::Open bitstream to annexb init
+2026-11-29 07:01:51.630 T:4100     info <general>: DVDVideoCodecAmlogic: Opened Amlogic Codec
+2026-11-29 07:01:51.630 T:4100     info <general>: Creating video thread
+2026-11-29 07:01:51.630 T:4101     info <general>: running thread: video_thread
+2026-11-29 07:01:51.634 T:4101     info <general>: CDVDVideoCodecAmlogic::AddData: Open decoder: fps:30/1
+2026-11-29 07:01:51.635 T:4101     info <general>: CAMLCodec::OpenDecoder Amlogic device does not support DV, DV is enabled by user, display does not support DV, DV system is disabled
+2026-11-29 07:01:51.778 T:3832     info <general>: Constructing CRendererAML
+2026-11-29 07:01:51.814 T:4100  warning <general>: CDVDMessageQueue(audio)::Put MSGQ_NOT_INITIALIZED
+2026-11-29 07:01:51.828 T:3832     info <general>: [WHITELIST] Searching the whitelist for: width: 1280, height: 720, fps: 30.000, 3D: false:(0x4), stereo mode: 0
+2026-11-29 07:01:51.835 T:3832     info <general>: Display resolution ADJUST : 1920x1080 @ 60.00 - Full Screen (63) (weight: 0.000)
+2026-11-29 07:01:51.841 T:3832     info <general>: VideoPlayer: OnLostDisplay received
+2026-11-29 07:01:51.841 T:3832  warning <general>: CDVDMessageQueue(audio)::Put MSGQ_NOT_INITIALIZED
+2026-11-29 07:01:51.856 T:3832     info <general>: VideoPlayer: OnResetDisplay received
+2026-11-29 07:01:51.856 T:3832  warning <general>: CDVDMessageQueue(audio)::Put MSGQ_NOT_INITIALIZED
+2026-11-29 07:01:51.856 T:3832     info <general>: Skipped 1 duplicate messages..
+2026-11-29 07:01:51.856 T:3832     info <general>: GLES: Maximum texture width: 4096
+2026-11-29 07:01:51.857 T:3849     info <general>: CActiveAESink::OpenSink - initialize sink
+2026-11-29 07:01:51.857 T:3849     info <general>: CAESinkALSA::Initialize - Configure simple control for "MESONAUDIO"
+2026-11-29 07:01:51.857 T:3849     info <general>: CAESinkALSA - Use card "hw:0" and set codec format "2 CH PCM"
+2026-11-29 07:01:51.858 T:3849     info <general>: CAESinkALSA - Set codec for "Audio spdif format"
+2026-11-29 07:01:51.858 T:3849     info <general>: CAESinkALSA::Initialize - Attempting to open device "hdmi:CARD=AMLMESONAUDIO,DEV=0"
+2026-11-29 07:01:51.865 T:3849     info <general>: CAESinkALSA::Initialize - Opened device "hdmi:CARD=AMLMESONAUDIO,DEV=0,AES0=0x04,AES1=0x82,AES2=0x00,AES3=0x00"
+2026-11-29 07:01:51.865 T:3849     info <general>: CAESinkALSA::InitializeHW - Your hardware does not support AE_FMT_FLOAT, trying other formats
+2026-11-29 07:01:51.865 T:3849     info <general>: CAESinkALSA::InitializeHW - Using data format AE_FMT_S16NE
