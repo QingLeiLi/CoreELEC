@@ -32,3 +32,9 @@
 - 系统实际能减少多少上电时间尚未测量。3.15秒是旧库编译任务耗时，受并行依赖影响，不能等同最终菜单提前3.15秒。
 
 下一次构建选择decoder + image。正在运行的旧任务不会自动包含新提交；无需为此取消已运行任务。新镜像验收先检查库/manifest、服务跳过原因、输入设备功能，再比较同条件的critical-chain与可见菜单时间。
+
+## 2026-11-29：CI已补丁参考树的测试基准修正
+
+`check-hwdb-image.py` 原先直接将REF/scripts/image当作原始上游。workflow在prepare之后把REF指向decoder工作树，该文件已含HWDB_IMAGE_HOOK；禁用hook恢复的是上游内容，测试却比较带hook的输入，造成第42行断言失败。实际image_build_fix禁用逻辑未改。
+
+测试现在只接受归一化后SHA256等于固定上游的原脚本或单个精确托管hook版本，分别验证启用/幂等/禁用/再次启用、元数据清除及本地修改拒绝。原始reference和模拟CI已补丁reference两种入口均通过；OSD镜像overlay及build-cache相关主机检查也通过。Mac不覆盖真实systemd-hwdb生成/查询/condition，这些仍由Linux CI强制执行。完整ARM镜像和实机启动状态不因本次测试修正改变。

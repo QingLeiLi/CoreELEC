@@ -31,22 +31,35 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
     root = Path(temporary)
     repo = root / 'repo'
     (repo / 'scripts').mkdir(parents=True)
-    shutil.copy2(REF / 'scripts/image', repo / 'scripts/image')
-    original = (repo / 'scripts/image').read_text()
-    fix = installer.image_build_fix(repo, True, None)
-    assert original.count('# Create squashfs file,') == 1
-    assert fix[1].index(installer.HWDB_IMAGE_HOOK) > fix[1].index('# Copy DEVICE related files')
-    assert fix[1].index(installer.HWDB_IMAGE_HOOK) < fix[1].index('# Create squashfs file,')
-    (repo / fix[0]).write_text(fix[1])
-    assert installer.image_build_fix(repo, True, fix[2]) == fix
-    assert installer.image_build_fix(repo, False, fix[2])[1] == original
-    (repo / fix[0]).write_text(fix[1] + '\n# local edit\n')
-    try:
-        installer.image_build_fix(repo, True, fix[2])
-    except RuntimeError as exc:
-        assert 'Locally edited' in str(exc)
-    else:
-        raise AssertionError('Accepted local image hook edit')
+    # CI passes the already-prepared decoder checkout as REF. Accept only
+    # the exact pinned upstream script or its exact managed-hook variant.
+    reference = (REF / 'scripts/image').read_text()
+    original = reference.replace(installer.HWDB_IMAGE_HOOK, '', 1)
+    assert hashlib.sha256(original.encode()).hexdigest() == installer.IMAGE_SCRIPT_SHA256
+    assert reference in (original, original.replace(
+        '# Create squashfs file,', installer.HWDB_IMAGE_HOOK + '# Create squashfs file,', 1))
+    for initial in (original, original.replace(
+            '# Create squashfs file,', installer.HWDB_IMAGE_HOOK + '# Create squashfs file,', 1)):
+        (repo / 'scripts/image').write_text(initial)
+        fix = installer.image_build_fix(repo, True, None)
+        assert original.count('# Create squashfs file,') == 1
+        assert fix[1].count(installer.HWDB_IMAGE_HOOK) == 1
+        assert fix[1].index(installer.HWDB_IMAGE_HOOK) > fix[1].index('# Copy DEVICE related files')
+        assert fix[1].index(installer.HWDB_IMAGE_HOOK) < fix[1].index('# Create squashfs file,')
+        (repo / fix[0]).write_text(fix[1])
+        assert installer.image_build_fix(repo, True, fix[2]) == fix
+        disabled = installer.image_build_fix(repo, False, fix[2])
+        assert disabled[1] == original and disabled[2] is None
+        (repo / disabled[0]).write_text(disabled[1])
+        assert installer.image_build_fix(repo, False, None) is None
+        assert installer.image_build_fix(repo, True, None) == fix
+        (repo / fix[0]).write_text(fix[1] + '\n# local edit\n')
+        try:
+            installer.image_build_fix(repo, True, fix[2])
+        except RuntimeError as exc:
+            assert 'Locally edited' in str(exc)
+        else:
+            raise AssertionError('Accepted local image hook edit')
 
     image = root / 'image'
     vendor = image / 'usr/lib/udev/hwdb.d'
