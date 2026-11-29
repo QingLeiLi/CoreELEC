@@ -38,6 +38,16 @@ with tempfile.TemporaryDirectory(prefix='e900-hdmi-resume-') as tmp:
     subprocess.run(['git', 'apply', str(PORT / 'patches/linux/0056-gxlx2-hdmi-resume-reset-isolation.patch')],
                    cwd=root, check=True)
     new = target.read_text()
+    # CoreELEC uses patch(1), whose context matching differs from git apply.
+    # Require both engines to produce exactly the same source without fuzz.
+    patch_root = root / 'patch-engine'
+    patch_target = patch_root / NAME
+    patch_target.parent.mkdir(parents=True)
+    patch_target.write_bytes(data)
+    with (PORT / 'patches/linux/0056-gxlx2-hdmi-resume-reset-isolation.patch').open() as patch_input:
+        subprocess.run(['patch', '--batch', '--fuzz=0', '-d', str(patch_root), '-p1'],
+                       stdin=patch_input, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert patch_target.read_text() == new
     # Compile the real CPU header in the source's actual initial include order.
     # The callback-only harness below supplies stdbool itself and cannot catch
     # a vendor header included before linux/types.h.

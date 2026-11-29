@@ -206,3 +206,7 @@ ftrace_dump会停止并消耗全局trace，所以它是显式诊断动作，不�
 Actions run46245413023（5199a2166e）失败，用户提供具体错误：hdmi_tx_hw.o编译时cpu_version.h的bool未知。确认0056把该头放在linux/types.h之前，供应商头本身未声明bool/u32；这不是已定位的PM运行时故障。现将cpu_version.h移至types.h之后，未改诊断行为。旧函数测试自带stdbool.h，未覆盖真实头文件顺序，故此前主机通过不能代表ARM编译通过。
 
 check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际前缀的编译检查；仅types/module/version使用最小宿主桩，不模拟完整内核头。正确顺序通过，故意重放旧顺序会因unknown type name被拒绝；原guard/默认行为测试与PM timeout测试通过。全ARM编译仍待重跑，不能宣称已消除其它潜在编译错误。不需要因此清空工具链或全量缓存。
+
+## 0056首hunk上下文兼容性修正
+
+用户报告1852f85e51首hunk失败。已在原始固定SHA hdmi_tx_hw.c上用patch(1)本地复现，故不是证实的缓存/前序冲突。手工移动include后保留了五行前文、一行后文的hunk；git apply接受，patch(1)拒绝。改为标准三行前文/三行后文，仍保持types在cpu_version之前。新增实际patch --fuzz=0应用检查，并与git apply结果逐字比较；通过真实头文件正/负编译与原诊断wrapper检查。此次没有验证完整ARM编译；手动全补丁链尝试在其它VDIN补丁处因未复现构建上下文失败，不算全链通过，不据此修改VDIN或清缓存。当前明确通过的是本次修改的0056固定源文件应用和测试。
