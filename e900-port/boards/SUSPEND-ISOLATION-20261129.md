@@ -141,3 +141,5 @@ netconsole记录了PM前后部分但网卡挂起期间缺ret行；真正ret由�
 基于log-only内核准备独立suspend-raw-status：只额外改psci_cpu_suspend映射处2指令（775090跳原epilogue、7750b8强制-EINVAL改NOP），保留CPU_SUSPEND调用及参数、保存恢复寄存器、gx外层强制0行为。预期非零原始固件状态沿cpu_suspend传到现有gx日志，区分-2 INVALID_PARAMS与-9 INVALID_ADDRESS等；若看到-95仍需注意cpu_suspend会把finisher直接返回0转换成-EOPNOTSUPP，不能把所有值都当原始SMC。此探针改变该wrapper的errno语义，属于受控诊断非正式修复，仅一次受控mem，不作为常规固件。
 
 独立文件trial-build296/suspend-raw-status-binary/e900-Image296-suspend-raw-status，SHA59234057…；尚未部署、未重启、未再次休眠。详细反汇编与manifest入证据。下一部署若空间不够，先征得用户允许清理已备份闲置FLASH探针，不自行删除。
+
+用户允许后上传raw-status探针，部署只清理已备份且无启动引用的旧suspend-return FLASH副本。保留原Image296、当前log-only及数据区备份，原入口备份/storage/e900-build296/suspend-raw-status-binary。下一步重启先确认菜单/有线日志，尚未再次休眠。
