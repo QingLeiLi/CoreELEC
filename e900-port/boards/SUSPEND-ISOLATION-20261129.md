@@ -318,3 +318,9 @@ systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SS
 边界：transport write内部仍由原驱动管理（含自身资源等待），本修复只界定实测HCI完成等待，不保证所有内部等待有界。原上层hci_set_ap_sleep_mode等void包装会忽略返回，故fault/日志用于明确BT失败，不宣称controller已恢复；下一应验POST_SUSPEND/用户态解冻并追ACK缺失，若fault为1不能算蓝牙通过。当前模块未替换，无实机新休眠。源码fixture增加固定revision的hci.c，workflow加入check-hci-wait；GNU89/99实际sender测试通过：成功、发包失败/短写、超时、隔离、迟到ACK、并发和其它CPU。check-wireless-major通过，仅无线变更保留kernel/toolchain；check-local在同步最新fixture manifest后全通过（首次本机旧manifest曾不匹配0038，不能冒充全ARM问题）。完整ARM模块编译/硬件恢复待验。
 
 下一只需含新无线补丁的image增量构建，缓存可复用现有内核/工具链；不要求再次全量编译内核，不触发云端构建。新构建后保留有线日志做一次遥控resume对照，WOL包本身仍受固件唤醒能力表限制，两个验收分开。
+
+## 本地低成本对照：蓝牙关闭后有线Magic仍未恢复，待遥控
+
+用户要求不等云构建，已明确这次不是验证0002二进制补丁，而是隔离已观察的BT恢复命令链。c2cb110c冷启动同内核297/DT10000。保存服务原状态到/storage/e900-build297/bt-off-resume/before.json，runtime mask并stop bluetooth与sprd_sdio-firmware-aml两服务；初次停止后rfkill仍unblocked，故没有误报关闭成功。随后显式rfkill block bluetooth，读回两个BT项blocked、Wi-Fi未blocked；dmesg确认MARLIN_BLUETOOTH power0且其它模块仍on。没有卸载模块或改二进制（只复制原ko本地作备份）。保持网络/内核/DT/pm_async不变。
+
+配置与前轮相同三项PM trace、128KiB每CPU、netconsole READY接收，sync完成后UTC16:14:10仅一次systemctl suspend。初始请求用户遥控恢复；用户要求先WOL，遂在同轮挂起中发送十个有线MAC Magic，UTC16:15:11.956..16:15:16.487。等待后SSH11超时、无新netconsole，WOL未通过；尚无本轮PM实际退出/用户态状态。此处不能将BT关闭当网络固件已支持。当前等待用户短按遥控，不叠加新休眠；若恢复成功先收trace证明sdiohal resume结束/POST，再恢复原BT服务和rfkill。失败断电后runtime masks消失，但仍应核对rfkill/服务恢复。源码0002完整行为尚待ARM构建，不拿此隔离冒充补丁验收。
