@@ -1,0 +1,11 @@
+{
+  "boot": "c2cb110c-12f8-48c3-bb9a-5153ce0ad0e4",
+  "kodi": "active",
+  "units": {
+    "bluetooth": "inactive",
+    "sprd_sdio-firmware-aml": "inactive"
+  },
+  "network": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\n       valid_lft forever preferred_lft forever",
+  "rfkill": "0: bt-dev: bluetooth\n\tSoft blocked: yes\n\tHard blocked: no\n1: phy0: wlan\n\tSoft blocked: no\n\tHard blocked: no\n2: bluetooth: bluetooth\n\tSoft blocked: yes\n\tHard blocked: no",
+  "uptime": "727.61 2169.08"
+}

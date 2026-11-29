@@ -324,3 +324,11 @@ systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SS
 用户要求不等云构建，已明确这次不是验证0002二进制补丁，而是隔离已观察的BT恢复命令链。c2cb110c冷启动同内核297/DT10000。保存服务原状态到/storage/e900-build297/bt-off-resume/before.json，runtime mask并stop bluetooth与sprd_sdio-firmware-aml两服务；初次停止后rfkill仍unblocked，故没有误报关闭成功。随后显式rfkill block bluetooth，读回两个BT项blocked、Wi-Fi未blocked；dmesg确认MARLIN_BLUETOOTH power0且其它模块仍on。没有卸载模块或改二进制（只复制原ko本地作备份）。保持网络/内核/DT/pm_async不变。
 
 配置与前轮相同三项PM trace、128KiB每CPU、netconsole READY接收，sync完成后UTC16:14:10仅一次systemctl suspend。初始请求用户遥控恢复；用户要求先WOL，遂在同轮挂起中发送十个有线MAC Magic，UTC16:15:11.956..16:15:16.487。等待后SSH11超时、无新netconsole，WOL未通过；尚无本轮PM实际退出/用户态状态。此处不能将BT关闭当网络固件已支持。当前等待用户短按遥控，不叠加新休眠；若恢复成功先收trace证明sdiohal resume结束/POST，再恢复原BT服务和rfkill。失败断电后runtime masks消失，但仍应核对rfkill/服务恢复。源码0002完整行为尚待ARM构建，不拿此隔离冒充补丁验收。
+
+## BT关闭实机对照：PM与有线恢复成功，WCN/SDIO仍失败
+
+用户done（遥控电源）后同boot c2cb110c SSH有线11成功。after.dmesg真实返回arm_cpuidle_suspend=0，Suspended for126.192秒；PM device resume complete3309.921ms，POST_SUSPEND取消timer，UTC16:16:22 suspend exit；Kodi active。与上轮BT开启时卡sdiohal callback/全局async wait相比，禁用BT后至少不再阻塞整机用户态恢复。这是隔离验证，不是已加载0002补丁或完整WOL验收；Magic发送后未恢复、遥控后才恢复，WOL仍失败。
+
+同时暴露共同下层错误：sdiohal_resume channel8（Wi-Fi）返回fail，WIFI_CMD_POWER_SAVE的CMD_RSP_TIMEOUT_ERROR引发WCN assert/dump，随后MMC CMD53 desc_timeout与ret-110。恢复后的ip addr只有有线IP，Wi-Fi地址消失。说明BT无期限等待并非唯一无线问题，超时补丁不应被称为无线controller恢复修复；接下来重点在首次SDIO/WCN命令失联、时钟/电源/寄存器restore与RX完成通路，不能只不断加timeout掩盖下层故障。
+
+本轮原始after.trace/after.dmesg已下载并gzip归档，after.json/trace-stats/before.json保存。完成读取后关闭三项事件并恢复原trace_on/printk。首次还原buffer_size_kb直接写旧展示字符串7(expanded1408)被EINVAL拒绝，已改写数值7成功，之后恢复其余设置；不隐瞒清理异常。两个runtime service masks已移除；BT仍rfkill blocked、两个服务inactive，无线芯片处于assert现场，未强行启动BT，避免在故障总线上叠加动作。要回到正常无线/蓝牙基准需另行安全恢复或用户冷启动并核对rfkill；不能声称全部现场已还原。没有第二次休眠/重启/固件写入。

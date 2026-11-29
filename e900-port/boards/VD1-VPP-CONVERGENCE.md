@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**BT关闭对照：PM/有线已恢复，下层SDIO/WCN失败（最新）**：同boot c2cb110c遥控后sleep126.192s、ret0、POST和suspend exit完整，SSH/Kodi恢复；Wi-Fi POWER_SAVE超时/WCN assert，随后CMD53超时，Wi-Fi无IP。定位分为BT无限等待阻塞全局与更下层无线恢复失败；0002尚未实机。trace已取回/清理，runtime masks移除，BT仍关闭、无线assert保留现场，不再休眠。[原始证据](SUSPEND-ISOLATION-20261129.md)。
+
 **蓝牙防卡死源码修复完成，待ARM构建（最新）**：冷恢复c2cb110c，有线/Kodi正常。wireless0002限GXLX2：同步HCI完成等2秒、发送错误检查、single-flight及故障隔离/日志，不改BL。实际sender GNU89/99与完整主机检查通过；未部署。下一image增量只重建无线，保留内核/工具链，再单独验遥控resume/POST；不能把BT fault隔离当controller修复成功。[边界/验证](SUSPEND-ISOLATION-20261129.md)。
 
 **已抓到恢复阻塞栈，优先修BT命令等待（最新）**：有线WOL包未恢复；遥控变绿后eth0 LinkUp，0057成功输出trace+D态栈。sdiohal设备resume未结束，worker卡hci_cmd_send_sync的无期限down；systemd-sleep等异步resume，SSH/Kodi仍冻结。已定位具体函数，下一核对BT RX完成并修无限等待；不继续猜显示/先刷BL。已请断电恢复，停止重试。[本轮完整证据](SUSPEND-ISOLATION-20261129.md)。
