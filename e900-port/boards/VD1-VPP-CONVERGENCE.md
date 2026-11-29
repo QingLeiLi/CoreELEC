@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**白盒明确发现BSP无线唤醒主机关闭（最新）**：f121bb60实际sdio_config8c7931，按真实union验证bit15 Wi-Fi wake=0、bit8 BT wake=1；AML UWE5621编译分支未启用WL_WAKE_HOST_EN。iw magic配置不等于底层主机唤醒配置。未盲开宏，先核对硬件/固件wake路由；遥控后恢复失联仍需另查。Kodi已active，无新休眠。[证据与边界](SUSPEND-ISOLATION-20261129.md)。
+
 **WoWLAN失联后冷启动恢复（最新）**：新f121bb60，Wi-Fi102与SSH正常，OSD active；一绿一红同样出现、eth0未接线，灯态不能判无线故障。pstore/旧journal无证据，停止重复休眠，下一先解决恢复卡住时日志取回。[记录](SUSPEND-ISOLATION-20261129.md)。
 
 **build297 WoWLAN本轮失联，停止重试（最新）**：用户允许后仅一次mem，10个无线Magic已发，等待后SSH102仍超时；未取到PM trace，不能判睡眠或唤醒通过。无有线日志，下一先用户断电恢复/保全现场，不再重复休眠。[记录](SUSPEND-ISOLATION-20261129.md)。

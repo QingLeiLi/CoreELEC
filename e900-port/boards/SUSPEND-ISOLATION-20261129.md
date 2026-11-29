@@ -246,3 +246,13 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 本轮后续用户观察：发包后LED仍红，随后按遥控电源开机。两次SSH102仍连接超时，ARP incomplete，旧SSH也无echo返回；未证实网络或完整resume正常。不据LED独立判CPU未醒，不归为IR载波问题。gx_pm_syscore_resume从exit_reg读取resume reason，源码常量REMOTE_WAKEUP=2/WIFI_WAKEUP=5；若系统可达应先保存该原因及PM trace，当前不可读。遥控键码/固件唤醒路由值得对照，红外光学波长不是当前优先候选；不改IR键码、固件或寄存器，等待用户LED状态/物理恢复。
 
 断电恢复后boot f121bb60-4e15-4b07-8886-6048d2df9975，Wi-Fi102/SSH恢复、eth0 carrier0；用户仍一绿一红，证明此灯态本身不能判Wi-Fi失效。OSD服务active，47秒时Kodi activating（已有无HDMI约62秒等待），未验证画面。pstore空、previous journal无持久化，未取得上轮timeout dump/恢复trace。原始恢复文件/storage/e900-build297/wowlan-trial/recovery-f121bb60。停止重复休眠，Wi-Fi-only采样未闭环，不将0057已编译/已部署等同取回成功；下一必须解决断电前内核日志输出/保留机制后再测。
+
+## 白盒找到无线唤醒主机开关未启用（与恢复失联分开）
+
+冷启动f121bb60只读检查，Kodi最终active。实际驱动启动日志：wcn config bt wake host；marlin_send_sdio_config_to_cp sdio_config:0x8c7931；GPIO方式sdiohal_irq46/meson GPIO96有在线中断计数。固定无线源码c9621e32的BSP/platform/wcn_boot.c注释与union wcn_sdiohal_config一致定义bit15=wl_wake_host_en、bit8=bt_wake_host_en；提取真实union宿主编译解码0x8c7931得到wifi_wake0/bt_wake1/sdio_irq3/trigger3，避免只凭数值猜位。远端证据/storage/e900-build297/wowlan-whitebox/result.json。
+
+BSP/Makefile的CFG_AML_WIFI_DEVICE_UWE5621分支启用CONFIG_BT_WAKE_HOST_EN，但CONFIG_WL_WAKE_HOST_EN与CONFIG_WCN_PARSE_DTS均注释；WCN_RESUME_POWER_DOWN/KEEPPWR_RESETSDIO也均注释。wcn_boot.c未解析DT模式下仅在WL_WAKE_HOST_EN编译定义时设置WL_WAKE_HOST，因此当前启动实测与源码一致。WIFI层iw接受MAGIC_PKT不能代替此BSP配置；该缺口可解释无线包无可见唤醒，但尚不证明唯一原因或硬件布线可用。
+
+sdiohal_suspend会KEEP_POWER并disable外部irq（或release inband irq）；resume先恢复flag/card可用状态，执行slp_mgr_wakeup（AML强制SDIO时钟包围），再恢复RX irq和各channel power_notify。源码的无限SYNC_ADDR轮询在KEEPPWR_RESETSDIO宏内，该AML分支未启用，不能拿它直接解释本次卡死。普通RX中断有计数不等于可跨深睡唤醒；wifi_dt.c与BSP SDIO文件未找到对该GPIO注册wake IRQ路径，仍需追芯片/BL301固件约定与真实连线。不能直接启用WL宏或翻固件bit来冒充适配完成。
+
+下一分为两项：A核对原安卓/固件是否支持Wi-Fi专用wake线或复用SDIO IRQ，并找到SoC低功耗GPIO路由；B恢复失联需独立取PM回调/栈，遥控变绿不证明所有设备恢复。当前无有线日志，未进行新休眠或改GPIO/固件。下一实验必须先解决日志取回或获得可区分A/B的有效观测，不能重复发包。
