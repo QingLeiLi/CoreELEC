@@ -276,3 +276,15 @@ BL301=8704字节（SHA88be586b…），Cortex-M3 Thumb。基址1000a400由多个
 因此当前至少两道缺口：无线BSP不启用WL host-wake；提取BL301的常规detect_key没有Wi-Fi分支。只开无线宏没有足够依据可完成深度唤醒。下一先交叉BL30对power ops的调用和其额外wake源，确定是否需板级BL301修改；不替换其它板型blob，不写eMMC/bootloader。遥控后设备恢复不完整仍是另一个问题，不能因找到wake缺口就宣称解决resume。
 
 工具主仓库：https://github.com/repk/gxlimg 。U-Boot官方文档将BL301描述为板级SCP电压/休眠参数插件，并列出gxlimg：https://docs.u-boot-project.org/en/latest/board/amlogic/pre-generated-fip.html 。本次结论依据本地原始二进制，不用其它板型源码代替。
+
+## 社区BL301源码可借鉴，但不是GXLX2可直接刷的成品
+
+已检索官方wiki/论坛并实际clone CoreELEC/bl301。默认coreelec-bl301分支仅当前G12系列配置；找到并切换amlogic-ng-on-gxl分支，固定62f9f401a3f9f8e6c4db6b396326913204a35a94。本地仓库../community-bl301。含Generic_21与Generic_21_p241_p281配置，未找到Generic_2a、GXLX2、P291专用配置。官方表列GXL0x21，不列0x2a；不能绕过ID检测套用GXL blob。
+
+实际代码board/generic/gxl_generic/firmware/scp_task/gxl_generic_pwr_ctrl.c：IRQ_ETH_PHY命中置ETH_PHY_WAKEUP；外部GPIO WOL受CONFIG_WOL和enable_wol约束。generic_gxl.h中GPIOZ15/IRQ_GPIO1外部WOL宏默认注释；没有GXL函数中的Wi-Fi专用wake判断，仅suspend.h枚举WIFI_WAKEUP不能算实现。故“社区有WOL BL301”为真，“现成支持本机WoWLAN”为未经证实。官方历史论坛对internal LAN限制的描述不是本机已修改PHY的硬件验收结果，本轮不据此改回结论。
+
+兼容性存在具体差异：社区GXL CONFIG_RAM_BASE=1000a000（40KiB），CONFIG_RAM_SIZE=13KiB；本机提取BL301入口为1000a400，BL30镜像确实含该地址literal，并在10002dec加载1000a400传入调用路径。社区blob不能直接覆盖本机入口。社区generic还带自身电压/DVFS/电源GPIO策略，且P241/P281已有特殊DVFS版；移植需保留本机电压/电源/IR/共享内存契约，不是只把0x21换成0x2a。已保存BL30入口候选反汇编，尚未完整追完调度/额外唤醒源。
+
+下一方案优先：以本机BL301为基准核对ABI/共享IRQ槽、真实GPIO及电源策略，借社区IRQ_ETH_PHY判断实现有线唤醒；无线另需WL host-wake协议与固件引脚路由。先做离线结构/反汇编对照，不直接注入Generic21，不写eMMC/BL31/环境；未生成“可刷成品”。两个目标都还需要先定位遥控唤醒后Linux恢复失联，不把网络wake表改好当resume成功。
+
+来源：官方工具支持表https://wiki.coreelec.org/coreelec:bl301 ，官方源码https://github.com/CoreELEC/bl301/tree/62f9f401a3f9f8e6c4db6b396326913204a35a94 ，对应GXL文件https://github.com/CoreELEC/bl301/blob/62f9f401a3f9f8e6c4db6b396326913204a35a94/board/generic/gxl_generic/firmware/scp_task/gxl_generic_pwr_ctrl.c 。未运行inject_bl301；网站对一般GXL的支持不构成本机适配证明。
