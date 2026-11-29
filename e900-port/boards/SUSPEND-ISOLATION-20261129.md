@@ -256,3 +256,13 @@ BSP/Makefile的CFG_AML_WIFI_DEVICE_UWE5621分支启用CONFIG_BT_WAKE_HOST_EN，�
 sdiohal_suspend会KEEP_POWER并disable外部irq（或release inband irq）；resume先恢复flag/card可用状态，执行slp_mgr_wakeup（AML强制SDIO时钟包围），再恢复RX irq和各channel power_notify。源码的无限SYNC_ADDR轮询在KEEPPWR_RESETSDIO宏内，该AML分支未启用，不能拿它直接解释本次卡死。普通RX中断有计数不等于可跨深睡唤醒；wifi_dt.c与BSP SDIO文件未找到对该GPIO注册wake IRQ路径，仍需追芯片/BL301固件约定与真实连线。不能直接启用WL宏或翻固件bit来冒充适配完成。
 
 下一分为两项：A核对原安卓/固件是否支持Wi-Fi专用wake线或复用SDIO IRQ，并找到SoC低功耗GPIO路由；B恢复失联需独立取PM回调/栈，遥控变绿不证明所有设备恢复。当前无有线日志，未进行新休眠或改GPIO/固件。下一实验必须先解决日志取回或获得可区分A/B的有效观测，不能重复发包。
+
+## 唤醒路由对照：确认两个层次，未盲开开关
+
+继续核对固定无线源码：sdio_config bit12:11=3意为复用WL_WAKEUP_HOST(esmd3)作为普通RX IRQ，实机配置也是3；bit15=0仍表示未启用Wi-Fi host-wake动作。GPIOX7在线中断计数增长只证明普通RX路由，不证明BL30待机检测。启用WL_WAKE_HOST_EN在AML分支会按wifi_irq_trigger_level生成高/低电平参数并向CP发送AP_SUSPEND/AP_RESUME通知，不能只手写bit15省略协议。
+
+借用Android底包DT wifi.interrupt_pin=<phandle1a 0x61 0>、power_on_pin=<1a 0x55 0>；CE DT为GPIOX7/GPIOX6。GPIO号码不能跨3.14与4.9直接当物理针脚比较：已离线读Android gxl_gpio_name_to_num反汇编确认其全局GPIOX名称转换基址0x59，CE gxl.h GPIOX0为79而IRQ bank X基数89，涉及AO/本地controller编号空间。尚未把Android原DT第二cell0x61精确交叉到物理GPIO，因此只记录原始数值差异，不宣称硬件引脚错。尤其该Android底包为E900V22E借用固件，不是本板原厂匹配证据；当前CE无线在线，禁止据此换GPIO。
+
+公开一级源码参考：Amlogic GXL P241 pwr_ctrl.c（u-boot revision5e15fb1fe70ac2857e056ad5d238ad8e3373fdb5，blob0a3796b3a5c63b09d5a965939dacba49e3fc849e）get_wakeup_source声明遥控/PHY/BT等，未声明Wi-Fi；detect_key对固定IRQ及GPIO作唤醒判断，说明路由属于板级低功耗固件。它不是本机P291固件，不能据此断言本机不支持，也不能套它的引脚。P291源码URL返回404。参考链接：https://nest-open-source.googlesource.com/manifest_repos/u-boot/+/5e15fb1fe70ac2857e056ad5d238ad8e3373fdb5/board/amlogic/gxl_p241_v1/firmware/scp_task/pwr_ctrl.c
+
+本机现有bootloader.PARTITION及早期live-bootloader只读备份可供离线继续分析，但尚未提取验证本机BL301唤醒表。当前不写eMMC/bootloader/环境，不修改WL开关；下一优先提取本机固件唤醒能力/路由，不再拿公开GXL通用配置代替。恢复失联的日志输出仍是独立未解决缺口，在该缺口关闭前不再重复state10000。

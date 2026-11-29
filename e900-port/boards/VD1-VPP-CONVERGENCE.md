@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**无线唤醒路由对照（最新）**：已确认普通RX复用esmd3与host-wake使能是两个字段；借用安卓GPIO原始值与CE不同、编号空间未交叉验证，不能直接换针脚。公开GXL固件板型固定唤醒表不能代替本机P291证据。下一离线提取本机BL301/固件唤醒路由，再决定WL开关；无新实机休眠或GPIO修改。[来源/边界](SUSPEND-ISOLATION-20261129.md)。
+
 **白盒明确发现BSP无线唤醒主机关闭（最新）**：f121bb60实际sdio_config8c7931，按真实union验证bit15 Wi-Fi wake=0、bit8 BT wake=1；AML UWE5621编译分支未启用WL_WAKE_HOST_EN。iw magic配置不等于底层主机唤醒配置。未盲开宏，先核对硬件/固件wake路由；遥控后恢复失联仍需另查。Kodi已active，无新休眠。[证据与边界](SUSPEND-ISOLATION-20261129.md)。
 
 **WoWLAN失联后冷启动恢复（最新）**：新f121bb60，Wi-Fi102与SSH正常，OSD active；一绿一红同样出现、eth0未接线，灯态不能判无线故障。pstore/旧journal无证据，停止重复休眠，下一先解决恢复卡住时日志取回。[记录](SUSPEND-ISOLATION-20261129.md)。
