@@ -103,3 +103,11 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 新bootd73f4d0c-c737-4bd7-b884-da22d9ac492c，cmdline确认为suspend-return内核；用户确认菜单正常，WoWLAN magic-packet开启。07:55:53.519UTC提交systemctl suspend，07:55:55.743返回0只是作业提交，不是内核返回。Mac首包07:56:03.225UTC，共10包；随后Wi-Fi无响应。用户反馈AOC黑屏、红绿灯亮，按要求接网线后11/102均不可达，短按遥控电源也无恢复；一次有线Magic Packet恢复5包后仍无SSH。
 
 尚不能判定成功深睡、固件卡死、内核崩溃或恢复失败；未取得实际返回码，不能按失联推断errno。原始before.dmesg/result.json已在/storage/e900-build296/suspend-return-binary/trial-d73f4d0c保存，但休眠后的日志未远程读到。准备结束本轮，需用户断电10秒重上电后立即保存pstore与上次systemd journal，再恢复原启动入口，不继续自动休眠。临时探针启动入口尚在，原内核文件保留；只要正常启动即可远程撤回，不需要烧录。
+
+## 返回值探针断电恢复后取证：无持久后段日志
+
+用户断电上电后新boot1ffc82d8-45f2-4d92-b12a-44fad242d3d3，有线11及无线102恢复。当前仍suspend-return内核。pstore空；journal --list-boots仅本boot，-b -1明确无persistent journal。上轮trial-d73f4d0c/result.json只保留systemctl作业提交结果，没有实际PM返回码。因此无法据当前资料判定深睡、panic、恢复挂起或systemd后续处理，不能报告特定errno。
+
+已恢复三个原启动脚本，原内核不覆盖，下次正常重启回Image296；当前运行尚未切换，不自动再次休眠。后续前置应是可跨断电保存/远端接收的日志方案，且返回值传播本身会影响PM调用者行为，不能当完全无扰动探针。若做下一版优先记录返回值同时维持原行为，再单独测试错误传播，不能在缺日志时反复将用户置入不可唤醒状态。
+
+远端恢复证据目录/storage/e900-build296/suspend-return-binary/recovery-1ffc82d8。当前现场网线仍接，显示待用户确认，WOL/WoWLAN均未通过。

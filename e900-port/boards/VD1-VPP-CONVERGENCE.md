@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**已上线，原入口恢复，暂停无日志休眠（2026-11-29最新）**：断电恢复1ffc82d8，有线/Wi-Fi均通；pstore空、journal不持久，未取到上轮PM返回码。三个原入口已撤回探针，下次启动回原内核，当前仍测试内核。后续先补可保留日志并区分记录与错误传播影响，再休眠，不宣称唤醒通过。[恢复记录](SUSPEND-ISOLATION-20261129.md)。
+
 **当前等待断电恢复（返回值探针一轮失联）**：d73f4d0c菜单正常后WoWLAN休眠，定时无线包已发；黑屏红绿灯亮、Wi-Fi失联，接网线/遥控电源/一次有线Magic Packet均未恢复。未读到真实返回码，不宣称睡眠或唤醒成功。下一步用户断电上电后取pstore/上次journal并恢复原入口，不再次休眠。[原始时间线](SUSPEND-ISOLATION-20261129.md)。
 
 **WoWLAN配置成功但CPU休眠立即返回（2026-11-29最新）**：新81b41c7b iw magic-packet已启用，真正PM exit早于首包，sleep0秒；AOC菜单恢复正常。cpuidle/state初始化存在、20000受Amlogic mask支持；旧gx_pm吞arm_cpuidle_suspend返回值。已准备单指令传出返回值的独立测试内核，未部署，等用户准备再重启一轮。[证据与下一步](SUSPEND-ISOLATION-20261129.md)。
