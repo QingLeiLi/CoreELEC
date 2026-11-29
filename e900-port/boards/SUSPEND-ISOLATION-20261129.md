@@ -163,3 +163,5 @@ Android DT声明arm,psci、method smc、cpu_suspend=c4000001，CPU节点没有�
 已离线生成独立e900-dtb296-suspend10000，逐路径属性比较确认唯一变化/cpus/idle-states/system-sleep-0/arm,psci-suspend-param：20000→10000，eMMC仍disabled，SDIO/其它属性相同。manifest及Android反汇编已入证据，DTB位于trial-build296/suspend-android-reference，未部署。下一保持当前raw-status内核/其它配置不变，独立DT入口加marker并保留原DT；新boot先核对state/菜单/netconsole，再一轮mem。真实睡眠可能不可恢复，先准备用户物理恢复条件，不能默认下一测试必然成功。
 
 公开TF-A GXL参考（https://coral.googlesource.com/tf-a-mtk/+/035db88ed48463e6c001bfe96671abcb540e0e9e/plat/amlogic/gxl/gxl_pm.c）没有该Android状态约定或已验证suspend实现，不能拿它直接替代本机BL31；本轮不改引导固件。
+
+用户允许后独立state10000 DT已部署并读回，raw-status内核不变，入口备份/storage/e900-build296/suspend-state10000，原DT/eMMC保留不动。执行正常reboot，下一步读运行DT参数与菜单/netconsole，不自动越过观察前置。
