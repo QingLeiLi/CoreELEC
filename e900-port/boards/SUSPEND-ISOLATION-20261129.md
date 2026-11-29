@@ -244,3 +244,5 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 用户明确允许失败时断电恢复后，在同boot d89eb754一次mem。前置：WoWLAN magic启用读回、timeout30、pm_async1、全局nop无其它event/PID filter；保存旧trace/设置，128KiB每CPU，仅开启power回调start/end与suspend_resume。远端/storage/e900-build297/wowlan-trial。发包Mac计划15秒后，首包UTC15:05:34.407，共10包至15:05:38.942，无线MAC48:7e:48:12:8e:eb。执行sync后systemctl suspend提交，命令返回不是恢复证明；尚无PM实际进入/退出时间证据，发包与真正睡眠先后仍需日志核对。随后SSH102超时，未获得after trace/dmesg，不能定位到无线唤醒或设备恢复阶段，不能判成功睡眠。没有有线netconsole，0057输出即使发生也暂未取回。只做本轮，停止叠加试验，等待物理恢复；无寄存器写入/第二次休眠。
 
 本轮后续用户观察：发包后LED仍红，随后按遥控电源开机。两次SSH102仍连接超时，ARP incomplete，旧SSH也无echo返回；未证实网络或完整resume正常。不据LED独立判CPU未醒，不归为IR载波问题。gx_pm_syscore_resume从exit_reg读取resume reason，源码常量REMOTE_WAKEUP=2/WIFI_WAKEUP=5；若系统可达应先保存该原因及PM trace，当前不可读。遥控键码/固件唤醒路由值得对照，红外光学波长不是当前优先候选；不改IR键码、固件或寄存器，等待用户LED状态/物理恢复。
+
+断电恢复后boot f121bb60-4e15-4b07-8886-6048d2df9975，Wi-Fi102/SSH恢复、eth0 carrier0；用户仍一绿一红，证明此灯态本身不能判Wi-Fi失效。OSD服务active，47秒时Kodi activating（已有无HDMI约62秒等待），未验证画面。pstore空、previous journal无持久化，未取得上轮timeout dump/恢复trace。原始恢复文件/storage/e900-build297/wowlan-trial/recovery-f121bb60。停止重复休眠，Wi-Fi-only采样未闭环，不将0057已编译/已部署等同取回成功；下一必须解决断电前内核日志输出/保留机制后再测。

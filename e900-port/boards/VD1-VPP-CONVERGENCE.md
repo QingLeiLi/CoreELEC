@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WoWLAN失联后冷启动恢复（最新）**：新f121bb60，Wi-Fi102与SSH正常，OSD active；一绿一红同样出现、eth0未接线，灯态不能判无线故障。pstore/旧journal无证据，停止重复休眠，下一先解决恢复卡住时日志取回。[记录](SUSPEND-ISOLATION-20261129.md)。
+
 **build297 WoWLAN本轮失联，停止重试（最新）**：用户允许后仅一次mem，10个无线Magic已发，等待后SSH102仍超时；未取到PM trace，不能判睡眠或唤醒通过。无有线日志，下一先用户断电恢复/保全现场，不再重复休眠。[记录](SUSPEND-ISOLATION-20261129.md)。
 
 **build297无HDMI启动阻断已修（最新）**：同boot d89eb754，HPD0时补偿脚本不读写MMIO并成功跳过；部署可撤销服务覆盖后OSD/Kodi均active，原dispcap等待约62秒后放行。源码627dd09e47已落实，主机测试通过；未验显示，未休眠。下次新构建移除临时脚本覆盖。[修复与实测](SUSPEND-ISOLATION-20261129.md)。
