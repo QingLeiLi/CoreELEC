@@ -1,0 +1,19 @@
+{
+  "source_kernel": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/trial-build296/payload/e900-Image296",
+  "source_sha256": "7ee8022414597aee2036b67eec69acff40107eb6ce47e99631a9b6d2de78ac9b",
+  "patched_sha256": "ae521a7f23d6c4f677b71bd994a24c20c8cabb2962cbe00a1b2598f15c939f4d",
+  "length": 29007880,
+  "runtime_boot_used_for_symbols": "f371f657-d553-43fb-b035-e294810e1336",
+  "runtime_text": "0xffffff8009080000",
+  "symbol_hdmitx_cntl": "0xffffff800993aef4",
+  "offset": "0x8bafe0",
+  "pc": "0xffffff800993afe0",
+  "destination": "0xffffff800993af44",
+  "old_bytes": "21fbff54",
+  "new_bytes": "d9ffff17",
+  "old_instruction": "b.ne #0xffffff800993af44",
+  "new_instruction": "b #0xffffff800993af44",
+  "scope": "only late-resume inline reset and its printk bypassed; early and other command paths unchanged",
+  "deployed": false,
+  "rollback": "select original e900-Image296; original file not overwritten"
+}

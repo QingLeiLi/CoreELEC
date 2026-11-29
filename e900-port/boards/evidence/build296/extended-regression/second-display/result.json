@@ -1,0 +1,15 @@
+{
+  "boot": "393409f2-9d05-40ad-9c7a-b1fc555ee452",
+  "kernel": "original Image296",
+  "kernel_sha256": "7ee8022414597aee2036b67eec69acff40107eb6ce47e99631a9b6d2de78ac9b",
+  "display": "AOC Q27P1B",
+  "output": "1080p60 YUV444 8-bit SDR",
+  "network": "Wi-Fi only, wlan0 192.168.31.102; eth0 NO-CARRIER",
+  "cec": "0x7f",
+  "early_start": 162.849487534,
+  "early_return": 162.968545284,
+  "late_return": 164.16705166,
+  "changed_registers": {},
+  "user_observed": "normal",
+  "comparison_limit": "previous TV was 12-bit; endpoint and color depth both changed; single successful legacy cycle, no full CPU suspend/WOL test"
+}

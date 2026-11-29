@@ -1,0 +1,13 @@
+{
+  "boot": "20d89b99-a8ac-45d4-ac04-25945c5a3a61",
+  "baseline_user_observed": "menu normal",
+  "cec": "0x7f",
+  "start": 84.19577958,
+  "early_return": 84.31259508,
+  "late_return": 85.510717914,
+  "final_reset_printk_in_cycle": false,
+  "trigger_after": "0",
+  "avmute_after": "0",
+  "user_observed": "black",
+  "conclusion": "Skipping the final reset alone is not sufficient; do not promote skip to default fix"
+}

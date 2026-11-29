@@ -59,3 +59,25 @@ CEC-off对照：用户确认关闭CEC后菜单正常，相同legacy周期593.921
 若仅Y组恢复，证明末尾复位对该故障有贡献，仍需重复配对及完整休眠新boot验收；若仍黑则排除“跳过该helper足以恢复”的候选，不叠加其它开关。默认PM之前必须重启清除manual sysfs_trigger标记。物理测试未通过前不把本开关纳入常规启动配置。
 
 本轮验证：52个无需位置参数的workflow主机检查全部通过，包括0054/0055/0056及补丁安装/缓存检查；快照解析器烟测通过。自写批量运行器随后把需三个位置参数的check-usb-roundtrip.py当无参测试调用，报参数不足，这是本轮调用器错误，不是产物打包失败；该真实FAT roundtrip本轮未重跑。完整ARM及实机仍待新构建。
+
+## 无需重编译的单指令隔离（已部署，等启动验证）
+
+用户同意后基于现用Image296原SHA7ee80224…，结合现场_text=ffffff8009080000及hdmitx_cntl=ffffff800993aef4反汇编，发现reset已inline。仅文件offset8bafe0处b.ne→b（21fbff54→d9ffff17），argv=EARLY在更早分支已跳走；非LATE原本跳epilogue，只有LATE原本fall-through进入reset，因此该单指令恰好跳过末尾reset与其printk，不影响其它cmd/early路径。新SHAae521a7f…、原镜像长度29007880不变，除4字节槽外全部相同。详细[provenance](evidence/build296/extended-regression/resume-reset-binary/provenance.json)和反汇编已保存。
+
+独立内核/flash/e900-Image296-no-resume-reset，三个入口增加e900_resume_reset_trial=1并指向该内核，SYSTEM/initrd/DT不变；原内核保留，原入口备份/storage/e900-build296/resume-reset-binary。部署读回成功，FLASH剩71778304字节、重新只读挂载，无eMMC/env写。按用户同意sync/reboot，先待新boot/marker/菜单；还没有新内核休眠画面结果。回退复制三个备份脚本回FLASH后正常重启即可，不能用本测试内核开展其它验收。
+
+## 单指令跳过末尾reset：仍黑，候选恢复方案未通过
+
+测试内核新boot20d89b99-a8ac-45d4-ac04-25945c5a3a61，cmdline确认独立内核和trial标记。用户确认启动菜单正常后，一次相同legacy周期84.196→85.511秒，CEC7f，正常返回、trigger0、AVMUTE0；末尾swrstzreq日志确实消失，符合分支绕过。用户明确反馈黑屏。结果：单独跳过hw_reset_dbg不足以避免本故障，不把0056开关默认启用或声称它修好了问题；不能排除复位在其它条件的作用，也不能继续把它列作本轮优先恢复方案。
+
+随后恢复三个原始启动脚本（不覆盖原内核），下次启动回原Image296；当前运行仍为临时内核，尚未重启。下一测试前须回原内核并确认电视正常，防止叠加变量。下一待分析应为关闭PLL及信号/静音/恢复mode-set组合；单独AVMUTE和PHY通过不等于组合通过，不直接增加更多开关。远端原包/storage/e900-build296/resume-reset-binary/trial-20d89b99，结果摘要已入仓库。
+
+## 第二显示器对照：正常恢复（不能忽略8/12bit差异）
+
+原电视故障态单独PHY重启157.326→158.364秒未恢复，用户明确“没有”，区别于正常参考上的PHY关开不致黑。之后用户更换显示器并重上电、拔网线，Wi-Fi102可访问。新boot393409f2-9d05-40ad-9c7a-b1fc555ee452，原Image296恢复、无binary trial标记，sha匹配，CEC7f。
+
+AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，原电视为1080p60/YUV444/12bit。用户方便观察后先采normal，再执行完全相同legacy周期162.849→164.167秒，normal/after35寄存器相同；用户确认恢复正常。一次通过，不是完整CPU休眠或WOL通过。
+
+有意义结论：原版内核legacy链在另一端点/格式组合可恢复，不是所有显示器均必然失败。不能纯归因某品牌，因为色深也变；线缆是否相同尚未核对。下一最小矩阵回原电视、同线同分辨率仅强制8bit，建立正常参考后再周期，对照原12bit失败。如果8bit正常，则进一步定位深色恢复/时序；若仍黑，则显示器/其它能力差异仍是候选。待用户切回电视并确认方便，不自动改当前AOC配置。
+
+原始EDID/config/normal/after/dmesg位于/storage/e900-build296/hevc-boot-uhs-wol/second-display-393409f2-114；摘要入evidence/build296/extended-regression/second-display/result.json。当前AOC菜单正常，manual sysfs_trigger已置1，完整PM前仍需重启清理。

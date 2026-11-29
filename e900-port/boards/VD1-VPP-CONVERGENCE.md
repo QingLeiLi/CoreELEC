@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**AOC显示器正常恢复（2026-11-29最新）**：用户更换AOC Q27P1B，Wi-Fi操作，新393409f2已回原Image296；同legacy周期正常返回，用户菜单正常。自动格式8bit，原电视12bit，因此不是纯显示器型号单变量结论。下一项回原电视固定8bit、保持同分辨率/线缆再周期，需先等用户准备。不把本次记WOL/完整休眠通过。[对照台账](SUSPEND-ISOLATION-20261129.md)。
+
+**末尾reset隔离未恢复（2026-11-29最新）**：独立单指令测试内核20d89b99启动菜单正常，legacy挂起/恢复确认跳过末尾reset（swrstzreq消失），用户仍黑。不能将0056升级为默认修复；旧优先候选已测试但不足以避免故障。已安排恢复原入口，不自动再触发。[结果](SUSPEND-ISOLATION-20261129.md)。
+
 **独立AVMUTE/PHY均正常，优先查末尾复位（2026-11-29最新）**：正常菜单态分别单测AVMUTE SET→CLR与PHY off→on，用户均确认正常；legacy完整回调仍黑。白盒+时序日志显示fake PLL位于PHY关闭期，正式mode-set已开启PHY/ENCP后又执行hw_reset_dbg，产生时钟开关/reset pulse及输入配置清零恢复；此操作优先于继续猜PLL。尚未独立验证该helper，不能认定根因。[判据与证据](SUSPEND-ISOLATION-20261129.md)。
 
 **休眠触发收敛到legacy回调组（2026-11-29最新）**：电视重启可恢复、换其它盒子也黑，纠正之前把彩条黑直接归为盒子下游异常。用户确认正常后，f371f657只执行early_suspend_trigger 1→等1秒→0，无CPU/完整设备PM，正常返回但用户全黑；该回调组足以复现。尚未区分具体handler，不继续盲测mem。[隔离记录及sticky标记](SUSPEND-ISOLATION-20261129.md)。
