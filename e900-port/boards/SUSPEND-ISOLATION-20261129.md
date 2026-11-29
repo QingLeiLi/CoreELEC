@@ -119,3 +119,9 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 加载runtime模块参数6665@192.168.31.11/eth0,6666@192.168.31.36/88:66:5a:40:f7:46，printk console级别1→7（原值已备份/storage/e900-build296/suspend-return-binary/netconsole-setup.json）。电脑实际收到了uptime217.690秒E900_WOWLAN_LOG_READY no_suspend_performed，确认当前有线日志链路可用。
 
 局限：eth0设备PM停下时netpoll可能不可用，不保证CPU固件/IRQ关闭或网卡挂起期间日志，不能再承诺这就一定能看到全部返回。未重启、未休眠、未修改显示。当前仍运行suspend-return内核，原启动入口已恢复；netconsole仅runtime，普通重启后需重新挂接。默认未持久更改journald，不能说已有跨断电journal。后续先选择“日志记录但保持原返回语义”的探针/源构建，避免把错误传播和故障现象混淆。
+
+## 仅记录、不传播返回的二进制探针
+
+离线基于原Image296生成suspend-log-only，SHA3e8cfbe6…；修改5个指令槽和原wake-up格式字符串，不扩大镜像。原函数已保存x19；合法state判定后，复用x19保存新格式地址（callee-saved），省去原entry printk；CPU调用仍读取同一max_idle_lvl，原BL不变。调用返回后mov w1,w0，mov x0,x19，沿原printk调用打印gxbb_pm: ret=%d，随后原mov w0,0/epilogue均保持。格式参数ABI与signed int核对，未改PSCI/SMC参数/电源操作。这避免“传播errno改变PM后续路径”这一变量，但printk仍有时序开销。
+
+原计划因删除FLASH旧测试副本及改入口被审批拦截，未执行。用户明确“确认”后才重新部署；只删除闲置no-resume-reset的FLASH副本（同SHA数据区备份存在、原入口无引用），原版Image296与数据区备份保留。新测试入口独立e900_suspend_log_trial=1；原脚本备份/storage/e900-build296/suspend-log-only-binary，尚待新启动/网络console验证及菜单确认，不自动休眠。

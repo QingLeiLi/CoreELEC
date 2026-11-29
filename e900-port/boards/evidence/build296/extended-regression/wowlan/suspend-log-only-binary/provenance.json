@@ -1,0 +1,44 @@
+{
+  "source_sha256": "7ee8022414597aee2036b67eec69acff40107eb6ce47e99631a9b6d2de78ac9b",
+  "patched_sha256": "3e8cfbe666a2dd3e4b0d93f35ea715072edaa465deb9962136689190369b9cab",
+  "edits": [
+    {
+      "address": "0xffffff8009ad8268",
+      "offset": "0xa58268",
+      "old": "c0410090",
+      "new": "d3410090"
+    },
+    {
+      "address": "0xffffff8009ad826c",
+      "offset": "0xa5826c",
+      "old": "00e00291",
+      "new": "73820391"
+    },
+    {
+      "address": "0xffffff8009ad8270",
+      "offset": "0xa58270",
+      "old": "4e520b94",
+      "new": "1f2003d5"
+    },
+    {
+      "address": "0xffffff8009ad8280",
+      "offset": "0xa58280",
+      "old": "c0410090",
+      "new": "e103002a"
+    },
+    {
+      "address": "0xffffff8009ad8284",
+      "offset": "0xa58284",
+      "old": "00800391",
+      "new": "e00313aa"
+    }
+  ],
+  "string": {
+    "address": "0xffffff800a3100e0",
+    "old": "b'\\x016gxbb_pm: ... wake up\\n\\x00'",
+    "new": "b'\\x016gxbb_pm: ret=%d\\n\\x00'"
+  },
+  "scope": "Five instruction slots and existing format string; omit entry printk, print signed arm_cpuidle_suspend return; original final w0=0 and all PSCI call arguments unchanged",
+  "abi": "x19 original save/restore retained; callee-saved format pointer across CPU suspend call; w1 supplies int vararg",
+  "deployed": false
+}
