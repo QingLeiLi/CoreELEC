@@ -238,3 +238,7 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 新脚本部署/storage/e900-build297/e900-osd-rdma-boot-hpd.py，实机--check返回HPD0/skipped-hdmi-disconnected。持久临时覆盖/storage/.config/system.d/e900-osd-rdma-image.service.d/50-headless-hpd.conf只替换ExecStart，原SYSTEM脚本保留，删除覆盖并daemon-reload即可撤销。已restart OSD服务并start Kodi，尚待服务最终状态；未写寄存器、未重启/休眠，不能证明显示通过。后续构建包含源码修复后移除临时覆盖，避免旧脚本遮盖新版。
 
 实机后续确认：OSD服务active，Kodi active/running，PID5671；无pending jobs。等待来自原aml-wait-for-dispcap.sh：23:01:38无disp_cap，23:02:40超时后Starting Kodi anyway，正常完成启动，并非OSD修复命令失败。尚无HDMI画面验证。此处未修改原等待脚本或启动策略。
+
+## build297一次WoWLAN：包已发送，SSH暂未恢复
+
+用户明确允许失败时断电恢复后，在同boot d89eb754一次mem。前置：WoWLAN magic启用读回、timeout30、pm_async1、全局nop无其它event/PID filter；保存旧trace/设置，128KiB每CPU，仅开启power回调start/end与suspend_resume。远端/storage/e900-build297/wowlan-trial。发包Mac计划15秒后，首包UTC15:05:34.407，共10包至15:05:38.942，无线MAC48:7e:48:12:8e:eb。执行sync后systemctl suspend提交，命令返回不是恢复证明；尚无PM实际进入/退出时间证据，发包与真正睡眠先后仍需日志核对。随后SSH102超时，未获得after trace/dmesg，不能定位到无线唤醒或设备恢复阶段，不能判成功睡眠。没有有线netconsole，0057输出即使发生也暂未取回。只做本轮，停止叠加试验，等待物理恢复；无寄存器写入/第二次休眠。

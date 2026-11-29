@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**build297 WoWLAN本轮失联，停止重试（最新）**：用户允许后仅一次mem，10个无线Magic已发，等待后SSH102仍超时；未取到PM trace，不能判睡眠或唤醒通过。无有线日志，下一先用户断电恢复/保全现场，不再重复休眠。[记录](SUSPEND-ISOLATION-20261129.md)。
+
 **build297无HDMI启动阻断已修（最新）**：同boot d89eb754，HPD0时补偿脚本不读写MMIO并成功跳过；部署可撤销服务覆盖后OSD/Kodi均active，原dispcap等待约62秒后放行。源码627dd09e47已落实，主机测试通过；未验显示，未休眠。下次新构建移除临时脚本覆盖。[修复与实测](SUSPEND-ISOLATION-20261129.md)。
 
 **build297软重启已上线（最新）**：新d89eb754，Wi-Fi102恢复，Image/SYSTEM297及timeout30/state10000读回，未休眠。HPD0；OSD服务以AUTO1000080/IRQ0拒绝，Kodi依赖未启动，不能报告显示通过。先保留现场/证据，用户不在场不改寄存器或休眠。[结果](SUSPEND-ISOLATION-20261129.md)。
