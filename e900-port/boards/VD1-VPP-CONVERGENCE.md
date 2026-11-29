@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**当前等待断电恢复（返回值探针一轮失联）**：d73f4d0c菜单正常后WoWLAN休眠，定时无线包已发；黑屏红绿灯亮、Wi-Fi失联，接网线/遥控电源/一次有线Magic Packet均未恢复。未读到真实返回码，不宣称睡眠或唤醒成功。下一步用户断电上电后取pstore/上次journal并恢复原入口，不再次休眠。[原始时间线](SUSPEND-ISOLATION-20261129.md)。
+
 **WoWLAN配置成功但CPU休眠立即返回（2026-11-29最新）**：新81b41c7b iw magic-packet已启用，真正PM exit早于首包，sleep0秒；AOC菜单恢复正常。cpuidle/state初始化存在、20000受Amlogic mask支持；旧gx_pm吞arm_cpuidle_suspend返回值。已准备单指令传出返回值的独立测试内核，未部署，等用户准备再重启一轮。[证据与下一步](SUSPEND-ISOLATION-20261129.md)。
 
 **最新范围：只测WOL**：用户暂停AOC播放/其它整体回归，仅验证有线WOL；当前Wi-Fi管理、无网线，等待用户接回网线。先核对link/MAC，再清manual legacy sticky的重启前置，不能用在线发包或休眠立即返回代替唤醒通过。

@@ -95,3 +95,11 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 旧meson_gx_enter反汇编确实在BL arm_cpuidle_suspend后执行wake-up printk并mov w0,0，无条件掩盖结果。准备独立Image296-suspend-return，仅offseta58280处ADRP→B原epilogue（c0410090→f7ffff17），保留调用返回w0，跳过wake-up printk及强制成功。源/目标SHA和原反汇编保存在trial-build296/suspend-return-binary；未部署，未重启/再次休眠。它传出Linux errno，不是原始SMC码，也没有修改PSCI参数或调用方式。
 
 后续若用户方便，独立文件/原入口回退方式部署并重启，再启用WoWLAN、一轮受控mem，读取PM/sysfs/journal的真实错误。若ret0仍立即返回才进一步追真实唤醒源；若-EOPNOTSUPP也不能直接当固件“不支持”，cpu_suspend在finisher返回0但未经resume路径时同样转换成该errno。
+
+用户确认方便后已部署独立e900-Image296-suspend-return（SHA39e69181…），原入口备份/storage/e900-build296/suspend-return-binary，原Image296不覆盖；FLASH剩42762240字节，恢复只读，无eMMC/env写。执行sync/reboot，Wi-Fi重新上线，等待菜单正常确认后才下一轮休眠。
+
+## 返回值探针实测：失去响应，错误码尚未取到
+
+新bootd73f4d0c-c737-4bd7-b884-da22d9ac492c，cmdline确认为suspend-return内核；用户确认菜单正常，WoWLAN magic-packet开启。07:55:53.519UTC提交systemctl suspend，07:55:55.743返回0只是作业提交，不是内核返回。Mac首包07:56:03.225UTC，共10包；随后Wi-Fi无响应。用户反馈AOC黑屏、红绿灯亮，按要求接网线后11/102均不可达，短按遥控电源也无恢复；一次有线Magic Packet恢复5包后仍无SSH。
+
+尚不能判定成功深睡、固件卡死、内核崩溃或恢复失败；未取得实际返回码，不能按失联推断errno。原始before.dmesg/result.json已在/storage/e900-build296/suspend-return-binary/trial-d73f4d0c保存，但休眠后的日志未远程读到。准备结束本轮，需用户断电10秒重上电后立即保存pstore与上次systemd journal，再恢复原启动入口，不继续自动休眠。临时探针启动入口尚在，原内核文件保留；只要正常启动即可远程撤回，不需要烧录。
