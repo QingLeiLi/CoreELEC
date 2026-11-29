@@ -1,0 +1,193 @@
+{
+  "boot": "f371f657-d553-43fb-b035-e294810e1336",
+  "start": 824.141981314,
+  "interval_not_atomic": true,
+  "registers": {
+    "TOP_SW_RESET": {
+      "address": "0x0",
+      "timestamp": 824.227551,
+      "value": 0
+    },
+    "TOP_CLK_CNTL": {
+      "address": "0x1",
+      "timestamp": 824.305234,
+      "value": 8447
+    },
+    "TOP_BIST_CNTL": {
+      "address": "0x6",
+      "timestamp": 824.382501,
+      "value": 4096
+    },
+    "TX_INVID0": {
+      "address": "0x10000200",
+      "timestamp": 824.459784,
+      "value": 13
+    },
+    "VP_PR_CD": {
+      "address": "0x10000801",
+      "timestamp": 824.536922,
+      "value": 96
+    },
+    "VP_CONF": {
+      "address": "0x10000804",
+      "timestamp": 824.613782,
+      "value": 36
+    },
+    "FC_INVIDCONF": {
+      "address": "0x10001000",
+      "timestamp": 824.690266,
+      "value": 248
+    },
+    "FC_INHACTV0": {
+      "address": "0x10001001",
+      "timestamp": 824.766651,
+      "value": 128
+    },
+    "FC_INHACTV1": {
+      "address": "0x10001002",
+      "timestamp": 824.843326,
+      "value": 7
+    },
+    "FC_INHBLANK0": {
+      "address": "0x10001003",
+      "timestamp": 824.919971,
+      "value": 24
+    },
+    "FC_INHBLANK1": {
+      "address": "0x10001004",
+      "timestamp": 824.996964,
+      "value": 1
+    },
+    "FC_INVACTV0": {
+      "address": "0x10001005",
+      "timestamp": 825.074029,
+      "value": 56
+    },
+    "FC_INVACTV1": {
+      "address": "0x10001006",
+      "timestamp": 825.150746,
+      "value": 4
+    },
+    "FC_INVBLANK": {
+      "address": "0x10001007",
+      "timestamp": 825.227992,
+      "value": 45
+    },
+    "FC_GCP": {
+      "address": "0x10001018",
+      "timestamp": 825.305321,
+      "value": 0
+    },
+    "FC_AVICONF0": {
+      "address": "0x10001019",
+      "timestamp": 825.382421,
+      "value": 66
+    },
+    "FC_AVICONF1": {
+      "address": "0x1000101a",
+      "timestamp": 825.459545,
+      "value": 168
+    },
+    "FC_AVICONF2": {
+      "address": "0x1000101b",
+      "timestamp": 825.537072,
+      "value": 0
+    },
+    "FC_DBGFORCE": {
+      "address": "0x10001200",
+      "timestamp": 825.615513,
+      "value": 0
+    },
+    "PHY_STAT0": {
+      "address": "0x10003004",
+      "timestamp": 825.693163,
+      "value": 2
+    },
+    "MC_CLKDIS": {
+      "address": "0x10004001",
+      "timestamp": 825.770823,
+      "value": 0
+    },
+    "MC_SWRSTZREQ": {
+      "address": "0x10004002",
+      "timestamp": 825.848169,
+      "value": 223
+    },
+    "MC_LOCKONCLOCK": {
+      "address": "0x10004006",
+      "timestamp": 825.925439,
+      "value": 108
+    },
+    "CSC_CFG": {
+      "address": "0x10004100",
+      "timestamp": 826.002978,
+      "value": 0
+    },
+    "CSC_SCALE": {
+      "address": "0x10004101",
+      "timestamp": 826.080907,
+      "value": 97
+    },
+    "VIU_VENC_MUX": {
+      "address": "0x271a",
+      "timestamp": 826.159898,
+      "value": 10
+    },
+    "HDMI_SETTING": {
+      "address": "0x271b",
+      "timestamp": 826.239729,
+      "value": 142
+    },
+    "HDMI_DATA_OVR": {
+      "address": "0x2727",
+      "timestamp": 826.31944,
+      "value": 0
+    },
+    "ENCP_EN": {
+      "address": "0x1b80",
+      "timestamp": 826.399223,
+      "value": 1
+    },
+    "ENCP_MODE": {
+      "address": "0x1b8d",
+      "timestamp": 826.478968,
+      "value": 16448
+    },
+    "ENCP_MODE_ADV": {
+      "address": "0x1b8e",
+      "timestamp": 826.558696,
+      "value": 24
+    },
+    "TEST_EN": {
+      "address": "0x1b70",
+      "timestamp": 826.638244,
+      "value": 0
+    },
+    "TEST_MODE": {
+      "address": "0x1b71",
+      "timestamp": 826.717949,
+      "value": 1
+    },
+    "VPP_MISC": {
+      "address": "0x1d26",
+      "timestamp": 826.79827,
+      "value": 268439728
+    },
+    "OSD1_CTRL": {
+      "address": "0x1a10",
+      "timestamp": 826.878465,
+      "value": 87031809
+    }
+  },
+  "attributes": {
+    "config": "cur_VIC: 16\ncur_video_param->VIC=16\nVIC: 16 1920x1080p60hz\nColour depth: 12-bit\nColourspace: YUV444\nColour range: default\nEOTF: SDR\nYCC colour range: limited\nColourimetry: BT.709\nPLL clock: 0xc00002b9, Vid clock div 0x000a78f0\naudio config: on\naudio on/off: on\naudio source: SPDIF\naudio type: L-PCM\naudio channel num: 2 channels\naudio sample rate: 44.1kHz\naudio sample size: 16bit\n3D config: off",
+    "ready": "1",
+    "avmute": "0",
+    "vid_mute": "0",
+    "hpd_state": "1",
+    "rxsense_state": "1",
+    "hdcp_mode": "off"
+  },
+  "end": 826.876248712,
+  "screen_state": "unconfirmed: user reports TV had already been restarted; filename is historical, not black-state proof"
+}

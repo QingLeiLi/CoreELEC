@@ -1,0 +1,30 @@
+{
+  "boot": "dd6686d9-8080-4fb0-82d2-461c6503b01f",
+  "method": "hdmitx debug bist1920",
+  "before": {
+    "TST_EN": 0,
+    "MDSEL": 1,
+    "START": "113",
+    "WIDTH": "168",
+    "MODE_ADV": "18"
+  },
+  "enabled": {
+    "TST_EN": 1,
+    "MDSEL": 1,
+    "START": "113",
+    "WIDTH": "f0",
+    "MODE_ADV": "10"
+  },
+  "user_observed": "all black",
+  "cleanup": {
+    "TST_EN": 0,
+    "MODE_ADV": "18"
+  },
+  "route_after": {
+    "271a": "a",
+    "271b": "8e",
+    "2727": "0",
+    "1b80": "1"
+  },
+  "scope": "encoder-generated test configured/read back; active routes select ENCP, no calibrated downstream pixel capture; candidate boundary rather than HDMI hardware verdict"
+}

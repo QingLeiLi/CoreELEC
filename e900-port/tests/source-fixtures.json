@@ -686,5 +686,45 @@
     "git_blob_sha1": "1a78b5b035a49a5b77c2596b35fa7515d0a1da71",
     "sha256": "13851607c3a8aab37314bf5a981c0370ccd4f5194f287a2359c35d965abcd615",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/mmc/core/sdio.c",
+    "git_blob_sha1": "876fadfa90fec5ce37ac9a7e7c3944c4539fdc38",
+    "sha256": "52ec3ba66deab7fea735dece6a75edad04643f337244b9de2a1462c6c0f7df06",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/mmc/host.h",
+    "git_blob_sha1": "71ba48cd0045076b3637bff6933e219b5d03c93b",
+    "sha256": "bbc096e13dcf0c6dc614d4e89887baa5df6a318c8c11f2db1c8316450250d0a4",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/mmc/card.h",
+    "git_blob_sha1": "79955aff7b71088d32e3fa3eac66374cf245ee21",
+    "sha256": "8aec50a0aea729017cb6af046371a6b235dcbae916448b087444f061d3d24a4d",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/mmc/sdio.h",
+    "git_blob_sha1": "17446d3c36027ccac99f70c097af2948390800ec",
+    "sha256": "ad302631fabc00d8f676382a45726fe656d93145a270361e1e7d6c76c7c8302e",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/pm/gx_pm.c",
+    "git_blob_sha1": "539e3dff5c0762d60ef1e04d2cd9add24351fce4",
+    "sha256": "29a40eefc5187f7aaef9c1a3d04bd184f0f9faccf8694e2f9c3337234c1db6cb",
+    "verified": true
   }
 ]

@@ -100,3 +100,7 @@ run46177203143/1e236f28ce已部署USB为build296，SD保留；尚未启动新镜
 - [ ] 活跃Stop对照和HEVC未做；源码动态major补丁仍需构建验收，通过后撤销临时加载顺序覆盖。
 
 当前执行HEVC/HDMI全程启动，随后UHS、WOL，eMMC等0053新构建后只读探测。见[扩展回归计划](BUILD296-EXTENDED-REGRESSION-20261129.md)。
+
+### 最新休眠隔离（2026-11-29）
+
+legacy-only足以复现电视接收端黑屏；CEC关闭仍黑、正常/黑35寄存器最终相同，单独AVMUTE及PHY均正常。新增默认关闭Linux0056仅隔离恢复末尾reset，尚未ARM构建/部署。下一轮配套decoder+image后先默认菜单，再按[配对计划](SUSPEND-ISOLATION-20261129.md)验证；不继续盲测WOL、无eMMC写。0054 UHS低档修正、0055 CPU休眠返回诊断也尚未实机。

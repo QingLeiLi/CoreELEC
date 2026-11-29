@@ -1,0 +1,49 @@
+Subject: [PATCH] pm: report and propagate GXLX2 CPU suspend errors
+
+Do not claim successful sleep when the firmware entry immediately rejects
+it. Preserve other CPUs and all PSCI parameters; no alternative SMC call.
+
+--- a/drivers/amlogic/pm/gx_pm.c
++++ b/drivers/amlogic/pm/gx_pm.c
+@@ -39,6 +39,7 @@
+ #include <uapi/linux/psci.h>
+ #include <linux/arm-smccc.h>
+ #include <linux/amlogic/pm.h>
++#include <linux/amlogic/cpu_version.h>
+ #include <linux/kobject.h>
+ #include <../kernel/power/power.h>
+ #include <linux/amlogic/scpi_protocol.h>
+@@ -78,13 +79,21 @@
+  *0x10000 : bit[16]=1:control cpu suspend to power down
+  *cpu_suspend(0, meson_system_suspend);
+  */
+-static void meson_gx_suspend(void)
+-{
++static int meson_gx_suspend(void)
++{
++	int ret;
++
+ 	pr_info("enter meson_pm_suspend!\n");
+-	arm_cpuidle_suspend(max_idle_lvl);
++	ret = arm_cpuidle_suspend(max_idle_lvl);
+ /*	cpu_suspend(0, meson_system_suspend);
+  */
+ 	pr_info("... wake up\n");
++	if (is_meson_gxlx2_cpu()) {
++		pr_info("e900-pm: suspend level=%d returned=%d\n",
++			max_idle_lvl, ret);
++		return ret;
++	}
++	return 0;
+ }
+ 
+ static int meson_pm_prepare(void)
+@@ -100,7 +109,7 @@
+ 	switch (state) {
+ 	case PM_SUSPEND_STANDBY:
+ 	case PM_SUSPEND_MEM:
+-		meson_gx_suspend();
++		ret = meson_gx_suspend();
+ 		break;
+ 	default:
+ 		ret = -EINVAL;

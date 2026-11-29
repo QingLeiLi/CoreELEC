@@ -1,0 +1,24 @@
+{
+  "boot": "a24076f3-3398-4ad7-aa63-df24d3cc38af",
+  "uptime_interval": [
+    1033.079973,
+    1033.386098
+  ],
+  "registers": {
+    "1106": "34e10000",
+    "1107": "34e1006f",
+    "1110": "014001e0",
+    "1114": "00000000",
+    "1115": "00001b00",
+    "1a10": "05300001",
+    "1a2d": "00f10000",
+    "1d26": "100010b0",
+    "1d27": "fff00fff",
+    "1df1": "00000000"
+  },
+  "osd_irq": 61919,
+  "osd_vpp_misc": 4144,
+  "interval_not_atomic": true,
+  "method": "existing fb0/debug r commands only",
+  "user_observed": "all black after Kodi restart"
+}

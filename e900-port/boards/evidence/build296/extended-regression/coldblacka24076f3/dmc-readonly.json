@@ -1,0 +1,21 @@
+{
+  "boot": "a24076f3-3398-4ad7-aa63-df24d3cc38af",
+  "user_authorized": true,
+  "dt_mapping": {
+    "base": "0xc8838000",
+    "size": "0x400"
+  },
+  "method": "devmem fixed 32-bit reads without value argument",
+  "values": {
+    "DMC_REQ_CTRL": "0x0000ffff",
+    "DMC_CHAN_STS": "0x000fffff"
+  },
+  "writes": false,
+  "comparison": {
+    "old_293H_black_req": "0x0000deef",
+    "old_293H_recovered_req": "0x0000dfef",
+    "current_bit8_set": true,
+    "cross_build": true
+  },
+  "conclusion": "Current capture does not exhibit old DMC bit8-cleared fault; enabled bits/status do not prove valid pixels"
+}

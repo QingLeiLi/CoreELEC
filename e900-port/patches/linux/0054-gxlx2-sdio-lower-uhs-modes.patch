@@ -1,0 +1,69 @@
+Subject: [PATCH] mmc: repair GXLX2 SDR25/12 capability and clock selection
+
+Backport lower-mode closure from upstream SDIO CCCR interpretation,
+scoped to GXLX2. Keep the normal no-UHS DT unchanged.
+Also commit host timing for SDR12 even though its BSS encoding is zero.
+
+--- a/drivers/mmc/core/sdio.c
++++ b/drivers/mmc/core/sdio.c
+@@ -31,6 +31,7 @@
+ #include "sdio_cis.h"
+ #ifdef CONFIG_AMLOGIC_MMC
+ #include <linux/amlogic/sd.h>
++#include <linux/amlogic/cpu_version.h>
+ #endif
+ 
+ #ifdef CONFIG_MMC_EMBEDDED_SDIO
+@@ -120,6 +121,25 @@
+ 	sdio_remove_func(func);
+ 	return ret;
+ }
++
++#ifdef CONFIG_AMLOGIC_MMC
++/* SDIO CCCR advertises optional fast modes. Their slower modes are implicit;
++ * mirror upstream's closure on GXLX2, so SDR25-only hosts have a common mode.
++ * Do not infer anything when the card advertises no UHS mode.
++ */
++static unsigned int gxlx2_sdio_lower_uhs_modes(u8 advertised)
++{
++	unsigned int modes = 0;
++
++	if (!is_meson_gxlx2_cpu())
++		return 0;
++	if (advertised & (SDIO_UHS_SDR50 | SDIO_UHS_SDR104 | SDIO_UHS_DDR50))
++		modes |= SD_MODE_UHS_SDR12 | SD_MODE_UHS_SDR25;
++	if (advertised & (SDIO_UHS_SDR104 | SDIO_UHS_DDR50))
++		modes |= SD_MODE_UHS_SDR50;
++	return modes;
++}
++#endif
+ 
+ static int sdio_read_cccr(struct mmc_card *card, u32 ocr)
+ {
+@@ -179,6 +199,10 @@
+ 				goto out;
+ 
+ 			if (mmc_host_uhs(card->host)) {
++#ifdef CONFIG_AMLOGIC_MMC
++				card->sw_caps.sd3_bus_mode |=
++					gxlx2_sdio_lower_uhs_modes(data);
++#endif
+ 				if (data & SDIO_UHS_DDR50)
+ 					card->sw_caps.sd3_bus_mode
+ 						|= SD_MODE_UHS_DDR50;
+@@ -576,7 +600,14 @@
+ 	if (err)
+ 		return err;
+ 
+-	if (bus_speed) {
++	if (bus_speed
++#ifdef CONFIG_AMLOGIC_MMC
++	    || (is_meson_gxlx2_cpu() && timing == MMC_TIMING_UHS_SDR12 &&
++		(card->sw_caps.sd3_bus_mode & SD_MODE_UHS_SDR12) &&
++		card->sw_caps.uhs_max_dtr == UHS_SDR12_MAX_DTR)
++#endif
++	   ) {
++		/* SDR12 has a zero BSS encoding, but still needs host timing/clock. */
+ 		mmc_set_timing(card->host, timing);
+ 		mmc_set_clock(card->host, card->sw_caps.uhs_max_dtr);
+ 	}

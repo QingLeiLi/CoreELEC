@@ -6,6 +6,14 @@
 
 ## 当前状态与下一项
 
+**独立AVMUTE/PHY均正常，优先查末尾复位（2026-11-29最新）**：正常菜单态分别单测AVMUTE SET→CLR与PHY off→on，用户均确认正常；legacy完整回调仍黑。白盒+时序日志显示fake PLL位于PHY关闭期，正式mode-set已开启PHY/ENCP后又执行hw_reset_dbg，产生时钟开关/reset pulse及输入配置清零恢复；此操作优先于继续猜PLL。尚未独立验证该helper，不能认定根因。[判据与证据](SUSPEND-ISOLATION-20261129.md)。
+
+**休眠触发收敛到legacy回调组（2026-11-29最新）**：电视重启可恢复、换其它盒子也黑，纠正之前把彩条黑直接归为盒子下游异常。用户确认正常后，f371f657只执行early_suspend_trigger 1→等1秒→0，无CPU/完整设备PM，正常返回但用户全黑；该回调组足以复现。尚未区分具体handler，不继续盲测mem。[隔离记录及sticky标记](SUSPEND-ISOLATION-20261129.md)。
+
+**编码器彩条仍黑（2026-11-29最新）**：断电新dd6686d9仍黑；原display/bist测试接口Oops，已用独立安全debug bist1920成功执行，读回ENCP测试使能1/MDSEL1、活动路由ENCP，用户全黑；已关闭测试。下游没有有效像素校准，排查重心下移但不宣称HDMI损坏。AVMUTE0仅OFF不等于接收端解除静音，下一候选显式CLR需先等用户确认。[证据与边界](BUILD296-EXTENDED-REGRESSION-20261129.md)。
+
+**WOL试验后全黑，停止扰动（2026-11-29最新）**：休眠在Magic Packet前立即返回，未验证WOL；之后软/真实冷启动、restart kodi仍全黑。当前a24076f3 SSH/Kodi active、OSD完成增长不代表画面正常；普通SDIO49.8MHz已恢复，eMMC禁用。白盒确认legacy early/late显示恢复实际执行，不能只看HDMI普通PM回调。[两条命令及边界](SUSPEND-KODI-WHITEBOX-20261129.md)。0054/0055和50项主机检查通过，ARM/硬件未验。
+
 **HDMI软/冷启动通过、开始SDR25对照（2026-11-29，当前）**：HEVC首播及再次播放用户确认正常，活跃Stop那轮仅解码数据正常。HDMI全程软重启boot0e9bd81b、真实断电boote00faaa2菜单均确认正常；无连续1秒OSD等待，补偿already-completing。Linux起算target分别20.120/11.309s，不是整机菜单时间。经用户确认继续，当前激活独立SDR25@50 DT，保留原入口回退；只改变UHS模式能力，等待新boot与SDIO实际模式/联网结果。WOL尚未休眠，eMMC无0053仍关闭。见[扩展回归记录](BUILD296-EXTENDED-REGRESSION-20261129.md)。
 
 **扩展回归已重新授权（2026-11-29，当前）**：用户要求HEVC、HDMI全程软/冷启动，并将UHS/WOL/eMMC纳入验证，已确认人在设备旁能断电恢复。旧WOL暂缓不再作为本轮禁止项。当前boot680fd2d2普通50MHz+临时major加载顺序基准；HEVC SDR首播用户确认正常、活跃Stop/replay硬解168帧/错误0，重播画面待反馈，再进软重启。UHS试验DT只暂存未激活；WOL仅配置读回，未睡眠；eMMC无0053构建先不启用，仍不写盘。见[明确顺序、恢复和判据](BUILD296-EXTENDED-REGRESSION-20261129.md)。
