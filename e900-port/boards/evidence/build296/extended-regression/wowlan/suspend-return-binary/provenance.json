@@ -1,0 +1,12 @@
+{
+  "source_sha256": "7ee8022414597aee2036b67eec69acff40107eb6ce47e99631a9b6d2de78ac9b",
+  "patched_sha256": "39e69181910f699d8778b76de827fd0fb636517f0d68194e282ef3df3484834d",
+  "offset": "0xa58280",
+  "pc": "0xffffff8009ad8280",
+  "old_bytes": "c0410090",
+  "new_bytes": "f7ffff17",
+  "destination": "0xffffff8009ad825c",
+  "effect": "After arm_cpuidle_suspend returns in w0, branch to original epilogue. Skip wake-up printk and forced w0=0. No PSCI parameter, SMC, hardware write, DT or cpuidle changes.",
+  "not_equivalent_to_raw_psci_code": "PM sees arm_cpuidle_suspend Linux errno, not raw SMC response",
+  "deployed": false
+}

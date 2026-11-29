@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WoWLAN配置成功但CPU休眠立即返回（2026-11-29最新）**：新81b41c7b iw magic-packet已启用，真正PM exit早于首包，sleep0秒；AOC菜单恢复正常。cpuidle/state初始化存在、20000受Amlogic mask支持；旧gx_pm吞arm_cpuidle_suspend返回值。已准备单指令传出返回值的独立测试内核，未部署，等用户准备再重启一轮。[证据与下一步](SUSPEND-ISOLATION-20261129.md)。
+
 **最新范围：只测WOL**：用户暂停AOC播放/其它整体回归，仅验证有线WOL；当前Wi-Fi管理、无网线，等待用户接回网线。先核对link/MAC，再清manual legacy sticky的重启前置，不能用在线发包或休眠立即返回代替唤醒通过。
 
 **用户指定先验AOC整体链路（2026-11-29当前执行顺序）**：原电视兼容暂缓，不切回电视或继续色深隔离。以AOC1080p60/8bit＋原Image296＋Wi-Fi为基准，按[整体回归计划](AOC-REGRESSION-20261129.md)依次播放/Stop-replay/菜单/性能，再启动与休眠。当前boot手动legacy sticky已置，完整mem前先重启；无网线不验有线WOL。

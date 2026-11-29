@@ -1,0 +1,14 @@
+{
+  "boot": "81b41c7b-5963-410f-a94d-d3a0d5639d1d",
+  "kernel": "original Image296, fresh boot before full PM",
+  "display": "AOC Q27P1B",
+  "mac": "48:7e:48:12:8e:eb",
+  "wowlan_before": "disabled",
+  "enable_rc": 0,
+  "wowlan_readback": "enabled: magic packet",
+  "kernel_resume_exit_utc": "2026-11-29T07:47:11.577038485Z",
+  "first_magic_packet_utc": "2026-11-29T07:47:13.422804Z",
+  "conclusion": "resume predates packet; cannot validate WoWLAN wake",
+  "screen_after": "normal (user confirmed)",
+  "kernel_sleep_duration": "0.000 seconds"
+}

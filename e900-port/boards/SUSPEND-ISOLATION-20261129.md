@@ -81,3 +81,17 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 有意义结论：原版内核legacy链在另一端点/格式组合可恢复，不是所有显示器均必然失败。不能纯归因某品牌，因为色深也变；线缆是否相同尚未核对。下一最小矩阵回原电视、同线同分辨率仅强制8bit，建立正常参考后再周期，对照原12bit失败。如果8bit正常，则进一步定位深色恢复/时序；若仍黑，则显示器/其它能力差异仍是候选。待用户切回电视并确认方便，不自动改当前AOC配置。
 
 原始EDID/config/normal/after/dmesg位于/storage/e900-build296/hevc-boot-uhs-wol/second-display-393409f2-114；摘要入evidence/build296/extended-regression/second-display/result.json。当前AOC菜单正常，manual sysfs_trigger已置1，完整PM前仍需重启清理。
+
+## Wi-Fi WoWLAN首轮：配置成功，系统先于发包返回
+
+用户指定只测网络唤醒且无网线。现场iw声明magic packet支持，原先disabled；重启清manual标记后新boot81b41c7b，iw phy phy0 wowlan enable magic-packet返回0并读回enabled。用户确认菜单正常后执行systemctl suspend；Mac延迟15秒向无线MAC48:7e:48:12:8e:eb发送10包（广播31.255:9）。
+
+注意systemctl命令07:47:06返回只是提交完成，不是resume；真正服务07:47:07启动、08执行、11返回。kernel PM exit为07:47:11.577UTC，首包07:47:13.423UTC，故本次没有包触发唤醒的证据，WoWLAN未验通过。不继续盲目重复，先查平台休眠返回。原始service/dmesg/prepare留/storage/e900-build296/hevc-boot-uhs-wol/wowlan-81b41c7b，本地sender与摘要入evidence；屏幕恢复待用户反馈。
+
+## 休眠入口白盒与返回值临时镜像准备
+
+用户确认AOC菜单正常，授权只读查休眠。当前arm_idle/menu驱动已注册，cpu0 state1 system-sleep-0存在（usage0），DT唯一参数0x20000，gx_pm选择index1，arm_cpuidle_suspend/psci_cpu_suspend_enter存在。CONFIG_AMLOGIC_MODIFY=y扩大PSCI type mask为0x30000，实际Image反汇编也使用30000测试上下文丢失，不能套主线单bit规则说20000非法。psci_cpu_suspend_enter对该state走cpu_suspend(index,psci_suspend_finisher)，finisher传state与cpu_resume入口；只有实际返回值才能区分直接失败与成功后立即唤醒。
+
+旧meson_gx_enter反汇编确实在BL arm_cpuidle_suspend后执行wake-up printk并mov w0,0，无条件掩盖结果。准备独立Image296-suspend-return，仅offseta58280处ADRP→B原epilogue（c0410090→f7ffff17），保留调用返回w0，跳过wake-up printk及强制成功。源/目标SHA和原反汇编保存在trial-build296/suspend-return-binary；未部署，未重启/再次休眠。它传出Linux errno，不是原始SMC码，也没有修改PSCI参数或调用方式。
+
+后续若用户方便，独立文件/原入口回退方式部署并重启，再启用WoWLAN、一轮受控mem，读取PM/sysfs/journal的真实错误。若ret0仍立即返回才进一步追真实唤醒源；若-EOPNOTSUPP也不能直接当固件“不支持”，cpu_suspend在finisher返回0但未经resume路径时同样转换成该errno。

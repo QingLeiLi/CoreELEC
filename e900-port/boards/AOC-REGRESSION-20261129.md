@@ -39,3 +39,7 @@
 ## 用户最新收窄范围：仅WOL
 
 用户明确“只测wol就行”，上述播放/性能/其它整体回归全部暂停，不继续安排。当前无网线，已配置的有线WOL需用户接回网线后才能实测；Wi-Fi只作为管理通道，不当作WoWLAN已支持。等用户接线再核对eth0 link/MAC/WOL开关。当前manual legacy sticky仍需正常重启清除后才可进行完整mem，重启/休眠需要观察时先等用户回复。新0055尚未部署，若再次立即返回，在Magic Packet前退出则记无效唤醒试验，不重复认作WOL通过。
+
+## Wi-Fi唤醒能力纠正
+
+现场iw phy显示WoWLAN支持disconnect、magic packet、anything；iw phy phy0 wowlan show当前disabled。wlan0 MAC48:7e:48:12:8e:eb，设备为platform/unisoc_wifi，device/power无wakeup属性。驱动能力声明存在，因此“必须接网线才可验证网络唤醒”过于绝对；可另测WoWLAN，但SDIO/固件供电和平台唤醒中断链路尚未证明，不能按iw声明直接算可用。当前仅只读核查，未开启WoWLAN或休眠。
