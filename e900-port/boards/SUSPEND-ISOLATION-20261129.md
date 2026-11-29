@@ -200,3 +200,9 @@ ftrace_dump会停止并消耗全局trace，所以它是显式诊断动作，不�
 6. 若成功恢复，保存trace、dmesg、每CPU stats、原始netconsole及用户画面；恢复本轮原trace设置和启动入口。若失败断电后只做恢复/保全，不自动复测。除非新证据要求，下一轮才将pm_async=0单独作为序列化变量。
 
 主机check-pm-timeout.py已在固定SHA上实际应用0055+0057并执行真实helper，GNU89/99 -Wall/-Wextra/-Werror通过：默认关闭、其它CPU不arm、10..120边界、未知事件无操作、成功/abort的POST取消以及超时只dump。check-pm-suspend-result.py通过；workflow已加入新测试，installer已纳入0057。尚未ARM编译/部署，未再次休眠；不能宣称取回闭环已实机通过。
+
+## 首次0057构建失败：0056头文件顺序已修
+
+Actions run46245413023（5199a2166e）失败，用户提供具体错误：hdmi_tx_hw.o编译时cpu_version.h的bool未知。确认0056把该头放在linux/types.h之前，供应商头本身未声明bool/u32；这不是已定位的PM运行时故障。现将cpu_version.h移至types.h之后，未改诊断行为。旧函数测试自带stdbool.h，未覆盖真实头文件顺序，故此前主机通过不能代表ARM编译通过。
+
+check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际前缀的编译检查；仅types/module/version使用最小宿主桩，不模拟完整内核头。正确顺序通过，故意重放旧顺序会因unknown type name被拒绝；原guard/默认行为测试与PM timeout测试通过。全ARM编译仍待重跑，不能宣称已消除其它潜在编译错误。不需要因此清空工具链或全量缓存。

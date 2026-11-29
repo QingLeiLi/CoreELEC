@@ -38,6 +38,35 @@ with tempfile.TemporaryDirectory(prefix='e900-hdmi-resume-') as tmp:
     subprocess.run(['git', 'apply', str(PORT / 'patches/linux/0056-gxlx2-hdmi-resume-reset-isolation.patch')],
                    cwd=root, check=True)
     new = target.read_text()
+    # Compile the real CPU header in the source's actual initial include order.
+    # The callback-only harness below supplies stdbool itself and cannot catch
+    # a vendor header included before linux/types.h.
+    header_name = 'include/linux/amlogic/cpu_version.h'
+    header_row = next(x for x in json.loads((PORT / 'tests/source-fixtures.json').read_text())
+                      if x['path'] == header_name)
+    header_data = (AUDIT / 'sources' / header_name.replace('/', '__')).read_bytes()
+    assert hashlib.sha256(header_data).hexdigest() == header_row['sha256']
+    inc = root / 'header-probe'
+    cpu_header = inc / 'linux/amlogic/cpu_version.h'
+    cpu_header.parent.mkdir(parents=True)
+    cpu_header.write_bytes(header_data)
+    for name in ['module.h', 'version.h']:
+        (inc / 'linux' / name).write_text('/* no implicit type definitions */\n')
+    (inc / 'linux/types.h').write_text('#include <stdbool.h>\ntypedef unsigned int u32;\n')
+    prefix = new[new.index('#include <linux/version.h>'):new.index('#include <linux/kernel.h>')]
+    assert prefix.index('#include <linux/types.h>') < prefix.index('#include <linux/amlogic/cpu_version.h>')
+    probe = root / 'header-probe.c'
+    probe.write_text('#define CONFIG_AMLOGIC_CPU_VERSION 1\n' + prefix + '\nint main(void) { return 0; }\n')
+    # Existing vendor int/unsigned comparisons are outside this include-order
+    # check; retain type errors and all other warnings as errors.
+    probe_cmd = [shutil.which('clang') or 'cc', '-std=gnu89', '-Wall', '-Wextra',
+                 '-Werror', '-Wno-sign-compare', '-I', str(inc), '-fsyntax-only', str(probe)]
+    subprocess.run(probe_cmd, check=True)
+    bad_prefix = prefix.replace('#include <linux/amlogic/cpu_version.h>\n', '')
+    probe.write_text('#define CONFIG_AMLOGIC_CPU_VERSION 1\n#include <linux/amlogic/cpu_version.h>\n'
+                     + bad_prefix + '\nint main(void) { return 0; }\n')
+    rejected = subprocess.run(probe_cmd, capture_output=True, text=True)
+    assert rejected.returncode and 'unknown type name' in rejected.stderr, rejected.stderr
     # The actual reset sequence and every other control branch stay identical.
     assert function(old, 'hw_reset_dbg') == function(new, 'hw_reset_dbg')
     replacement = function(new, 'hdmitx_cntl').replace(
