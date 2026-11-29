@@ -214,3 +214,7 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 ## 0053编译声明顺序修正
 
 用户提供emmc_partitions.c编译错误：新增e900_emmc_probe_active在原文件后部static is_card_emmc定义前调用，缺少前置声明。现添加匹配的static int is_card_emmc(struct mmc_card *card)声明，不改卡类型判定或只读策略。原测试提前定义mock遮蔽了声明顺序错误，已将mock定义移到真实helper之后，要求生产代码自身提供前置声明。同时通过实际patch --fuzz=0与git apply逐字一致检查；emmc probe、HDMI resume、PM timeout主机检查均通过。全ARM构建仍待验证。
+
+## VDIN配置新增输入驱动询问已显式关闭
+
+用户日志显示oldconfig对AMLOGIC_MEDIA_TVIN_BT656/HDMI_EXT/HDMI/AFE/CSI及AMLOGIC_MEDIA_ADC提示NEW并读到EOF。这是启用VIN/TVIN后暴露的未指定同级选项；单凭这段不能认定最终编译失败。capture配置现显式将上述六项设为not set，保留VDIN/VIUIN及既有builtin依赖，不改默认关闭capture的基线。管理逻辑同时识别原builtin块和更旧module块，允许准确升级/撤销并保持工具链，拒绝非管理修改。check-vdin-capture完整主机检查通过，含前版配置迁移和还原基线；尚未执行ARM oldconfig/编译，不宣称所有未来新增选项均已覆盖。

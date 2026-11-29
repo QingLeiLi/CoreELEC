@@ -52,6 +52,14 @@ with tempfile.TemporaryDirectory(prefix='e900-vdin-capture-') as d:
   assert json.loads((repo/'.e900-invalidate.json').read_text())==['linux','media_modules-aml','uwe5631-aml'] and sentinel.read_text()=='compiler'
   # A failed older run may have left the exact formerly managed module config.
   new_config=config.read_text()
+  assert all(f'# CONFIG_AMLOGIC_MEDIA_{name} is not set' in new_config.splitlines()
+             for name in installer.CAPTURE_DISABLED_INPUTS)
+  # Migrate the exact previous built-in config without discarding toolchains.
+  previous_config = new_config[:-len(installer.CAPTURE_CONFIG_EXTRA)] + installer.CAPTURE_CONFIG_PREVIOUS_EXTRA
+  config.write_text(previous_config)
+  assert installer.capture_config_fix(repo, True)[1] == new_config
+  assert installer.capture_config_fix(repo, False)[1] == baseline
+  config.write_text(new_config)
   legacy_config=baseline.replace('# CONFIG_AMLOGIC_MEDIA_VIN is not set','CONFIG_AMLOGIC_MEDIA_VIN=y',1)+installer.CAPTURE_CONFIG_LEGACY_EXTRA
   config.write_text(legacy_config)
   old_state=json.loads((repo/'.e900-profile.json').read_text())

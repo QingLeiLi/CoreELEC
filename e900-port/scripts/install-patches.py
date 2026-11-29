@@ -86,10 +86,15 @@ CAPTURE_PATCHES = [
 ]
 CAPTURE_CONFIG = "projects/Amlogic-ce/devices/Amlogic-ng/linux/linux.aarch64.conf"
 CAPTURE_CONFIG_BASE_SHA256 = "9bf441cc9ed301de8b3be8ab05cdf2e3d0de9fc4fd50f8e02ec848f378088362"
-CAPTURE_CONFIG_EXTRA = "\n# E900 optional completed-frame VDIN diagnostics\nCONFIG_AMLOGIC_MEDIA_TVIN=y\nCONFIG_AMLOGIC_MEDIA_VDIN=y\nCONFIG_AMLOGIC_MEDIA_VIUIN=y\n"
+CAPTURE_CONFIG_PREVIOUS_EXTRA = "\n# E900 optional completed-frame VDIN diagnostics\nCONFIG_AMLOGIC_MEDIA_TVIN=y\nCONFIG_AMLOGIC_MEDIA_VDIN=y\nCONFIG_AMLOGIC_MEDIA_VIUIN=y\n"
+# Enabling VIN exposes these sibling prompts; they are not required for capture.
+CAPTURE_DISABLED_INPUTS = ("TVIN_BT656", "TVIN_HDMI_EXT", "TVIN_HDMI",
+                           "TVIN_AFE", "TVIN_CSI", "ADC")
+CAPTURE_CONFIG_EXTRA = CAPTURE_CONFIG_PREVIOUS_EXTRA + "".join(
+    f"# CONFIG_AMLOGIC_MEDIA_{name} is not set\n" for name in CAPTURE_DISABLED_INPUTS)
 CAPTURE_BUILTIN_DEPS = ("MEDIA_SUPPORT", "VIDEO_DEV", "VIDEO_V4L2",
                         "VIDEOBUF2_CORE", "VIDEOBUF2_MEMOPS", "VIDEOBUF2_DMA_CONTIG")
-CAPTURE_CONFIG_LEGACY_EXTRA = CAPTURE_CONFIG_EXTRA.replace("CONFIG_AMLOGIC_MEDIA_VDIN=y", "CONFIG_AMLOGIC_MEDIA_VDIN=m").replace("CONFIG_AMLOGIC_MEDIA_VIUIN=y", "CONFIG_AMLOGIC_MEDIA_VIUIN=m")
+CAPTURE_CONFIG_LEGACY_EXTRA = CAPTURE_CONFIG_PREVIOUS_EXTRA.replace("CONFIG_AMLOGIC_MEDIA_VDIN=y", "CONFIG_AMLOGIC_MEDIA_VDIN=m").replace("CONFIG_AMLOGIC_MEDIA_VIUIN=y", "CONFIG_AMLOGIC_MEDIA_VIUIN=m")
 
 
 def selected_patches(profile):
@@ -111,12 +116,12 @@ def selected_patches(profile):
 def capture_config_fix(repo, enabled):
     content = (repo / CAPTURE_CONFIG).read_text()
     base = content
-    for managed_block in (CAPTURE_CONFIG_EXTRA, CAPTURE_CONFIG_LEGACY_EXTRA):
+    for managed_block in (CAPTURE_CONFIG_EXTRA, CAPTURE_CONFIG_PREVIOUS_EXTRA, CAPTURE_CONFIG_LEGACY_EXTRA):
         if content.endswith(managed_block):
             base = content[:-len(managed_block)].replace(
                 "CONFIG_AMLOGIC_MEDIA_VIN=y", "# CONFIG_AMLOGIC_MEDIA_VIN is not set", 1)
             if (hashlib.sha256(base.encode()).hexdigest() != CAPTURE_CONFIG_BASE_SHA256 and
-                    managed_block == CAPTURE_CONFIG_EXTRA and
+                    managed_block in (CAPTURE_CONFIG_EXTRA, CAPTURE_CONFIG_PREVIOUS_EXTRA) and
                     all(f"CONFIG_{name}=y" in base.splitlines() for name in CAPTURE_BUILTIN_DEPS)):
                 for name in CAPTURE_BUILTIN_DEPS:
                     base = base.replace(f"CONFIG_{name}=y", f"CONFIG_{name}=m", 1)
