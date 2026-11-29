@@ -1,0 +1,21 @@
+{
+  "boot": "5a9de03c-7ff0-4828-992a-0906f8ebe129",
+  "previous_boot": "857f68e7-5cde-462e-9e38-b3269bb7f10e",
+  "pstore": [],
+  "previous_journal_available": false,
+  "remote_evidence": "/storage/e900-build296/suspend-state10000/recovery-5a9de03c",
+  "next_boot": "original Image296 and e900-dtb296 state20000",
+  "current_kernel": "suspend-raw-status",
+  "current_dt_state": "10000",
+  "rebooted": false,
+  "runtime_readonly_checks": {
+    "power_tracepoints": [
+      "device_pm_callback_start",
+      "device_pm_callback_end",
+      "suspend_resume"
+    ],
+    "pm_async": "1",
+    "pm_print_times": "absent",
+    "initcall_debug": "N"
+  }
+}

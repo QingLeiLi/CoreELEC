@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**已断电恢复并撤回下次启动探针（2026-11-29）**：新5a9de03c SSH恢复，原Image296/DT20000的三个启动入口已还原；尚未重启，当前仍raw/state10000。pstore空、旧journal无持久化。已确认现有内核具备PM回调start/end与阶段trace，但尚缺卡住时取回机制；先补取回闭环，不再无日志休眠。WOL/WoWLAN未通过。[恢复和观测前置](SUSPEND-ISOLATION-20261129.md)。
+
 **当前state10000唤醒后恢复不完整，需物理恢复**：857f68e7待机红灯、无线Magic未恢复，遥控电源使灯恢复；eth0 Link Up日志出现，但11/102 SSH握手超时、HDMI黑；USB SysRq-W无新输出。不能判完整resume或WoWLAN通过，当前不再实验。用户断电上电后先回原内核/DT，随后补PM恢复分段证据。[记录](SUSPEND-ISOLATION-20261129.md)。
 
 **找到本机Android候选参数差异（2026-11-29最新）**：同E900V22E-YYFROM底包Android反汇编，psci_suspend_finisher硬编码10000，CE DT为20000且固件拒绝-2；函数号同c4000001。准备独立DT仅state改10000、逐属性核对，未部署。下一经用户准备后保持raw探针不变做单变量DT对照，非盲试SMC/换bootloader。[来源与计划](SUSPEND-ISOLATION-20261129.md)。

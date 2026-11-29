@@ -175,3 +175,11 @@ Android DT声明arm,psci、method smc、cpu_suspend=c4000001，CPU节点没有�
 用户反馈state10000后黑屏、灯全红；短按遥控电源后灯恢复但HDMI仍黑。电脑netconsole随后08:30:57.217UTC收到uptime129.004845 eth0 Link is Up，至少部分内核恢复已执行；11/102 SSH均banner exchange超时（区别于完全不可达），不能只归为HDMI未恢复或成功唤醒。尚未取raw ret，不宣布成功深睡/完整resume，保留现场等待下一恢复动作。
 
 用户已接USB键盘并按Alt+PrintScreen+W，电脑netconsole未出现本轮SysRq/新任务栈，最后仍是129.004845秒eth0 Link Up。不能将历史11月24日Call trace混作本轮，也不能据无输出断言无阻塞任务；USB输入/console输出都可能未恢复。停止本轮，需用户断电恢复后回退state20000及原内核入口。下一追踪重点为PM设备恢复回调，先补分段日志/能够保存证据的采样，再验证；不因红灯/Link Up宣称完整休眠/唤醒通过。
+
+## state10000断电恢复及下一轮证据前置
+
+用户断电上电后新boot5a9de03c-7ff0-4828-992a-0906f8ebe129，SSH恢复。已保存当前dmesg、尝试上一boot journal并检查pstore；pstore空，journal明确未持久化，未找回上轮阻塞栈。远端目录/storage/e900-build296/suspend-state10000/recovery-5a9de03c。三个启动脚本从suspend-log-only-binary中的原始备份恢复，并确认下次选择原Image296和原DT state20000。没有重启；当前内存仍运行raw-status/state10000，不能误报已切回原内核。没有再次休眠。
+
+只读白盒与运行时核对：当前power tracepoints包含device_pm_callback_start/end及suspend_resume；pm_async=1、initcall_debug=N、/sys/power/pm_print_times不存在。drivers/base/power/main.c的dpm_run_callback确实用start/end包围cb(dev)，事件含设备、驱动、父设备、PM阶段和返回值，可区分noirq/early/普通恢复以及配对未返回的设备。不是必须重新编译才有观测。注意这棵树的耗时printk受pm_print_times_enabled控制，不能只写initcall_debug就保证runtime开始打印；缺失pm_print_times节点说明不能假定该入口可用。
+
+下一轮先完成可取回性再触发：启用上述三个窄事件、保存原设置和每CPU丢失计数，按设备及任务/CPU关联start/end；异步恢复下多个未配对start并不能直接指定唯一阻塞者。第一轮保留pm_async=1，避免同时改变恢复顺序；后续若需串行化须列为独立变量。仅内存trace在用户态未解冻/断电时会丢失，netconsole在NIC挂起期间也有缺口，现有trace节点存在不等于证据已闭环。必须先准备内核侧恢复后输出/有界卡住转储或经验证的持久存储方案，再重做state10000。未实际启用trace、未安装新hook、未认定具体驱动。不得单靠最后一条Link Up把故障归于HDMI，也不将本轮记作WOL/WoWLAN通过。
