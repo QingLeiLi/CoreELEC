@@ -236,3 +236,5 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 确认boot297 HPD0、无OSD完成，已有内核rearm且AUTO1000080；不能依据零IRQ判断缺触发。用户授权修复后，e900-osd-rdma-boot.py在原版本/板型/内核/初始化/无解码守卫之后新增明确HPD读取：0时返回skipped-hdmi-disconnected，不读写寄存器或假定IRQ；1保留全部旧补偿保护；缺失/异常值拒绝。测试覆盖HPD0下三种AUTO且禁止任何MMIO/IRQ读取，HPD坏值/缺失拒绝，连接态旧恢复/回滚通过。
 
 新脚本部署/storage/e900-build297/e900-osd-rdma-boot-hpd.py，实机--check返回HPD0/skipped-hdmi-disconnected。持久临时覆盖/storage/.config/system.d/e900-osd-rdma-image.service.d/50-headless-hpd.conf只替换ExecStart，原SYSTEM脚本保留，删除覆盖并daemon-reload即可撤销。已restart OSD服务并start Kodi，尚待服务最终状态；未写寄存器、未重启/休眠，不能证明显示通过。后续构建包含源码修复后移除临时覆盖，避免旧脚本遮盖新版。
+
+实机后续确认：OSD服务active，Kodi active/running，PID5671；无pending jobs。等待来自原aml-wait-for-dispcap.sh：23:01:38无disp_cap，23:02:40超时后Starting Kodi anyway，正常完成启动，并非OSD修复命令失败。尚无HDMI画面验证。此处未修改原等待脚本或启动策略。

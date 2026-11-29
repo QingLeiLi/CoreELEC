@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**build297无HDMI启动阻断已修（最新）**：同boot d89eb754，HPD0时补偿脚本不读写MMIO并成功跳过；部署可撤销服务覆盖后OSD/Kodi均active，原dispcap等待约62秒后放行。源码627dd09e47已落实，主机测试通过；未验显示，未休眠。下次新构建移除临时脚本覆盖。[修复与实测](SUSPEND-ISOLATION-20261129.md)。
+
 **build297软重启已上线（最新）**：新d89eb754，Wi-Fi102恢复，Image/SYSTEM297及timeout30/state10000读回，未休眠。HPD0；OSD服务以AUTO1000080/IRQ0拒绝，Kodi依赖未启动，不能报告显示通过。先保留现场/证据，用户不在场不改寄存器或休眠。[结果](SUSPEND-ISOLATION-20261129.md)。
 
 **build297已部署，未重启（2026-11-29最新）**：run46262246099/源码d124f216d4，新配套Image/SYSTEM/initrd及state10000试验DT已写入USB，0057 timeout30。完整296原位回退，295归档到数据区，FAT余38.1MiB；仍旧boot5a9de03c。用户仅Wi-Fi且只能冷重启、不看屏幕；等待确认后安全关机，先验网络启动，不自动休眠。无线保电不等于SSH持续在线，Wi-Fi-only仍有超时日志取回缺口。[部署/限制](SUSPEND-ISOLATION-20261129.md)。
