@@ -1,0 +1,52 @@
+{
+  "helper": "0x100036f8",
+  "operation": "write r0 to 0x1000d380[r1]",
+  "direct_call_sites": [
+    {
+      "branch": "0x10003708",
+      "irq_assignment": "r0, #1",
+      "slot_assignment": "r1, #0"
+    },
+    {
+      "branch": "0x10003724",
+      "irq_assignment": "r0, #0x2a",
+      "slot_assignment": "r1, #5"
+    },
+    {
+      "branch": "0x10003740",
+      "irq_assignment": "r0, #0x2e",
+      "slot_assignment": "r1, #7"
+    },
+    {
+      "branch": "0x1000375c",
+      "irq_assignment": "r0, #0x2f",
+      "slot_assignment": "r1, #8"
+    },
+    {
+      "branch": "0x10003778",
+      "irq_assignment": "r0, #0x2d",
+      "slot_assignment": "r1, #6"
+    },
+    {
+      "branch": "0x10003794",
+      "irq_assignment": "r0, #8",
+      "slot_assignment": "r1, #1"
+    },
+    {
+      "branch": "0x100037b0",
+      "irq_assignment": "r0, #9",
+      "slot_assignment": "r1, #2"
+    },
+    {
+      "branch": "0x100037cc",
+      "irq_assignment": "r0, #0xa",
+      "slot_assignment": "r1, #3"
+    },
+    {
+      "branch": "0x100037e8",
+      "irq_assignment": "r0, #0xb",
+      "slot_assignment": "r1, #4"
+    }
+  ],
+  "scope": "direct Thumb BL/B.W only; does not exclude indirect/inlined paths"
+}

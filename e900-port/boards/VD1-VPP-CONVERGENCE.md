@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**固件唤醒能力接口已定位（最新）**：本机离线get_wakeup_source回调明确报告suspend mask1d4/poweroff d4，不含Wi-Fi5/PHY10；BL30确实请求并使用该表。网络缺口已从函数搜索收敛到能力表/IRQ转发契约。未改固件，下一对齐ABI再移植，停止默认深睡发包复测。[字段/反汇编](SUSPEND-ISOLATION-20261129.md)。
+
 **社区WOL BL301已找到并对照（最新）**：官方amlogic-ng-on-gxl@62f9f40含有线PHY唤醒，但无已确认GXLX2/P291配置或Wi-Fi wake实现。社区入口1000a000、本机1000a400，电源/DVFS契约未对齐，不能直接注入Generic21。优先借实现、保留本机板级逻辑；仍需解决Linux恢复失联。无固件写入。[源码/差异](SUSPEND-ISOLATION-20261129.md)。
 
 **已提取本机早期备份BL301并定位detect_key（最新）**：gxlimg离线解密成功，回调指针注册与字符串literal确认函数边界；该函数有遥控/按键/定时器/CEC退出，未发现Wi-Fi5/PHY10专用分支。只开BSP宏不足以据此承诺唤醒；下一交叉BL30其它入口。未改固件或休眠，证据/范围已入[SUSPEND记录](SUSPEND-ISOLATION-20261129.md)。

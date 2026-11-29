@@ -1,0 +1,37 @@
+{
+  "basis": "BL301 registered get_wakeup_source 0x1000a771 at literal 0x1000aa5c; stores callback at power ops +0x12c",
+  "poweroff_sources": "0xd4",
+  "suspend_sources": "0x1d4",
+  "source_bits": {
+    "remote_2": true,
+    "bluetooth_4": true,
+    "wifi_5": false,
+    "power_key_6": true,
+    "auto_7": true,
+    "cec_8_suspend_only": true,
+    "ethernet_phy_10": false
+  },
+  "gpio_records": [
+    {
+      "wake_id": "0x40",
+      "input_index": 2,
+      "input_ao": 1,
+      "output_index": -1,
+      "output_ao": -1,
+      "irq": 46,
+      "trigger": 2
+    },
+    {
+      "wake_id": "0x10",
+      "input_index": 97,
+      "input_ao": 0,
+      "output_index": -1,
+      "output_ao": -1,
+      "irq": 8,
+      "trigger": 2
+    }
+  ],
+  "gpio_count": 2,
+  "evidence_type": "offline instruction-derived; not a live SCPI query",
+  "conclusion": "this vendor callback does not advertise network wake; actual runtime identity and full BL30 routes still require validation"
+}

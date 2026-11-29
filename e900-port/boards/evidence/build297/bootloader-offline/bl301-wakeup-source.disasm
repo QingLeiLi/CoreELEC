@@ -1,0 +1,32 @@
+1000a770: 10b5     push {r4, lr}
+1000a772: 0023     movs r3, #0
+1000a774: 9942     cmp r1, r3
+1000a776: 0cbf     ite eq
+1000a778: d421     moveq r1, #0xd4
+1000a77a: 4ff4ea71 movne.w r1, #0x1d4
+1000a77e: 2e24     movs r4, #0x2e
+1000a780: 4022     movs r2, #0x40
+1000a782: 4160     str r1, [r0, #4]
+1000a784: 0462     str r4, [r0, #0x20]
+1000a786: 0121     movs r1, #1
+1000a788: 1e3c     subs r4, #0x1e
+1000a78a: 0360     str r3, [r0]
+1000a78c: c260     str r2, [r0, #0xc]
+1000a78e: 4161     str r1, [r0, #0x14]
+1000a790: 3e3a     subs r2, #0x3e
+1000a792: 0239     subs r1, #2
+1000a794: 8462     str r4, [r0, #0x28]
+1000a796: 0363     str r3, [r0, #0x30]
+1000a798: 5134     adds r4, #0x51
+1000a79a: 0833     adds r3, #8
+1000a79c: 0261     str r2, [r0, #0x10]
+1000a79e: 8161     str r1, [r0, #0x18]
+1000a7a0: c161     str r1, [r0, #0x1c]
+1000a7a2: 4262     str r2, [r0, #0x24]
+1000a7a4: c462     str r4, [r0, #0x2c]
+1000a7a6: 4163     str r1, [r0, #0x34]
+1000a7a8: 8163     str r1, [r0, #0x38]
+1000a7aa: c363     str r3, [r0, #0x3c]
+1000a7ac: 0264     str r2, [r0, #0x40]
+1000a7ae: 8260     str r2, [r0, #8]
+1000a7b0: 10bd     pop {r4, pc}

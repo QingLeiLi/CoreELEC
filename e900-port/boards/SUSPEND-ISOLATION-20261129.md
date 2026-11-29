@@ -288,3 +288,11 @@ BL301=8704字节（SHA88be586b…），Cortex-M3 Thumb。基址1000a400由多个
 下一方案优先：以本机BL301为基准核对ABI/共享IRQ槽、真实GPIO及电源策略，借社区IRQ_ETH_PHY判断实现有线唤醒；无线另需WL host-wake协议与固件引脚路由。先做离线结构/反汇编对照，不直接注入Generic21，不写eMMC/BL31/环境；未生成“可刷成品”。两个目标都还需要先定位遥控唤醒后Linux恢复失联，不把网络wake表改好当resume成功。
 
 来源：官方工具支持表https://wiki.coreelec.org/coreelec:bl301 ，官方源码https://github.com/CoreELEC/bl301/tree/62f9f401a3f9f8e6c4db6b396326913204a35a94 ，对应GXL文件https://github.com/CoreELEC/bl301/blob/62f9f401a3f9f8e6c4db6b396326913204a35a94/board/generic/gxl_generic/firmware/scp_task/gxl_generic_pwr_ctrl.c 。未运行inject_bl301；网站对一般GXL的支持不构成本机适配证明。
+
+## 已确认本机固件公开唤醒能力不含网络（离线回调闭环）
+
+追加定位power ops初始化：literal1000aa5c=1000a771，1000aa36把get_wakeup_source回调存到结构偏移12c；detect_key仍在128。真实get_wakeup_source函数1000a770..1000a7b2，明确在response+4写sources，poweroff为d4、suspend为1d4。按匹配suspend.h语义，含REMOTE2/BT4/POWER6/AUTO7，休眠增加CEC8；不含WIFI5或ETH_PHY10。response+8写gpio_count2；两个记录分别raw input2/AO/IRQ46/falling与raw input97/nonAO/IRQ8/falling。精确字段、有效函数范围和回调字面量存wake-contract.json及反汇编；GPIO索引保持原始值，未跨版本臆断物理引脚。
+
+BL30的共享槽写函数100036f8执行d380[r1]=r0，直接BL/B.W调用点清单有timer1->slot0、IR42->5、AO_GPIO46->7、AO_GPIO47->8、CEC45->6、GPIO8/9/10/11->1/2/3/4；此直接调用清单无PHY23->slot10。但扫描只覆盖直接分支，不能排除间接/内联路径。BL30实际休眠路径10003d4c从BL301请求command6能力（共享d400/d600），收到response后进入10003ca4配置GPIO并根据sources启用IR/CEC等，说明sources缺网络确实参与唤醒设置，不是闲置文档表。共享RAM结束与IRQ基址d380同社区GXL，但入口差400、工作区布局需另对齐。
+
+此时证据已支持：提取的vendor BL30/BL301组合未通过常规能力接口启用网络唤醒，不应继续用默认深睡反复验包。社区实现可用于新增网络能力与IRQ转发的参考；不能把缺一条返回5/10就当唯一根因。下一仍先对齐本机ABI/电源保留策略，再设计独立固件对照，且Linux遥控恢复失联必须独立修复。未生成或部署改版BL30/BL301，未触发新休眠。
