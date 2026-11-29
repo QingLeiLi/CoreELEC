@@ -13,7 +13,7 @@ separate eMMC-enabled DTB; not an installer or hardware write lock.
  #include <linux/types.h>
  #include <linux/stddef.h>
  #include <linux/mtd/mtd.h>
-@@ -55,6 +56,28 @@
+@@ -55,6 +56,29 @@
  
  #define GPT_HEADER_SIGNATURE 0x5452415020494645ULL
  
@@ -22,6 +22,7 @@ separate eMMC-enabled DTB; not an installer or hardware write lock.
 + * This is software write prevention, not permanent hardware write protection.
 + */
 +static bool e900_emmc_probe_ro;
++static int is_card_emmc(struct mmc_card *card);
 +
 +static int __init e900_emmc_probe_setup(char *value)
 +{
@@ -42,7 +43,7 @@ separate eMMC-enabled DTB; not an installer or hardware write lock.
  struct aml_dtb_rsv {
  	u8 data[DTB_BLK_SIZE*DTB_BLK_CNT - 4*sizeof(unsigned int)];
  	unsigned int magic;
-@@ -731,6 +754,10 @@
+@@ -731,6 +755,10 @@
  	struct mmc_command stop = {0};
  	struct mmc_data data = {0};
  	int ret;
@@ -53,7 +54,7 @@ separate eMMC-enabled DTB; not an installer or hardware write lock.
  	cur_part_number = card->ext_csd.part_config
  		&EXT_CSD_PART_CONFIG_ACC_MASK;
  	if (cur_part_number != user_part_number) {
-@@ -1386,6 +1413,17 @@
+@@ -1386,6 +1414,17 @@
  	if (is_card_emmc(card) == 0) /* not emmc, nothing to do */
  		return 0;
  

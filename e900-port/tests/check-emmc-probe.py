@@ -24,6 +24,15 @@ with tempfile.TemporaryDirectory(prefix='e900-emmc-probe-') as temporary:
     subprocess.run(['git', 'apply', str(PORT/'patches/linux/0053-gxlx2-emmc-readonly-probe.patch')],
                    cwd=root, check=True)
     text = file.read_text()
+    patch_root = root / 'patch-engine'
+    patch_file = patch_root / NAME
+    patch_file.parent.mkdir(parents=True)
+    patch_file.write_bytes(data)
+    with (PORT/'patches/linux/0053-gxlx2-emmc-readonly-probe.patch').open() as patch_input:
+        subprocess.run(['patch', '--batch', '--fuzz=0', '-d', str(patch_root), '-p1'],
+                       stdin=patch_input, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert patch_file.read_text() == text
+    assert text.index('static int is_card_emmc(struct mmc_card *card);') < text.index('static bool e900_emmc_probe_active(')
     helper = text[text.index('static bool e900_emmc_probe_ro;'):text.index('struct aml_dtb_rsv {')]
     helper = helper.replace('__setup("e900_emmc_probe_ro=", e900_emmc_probe_setup);', '')
     transfer = text[text.index('static int mmc_transfer('):text.index('/*write tuning para')]
@@ -47,10 +56,9 @@ struct mmc_card {int emmc;};
 struct gendisk {int ro;};
 static int cpu;
 static int get_cpu_type(void) { return cpu; }
-static int is_card_emmc(struct mmc_card *card) { return card->emmc; }
 static void set_disk_ro(struct gendisk *disk, int ro) {disk->ro=ro;}
 #define pr_info(...) ((void)0)
-''' + helper + '\nstatic int write_gate(struct mmc_card *card,int write) {\n' + gate + r'''
+''' + helper + '\nstatic int is_card_emmc(struct mmc_card *card) { return card->emmc; }\nstatic int write_gate(struct mmc_card *card,int write) {\n' + gate + r'''
 return 7;
 }
 static int probe_gate(struct mmc_card *card, struct gendisk *disk) {

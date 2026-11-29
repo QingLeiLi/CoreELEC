@@ -210,3 +210,7 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 ## 0056首hunk上下文兼容性修正
 
 用户报告1852f85e51首hunk失败。已在原始固定SHA hdmi_tx_hw.c上用patch(1)本地复现，故不是证实的缓存/前序冲突。手工移动include后保留了五行前文、一行后文的hunk；git apply接受，patch(1)拒绝。改为标准三行前文/三行后文，仍保持types在cpu_version之前。新增实际patch --fuzz=0应用检查，并与git apply结果逐字比较；通过真实头文件正/负编译与原诊断wrapper检查。此次没有验证完整ARM编译；手动全补丁链尝试在其它VDIN补丁处因未复现构建上下文失败，不算全链通过，不据此修改VDIN或清缓存。当前明确通过的是本次修改的0056固定源文件应用和测试。
+
+## 0053编译声明顺序修正
+
+用户提供emmc_partitions.c编译错误：新增e900_emmc_probe_active在原文件后部static is_card_emmc定义前调用，缺少前置声明。现添加匹配的static int is_card_emmc(struct mmc_card *card)声明，不改卡类型判定或只读策略。原测试提前定义mock遮蔽了声明顺序错误，已将mock定义移到真实helper之后，要求生产代码自身提供前置声明。同时通过实际patch --fuzz=0与git apply逐字一致检查；emmc probe、HDMI resume、PM timeout主机检查均通过。全ARM构建仍待验证。
