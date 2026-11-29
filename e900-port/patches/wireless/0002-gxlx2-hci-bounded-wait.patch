@@ -1,0 +1,106 @@
+Subject: [PATCH] bluetooth: bound GXLX2 synchronous HCI command waits
+
+The PM resume worker was observed blocked in hci_cmd_send_sync/down.
+Do not claim controller recovery: quarantine synchronous commands on an
+error so late completions cannot satisfy a later transaction. Other CPUs
+retain the old wait behavior. Transport write itself remains driver-owned.
+
+--- a/BT/tty-sdio/hci.c
++++ b/BT/tty-sdio/hci.c
+@@ -12,6 +12,10 @@
+  */
+ 
+ #include <linux/kernel.h>
++#include <linux/amlogic/cpu_version.h>
++#include <linux/jiffies.h>
++#include <linux/mutex.h>
++#include <linux/errno.h>
+ #include <linux/module.h>
+ #include <linux/semaphore.h>
+ #include <linux/vmalloc.h>
+@@ -42,6 +46,15 @@
+ static struct woble_dev_t woble_devices[WOBLE_DEVICES_SIZE];
+ 
+ static struct hci_cmd_t hci_cmd;
++
++/* One in-flight synchronous command. A timed-out command may still complete
++ * later, so do not reuse this semaphore/opcode stream until module reload.
++ * Merely reopening the tty must not clear this quarantine.
++ */
++static DEFINE_MUTEX(e900_hci_sync_lock);
++static bool e900_hci_sync_fault;
++module_param_named(e900_hci_sync_fault, e900_hci_sync_fault, bool, 0444);
++
+ 
+ static int recv_kernel_event(const unsigned char* buf, int length, int pack_enum)
+ {
+@@ -75,6 +88,8 @@
+         }
+ 
+         BT_DEBUG("%s hci_cmd.opcode %04X match, need up sem\n", __func__, opcode);
++        if (is_meson_gxlx2_cpu())
++            pr_info("e900-bt: sync ack opcode=%04x status=%u\n", opcode, status);
+         up(&hci_cmd.wait);
+         ret = 0;
+         if (hci_cmd.opcode == BT_HCI_OP_SET_STARTSLEEP && closeflag == 1) {
+@@ -249,6 +264,17 @@
+     struct HC_BT_HDR* rsp)
+ {
+     unsigned char msg_req[HCI_CMD_MAX_LEN + BYTE_ALIGNMENT] = { 0 }, *p;
++    bool bounded = is_meson_gxlx2_cpu();
++    int ret, bytes;
++
++    if (bounded) {
++        if (!mutex_trylock(&e900_hci_sync_lock))
++            return -EBUSY;
++        if (e900_hci_sync_fault) {
++            mutex_unlock(&e900_hci_sync_lock);
++            return -EIO;
++        }
++    }
+ 
+     pr_info("%s max_len=%d+++\n", __func__, HCI_CMD_MAX_LEN);
+     p = msg_req;
+@@ -264,12 +290,39 @@
+ 
+     hci_cmd.opcode = opcode;
+ 
+-    bt_data_interface->write(msg_req, p - msg_req + BYTE_ALIGNMENT - ((p - msg_req) % BYTE_ALIGNMENT));
+-    down(&hci_cmd.wait);
+-    hci_cmd.opcode = 0;
++    bytes = p - msg_req + BYTE_ALIGNMENT - ((p - msg_req) % BYTE_ALIGNMENT);
++    if (bounded)
++        pr_info("e900-bt: sync send opcode=%04x bytes=%d\n", opcode, bytes);
++    ret = bt_data_interface->write(msg_req, bytes);
++    if (bounded)
++        pr_info("e900-bt: sync write opcode=%04x ret=%d\n", opcode, ret);
++    if (bounded) {
++        if (ret != bytes) {
++            ret = ret < 0 ? ret : -EIO;
++            goto e900_fault;
++        }
++        ret = down_timeout(&hci_cmd.wait, msecs_to_jiffies(2000));
++        if (ret) {
++            ret = -ETIMEDOUT;
++            goto e900_fault;
++        }
++    } else {
++        down(&hci_cmd.wait);
++    }
++    WRITE_ONCE(hci_cmd.opcode, 0);
++    if (bounded)
++        mutex_unlock(&e900_hci_sync_lock);
+ 
+     pr_info("%s ---\n", __func__);
+     return 0;
++
++e900_fault:
++    WRITE_ONCE(hci_cmd.opcode, 0);
++    e900_hci_sync_fault = true;
++    pr_err("e900-bt: sync opcode=%04x err=%d; quarantined until module reload\n",
++           opcode, ret);
++    mutex_unlock(&e900_hci_sync_lock);
++    return ret;
+ }
+ 
+ int del_woble_devices(unsigned char type, unsigned char* bd_addr)

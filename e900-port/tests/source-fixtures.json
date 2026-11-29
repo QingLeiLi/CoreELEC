@@ -726,5 +726,13 @@
     "git_blob_sha1": "539e3dff5c0762d60ef1e04d2cd9add24351fce4",
     "sha256": "29a40eefc5187f7aaef9c1a3d04bd184f0f9faccf8694e2f9c3337234c1db6cb",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BT/tty-sdio/hci.c",
+    "git_blob_sha1": "34c1b1d48f5f1690079fccf8e1503a55f9fcf154",
+    "sha256": "00686fea4c0eeb30600d378a3a2ca1d52b1e33ae1fb061a3a47e2dd5e86eb949",
+    "verified": true
   }
 ]

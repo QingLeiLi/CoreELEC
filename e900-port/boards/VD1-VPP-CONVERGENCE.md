@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙防卡死源码修复完成，待ARM构建（最新）**：冷恢复c2cb110c，有线/Kodi正常。wireless0002限GXLX2：同步HCI完成等2秒、发送错误检查、single-flight及故障隔离/日志，不改BL。实际sender GNU89/99与完整主机检查通过；未部署。下一image增量只重建无线，保留内核/工具链，再单独验遥控resume/POST；不能把BT fault隔离当controller修复成功。[边界/验证](SUSPEND-ISOLATION-20261129.md)。
+
 **已抓到恢复阻塞栈，优先修BT命令等待（最新）**：有线WOL包未恢复；遥控变绿后eth0 LinkUp，0057成功输出trace+D态栈。sdiohal设备resume未结束，worker卡hci_cmd_send_sync的无期限down；systemd-sleep等异步resume，SSH/Kodi仍冻结。已定位具体函数，下一核对BT RX完成并修无限等待；不继续猜显示/先刷BL。已请断电恢复，停止重试。[本轮完整证据](SUSPEND-ISOLATION-20261129.md)。
 
 **固件唤醒能力接口已定位（最新）**：本机离线get_wakeup_source回调明确报告suspend mask1d4/poweroff d4，不含Wi-Fi5/PHY10；BL30确实请求并使用该表。网络缺口已从函数搜索收敛到能力表/IRQ转发契约。未改固件，下一对齐ABI再移植，停止默认深睡发包复测。[字段/反汇编](SUSPEND-ISOLATION-20261129.md)。

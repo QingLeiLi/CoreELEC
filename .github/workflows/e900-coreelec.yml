@@ -231,6 +231,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-media-install.py"
           python3 "$PORT_ROOT/tests/check-wireless.py"
           python3 "$PORT_ROOT/tests/check-wireless-major.py"
+          python3 "$PORT_ROOT/tests/check-hci-wait.py"
           python3 "$PORT_ROOT/tests/check-sdio-tuning.py"
           python3 "$PORT_ROOT/tests/check-sdio-uhs-modes.py"
           python3 "$PORT_ROOT/tests/check-pm-suspend-result.py"

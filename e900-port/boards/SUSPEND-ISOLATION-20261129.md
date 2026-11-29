@@ -308,3 +308,13 @@ trace恢复点：sdio host d0070000.sdio已end0、mmc sdio:8800已end0；kworker
 systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SSH/Kodi等用户线程仍__refrigerator冻结，因此网络不可用至少不能归为纯网卡/HDMI故障。sdiohal_resume源码会同步调用channel power_notify，BT回调在恢复分支发hci_set_ap_sleep_mode；hci.c的hci_cmd_send_sync写命令后down(&hci_cmd.wait)无超时，只有收到匹配opcode事件才up。这是具体已观察阻塞位置，但尚需核对命令完成为何没返回、RX恢复先后/回包处理，不能把加timeout当作完整蓝牙恢复修复。
 
 当前WOL唤醒仍未通过，遥控已使CPU/部分设备恢复但PM尚未完成；原固件网络wake能力缺口与本次Linux BT阻塞是两件事。已请用户断电10秒上电，不再重复休眠/发包。下一优先修复可观测的BT无限等待并核对RX完成通路，保留超时/返回码诊断，验收需要正常完成POST和用户态解冻；不再优先猜HDMI或替换BL固件。
+
+## 恢复上线及蓝牙命令有界等待修复（源码待构建）
+
+用户done后新boot c2cb110c-12f8-48c3-bb9a-5153ce0ad0e4，SSH有线11恢复、carrier1、Kodi active。未再休眠。沿实际栈核对：BT mtty_recv直接走rx_data_recv/recv_kernel_event，匹配opcode才up命令信号量；不是经由冻结用户态才处理ACK，所以不能把用户态冻结直接当ACK不返回的根因。SDIO resume已经在channel回调前重新启RX irq，不能没有观测就写成“IRQ始终关着”；具体缺ACK原因仍待send/ACK时序验证。
+
+新增wireless/0002-gxlx2-hci-bounded-wait.patch，限GXLX2命令同步路径：single-flight mutex_trylock（并发返回EBUSY），检查transport write完整长度，down_timeout2秒取代已观察无限down；失败记录opcode/errno并隔离同步命令流到模块reload，防迟到ACK被后续命令误认。只重新打开tty不清fault；只读sysfs参数sprdbt_tty/e900_hci_sync_fault可见隔离状态。新增send/write/匹配ACK日志。其它CPU保留旧发送/等待行为，无新的硬件复位或GPIO配置。
+
+边界：transport write内部仍由原驱动管理（含自身资源等待），本修复只界定实测HCI完成等待，不保证所有内部等待有界。原上层hci_set_ap_sleep_mode等void包装会忽略返回，故fault/日志用于明确BT失败，不宣称controller已恢复；下一应验POST_SUSPEND/用户态解冻并追ACK缺失，若fault为1不能算蓝牙通过。当前模块未替换，无实机新休眠。源码fixture增加固定revision的hci.c，workflow加入check-hci-wait；GNU89/99实际sender测试通过：成功、发包失败/短写、超时、隔离、迟到ACK、并发和其它CPU。check-wireless-major通过，仅无线变更保留kernel/toolchain；check-local在同步最新fixture manifest后全通过（首次本机旧manifest曾不匹配0038，不能冒充全ARM问题）。完整ARM模块编译/硬件恢复待验。
+
+下一只需含新无线补丁的image增量构建，缓存可复用现有内核/工具链；不要求再次全量编译内核，不触发云端构建。新构建后保留有线日志做一次遥控resume对照，WOL包本身仍受固件唤醒能力表限制，两个验收分开。
