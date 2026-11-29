@@ -1,0 +1,124 @@
+
+FUNCTION meson_gx_enter
+0xffffffc0017ff008 fd7bbda9 stp x29, x30, [sp, #-0x30]!
+0xffffffc0017ff00c fd030091 mov x29, sp
+0xffffffc0017ff010 f35301a9 stp x19, x20, [sp, #0x10]
+0xffffffc0017ff014 f55b02a9 stp x21, x22, [sp, #0x20]
+0xffffffc0017ff018 f303002a mov w19, w0
+0xffffffc0017ff01c e0031eaa mov x0, x30
+0xffffffc0017ff020 730a0051 sub w19, w19, #2
+0xffffffc0017ff024 b344e297 bl #0xffffffc0010902f0 ; _mcount
+0xffffffc0017ff028 7f060071 cmp w19, #1
+0xffffffc0017ff02c 68060054 b.hi #0xffffffc0017ff0f8
+0xffffffc0017ff030 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff034 14430090 adrp x20, #0xffffffc00205f000
+0xffffffc0017ff038 00e00791 add x0, x0, #0x1f8
+0xffffffc0017ff03c ee380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff040 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff044 00800891 add x0, x0, #0x220
+0xffffffc0017ff048 eb380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff04c 80c23991 add x0, x20, #0xe70
+0xffffffc0017ff050 15a00091 add x21, x0, #0x28
+0xffffffc0017ff054 131440f9 ldr x19, [x0, #0x28]
+0xffffffc0017ff058 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff05c 16400a91 add x22, x0, #0x290
+0xffffffc0017ff060 7f0215eb cmp x19, x21
+0xffffffc0017ff064 c0000054 b.eq #0xffffffc0017ff07c
+0xffffffc0017ff068 610e40f9 ldr x1, [x19, #0x18]
+0xffffffc0017ff06c a10400b5 cbnz x1, #0xffffffc0017ff100
+0xffffffc0017ff070 730240f9 ldr x19, [x19]
+0xffffffc0017ff074 7f0215eb cmp x19, x21
+0xffffffc0017ff078 81ffff54 b.ne #0xffffffc0017ff068
+0xffffffc0017ff07c c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff080 94c23991 add x20, x20, #0xe70
+0xffffffc0017ff084 00200991 add x0, x0, #0x248
+0xffffffc0017ff088 94a20091 add x20, x20, #0x28
+0xffffffc0017ff08c da380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff090 2000a0d2 mov x0, #0x10000
+0xffffffc0017ff094 4856e297 bl #0xffffffc0010949b4 ; cpu_suspend
+0xffffffc0017ff098 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff09c 00a00991 add x0, x0, #0x268
+0xffffffc0017ff0a0 d5380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff0a4 930640f9 ldr x19, [x20, #8]
+0xffffffc0017ff0a8 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff0ac 7f0214eb cmp x19, x20
+0xffffffc0017ff0b0 15400a91 add x21, x0, #0x290
+0xffffffc0017ff0b4 c0000054 b.eq #0xffffffc0017ff0cc
+0xffffffc0017ff0b8 611240f9 ldr x1, [x19, #0x20]
+0xffffffc0017ff0bc e10200b5 cbnz x1, #0xffffffc0017ff118
+0xffffffc0017ff0c0 730640f9 ldr x19, [x19, #8]
+0xffffffc0017ff0c4 7f0214eb cmp x19, x20
+0xffffffc0017ff0c8 81ffff54 b.ne #0xffffffc0017ff0b8
+0xffffffc0017ff0cc c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff0d0 00800a91 add x0, x0, #0x2a0
+0xffffffc0017ff0d4 c8380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff0d8 c02c00f0 adrp x0, #0xffffffc001d9a000
+0xffffffc0017ff0dc 00000b91 add x0, x0, #0x2c0
+0xffffffc0017ff0e0 c5380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff0e4 00008052 mov w0, #0
+0xffffffc0017ff0e8 f35341a9 ldp x19, x20, [sp, #0x10]
+0xffffffc0017ff0ec f55b42a9 ldp x21, x22, [sp, #0x20]
+0xffffffc0017ff0f0 fd7bc3a8 ldp x29, x30, [sp], #0x30
+0xffffffc0017ff0f4 c0035fd6 ret
+0xffffffc0017ff0f8 a0028012 mov w0, #-0x16
+0xffffffc0017ff0fc fbffff17 b #0xffffffc0017ff0e8 ;
+0xffffffc0017ff100 e00316aa mov x0, x22
+0xffffffc0017ff104 bc380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff108 610e40f9 ldr x1, [x19, #0x18]
+0xffffffc0017ff10c e00313aa mov x0, x19
+0xffffffc0017ff110 20003fd6 blr x1
+0xffffffc0017ff114 d7ffff17 b #0xffffffc0017ff070 ;
+0xffffffc0017ff118 e00315aa mov x0, x21
+0xffffffc0017ff11c b6380994 bl #0xffffffc001a4d3f4 ; printk
+0xffffffc0017ff120 611240f9 ldr x1, [x19, #0x20]
+0xffffffc0017ff124 e00313aa mov x0, x19
+0xffffffc0017ff128 20003fd6 blr x1
+0xffffffc0017ff12c e5ffff17 b #0xffffffc0017ff0c0 ;
+
+FUNCTION cpu_psci_cpu_suspend
+0xffffffc00108baec fd7bbea9 stp x29, x30, [sp, #-0x20]!
+0xffffffc00108baf0 fd030091 mov x29, sp
+0xffffffc00108baf4 f35301a9 stp x19, x20, [sp, #0x10]
+0xffffffc00108baf8 f30300aa mov x19, x0
+0xffffffc00108bafc e0031eaa mov x0, x30
+0xffffffc00108bb00 fc110094 bl #0xffffffc0010902f0 ; _mcount
+0xffffffc00108bb04 530100b4 cbz x19, #0xffffffc00108bb2c
+0xffffffc00108bb08 01000090 adrp x1, #0xffffffc00108b000
+0xffffffc00108bb0c e00313aa mov x0, x19
+0xffffffc00108bb10 21a02791 add x1, x1, #0x9e8
+0xffffffc00108bb14 bc230094 bl #0xffffffc001094a04 ; __cpu_suspend
+0xffffffc00108bb18 f303002a mov w19, w0
+0xffffffc00108bb1c e003132a mov w0, w19
+0xffffffc00108bb20 f35341a9 ldp x19, x20, [sp, #0x10]
+0xffffffc00108bb24 fd7bc2a8 ldp x29, x30, [sp], #0x20
+0xffffffc00108bb28 c0035fd6 ret
+0xffffffc00108bb2c 148000b0 adrp x20, #0xffffffc00208c000
+0xffffffc00108bb30 b3028012 mov w19, #-0x16
+0xffffffc00108bb34 80226d39 ldrb w0, [x20, #0xb48]
+0xffffffc00108bb38 20ffff35 cbnz w0, #0xffffffc00108bb1c
+0xffffffc00108bb3c 60610090 adrp x0, #0xffffffc001cb7000
+0xffffffc00108bb40 61228052 mov w1, #0x113
+0xffffffc00108bb44 00802e91 add x0, x0, #0xba0
+0xffffffc00108bb48 da3b0094 bl #0xffffffc00109aab0 ; warn_slowpath_null
+0xffffffc00108bb4c 20008052 mov w0, #1
+0xffffffc00108bb50 80222d39 strb w0, [x20, #0xb48]
+0xffffffc00108bb54 f2ffff17 b #0xffffffc00108bb1c ;
+
+FUNCTION psci_suspend_finisher
+0xffffffc00108b9e8 fd7bbfa9 stp x29, x30, [sp, #-0x10]!
+0xffffffc00108b9ec fd030091 mov x29, sp
+0xffffffc00108b9f0 e0031eaa mov x0, x30
+0xffffffc00108b9f4 3f120094 bl #0xffffffc0010902f0 ; _mcount
+0xffffffc00108b9f8 80800090 adrp x0, #0xffffffc00209b000
+0xffffffc00108b9fc 81800090 adrp x1, #0xffffffc00209b000
+0xffffffc00108ba00 03c841f9 ldr x3, [x0, #0x390]
+0xffffffc00108ba04 2000a052 mov w0, #0x10000
+0xffffffc00108ba08 22b440f9 ldr x2, [x1, #0x168]
+0xffffffc00108ba0c 410000b0 adrp x1, #0xffffffc001094000
+0xffffffc00108ba10 21802391 add x1, x1, #0x8e0
+0xffffffc00108ba14 6100018b add x1, x3, x1
+0xffffffc00108ba18 0308c0d2 mov x3, #0x4000000000
+0xffffffc00108ba1c 2100038b add x1, x1, x3
+0xffffffc00108ba20 40003fd6 blr x2
+0xffffffc00108ba24 fd7bc1a8 ldp x29, x30, [sp], #0x10
+0xffffffc00108ba28 c0035fd6 ret

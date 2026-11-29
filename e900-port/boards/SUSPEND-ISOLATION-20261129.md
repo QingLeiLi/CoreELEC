@@ -151,3 +151,15 @@ raw探针新boot637437da-9e74-4b01-ad46-e35a53e20aae，用户确认菜单正常�
 定位到固件CPU_SUSPEND请求被参数检查拒绝；尚未确定具体是state、函数号约定、恢复入口/上下文要求，固件也可能将多项验证统一返回INVALID_PARAMS，因此不能据此绝对排除地址相关条件。下一步先查原安卓DT/bootloader对应休眠约定和公开固件实现，再设计单变量验证，不无依据轮换SMC或换U-Boot。WoWLAN与有线WOL仍未通过。当前未再修改寄存器/发起下一轮，画面反馈待用户。
 
 原始日志/storage/e900-build296/suspend-raw-status-binary/trial-637437da，摘要及sender入证据。电脑netconsole在设备PM停网卡阶段仍有间隙，原始ret由恢复dmesg取得。
+
+## 同安卓底包找到候选state差异：10000 vs 20000
+
+用户确认AOC本轮经历黑屏后正常恢复，显示链路不再作为本轮优先故障。离线对照早前提取的E900V22E-YYFROM已root安卓内核3.14.29（unpacked SHA4e1b1bcb…；manifest/提取来源在coreelec-audit/android-video190）与本机底包DTB。
+
+Android DT声明arm,psci、method smc、cpu_suspend=c4000001，CPU节点没有本CE的idle-states。实际meson_gx_enter在ffffffc0017ff090明确mov x0,10000→cpu_suspend；cpu_psci_cpu_suspend转__cpu_suspend→psci_suspend_finisher；后者在ffffffc00108ba04明确mov w0,10000，通过psci_ops.cpu_suspend传state和cpu_resume恢复地址。这个常量来自与当前安卓底包对应的离线二进制，不是依赖泛用GXL猜测。离线地址基准沿用既有kallsyms恢复/指令交叉核对，仍不是Android运行时休眠通过证明。
+
+当前CE DT是20000，实际固件返回-2 INVALID_PARAMS；函数号与Android均native64 CPU_SUSPEND，不优先改SMC位宽。下一候选仅更改state到10000，有直接本机来源；尚未证明固件接受/真正可睡，也不等于WoWLAN能唤醒。
+
+已离线生成独立e900-dtb296-suspend10000，逐路径属性比较确认唯一变化/cpus/idle-states/system-sleep-0/arm,psci-suspend-param：20000→10000，eMMC仍disabled，SDIO/其它属性相同。manifest及Android反汇编已入证据，DTB位于trial-build296/suspend-android-reference，未部署。下一保持当前raw-status内核/其它配置不变，独立DT入口加marker并保留原DT；新boot先核对state/菜单/netconsole，再一轮mem。真实睡眠可能不可恢复，先准备用户物理恢复条件，不能默认下一测试必然成功。
+
+公开TF-A GXL参考（https://coral.googlesource.com/tf-a-mtk/+/035db88ed48463e6c001bfe96671abcb540e0e9e/plat/amlogic/gxl/gxl_pm.c）没有该Android状态约定或已验证suspend实现，不能拿它直接替代本机BL31；本轮不改引导固件。

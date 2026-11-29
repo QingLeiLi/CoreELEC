@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**找到本机Android候选参数差异（2026-11-29最新）**：同E900V22E-YYFROM底包Android反汇编，psci_suspend_finisher硬编码10000，CE DT为20000且固件拒绝-2；函数号同c4000001。准备独立DT仅state改10000、逐属性核对，未部署。下一经用户准备后保持raw探针不变做单变量DT对照，非盲试SMC/换bootloader。[来源与计划](SUSPEND-ISOLATION-20261129.md)。
+
 **原始固件状态已收敛：PSCI INVALID_PARAMS(-2)**：raw探针637437da一次mem得到-2、sleep0秒，先于Magic约4.9秒退出。不是WoWLAN唤醒成功，阻塞点为CPU_SUSPEND调用参数/固件约定。下一步对照原安卓与固件，不盲换state/SMC；具体哪个参数尚未确定。当前等画面反馈。[原始结果](SUSPEND-ISOLATION-20261129.md)。
 
 **已取得首个错误码：CPU休眠返回-22（2026-11-29最新）**：log-only探针26090a27完整mem后恢复SSH，98.891710秒实际arm_cpuidle_suspend=-EINVAL、sleep0秒；PM exit早于Magic Packet约4.7秒。WoWLAN仍未验证，先查PSCI原始状态/实际参数，不据映射后-22盲改DT。外部netconsole有PM间隙，ret来自恢复dmesg。当前等屏幕反馈，不重复休眠。[原包与解释](SUSPEND-ISOLATION-20261129.md)。
