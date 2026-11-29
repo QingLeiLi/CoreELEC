@@ -226,3 +226,7 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 用户指定不插网线，只Wi-Fi，且只能配合冷重启不能看屏幕。SSH102在线、eth0 carrier0；电脑原netconsole接收器8859仍监听36:6666，但没有有线就不能假定它可接新日志。已询问用户是否方便安全关机后冷重启，待回复；不自动休眠或要求画面验收。
 
 无线源码只读核对：uwe5631-aml c9621e32的BSP/sdio/sdiohal_main.c挂起路径在WCN_CARD_EXIST时设置MMC_PM_KEEP_POWER；WIFI/cfg80211.c的WOW_SUPPORT路径根据magic_pkt调用sprdwl_set_wowlan(MAGIC_PKT)。因此“Wi-Fi一休眠必断电”不是准确结论；保电、固件收包、SoC唤醒中断和CPU/设备恢复仍是不同验证项。深度休眠不维持CPU上的SSH或普通日志发送。当前Wi-Fi-only条件下0057超时转储若发生在Wi-Fi未恢复时仍可能取不回，断电又会丢失RAM trace；不能把本轮部署写成日志闭环已完成，更不能无证据重复前轮不可恢复的休眠。
+
+## build297软启动网络通过，Kodi因OSD依赖未启动
+
+用户明确授权软重启，已执行sync/systemctl reboot；新boot d89eb754-721f-4e77-bc2c-b845a4486881，版本20261129122949、Image297/SYSTEM297、state10000、gx_pm.e900_pm_timeout=30均读回。Wi-Fi102已恢复，eMMC disabled，PM三事件存在，pm_async1。未休眠或写寄存器。当前HDMI HPD0，Kodi inactive，因为e900-osd-rdma-image.service返回Unexpected AUTO configuration；其原始记录auto1000080/start34e10000/end34e1010f、irq_before0/0；dmesg内核已执行OSD rearm，随后仍有等待超时。没有可见屏幕且用户不在场，不重置显示或将其判为新黑屏根因，后续对照HPD/实际VSYNC再分析。原始boot-check入证据，完整dmesg位于/storage/e900-build297/boot.dmesg。新内核/Wi-Fi启动通过不等于Kodi或画面通过；WOL/WoWLAN未验。

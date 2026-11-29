@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**build297软重启已上线（最新）**：新d89eb754，Wi-Fi102恢复，Image/SYSTEM297及timeout30/state10000读回，未休眠。HPD0；OSD服务以AUTO1000080/IRQ0拒绝，Kodi依赖未启动，不能报告显示通过。先保留现场/证据，用户不在场不改寄存器或休眠。[结果](SUSPEND-ISOLATION-20261129.md)。
+
 **build297已部署，未重启（2026-11-29最新）**：run46262246099/源码d124f216d4，新配套Image/SYSTEM/initrd及state10000试验DT已写入USB，0057 timeout30。完整296原位回退，295归档到数据区，FAT余38.1MiB；仍旧boot5a9de03c。用户仅Wi-Fi且只能冷重启、不看屏幕；等待确认后安全关机，先验网络启动，不自动休眠。无线保电不等于SSH持续在线，Wi-Fi-only仍有超时日志取回缺口。[部署/限制](SUSPEND-ISOLATION-20261129.md)。
 
 **PM恢复超时转储源码就绪（0057，未构建/部署）**：默认关闭，显式参数才在PREPARE安排一次timer，POST取消；超时输出PM trace与D态任务，不重启/复位。原有trace点可按设备配对，仍需验证IRQ/NIC恢复后的实际取回。GNU89/99守卫和生命周期主机测试通过；下一需包含0057的新内核，然后按单轮矩阵观察，禁止直接重复旧无日志休眠。[边界与矩阵](SUSPEND-ISOLATION-20261129.md)。
