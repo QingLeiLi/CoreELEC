@@ -125,3 +125,11 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 离线基于原Image296生成suspend-log-only，SHA3e8cfbe6…；修改5个指令槽和原wake-up格式字符串，不扩大镜像。原函数已保存x19；合法state判定后，复用x19保存新格式地址（callee-saved），省去原entry printk；CPU调用仍读取同一max_idle_lvl，原BL不变。调用返回后mov w1,w0，mov x0,x19，沿原printk调用打印gxbb_pm: ret=%d，随后原mov w0,0/epilogue均保持。格式参数ABI与signed int核对，未改PSCI/SMC参数/电源操作。这避免“传播errno改变PM后续路径”这一变量，但printk仍有时序开销。
 
 原计划因删除FLASH旧测试副本及改入口被审批拦截，未执行。用户明确“确认”后才重新部署；只删除闲置no-resume-reset的FLASH副本（同SHA数据区备份存在、原入口无引用），原版Image296与数据区备份保留。新测试入口独立e900_suspend_log_trial=1；原脚本备份/storage/e900-build296/suspend-log-only-binary，尚待新启动/网络console验证及菜单确认，不自动休眠。
+
+## 日志探针实测：真实返回-EINVAL（-22），0秒睡眠
+
+新boot26090a27-3b13-48eb-a1f9-d80eab5b4ad9已核对log-only内核和netconsole marker，用户确认菜单正常；iw WoWLAN magic packet启用。一次完整systemctl suspend。恢复后SSH可读dmesg：98.891710秒gxbb_pm: ret=-22，同一刻Suspended for0.000秒；PM exit08:12:22.572UTC，首无线Magic08:12:27.285UTC，明确先失败返回再发包。该值来自原arm_cpuidle_suspend返回w0，而非systemctl提交状态。服务success因探针保留旧强制0语义，不是睡眠成功。
+
+当前首个实际错误边界为PSCI CPU suspend调用链，网络唤醒本身无法在未睡眠状态验收。-EINVAL的来源仍需区分：psci_to_linux_errno把INVALID_PARAMS/INVALID_ADDRESS及未识别状态均映射-EINVAL；不能仅据-22改DT、SMC或恢复地址。state20000的Amlogic mask合法性仍成立。cpu_suspend把finisher0直接返回变成-EOPNOTSUPP，不是当前-22。
+
+netconsole记录了PM前后部分但网卡挂起期间缺ret行；真正ret由恢复后dmesg保存，不能宣称外部日志完整覆盖。原包/storage/e900-build296/suspend-log-only-binary/trial-26090a27/{before.dmesg,after.dmesg,suspend-service.txt,result.json}；电脑额外trial-build279/netconsole.log。当前尚等画面反馈，不再重复休眠。

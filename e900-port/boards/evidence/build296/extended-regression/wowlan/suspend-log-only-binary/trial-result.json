@@ -1,0 +1,13 @@
+{
+  "boot": "26090a27-3b13-48eb-a1f9-d80eab5b4ad9",
+  "baseline": "user menu normal",
+  "kernel": "logging-only, original forced-success behavior preserved",
+  "actual_arm_cpuidle_suspend_return": -22,
+  "errno": "EINVAL",
+  "kernel_ret_uptime": 98.89171,
+  "sleep_seconds": 0.0,
+  "pm_exit_utc": "2026-11-29T08:12:22.572457579Z",
+  "first_magic_utc": "2026-11-29T08:12:27.284890Z",
+  "screen_after": "pending",
+  "conclusion": "CPU suspend entry rejected before packet; raw PSCI status unknown, not proof of bad DT parameter"
+}
