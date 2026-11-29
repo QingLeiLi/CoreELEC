@@ -1,0 +1,83 @@
+Subject: [PATCH] pm: add opt-in bounded GXLX2 timeout trace dump
+
+No suspend is triggered. Disabled by default; requires explicitly armed
+power trace events. IRQ/timer and console/NIC availability still constrain
+collection. Keep the original PSCI state and PM return behavior.
+
+--- a/drivers/amlogic/pm/gx_pm.c
++++ b/drivers/amlogic/pm/gx_pm.c
+@@ -45,6 +45,8 @@
+ #include <linux/amlogic/scpi_protocol.h>
+ #include "vad_power.h"
+ #include <linux/syscore_ops.h>
++#include <linux/timer.h>
++#include <linux/sched.h>
+ 
+ typedef unsigned long (psci_fn)(unsigned long, unsigned long,
+ 				unsigned long, unsigned long);
+@@ -150,9 +152,56 @@
+ 	resume_reason = val;
+ }
+ 
++/* Diagnostic only: never reset hardware, panic, or change PSCI arguments.
++ * Timer execution requires restored interrupts/timekeeping. A missing dump
++ * cannot exclude a noirq/firmware hang, and netconsole requires a live NIC.
++ * The deadline starts at PREPARE, not at CPU resume; slow suspend can fire it.
++ */
++static unsigned int e900_pm_timeout;
++module_param(e900_pm_timeout, uint, 0444);
++MODULE_PARM_DESC(e900_pm_timeout,
++                "GXLX2 PM trace timeout seconds (10..120); 0 disables");
++
++static void e900_pm_timeout_dump(unsigned long unused)
++{
++	(void)unused;
++	pr_emerg("e900-pm: deadline reached; not proof of failed CPU resume\n");
++	/* Freeze and dump the global trace once; no unbounded retry loop.
++	 * This consumes trace entries. Do not use trace_pipe concurrently.
++	 */
++	ftrace_dump(DUMP_ALL);
++	show_state_filter(TASK_UNINTERRUPTIBLE);
++	pr_emerg("e900-pm: timeout dump finished\n");
++}
++static DEFINE_TIMER(e900_pm_timer, e900_pm_timeout_dump, 0, 0);
++
++static void e900_pm_diag_event(unsigned long event)
++{
++	if (!is_meson_gxlx2_cpu())
++		return;
++	if (event == PM_POST_SUSPEND) {
++		/* Also cancels after a failed/aborted suspend. Synchronous against
++		 * an in-flight dump before another attempt is permitted.
++		 */
++		del_timer_sync(&e900_pm_timer);
++		if (e900_pm_timeout)
++			pr_info("e900-pm: POST_SUSPEND diagnostic timer canceled\n");
++		return;
++	}
++	if (event != PM_SUSPEND_PREPARE || !e900_pm_timeout)
++		return;
++	if (e900_pm_timeout < 10 || e900_pm_timeout > 120) {
++		pr_warn("e900-pm: invalid timeout; diagnostic disabled\n");
++		return;
++	}
++	pr_info("e900-pm: diagnostic armed seconds=%u\n", e900_pm_timeout);
++	mod_timer(&e900_pm_timer, jiffies + e900_pm_timeout * HZ);
++}
++
+ static int clr_suspend_notify(struct notifier_block *nb,
+ 				     unsigned long event, void *dummy)
+ {
++	e900_pm_diag_event(event);
+ 	if (event == PM_SUSPEND_PREPARE)
+ 		set_resume_method(UDEFINED_WAKEUP);
+ 
+@@ -385,6 +434,8 @@
+ 
+ static int meson_pm_remove(struct platform_device *pdev)
+ {
++	unregister_pm_notifier(&clr_suspend_notifier);
++	del_timer_sync(&e900_pm_timer);
+ 	return 0;
+ }
+ 

@@ -234,6 +234,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-sdio-tuning.py"
           python3 "$PORT_ROOT/tests/check-sdio-uhs-modes.py"
           python3 "$PORT_ROOT/tests/check-pm-suspend-result.py"
+          python3 "$PORT_ROOT/tests/check-pm-timeout.py"
           python3 "$PORT_ROOT/tests/check-hdmi-resume-reset.py"
           python3 "$PORT_ROOT/tests/check-emmc-probe.py"
           python3 "$PORT_ROOT/tests/check-osd-boot-recovery.py"

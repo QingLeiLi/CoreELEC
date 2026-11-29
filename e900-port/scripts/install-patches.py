@@ -68,6 +68,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0054-gxlx2-sdio-lower-uhs-modes.patch",
                                          "linux/0055-gxlx2-suspend-result.patch",
                                          "linux/0056-gxlx2-hdmi-resume-reset-isolation.patch",
+                                         "linux/0057-gxlx2-pm-timeout-diagnostics.patch",
                                          "wireless/0001-wcnlog-dynamic-major.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",

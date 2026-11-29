@@ -183,3 +183,20 @@ Android DT声明arm,psci、method smc、cpu_suspend=c4000001，CPU节点没有�
 只读白盒与运行时核对：当前power tracepoints包含device_pm_callback_start/end及suspend_resume；pm_async=1、initcall_debug=N、/sys/power/pm_print_times不存在。drivers/base/power/main.c的dpm_run_callback确实用start/end包围cb(dev)，事件含设备、驱动、父设备、PM阶段和返回值，可区分noirq/early/普通恢复以及配对未返回的设备。不是必须重新编译才有观测。注意这棵树的耗时printk受pm_print_times_enabled控制，不能只写initcall_debug就保证runtime开始打印；缺失pm_print_times节点说明不能假定该入口可用。
 
 下一轮先完成可取回性再触发：启用上述三个窄事件、保存原设置和每CPU丢失计数，按设备及任务/CPU关联start/end；异步恢复下多个未配对start并不能直接指定唯一阻塞者。第一轮保留pm_async=1，避免同时改变恢复顺序；后续若需串行化须列为独立变量。仅内存trace在用户态未解冻/断电时会丢失，netconsole在NIC挂起期间也有缺口，现有trace节点存在不等于证据已闭环。必须先准备内核侧恢复后输出/有界卡住转储或经验证的持久存储方案，再重做state10000。未实际启用trace、未安装新hook、未认定具体驱动。不得单靠最后一条Link Up把故障归于HDMI，也不将本轮记作WOL/WoWLAN通过。
+
+## 0057：默认关闭的内核超时转储（源码就绪，尚未部署）
+
+新增linux/0057-gxlx2-pm-timeout-diagnostics.patch，作用在gx_pm.c已有PM notifier。参数gx_pm.e900_pm_timeout=30（合法10..120秒；默认0关闭；只读参数）且确认为GXLX2时，在PM_SUSPEND_PREPARE安排一个timer；PM_POST_SUSPEND同步取消。超时仅一次ftrace_dump(DUMP_ALL)与show_state_filter(TASK_UNINTERRUPTIBLE)，无panic/自动重启/硬件复位/PSCI参数改变；remove先注销notifier再同步取消，避免回调重新arm。0055的返回行为原样保留，本补丁不解决固件参数错误。
+
+ftrace_dump会停止并消耗全局trace，所以它是显式诊断动作，不能用于日常默认运行。timer从PREPARE起算，慢挂起也可能触发；不是“CPU恢复后30秒”的计时器。IRQ关闭、计时停滞或NIC未恢复时仍可能无输出；没有dump不排除早期挂起。后续恢复正常而没有trace也需先查超时是否消费了trace。不要并行读取trace_pipe。暂不加tp_printk，避免每个事件同步console的额外扰动。
+
+### 下一次执行矩阵（需新内核并先等用户能观察/断电恢复）
+
+1. 先部署包含0057的新内核并保留原内核入口。保持当前已验证的SDIO/显示设置，独立DT只改state10000；启动参数增加gx_pm.e900_pm_timeout=30与no_console_suspend。核对参数节点读回30，原DT/eMMC不动。新构建同时包含0055，与先前raw-status二进制不同，必须明确记录，不能冒充同版本单变量对照。
+2. 正常菜单及eth0 netconsole READY实收后，先保存boot/cmdline/运行DT/所有trace设置与旧trace。要求current_tracer=nop、全局没有其它启用事件或事件过滤/trigger/set_event_pid；存在其它采集则停止，不能清空别人的数据。保存每CPU stats与掩码。buffer_size_kb设128（每CPU），只启用power/device_pm_callback_start、device_pm_callback_end、suspend_resume；不启用函数追踪。保留pm_async=1并记录。
+3. 在尚未休眠的正常态，通过一次CPU无关的设备runtime活动不能证明system-PM事件有效；必须以事件format存在、enable读回1、trace写入marker及接收器marker作为配置检查，不把它写成恢复路径实测通过。配置确认后停止，等待用户允许这一轮休眠。
+4. 一次mem，定时无线Magic沿用既有脚本/记录。若无法连接，先等待超时转储；观察者反馈红灯/黑屏后不叠加试验。若需遥控恢复先等用户响应，保留它与Magic唤醒的因果区别。连续外部日志保存boot分界，最多本轮一次，不自动重试。
+5. 对照machine_suspend前后、dpm_resume_noirq/early/resume/complete与thaw阶段，按设备、线程/CPU、阶段关联start/end。异步多项未返回需结合D态栈与父依赖，不把最后一个事件直接认成根因。若trace丢失/溢出或转储未发出，标记证据无效，先补输出机制，不换驱动猜测。
+6. 若成功恢复，保存trace、dmesg、每CPU stats、原始netconsole及用户画面；恢复本轮原trace设置和启动入口。若失败断电后只做恢复/保全，不自动复测。除非新证据要求，下一轮才将pm_async=0单独作为序列化变量。
+
+主机check-pm-timeout.py已在固定SHA上实际应用0055+0057并执行真实helper，GNU89/99 -Wall/-Wextra/-Werror通过：默认关闭、其它CPU不arm、10..120边界、未知事件无操作、成功/abort的POST取消以及超时只dump。check-pm-suspend-result.py通过；workflow已加入新测试，installer已纳入0057。尚未ARM编译/部署，未再次休眠；不能宣称取回闭环已实机通过。
