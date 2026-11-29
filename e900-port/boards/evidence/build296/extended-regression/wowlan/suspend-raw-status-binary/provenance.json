@@ -1,0 +1,21 @@
+{
+  "source_sha256": "3e8cfbe666a2dd3e4b0d93f35ea715072edaa465deb9962136689190369b9cab",
+  "patched_sha256": "59234057aa590c8991dbcdc3e5270265cdb1a3f7edfbc577651a491e2b5fb2d7",
+  "edits": [
+    {
+      "address": "0xffffff80097f5090",
+      "offset": "0x775090",
+      "before": "000c0011",
+      "after": "09000014"
+    },
+    {
+      "address": "0xffffff80097f50b8",
+      "offset": "0x7750b8",
+      "before": "a0028012",
+      "after": "1f2003d5"
+    }
+  ],
+  "scope": "Only psci_cpu_suspend errno mapping bypassed, retaining existing gx log-only probe and outer forced success; no function ID/state/entry arguments changed",
+  "interpretation": "nonzero raw PSCI return propagates through cpu_suspend to existing logger; raw zero direct-return is converted by cpu_suspend to -EOPNOTSUPP, so -95 is ambiguous; successful resume continuation returns zero",
+  "deployed": false
+}

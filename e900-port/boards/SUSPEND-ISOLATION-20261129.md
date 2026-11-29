@@ -133,3 +133,11 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 当前首个实际错误边界为PSCI CPU suspend调用链，网络唤醒本身无法在未睡眠状态验收。-EINVAL的来源仍需区分：psci_to_linux_errno把INVALID_PARAMS/INVALID_ADDRESS及未识别状态均映射-EINVAL；不能仅据-22改DT、SMC或恢复地址。state20000的Amlogic mask合法性仍成立。cpu_suspend把finisher0直接返回变成-EOPNOTSUPP，不是当前-22。
 
 netconsole记录了PM前后部分但网卡挂起期间缺ret行；真正ret由恢复后dmesg保存，不能宣称外部日志完整覆盖。原包/storage/e900-build296/suspend-log-only-binary/trial-26090a27/{before.dmesg,after.dmesg,suspend-service.txt,result.json}；电脑额外trial-build279/netconsole.log。当前尚等画面反馈，不再重复休眠。
+
+## 原始PSCI状态探针准备（未部署）
+
+用户确认本轮恢复菜单正常。只读核对DT method=smc、compatible arm,psci-0.2，代码初始化native64 CPU_SUSPEND ID，finisher从CPU per-state数组取state/index1，并通过virt_to_phys(cpu_resume)传恢复入口。CPU1/2/3关核成功只证明其它PSCI操作有效，不能证明CPU_SUSPEND参数受固件支持；不盲改为32位SMC或替换BL31。
+
+基于log-only内核准备独立suspend-raw-status：只额外改psci_cpu_suspend映射处2指令（775090跳原epilogue、7750b8强制-EINVAL改NOP），保留CPU_SUSPEND调用及参数、保存恢复寄存器、gx外层强制0行为。预期非零原始固件状态沿cpu_suspend传到现有gx日志，区分-2 INVALID_PARAMS与-9 INVALID_ADDRESS等；若看到-95仍需注意cpu_suspend会把finisher直接返回0转换成-EOPNOTSUPP，不能把所有值都当原始SMC。此探针改变该wrapper的errno语义，属于受控诊断非正式修复，仅一次受控mem，不作为常规固件。
+
+独立文件trial-build296/suspend-raw-status-binary/e900-Image296-suspend-raw-status，SHA59234057…；尚未部署、未重启、未再次休眠。详细反汇编与manifest入证据。下一部署若空间不够，先征得用户允许清理已备份闲置FLASH探针，不自行删除。
