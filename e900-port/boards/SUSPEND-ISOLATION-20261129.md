@@ -165,3 +165,13 @@ Android DT声明arm,psci、method smc、cpu_suspend=c4000001，CPU节点没有�
 公开TF-A GXL参考（https://coral.googlesource.com/tf-a-mtk/+/035db88ed48463e6c001bfe96671abcb540e0e9e/plat/amlogic/gxl/gxl_pm.c）没有该Android状态约定或已验证suspend实现，不能拿它直接替代本机BL31；本轮不改引导固件。
 
 用户允许后独立state10000 DT已部署并读回，raw-status内核不变，入口备份/storage/e900-build296/suspend-state10000，原DT/eMMC保留不动。执行正常reboot，下一步读运行DT参数与菜单/netconsole，不自动越过观察前置。
+
+## state10000首轮：暂未恢复连接，等待现场反馈
+
+新boot857f68e7-5cde-462e-9e38-b3269bb7f10e，读取运行DT确认10000、raw内核不变，WoWLAN enabled，netconsole READY实收。用户确认菜单正常后一次mem。提交08:28:42.831UTC，systemctl作业提交返回08:28:45.164；netconsole最后可见126.043秒WCN/SDIO/BT设备suspend，之后无日志。Mac首包08:28:52.045UTC，共10无线Magic。发完后11/102 SSH均未恢复，当前未读取到gx原始返回值或PM exit。
+
+相较20000先前-2/0秒并恢复，本次可见现象不同，但不能单靠失联证明state被固件接受或成功睡眠，也不能将netconsole末行当卡死函数（网卡可能已挂起）。等待用户屏幕/灯/遥控恢复反馈，不叠加另一轮。原始结果/前日志已落/storage/e900-build296/suspend-state10000/trial-857f68e7，sender本地归档。当前未断电、未回退。
+
+用户反馈state10000后黑屏、灯全红；短按遥控电源后灯恢复但HDMI仍黑。电脑netconsole随后08:30:57.217UTC收到uptime129.004845 eth0 Link is Up，至少部分内核恢复已执行；11/102 SSH均banner exchange超时（区别于完全不可达），不能只归为HDMI未恢复或成功唤醒。尚未取raw ret，不宣布成功深睡/完整resume，保留现场等待下一恢复动作。
+
+用户已接USB键盘并按Alt+PrintScreen+W，电脑netconsole未出现本轮SysRq/新任务栈，最后仍是129.004845秒eth0 Link Up。不能将历史11月24日Call trace混作本轮，也不能据无输出断言无阻塞任务；USB输入/console输出都可能未恢复。停止本轮，需用户断电恢复后回退state20000及原内核入口。下一追踪重点为PM设备恢复回调，先补分段日志/能够保存证据的采样，再验证；不因红灯/Link Up宣称完整休眠/唤醒通过。

@@ -1,0 +1,9 @@
+{
+  "boot": "857f68e7-5cde-462e-9e38-b3269bb7f10e",
+  "state": "0x10000",
+  "after_magic": "user black screen, all-red LEDs, no SSH",
+  "after_remote_power": "user LEDs restored, HDMI black",
+  "observed_netconsole": "2026-11-29T08:30:57.217Z uptime129.004845 eth0 Link is Up 100Mbps",
+  "ssh_after_remote_power": "both addresses connect but banner exchange timeout",
+  "conclusion": "at least partial kernel resume after IR; not full resume pass, WoWLAN failed to restore; raw CPU return not retrieved"
+}

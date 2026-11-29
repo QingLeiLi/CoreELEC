@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**当前state10000唤醒后恢复不完整，需物理恢复**：857f68e7待机红灯、无线Magic未恢复，遥控电源使灯恢复；eth0 Link Up日志出现，但11/102 SSH握手超时、HDMI黑；USB SysRq-W无新输出。不能判完整resume或WoWLAN通过，当前不再实验。用户断电上电后先回原内核/DT，随后补PM恢复分段证据。[记录](SUSPEND-ISOLATION-20261129.md)。
+
 **找到本机Android候选参数差异（2026-11-29最新）**：同E900V22E-YYFROM底包Android反汇编，psci_suspend_finisher硬编码10000，CE DT为20000且固件拒绝-2；函数号同c4000001。准备独立DT仅state改10000、逐属性核对，未部署。下一经用户准备后保持raw探针不变做单变量DT对照，非盲试SMC/换bootloader。[来源与计划](SUSPEND-ISOLATION-20261129.md)。
 
 **原始固件状态已收敛：PSCI INVALID_PARAMS(-2)**：raw探针637437da一次mem得到-2、sleep0秒，先于Magic约4.9秒退出。不是WoWLAN唤醒成功，阻塞点为CPU_SUSPEND调用参数/固件约定。下一步对照原安卓与固件，不盲换state/SMC；具体哪个参数尚未确定。当前等画面反馈。[原始结果](SUSPEND-ISOLATION-20261129.md)。
