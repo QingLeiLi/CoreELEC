@@ -76,6 +76,17 @@ def recover(device, record, check=False):
         raise RuntimeError('Media buses/fixed initialization not ready')
     if device.text('/sys/class/vdec/vdec_status') != 'No vdec.':
         raise RuntimeError('Active decoder; refusing startup recovery')
+    # HPD low supplies no HDMI VSYNC reference. Zero completions cannot
+    # diagnose a missing RDMA trigger in this state; allow headless Kodi
+    # startup without touching the table or AUTO register. Re-evaluate on a
+    # later service invocation after hotplug. Missing/malformed HPD fails closed.
+    hpd = device.text('/sys/class/amhdmitx/amhdmitx0/hpd_state')
+    if hpd not in ('0', '1'):
+        raise RuntimeError('Invalid HDMI HPD state')
+    record['hpd'] = int(hpd)
+    if hpd == '0':
+        record['result'] = 'skipped-hdmi-disconnected'
+        return
     first = device.irq()
     device.sleep(0.12)
     second = device.irq()

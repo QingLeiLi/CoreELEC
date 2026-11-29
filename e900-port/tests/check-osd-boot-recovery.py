@@ -14,7 +14,8 @@ class Fake:
                      '/proc/version':'Linux version 4.9.269',
                      '/proc/cmdline':'amvideo.gxlx2_hw_init_wait=0',
                      '/sys/module/amvideo/parameters/gxlx2_hw_init_status':'2',
-                     '/sys/class/vdec/vdec_status':'No vdec.'}
+                     '/sys/class/vdec/vdec_status':'No vdec.',
+                     '/sys/class/amhdmitx/amhdmitx0/hpd_state':'1'}
         self.regs={'1110':0x120,'1106':0x34e10000,'1107':0x34e10e07}
         self.counts=iter([0,0,0,12,24]);self.writes=[];self.race=False;self.auto_reads=0
     def text(self,p):
@@ -40,6 +41,20 @@ def reject(f):
 
 f=Fake();r={};m.recover(f,r);assert r['result']=='recovered' and f.writes==[0x010001a0]
 f=Fake();r={};m.recover(f,r,check=True);assert r['result']=='would-recover' and not f.writes
+# Headless startup must perform no register reads/writes or IRQ assumptions.
+for auto in [0, 0x120, 0x01000080]:
+    f=Fake();f.values['/sys/class/amhdmitx/amhdmitx0/hpd_state']='0'
+    f.regs['1110']=auto;f.counts=iter([])
+    def no_read(reg):raise AssertionError('Headless MMIO read')
+    f.read_reg=no_read;r={};m.recover(f,r)
+    assert r['result']=='skipped-hdmi-disconnected' and not f.writes
+for hpd in ['', 'unknown', '2']:
+    f=Fake();f.values['/sys/class/amhdmitx/amhdmitx0/hpd_state']=hpd;reject(f)
+f=Fake();del f.values['/sys/class/amhdmitx/amhdmitx0/hpd_state']
+try:m.recover(f,{})
+except FileNotFoundError:pass
+else:raise AssertionError('Missing HPD accepted')
+assert not f.writes
 f=Fake();f.counts=iter([100,106]);r={};m.recover(f,r);assert r['result']=='already-completing' and not f.writes
 f=Fake();f.values['/etc/os-release']='VERSION="future-image"';r={};m.recover(f,r);assert r['result']=='skipped-other-build' and not f.writes
 f=Fake();f.values['/proc/cmdline']='amvideo.gxlx2_hw_init_wait=1';r={};m.recover(f,r);assert r['result']=='skipped-diagnostic-wait' and not f.writes

@@ -230,3 +230,9 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 ## build297软启动网络通过，Kodi因OSD依赖未启动
 
 用户明确授权软重启，已执行sync/systemctl reboot；新boot d89eb754-721f-4e77-bc2c-b845a4486881，版本20261129122949、Image297/SYSTEM297、state10000、gx_pm.e900_pm_timeout=30均读回。Wi-Fi102已恢复，eMMC disabled，PM三事件存在，pm_async1。未休眠或写寄存器。当前HDMI HPD0，Kodi inactive，因为e900-osd-rdma-image.service返回Unexpected AUTO configuration；其原始记录auto1000080/start34e10000/end34e1010f、irq_before0/0；dmesg内核已执行OSD rearm，随后仍有等待超时。没有可见屏幕且用户不在场，不重置显示或将其判为新黑屏根因，后续对照HPD/实际VSYNC再分析。原始boot-check入证据，完整dmesg位于/storage/e900-build297/boot.dmesg。新内核/Wi-Fi启动通过不等于Kodi或画面通过；WOL/WoWLAN未验。
+
+## HPD0无显示器时启动补偿不再阻断Kodi
+
+确认boot297 HPD0、无OSD完成，已有内核rearm且AUTO1000080；不能依据零IRQ判断缺触发。用户授权修复后，e900-osd-rdma-boot.py在原版本/板型/内核/初始化/无解码守卫之后新增明确HPD读取：0时返回skipped-hdmi-disconnected，不读写寄存器或假定IRQ；1保留全部旧补偿保护；缺失/异常值拒绝。测试覆盖HPD0下三种AUTO且禁止任何MMIO/IRQ读取，HPD坏值/缺失拒绝，连接态旧恢复/回滚通过。
+
+新脚本部署/storage/e900-build297/e900-osd-rdma-boot-hpd.py，实机--check返回HPD0/skipped-hdmi-disconnected。持久临时覆盖/storage/.config/system.d/e900-osd-rdma-image.service.d/50-headless-hpd.conf只替换ExecStart，原SYSTEM脚本保留，删除覆盖并daemon-reload即可撤销。已restart OSD服务并start Kodi，尚待服务最终状态；未写寄存器、未重启/休眠，不能证明显示通过。后续构建包含源码修复后移除临时覆盖，避免旧脚本遮盖新版。
