@@ -266,3 +266,13 @@ sdiohal_suspend会KEEP_POWER并disable外部irq（或release inband irq）；res
 公开一级源码参考：Amlogic GXL P241 pwr_ctrl.c（u-boot revision5e15fb1fe70ac2857e056ad5d238ad8e3373fdb5，blob0a3796b3a5c63b09d5a965939dacba49e3fc849e）get_wakeup_source声明遥控/PHY/BT等，未声明Wi-Fi；detect_key对固定IRQ及GPIO作唤醒判断，说明路由属于板级低功耗固件。它不是本机P291固件，不能据此断言本机不支持，也不能套它的引脚。P291源码URL返回404。参考链接：https://nest-open-source.googlesource.com/manifest_repos/u-boot/+/5e15fb1fe70ac2857e056ad5d238ad8e3373fdb5/board/amlogic/gxl_p241_v1/firmware/scp_task/pwr_ctrl.c
 
 本机现有bootloader.PARTITION及早期live-bootloader只读备份可供离线继续分析，但尚未提取验证本机BL301唤醒表。当前不写eMMC/bootloader/环境，不修改WL开关；下一优先提取本机固件唤醒能力/路由，不再拿公开GXL通用配置代替。恢复失联的日志输出仍是独立未解决缺口，在该缺口关闭前不再重复state10000。
+
+## 本机引导备份BL301解包：detect_key未发现Wi-Fi退出路径
+
+早期live-bootloader/mmcblk0-first4m.bin在offset512后与本机安装底包android-base/bootloader.PARTITION全长逐字相同；源SHA及解包产物SHA入evidence/build297/bootloader-offline/manifest.json。注意它是早期实机备份，不是本轮重新读取eMMC/证明当前CPU内存固件相同。使用开源repk/gxlimg固定6d346b43444e139e7311c88b7d35d994c64a1e05，macOS仅补endian/limits兼容头，成功extract并decrypt BL30/BL301；未调用注入/烧录。离线完整产物位于trial-build297/bootloader-offline，未提交二进制。
+
+BL301=8704字节（SHA88be586b…），Cortex-M3 Thumb。基址1000a400由多个literal解析到精确字符串交叉确认；1000aa00初始化函数从literal1000aa58取Thumb指针1000b6c1，存到power ops偏移128，确认detect_key并非仅凭字符串猜函数入口。实际函数1000b6c0..1000b836，全部指令及literal保存detect-key.disasm。返回r0=r6；退出赋值明确可见8/7/2/6（与CE定义CEC/AUTO/REMOTE/POWER一致），另有r6=r5的特殊路径，需要继续确认参数语义。未发现赋5 Wi-Fi或10 Ethernet的专用路径。GPIO分支命中条件后打印bt wakeup x并继续；没有将该分支当成成功BT唤醒。此结论限定该提取函数，尚未追尽BL30其它可能唤醒/替代入口，不能扩大为芯片硬件不支持网络唤醒。
+
+因此当前至少两道缺口：无线BSP不启用WL host-wake；提取BL301的常规detect_key没有Wi-Fi分支。只开无线宏没有足够依据可完成深度唤醒。下一先交叉BL30对power ops的调用和其额外wake源，确定是否需板级BL301修改；不替换其它板型blob，不写eMMC/bootloader。遥控后设备恢复不完整仍是另一个问题，不能因找到wake缺口就宣称解决resume。
+
+工具主仓库：https://github.com/repk/gxlimg 。U-Boot官方文档将BL301描述为板级SCP电压/休眠参数插件，并列出gxlimg：https://docs.u-boot-project.org/en/latest/board/amlogic/pre-generated-fip.html 。本次结论依据本地原始二进制，不用其它板型源码代替。

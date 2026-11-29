@@ -1,0 +1,66 @@
+{
+  "tool": "repk/gxlimg",
+  "tool_commit": "6d346b43444e139e7311c88b7d35d994c64a1e05",
+  "tool_local_changes": "macOS endian/limits compatibility headers only",
+  "package_sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6",
+  "live_sha256": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+  "package_equals_live_offset512": true,
+  "components": {
+    "bl30.bin": {
+      "bytes": 29696,
+      "sha256": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498"
+    },
+    "bl301.bin": {
+      "bytes": 8704,
+      "sha256": "88be586b27da016b6cb460c03d6c27e6e410bf28c34ecb2297190ef933e0c549"
+    },
+    "bl31.enc": {
+      "bytes": 103936,
+      "sha256": "28e9228b3d11e2893c80552e13b84fd719336cad88443e6823723a226af65cf5"
+    },
+    "bl33.enc": {
+      "bytes": 503808,
+      "sha256": "5d8236eed99d80cdb748929794d569f24d4856bb352cb7953c38577ff286f902"
+    }
+  },
+  "bl301_base": "0x1000a400",
+  "base_evidence": "multiple literal pointers resolve detect_key, bt wakeup x and nearby strings at exact file offsets",
+  "detect_key_range": [
+    "0x1000b6c0",
+    "0x1000b836"
+  ],
+  "reason_r6_assignments": [
+    {
+      "address": "0x1000b774",
+      "instruction": "movs r6, #8"
+    },
+    {
+      "address": "0x1000b79e",
+      "instruction": "movs r6, #7"
+    },
+    {
+      "address": "0x1000b7a2",
+      "instruction": "movs r6, #0"
+    },
+    {
+      "address": "0x1000b7dc",
+      "instruction": "movs r6, #2"
+    },
+    {
+      "address": "0x1000b7f6",
+      "instruction": "moveq r6, #6"
+    },
+    {
+      "address": "0x1000b82e",
+      "instruction": "mov r6, r5"
+    }
+  ],
+  "scope": "offline early live backup corresponding to installed Android package; no current eMMC read or write",
+  "caution": "does not establish last suspended runtime loaded identical BL301; no hardware wake validation",
+  "detect_callback_registration": {
+    "function": "0x1000aa00",
+    "literal_at": "0x1000aa58",
+    "thumb_pointer": "0x1000b6c1",
+    "store": "0x1000aa36 str.w r2,[r3,#0x128]"
+  }
+}
