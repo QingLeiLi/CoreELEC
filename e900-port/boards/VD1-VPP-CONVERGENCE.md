@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**已抓到恢复阻塞栈，优先修BT命令等待（最新）**：有线WOL包未恢复；遥控变绿后eth0 LinkUp，0057成功输出trace+D态栈。sdiohal设备resume未结束，worker卡hci_cmd_send_sync的无期限down；systemd-sleep等异步resume，SSH/Kodi仍冻结。已定位具体函数，下一核对BT RX完成并修无限等待；不继续猜显示/先刷BL。已请断电恢复，停止重试。[本轮完整证据](SUSPEND-ISOLATION-20261129.md)。
+
 **固件唤醒能力接口已定位（最新）**：本机离线get_wakeup_source回调明确报告suspend mask1d4/poweroff d4，不含Wi-Fi5/PHY10；BL30确实请求并使用该表。网络缺口已从函数搜索收敛到能力表/IRQ转发契约。未改固件，下一对齐ABI再移植，停止默认深睡发包复测。[字段/反汇编](SUSPEND-ISOLATION-20261129.md)。
 
 **社区WOL BL301已找到并对照（最新）**：官方amlogic-ng-on-gxl@62f9f40含有线PHY唤醒，但无已确认GXLX2/P291配置或Wi-Fi wake实现。社区入口1000a000、本机1000a400，电源/DVFS契约未对齐，不能直接注入Generic21。优先借实现、保留本机板级逻辑；仍需解决Linux恢复失联。无固件写入。[源码/差异](SUSPEND-ISOLATION-20261129.md)。

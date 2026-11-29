@@ -296,3 +296,15 @@ BL301=8704字节（SHA88be586b…），Cortex-M3 Thumb。基址1000a400由多个
 BL30的共享槽写函数100036f8执行d380[r1]=r0，直接BL/B.W调用点清单有timer1->slot0、IR42->5、AO_GPIO46->7、AO_GPIO47->8、CEC45->6、GPIO8/9/10/11->1/2/3/4；此直接调用清单无PHY23->slot10。但扫描只覆盖直接分支，不能排除间接/内联路径。BL30实际休眠路径10003d4c从BL301请求command6能力（共享d400/d600），收到response后进入10003ca4配置GPIO并根据sources启用IR/CEC等，说明sources缺网络确实参与唤醒设置，不是闲置文档表。共享RAM结束与IRQ基址d380同社区GXL，但入口差400、工作区布局需另对齐。
 
 此时证据已支持：提取的vendor BL30/BL301组合未通过常规能力接口启用网络唤醒，不应继续用默认深睡反复验包。社区实现可用于新增网络能力与IRQ转发的参考；不能把缺一条返回5/10就当唯一根因。下一仍先对齐本机ABI/电源保留策略，再设计独立固件对照，且Linux遥控恢复失联必须独立修复。未生成或部署改版BL30/BL301，未触发新休眠。
+
+## 有线WOL实测及首次有效恢复阻塞栈（2026-11-30）
+
+用户接线并确认可断电后，新boot b0918f5f-222f-43db-9401-1fef102c7f08，100Mbps/full、MAC02:c9:28:d4:bc:8f、Wake-on:g、timeout30；现有netconsole接收器实收本boot标记。保存trace原设置，128KiB/CPU只开启三项power事件、无filter/trigger/PID过滤。sync已完成再安排15秒延迟Magic并执行一次mem；UTC16:00:56.261..16:01:00.804十包有线MAC，SSH未恢复。未将提交返回当恢复。用户按一次遥控后LED绿；UTC16:02:28内核uptime205.640911出现eth0 LinkUp，网络仍不可访问。
+
+超时转储随后实际收到：16:02:57开始（内核234.504198），16:03:14结束，约17.5秒console输出造成SIRQLong告警，不是凭该告警认定原始根因。保留完整本轮netconsole-after-ir.log，与before-ir/sender/status同目录evidence/build297/wired-wol。这次证明0057在有线恢复后可取回trace/任务栈，不再说观测缺失。
+
+trace恢复点：sdio host d0070000.sdio已end0、mmc sdio:8800已end0；kworker4398开始sdiohal sdio:8800:1 bus resume而未见end。该worker D态栈明确schedule_timeout->__down->down->hci_cmd_send_sync+0xd0 [sprdbt_tty]->hci_set_ap_sleep_mode->bt_tx_powerchange->BSP回调->pm_generic_resume->dpm_run_callback->device_resume->async_resume。BSP栈符号swd_dump_arm_reg是已strip模块近邻命名，具体回调身份以trace设备+源码交叉为准，不能据符号名字误判SWD。
+
+systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SSH/Kodi等用户线程仍__refrigerator冻结，因此网络不可用至少不能归为纯网卡/HDMI故障。sdiohal_resume源码会同步调用channel power_notify，BT回调在恢复分支发hci_set_ap_sleep_mode；hci.c的hci_cmd_send_sync写命令后down(&hci_cmd.wait)无超时，只有收到匹配opcode事件才up。这是具体已观察阻塞位置，但尚需核对命令完成为何没返回、RX恢复先后/回包处理，不能把加timeout当作完整蓝牙恢复修复。
+
+当前WOL唤醒仍未通过，遥控已使CPU/部分设备恢复但PM尚未完成；原固件网络wake能力缺口与本次Linux BT阻塞是两件事。已请用户断电10秒上电，不再重复休眠/发包。下一优先修复可观测的BT无限等待并核对RX完成通路，保留超时/返回码诊断，验收需要正常完成POST和用户态解冻；不再优先猜HDMI或替换BL固件。

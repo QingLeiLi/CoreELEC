@@ -1,0 +1,21 @@
+{
+  "boot": "b0918f5f-222f-43db-9401-1fef102c7f08",
+  "ethernet_mac": "02:c9:28:d4:bc:8f",
+  "link_before": "100Mbps Full",
+  "wol_before": "g",
+  "pm_timeout": 30,
+  "netconsole_ready_received": true,
+  "packets_sent": 10,
+  "ssh_after_magic": "timeout",
+  "result": "wired magic did not restore SSH; remote power restored link but PM resume blocked",
+  "powercycled": false,
+  "suspend_count": 1,
+  "remote_led": "green",
+  "link_up_received": true,
+  "timeout_dump_received": true,
+  "blocking_device": "sdiohal sdio:8800:1",
+  "blocking_worker": 4398,
+  "blocking_call": "hci_cmd_send_sync -> down",
+  "systemd_sleep_wait": "dpm_resume -> async_synchronize_full",
+  "userspace": "frozen in __refrigerator"
+}
