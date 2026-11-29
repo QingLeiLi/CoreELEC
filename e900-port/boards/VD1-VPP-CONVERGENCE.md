@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**无需构建的WCN分段采集已就绪，等待冷上电（最新）**：实机函数/IRQ窄采集开启取回还原通过；最早为POWER_SAVE ACK缺失，CMD53超时在主动dump之后，不能倒置根因。脚本不触发PM，下一正常基准+BT关闭单轮追TX/PT/IRQ/RX/rsp首断点。用户确认后已sync/poweroff，等断电10秒上电；尚未再次休眠。[计划/修正](SUSPEND-ISOLATION-20261129.md)。
+
 **BT关闭对照：PM/有线已恢复，下层SDIO/WCN失败（最新）**：同boot c2cb110c遥控后sleep126.192s、ret0、POST和suspend exit完整，SSH/Kodi恢复；Wi-Fi POWER_SAVE超时/WCN assert，随后CMD53超时，Wi-Fi无IP。定位分为BT无限等待阻塞全局与更下层无线恢复失败；0002尚未实机。trace已取回/清理，runtime masks移除，BT仍关闭、无线assert保留现场，不再休眠。[原始证据](SUSPEND-ISOLATION-20261129.md)。
 
 **蓝牙防卡死源码修复完成，待ARM构建（最新）**：冷恢复c2cb110c，有线/Kodi正常。wireless0002限GXLX2：同步HCI完成等2秒、发送错误检查、single-flight及故障隔离/日志，不改BL。实际sender GNU89/99与完整主机检查通过；未部署。下一image增量只重建无线，保留内核/工具链，再单独验遥控resume/POST；不能把BT fault隔离当controller修复成功。[边界/验证](SUSPEND-ISOLATION-20261129.md)。

@@ -332,3 +332,13 @@ systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SS
 同时暴露共同下层错误：sdiohal_resume channel8（Wi-Fi）返回fail，WIFI_CMD_POWER_SAVE的CMD_RSP_TIMEOUT_ERROR引发WCN assert/dump，随后MMC CMD53 desc_timeout与ret-110。恢复后的ip addr只有有线IP，Wi-Fi地址消失。说明BT无期限等待并非唯一无线问题，超时补丁不应被称为无线controller恢复修复；接下来重点在首次SDIO/WCN命令失联、时钟/电源/寄存器restore与RX完成通路，不能只不断加timeout掩盖下层故障。
 
 本轮原始after.trace/after.dmesg已下载并gzip归档，after.json/trace-stats/before.json保存。完成读取后关闭三项事件并恢复原trace_on/printk。首次还原buffer_size_kb直接写旧展示字符串7(expanded1408)被EINVAL拒绝，已改写数值7成功，之后恢复其余设置；不隐瞒清理异常。两个runtime service masks已移除；BT仍rfkill blocked、两个服务inactive，无线芯片处于assert现场，未强行启动BT，避免在故障总线上叠加动作。要回到正常无线/蓝牙基准需另行安全恢复或用户冷启动并核对rfkill；不能声称全部现场已还原。没有第二次休眠/重启/固件写入。
+
+## 收敛到首个命令回包缺失，现有内核窄函数采集已实际试跑
+
+时序更正：524.466742 sdiohal_resume进入，524.469恢复flag/IRQ后调用channel；527.627先Wi-Fi POWER_SAVE响应超时，驱动mdbg_assert_interface主动设置carddump并关闭普通RX，进入direct_read内存转储；533.825的CMD53 desc_timeout在转储之后。因此它不能直接当作最初SDIO故障原因。dumpmem_rx_callback源码是direct_read的输出回调，不证明普通异步RX通路正常，也不证明芯片在超时前已经自主panic。恢复后debugfs ios为50MHz/实际49.8MHz/4bit/3.3V，但这些配置值不证明首条命令到芯片或ACK回来。后续wlan NETDEV watchdog属于故障后的派生错误，不能倒置因果。
+
+无需新构建可用观测：CONFIG_DYNAMIC_FTRACE/FUNCTION_GRAPH_TRACER存在，无KPROBE_EVENTS。已确认十个全局WCN函数可用，静态resume/IRQ helper未完整暴露，故不宣称覆盖所有函数或返回码。新增scripts/e900-wcn-resume-trace.py，独占空闲global trace时仅追slp_mgr_wakeup、TX enqueue/send/PT write、PT read/RX dispatch/enableIRQ、Wi-Fi suspend_resume/cmd_send_recv/rx_rsp_process，配合PM与irq_handler_entry/exit，按实际/proc/interrupts选择MMC24/25及GPIO46。global clock跨CPU关联，512KiB/CPU，保留所有原设置/旧trace、每CPU丢失统计、失败还原和同boot校验；不触发PM、复位或任意MMIO，不输出包内容。函数入口不证明返回成功，仍需对照已有传输错误/ACK匹配日志。
+
+脚本已上传/storage/e900-build297/e900-wcn-resume-trace.py，--check实机通过；首次遇Linux4.9的set_ftrace_pid显示no pid而拒绝，确认空过滤后按精确展示修正。随后实际--arm/--collect一次无休眠采集成功、配置已还原，原数据/storage/e900-build297/wcn-trace-smoke。只能报告配置/取回/还原通过，不报告尚未执行的休眠链观测通过。
+
+下一轮判据：正常无线基准先确认PT write/read/RX response均有活动，再同配置BT关闭一次休眠（保持蓝牙隔离避免已知全局阻塞），遥控恢复后取trace，找到恢复POWER_SAVE之后TX->host传输->IRQ->RX dispatch->rsp process的首个断点。无事件/overrun/未配对不能排除该级，先补相应缺口，不能直接改时钟/GPIO。现机assert态不再测。用户确认方便冷启动，已执行sync/systemctl poweroff，等待物理断电10秒后上电；网线/U盘保留，不宣称已冷启动。runtime BT masks先前已移除，下一boot核对原蓝牙服务与rfkill是否恢复。

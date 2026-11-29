@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Narrow WCN function/IRQ trace on the existing kernel; never suspends or resets.
+
+Run --check first. --arm owns the global trace only if it is idle; --collect
+saves evidence and restores that state. Function entries do NOT prove success
+or return values. Use alongside PM completion, IRQ events and command logs.
+"""
+import argparse
+import gzip
+import json
+from pathlib import Path
+import re
+import time
+
+TRACE = Path('/sys/kernel/debug/tracing')
+FUNCTIONS = [
+    'slp_mgr_wakeup', 'sdiohal_tx_list_enq', 'sdiohal_tx_data_list_send',
+    'sdiohal_sdio_pt_write', 'sdiohal_sdio_pt_read', 'sdiohal_rx_list_dispatch',
+    'sdiohal_enable_rx_irq', 'sprdwl_suspend_resume_handle',
+    'sprdwl_cmd_send_recv', 'sprdwl_rx_rsp_process',
+]
+EVENTS = ['power/device_pm_callback_start', 'power/device_pm_callback_end',
+          'power/suspend_resume', 'irq/irq_handler_entry', 'irq/irq_handler_exit']
+
+
+def text(path):
+    return Path(path).read_text().strip()
+
+
+def noncomment(value):
+    return [line for line in value.splitlines() if line.strip() and not line.startswith('#')]
+
+
+def preflight():
+    boot = text('/proc/sys/kernel/random/boot_id')
+    if text('/proc/device-tree/coreelec-dt-id').rstrip('\0') != 'gxlx2_p291_1g_e900v21c':
+        raise RuntimeError('Wrong board')
+    if text(TRACE/'current_tracer') != 'nop' or text(TRACE/'set_event'):
+        raise RuntimeError('Global tracer already in use')
+    for name in ['set_ftrace_filter', 'set_ftrace_notrace', 'set_ftrace_pid', 'set_event_pid']:
+        value = text(TRACE/name)
+        if name.endswith('_pid') and value == 'no pid':
+            value = ''  # Linux 4.9's explicit empty PID-filter display.
+        if noncomment(value):
+            raise RuntimeError('Existing trace selection: '+name)
+    available = {line.split()[0] for line in text(TRACE/'available_filter_functions').splitlines() if line.split()}
+    missing = set(FUNCTIONS)-available
+    if missing:
+        raise RuntimeError('Missing functions: '+', '.join(sorted(missing)))
+    for name in EVENTS:
+        path = TRACE/'events'/name
+        if text(path/'enable') != '0' or text(path/'filter') != 'none' or noncomment(text(path/'trigger')):
+            raise RuntimeError('Event already configured: '+name)
+    irqs = []
+    for line in text('/proc/interrupts').splitlines():
+        if 'sdiohal_irq' in line or 'meson-aml-mmc' in line:
+            match = re.match(r'\s*(\d+):', line)
+            if match:
+                irqs.append(int(match[1]))
+    if not irqs or len(irqs) > 6 or 'sdiohal_irq' not in text('/proc/interrupts'):
+        raise RuntimeError('Cannot identify SDIO IRQs')
+    clock = text(TRACE/'trace_clock')
+    selected = re.search(r'\[(\w+)\]', clock)
+    if not selected or 'global' not in clock.replace('[', '').replace(']', '').split():
+        raise RuntimeError('Global trace clock unavailable')
+    return dict(boot=boot, functions=FUNCTIONS, irqs=sorted(set(irqs)),
+                tracing_on=text(TRACE/'tracing_on'), clock=selected[1],
+                buffer_kb=int(re.match(r'\d+', text(TRACE/'buffer_size_kb'))[0]))
+
+
+def restore(state):
+    if text('/proc/sys/kernel/random/boot_id') != state['boot']:
+        raise RuntimeError('Different boot; do not apply old trace settings')
+    (TRACE/'tracing_on').write_text('0')
+    (TRACE/'current_tracer').write_text('nop')
+    for name in EVENTS:
+        path = TRACE/'events'/name
+        (path/'enable').write_text('0')
+        if name.startswith('irq/'):
+            (path/'filter').write_text('0')
+    (TRACE/'set_ftrace_filter').write_text('')
+    (TRACE/'trace_clock').write_text(state['clock'])
+    (TRACE/'buffer_size_kb').write_text(str(state['buffer_kb']))
+    (TRACE/'tracing_on').write_text(state['tracing_on'])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--arm', action='store_true')
+    mode.add_argument('--collect', action='store_true')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    out = args.output
+    if args.collect:
+        state = json.loads((out/'settings.json').read_text())
+        if (out/'restored.json').exists():
+            raise RuntimeError('Already collected/restored')
+        if text('/proc/sys/kernel/random/boot_id') != state['boot']:
+            raise RuntimeError('Different boot; trace is not from this attempt')
+        (TRACE/'tracing_on').write_text('0')
+        (out/'after.trace.gz').write_bytes(gzip.compress((TRACE/'trace').read_bytes(), mtime=0))
+        stats = {str(p):p.read_text() for p in (TRACE/'per_cpu').glob('cpu*/stats')}
+        (out/'stats.json').write_text(json.dumps(stats, indent=2)+'\n')
+        restore(state)
+        (out/'restored.json').write_text(json.dumps(dict(boot=state['boot'], time=time.time()))+'\n')
+        print('Collected and restored; inspect overruns before drawing conclusions.')
+        return
+    state = preflight()
+    if args.check:
+        print(json.dumps(state, indent=2))
+        return
+    out.mkdir(parents=True, exist_ok=False)
+    (out/'settings.json').write_text(json.dumps(state, indent=2)+'\n')
+    (out/'before.trace.gz').write_bytes(gzip.compress((TRACE/'trace').read_bytes(), mtime=0))
+    try:
+        (TRACE/'tracing_on').write_text('0')
+        (TRACE/'buffer_size_kb').write_text('512')
+        (TRACE/'trace_clock').write_text('global')
+        (TRACE/'trace').write_text('')
+        (TRACE/'set_ftrace_filter').write_text('\n'.join(FUNCTIONS)+'\n')
+        (TRACE/'current_tracer').write_text('function')
+        irq_filter = ' || '.join('irq == '+str(n) for n in state['irqs'])
+        for name in EVENTS:
+            path = TRACE/'events'/name
+            if name.startswith('irq/'):
+                (path/'filter').write_text(irq_filter)
+            (path/'enable').write_text('1')
+        (TRACE/'tracing_on').write_text('1')
+        (TRACE/'trace_marker').write_text('E900_WCN_TRACE_READY '+state['boot'])
+    except Exception:
+        restore(state)
+        raise
+    print('Armed; no suspend performed. Collect after the single agreed attempt.')
+
+
+if __name__ == '__main__':
+    main()
