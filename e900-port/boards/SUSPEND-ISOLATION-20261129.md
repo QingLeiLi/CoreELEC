@@ -218,3 +218,11 @@ check-hdmi-resume-reset.py新增固定SHA真实cpu_version.h与源文件实际�
 ## VDIN配置新增输入驱动询问已显式关闭
 
 用户日志显示oldconfig对AMLOGIC_MEDIA_TVIN_BT656/HDMI_EXT/HDMI/AFE/CSI及AMLOGIC_MEDIA_ADC提示NEW并读到EOF。这是启用VIN/TVIN后暴露的未指定同级选项；单凭这段不能认定最终编译失败。capture配置现显式将上述六项设为not set，保留VDIN/VIUIN及既有builtin依赖，不改默认关闭capture的基线。管理逻辑同时识别原builtin块和更旧module块，允许准确升级/撤销并保持工具链，拒绝非管理修改。check-vdin-capture完整主机检查通过，含前版配置迁移和还原基线；尚未执行ARM oldconfig/编译，不宣称所有未来新增选项均已覆盖。
+
+## build297部署完成，等待用户冷重启（仅Wi-Fi管理）
+
+成功run46262246099，源码d124f216d4，含0053～0057及配置修正。新Image/SYSTEM/uInitrd/原DT从配套USB产物提取；文件SHA与构建元数据匹配。仅本轮试验DT改state10000，原构建DT仍与296原DT同SHA；下一入口设置gx_pm.e900_pm_timeout=30、loglevel7，无raw-status二进制改动。完整296内核/DT/initrd/SYSTEM原位保留；295四件套逐文件备份到/storage/e900-build297/archived295后移出FAT腾空间，未动eMMC/env。三个原入口备份/storage/e900-build297/previous，下次可恢复。新297文件及三个入口已写入，sync并remount ro；FAT剩39919616字节（约38.1MiB）。当前仍旧boot5a9de03c，未重启/休眠，不能报告297运行通过。
+
+用户指定不插网线，只Wi-Fi，且只能配合冷重启不能看屏幕。SSH102在线、eth0 carrier0；电脑原netconsole接收器8859仍监听36:6666，但没有有线就不能假定它可接新日志。已询问用户是否方便安全关机后冷重启，待回复；不自动休眠或要求画面验收。
+
+无线源码只读核对：uwe5631-aml c9621e32的BSP/sdio/sdiohal_main.c挂起路径在WCN_CARD_EXIST时设置MMC_PM_KEEP_POWER；WIFI/cfg80211.c的WOW_SUPPORT路径根据magic_pkt调用sprdwl_set_wowlan(MAGIC_PKT)。因此“Wi-Fi一休眠必断电”不是准确结论；保电、固件收包、SoC唤醒中断和CPU/设备恢复仍是不同验证项。深度休眠不维持CPU上的SSH或普通日志发送。当前Wi-Fi-only条件下0057超时转储若发生在Wi-Fi未恢复时仍可能取不回，断电又会丢失RAM trace；不能把本轮部署写成日志闭环已完成，更不能无证据重复前轮不可恢复的休眠。

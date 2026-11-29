@@ -1,0 +1,19 @@
+{
+  "run": 46262246099,
+  "commit": "d124f216d4ad16ed389f4a4a733edb5d942d7d63",
+  "state": "deployed, not rebooted",
+  "boot_before": "5a9de03c-7ff0-4828-992a-0906f8ebe129",
+  "original296_retained": true,
+  "rollback_scripts": "/storage/e900-build297/previous",
+  "archived295": "/storage/e900-build297/archived295",
+  "free_bytes": 39919616,
+  "rebooted": false,
+  "suspended": false,
+  "emmc_written": false,
+  "management": "wlan0 192.168.31.102",
+  "ethernet_carrier": 0,
+  "next_kernel": "e900-Image297",
+  "next_system": "SYSTEM297",
+  "next_dt": "e900-dtb297-suspend10000",
+  "pm_timeout_seconds": 30
+}
