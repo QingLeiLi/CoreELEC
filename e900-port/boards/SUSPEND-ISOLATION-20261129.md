@@ -111,3 +111,11 @@ AOC Q27P1B（EDID manufacturer AOC/product2701），1080p60/YUV444/8bit/SDR，�
 已恢复三个原启动脚本，原内核不覆盖，下次正常重启回Image296；当前运行尚未切换，不自动再次休眠。后续前置应是可跨断电保存/远端接收的日志方案，且返回值传播本身会影响PM调用者行为，不能当完全无扰动探针。若做下一版优先记录返回值同时维持原行为，再单独测试错误传播，不能在缺日志时反复将用户置入不可唤醒状态。
 
 远端恢复证据目录/storage/e900-build296/suspend-return-binary/recovery-1ffc82d8。当前现场网线仍接，显示待用户确认，WOL/WoWLAN均未通过。
+
+## 恢复后补日志：有线netconsole接收已验证（未再休眠）
+
+用户确认1ffc82d8菜单正常，随后只设置日志。沿用电脑既有UDP6666接收器PID8859（trial-build279/netconsole.log），没有杀旧服务或覆盖日志。盒子netconsole模块此前未加载；eth0 carrier1/IP11，电脑36/MAC88:66:5a:40:f7:46。尽管普通IP路由到电脑走wlan0，netpoll通过明确eth0/本地IP/目标MAC发送，无路由修改。
+
+加载runtime模块参数6665@192.168.31.11/eth0,6666@192.168.31.36/88:66:5a:40:f7:46，printk console级别1→7（原值已备份/storage/e900-build296/suspend-return-binary/netconsole-setup.json）。电脑实际收到了uptime217.690秒E900_WOWLAN_LOG_READY no_suspend_performed，确认当前有线日志链路可用。
+
+局限：eth0设备PM停下时netpoll可能不可用，不保证CPU固件/IRQ关闭或网卡挂起期间日志，不能再承诺这就一定能看到全部返回。未重启、未休眠、未修改显示。当前仍运行suspend-return内核，原启动入口已恢复；netconsole仅runtime，普通重启后需重新挂接。默认未持久更改journald，不能说已有跨断电journal。后续先选择“日志记录但保持原返回语义”的探针/源构建，避免把错误传播和故障现象混淆。
