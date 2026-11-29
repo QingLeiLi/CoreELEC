@@ -1,0 +1,12 @@
+{
+  "boot": "637437da-9e74-4b01-ad46-e35a53e20aae",
+  "raw_psci_return": -2,
+  "psci_status": "PSCI_RET_INVALID_PARAMS",
+  "return_uptime": 106.851934,
+  "sleep_seconds": 0.0,
+  "pm_exit_utc": "2026-11-29T08:19:44.794857336Z",
+  "first_magic_utc": "2026-11-29T08:19:49.743925Z",
+  "scope": "raw nonzero CPU_SUSPEND response bypasses Linux errno mapping, outer PM behavior retains baseline forced success",
+  "conclusion": "firmware rejects suspend invocation parameters before WoWLAN can be tested; exact offending field and vendor convention unknown",
+  "screen_after": "pending"
+}

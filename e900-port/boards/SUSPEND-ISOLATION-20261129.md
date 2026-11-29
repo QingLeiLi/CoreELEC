@@ -143,3 +143,11 @@ netconsole记录了PM前后部分但网卡挂起期间缺ret行；真正ret由�
 独立文件trial-build296/suspend-raw-status-binary/e900-Image296-suspend-raw-status，SHA59234057…；尚未部署、未重启、未再次休眠。详细反汇编与manifest入证据。下一部署若空间不够，先征得用户允许清理已备份闲置FLASH探针，不自行删除。
 
 用户允许后上传raw-status探针，部署只清理已备份且无启动引用的旧suspend-return FLASH副本。保留原Image296、当前log-only及数据区备份，原入口备份/storage/e900-build296/suspend-raw-status-binary。下一步重启先确认菜单/有线日志，尚未再次休眠。
+
+## 原始PSCI结果已取得：INVALID_PARAMS（-2）
+
+raw探针新boot637437da-9e74-4b01-ad46-e35a53e20aae，用户确认菜单正常后一次mem。106.851934秒gxbb_pm ret=-2、Suspended for0.000秒；PM exit08:19:44.795UTC，首Magic08:19:49.744UTC。raw非零返回在cpu_suspend沿错误路径原样返回，结合只绕过psci_cpu_suspend映射的补丁，当前可判原始PSCI状态为PSCI_RET_INVALID_PARAMS，而非只看到Linux-EINVAL。服务success仍是原gx强制成功，不是睡眠成功。
+
+定位到固件CPU_SUSPEND请求被参数检查拒绝；尚未确定具体是state、函数号约定、恢复入口/上下文要求，固件也可能将多项验证统一返回INVALID_PARAMS，因此不能据此绝对排除地址相关条件。下一步先查原安卓DT/bootloader对应休眠约定和公开固件实现，再设计单变量验证，不无依据轮换SMC或换U-Boot。WoWLAN与有线WOL仍未通过。当前未再修改寄存器/发起下一轮，画面反馈待用户。
+
+原始日志/storage/e900-build296/suspend-raw-status-binary/trial-637437da，摘要及sender入证据。电脑netconsole在设备PM停网卡阶段仍有间隙，原始ret由恢复dmesg取得。
