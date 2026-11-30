@@ -1,0 +1,13 @@
+name					active_count	event_count	wakeup_count	expire_count	active_since	total_time	max_time	last_change	prevent_suspend_time	caller
+c9410000.ethernet               	0		0		0		0		0		0		0		17321		0		              sh
+Wi-Fi_cmd_wakelock              	0		0		0		0		0		0		0		17067		0		 systemd-modules
+mdbg_wake_lock                  	0		0		0		0		0		0		0		15864		0		 systemd-modules
+sdiohal_scan_wakelock           	1		1		0		0		0		0		0		16703		0		 systemd-modules
+sdiohal_rx_wakelock             	0		0		0		0		0		0		0		15860		0		 systemd-modules
+sdiohal_tx_wakelock             	0		0		0		0		0		0		0		15860		0		 systemd-modules
+c810023c.aocec                  	0		0		0		0		0		0		0		3022		0		       swapper/0
+input0                          	0		0		0		0		0		0		0		2989		0		       swapper/0
+rtc                             	5		5		0		0		0		0		0		2039008		0		     kworker/2:2
+alarmtimer                      	0		0		0		0		0		0		0		713		0		       swapper/0
+autosleep                       	0		0		0		0		0		0		0		196		0		       swapper/0
+deleted                         	0		0		0		0		0		0		0		0		0		                

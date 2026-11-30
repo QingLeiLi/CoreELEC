@@ -1,0 +1,23 @@
+{
+  "boot": "66ae9e0d-af31-4fcb-993d-beaeea67fbb8",
+  "functions": [
+    "slp_mgr_wakeup",
+    "sdiohal_tx_list_enq",
+    "sdiohal_tx_data_list_send",
+    "sdiohal_sdio_pt_write",
+    "sdiohal_sdio_pt_read",
+    "sdiohal_rx_list_dispatch",
+    "sdiohal_enable_rx_irq",
+    "sprdwl_suspend_resume_handle",
+    "sprdwl_cmd_send_recv",
+    "sprdwl_rx_rsp_process"
+  ],
+  "irqs": [
+    24,
+    25,
+    46
+  ],
+  "tracing_on": "1",
+  "clock": "local",
+  "buffer_kb": 7
+}

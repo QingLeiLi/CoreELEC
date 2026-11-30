@@ -1,0 +1,37 @@
+           CPU0       CPU1       CPU2       CPU3       
+  2:          0          0          0          0     GIC-0  29 Level     arch_timer
+  3:     273427     251412     305453     554537     GIC-0  30 Level     arch_timer
+  6:          0          0          0          0     GIC-0  92 Edge      Meson TimerF
+  7:          8          0          0          0     GIC-0 192 Level     Mali_GP
+  8:          0          0          0          0     GIC-0 193 Level     Mali_GP_MMU
+  9:          4          0          0          0     GIC-0 194 Level     Mali_PP_Broadcast
+ 11:          0          0          0          0     GIC-0 196 Level     Mali_PP0
+ 12:          0          0          0          0     GIC-0 197 Level     Mali_PP0_MMU
+ 13:          0          0          0          0     GIC-0 198 Level     Mali_PP1
+ 14:          0          0          0          0     GIC-0 199 Level     Mali_PP1_MMU
+ 16:       2609          0          0          0     GIC-0 241 Edge    
+ 17:          5          0          0          0     GIC-0 242 Edge    
+ 18:         16          0          0          0     GIC-0 225 Edge      meson_uart
+ 19:          0          0          0          0     GIC-0  58 Edge      meson_uart
+ 20:          0          0          0          0     GIC-0 220 Edge      aml-aes, aml-tdes
+ 24:          0          0          0          0     GIC-0 249 Edge      meson-aml-mmc
+ 25:       4474          0          0          0     GIC-0 248 Level     meson-aml-mmc
+ 26:         56          0        695          0     GIC-0  40 Edge      eth0
+ 27:       6601          0          0       6212     GIC-0  62 Level     xhci-hcd:usb1
+ 29:          1          0          0          0     GIC-0  35 Edge      osd-vsync, vsync
+ 30:          1          0          0          0     GIC-0  89 Level     hdmitx
+ 31:          0        503          0          0     GIC-0 231 Edge      hdmi_aocec
+ 34:          0          0          0          0     GIC-0  75 Edge      vdec-0
+ 35:          0          0          0          0     GIC-0  76 Edge      vdec-1
+ 37:          0          0          0          0     GIC-0 121 Edge      rdma
+ 38:          0          0          0          0     GIC-0 182 Edge      ge2d
+ 41:          0          0          0          0     GIC-0  78 Edge      pre_di
+ 45:          1          0          0          0     GIC-0 228 Edge      ir-meson
+ 46:       1884          0          0          0  meson-gpio-irqchip  96 Level     sdiohal_irq
+IPI0:     26509      16071      23025      16069       Rescheduling interrupts
+IPI1:       529        352        531        483       Function call interrupts
+IPI2:         0          0          0          0       CPU stop interrupts
+IPI3:         0          0          0          0       Timer broadcast interrupts
+IPI4:         0          0          0          0       IRQ work interrupts
+IPI5:         0          0          0          0       CPU wake-up interrupts
+Err:          0

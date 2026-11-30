@@ -352,3 +352,13 @@ systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SS
 新变量：仅将挂起目标从mem换为freeze，作为绕开BL301深睡入口的替代能力验证，不冒充深睡WOL修复。kernel/power/suspend.c的freeze_enter在平台enter前执行；gx_pm的freeze ops仅设置/清除pm_state。meson6-dwmac的SIMPLE_DEV_PM_OPS仍使用同组设备挂起/恢复函数；stmmac_suspend保留PMT及irq_wake，stmmac_interrupt调用pm_wakeup_event。注意该调用在读取IRQ原因之前，故不能仅凭恢复就认定Magic触发。
 
 预定单轮：先保存同boot正常网络/唤醒计数，关闭BT作为已知无限等待的固定隔离条件，配置窄PM/WCN与以太网IRQ观测、netconsole；请求freeze后保留至少10秒不发包窗口，再发一次Magic批次。比较machine_suspend开始/结束、发送时刻、以太网唤醒计数与PM POST/用户态恢复，检查trace丢失。若发包前已退出，则本轮不能证明WOL；若发包后完成恢复且以太网唤醒证据吻合，只能报告浅休眠单次通过。失败不重复，以遥控或冷重启恢复；必须先得到用户方便协助的回复。BT隔离、WCN恢复及更高待机功耗均为边界。当前只完成源码核对/计划，尚未执行freeze或宣称成功。
+
+## freeze单轮：Magic后恢复，深睡WOL仍未通过
+
+用户“执行”授权后同boot66ae9e0d单次echo freeze > /sys/power/state（直接内核接口，非systemctl suspend；未走systemd sleep hooks）。先runtime mask/stop两个BT服务及rfkill block，读回blocked；trace额外加入eth IRQ26。
+
+UTC15:08:47.627262进入PM；machine_suspend[1]从内核2686.406045到2692.841618，实际静默6.436秒。发送器原定20秒后发包，但准备/请求有延迟，未达到计划的10秒静默窗，如实保留，不能声称完全按计划。首Magic为UTC15:08:55.230886，按同轮PM入口UTC/内核单调时间换算，machine_suspend退出约15:08:55.3269，晚于首包约96毫秒；eth IRQ26在2692.892860处理，之前无eth IRQ记录。以太网event_count/active_count由0变1，wakeup_count仍0，不将该字段误读为1。PM返回0，POST完整，suspend exit15:08:56.595967。四CPU trace overrun/dropped均0。
+
+同boot SSH有线恢复、Kodi active、wlan0仍102；没有先前POWER_SAVE超时/WCN assert。恢复过程有一次CMD52 CRC重试及重复debugfs注册错误，不能写成完全无驱动错误。以上支持“BT关闭条件下，浅休眠被Magic唤醒”的单次结果；MAC ISR未筛原因，尚无无包对照/重复验收，不能排除巧合其他唤醒，也不能推广为深睡WOL或蓝牙开启恢复通过。未测HDMI/功耗。
+
+原始trace、stats、前后wakeup、完整dmesg压缩及发送时刻已归档evidence/build297/freeze-wol。trace采集后自动还原nop及filters/clock/buffers；runtime BT masks移除、rfkill unblock、BT与固件服务/Kodi active。未改持久化休眠策略、eMMC或BL。下一有意义验收为freeze无包静默对照+Magic重复（固定BT关闭），再单独验蓝牙开启；失败保留现场，不再重复已知mem默认固件发包。
