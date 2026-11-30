@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**冷启动已恢复；下一单轮freeze对照尚未执行（2026-11-30）**：906b1669的mem试验被冷重启中断，after trace丢失，不能声称完成恢复对照。当前66ae9e0d双网/Kodi/BT正常、trace空闲。有线wakeup enabled/g；源码支持freeze绕开BL301并由MAC IRQ报告Linux唤醒，但IRQ上报无原因筛选，需严格验证退出晚于Magic。已请求用户确认可提供失败恢复协助，回复前不挂起。[计划与边界](SUSPEND-ISOLATION-20261129.md)。
+
 **无需构建的WCN分段采集已就绪，等待冷上电（最新）**：实机函数/IRQ窄采集开启取回还原通过；最早为POWER_SAVE ACK缺失，CMD53超时在主动dump之后，不能倒置根因。脚本不触发PM，下一正常基准+BT关闭单轮追TX/PT/IRQ/RX/rsp首断点。用户确认后已sync/poweroff，等断电10秒上电；尚未再次休眠。[计划/修正](SUSPEND-ISOLATION-20261129.md)。
 
 **BT关闭对照：PM/有线已恢复，下层SDIO/WCN失败（最新）**：同boot c2cb110c遥控后sleep126.192s、ret0、POST和suspend exit完整，SSH/Kodi恢复；Wi-Fi POWER_SAVE超时/WCN assert，随后CMD53超时，Wi-Fi无IP。定位分为BT无限等待阻塞全局与更下层无线恢复失败；0002尚未实机。trace已取回/清理，runtime masks移除，BT仍关闭、无线assert保留现场，不再休眠。[原始证据](SUSPEND-ISOLATION-20261129.md)。

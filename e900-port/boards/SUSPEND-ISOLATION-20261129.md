@@ -342,3 +342,13 @@ systemd-sleep4316 D态在async_synchronize_full->dpm_resume->dpm_resume_end，SS
 脚本已上传/storage/e900-build297/e900-wcn-resume-trace.py，--check实机通过；首次遇Linux4.9的set_ftrace_pid显示no pid而拒绝，确认空过滤后按精确展示修正。随后实际--arm/--collect一次无休眠采集成功、配置已还原，原数据/storage/e900-build297/wcn-trace-smoke。只能报告配置/取回/还原通过，不报告尚未执行的休眠链观测通过。
 
 下一轮判据：正常无线基准先确认PT write/read/RX response均有活动，再同配置BT关闭一次休眠（保持蓝牙隔离避免已知全局阻塞），遥控恢复后取trace，找到恢复POWER_SAVE之后TX->host传输->IRQ->RX dispatch->rsp process的首个断点。无事件/overrun/未配对不能排除该级，先补相应缺口，不能直接改时钟/GPIO。现机assert态不再测。用户确认方便冷启动，已执行sync/systemctl poweroff，等待物理断电10秒后上电；网线/U盘保留，不宣称已冷启动。runtime BT masks先前已移除，下一boot核对原蓝牙服务与rfkill是否恢复。
+
+## 2026-11-30 冷重启恢复与浅休眠对照计划（未执行）
+
+上轮boot906b1669于UTC02:03:02请求mem，Magic发送02:03:13.450至17.981；未恢复SSH，随后用户冷重启，不能把它当成遥控恢复对照，RAM中的after trace没有保存。发送记录归档wired-wol/sender-906b1669.json。
+
+当前boot66ae9e0d-af31-4fcb-993d-beaeea67fbb8，有线11和无线102在线，Kodi/bluetooth/sprd_sdio-firmware-aml均active，tracer nop；eth0 wakeup enabled、ethtool g、Link yes。未再挂起，未修改bootloader。
+
+新变量：仅将挂起目标从mem换为freeze，作为绕开BL301深睡入口的替代能力验证，不冒充深睡WOL修复。kernel/power/suspend.c的freeze_enter在平台enter前执行；gx_pm的freeze ops仅设置/清除pm_state。meson6-dwmac的SIMPLE_DEV_PM_OPS仍使用同组设备挂起/恢复函数；stmmac_suspend保留PMT及irq_wake，stmmac_interrupt调用pm_wakeup_event。注意该调用在读取IRQ原因之前，故不能仅凭恢复就认定Magic触发。
+
+预定单轮：先保存同boot正常网络/唤醒计数，关闭BT作为已知无限等待的固定隔离条件，配置窄PM/WCN与以太网IRQ观测、netconsole；请求freeze后保留至少10秒不发包窗口，再发一次Magic批次。比较machine_suspend开始/结束、发送时刻、以太网唤醒计数与PM POST/用户态恢复，检查trace丢失。若发包前已退出，则本轮不能证明WOL；若发包后完成恢复且以太网唤醒证据吻合，只能报告浅休眠单次通过。失败不重复，以遥控或冷重启恢复；必须先得到用户方便协助的回复。BT隔离、WCN恢复及更高待机功耗均为边界。当前只完成源码核对/计划，尚未执行freeze或宣称成功。
