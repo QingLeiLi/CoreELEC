@@ -1,0 +1,105 @@
+{
+  "emmc_full_backup.img.gz": {
+    "read_bytes": 4194304,
+    "sha256": "793a728d370099a5a8445d3ecfa5ebff3c5191480a8c209550fa38f87cf6f8dc",
+    "magic": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nonzero": 2014547,
+    "amsc_offsets": [
+      528
+    ]
+  },
+  "bootloader.PARTITION": {
+    "sha256": "a92fa19cab025ff35e3490df34991b07e5d6fb7f1ad6cff7c8ebf52d5cd900e6",
+    "size": 2097152
+  },
+  "mmcblk0boot0.img.gz": {
+    "read_bytes": 4194304,
+    "sha256": "793a728d370099a5a8445d3ecfa5ebff3c5191480a8c209550fa38f87cf6f8dc",
+    "magic": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nonzero": 2014547,
+    "amsc_offsets": [
+      528
+    ]
+  },
+  "mmcblk0boot1.img.gz": {
+    "read_bytes": 4194304,
+    "sha256": "793a728d370099a5a8445d3ecfa5ebff3c5191480a8c209550fa38f87cf6f8dc",
+    "magic": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nonzero": 2014547,
+    "amsc_offsets": [
+      528
+    ]
+  },
+  "scope": "Read only first 4MiB of each gzip; not a full archive integrity check. Backups are user-labelled old factory backup; actual current eMMC not re-read this turn.",
+  "source": "IPTV/backup/1055E4A92BD1（旧）/emmc_image",
+  "components": [
+    {
+      "name": "bl33.enc",
+      "factory_size": 431104,
+      "factory_sha256": "c09160f093fba90ed285096e07bf358453ba33a60e2a63e368589fbc0f944fd3",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl30.enc",
+      "factory_size": 30208,
+      "factory_sha256": "fe598b6e00f93df219ee1f5236b19763f2c851ab8e6feef2fc406cc0d1f3459e",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl31.enc",
+      "factory_size": 103936,
+      "factory_sha256": "982f7b9b194ca2227cda7acf476ee4b6b71053451c1a166e3a29ccc83d81cd3b",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl301.enc",
+      "factory_size": 8704,
+      "factory_sha256": "b58db2a817d55251ea0d2b4b6b6fe1b7ec25df651a6b1d9b12ef28bca49704ac",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl2.sign",
+      "factory_size": 49152,
+      "factory_sha256": "ffa1cae94782ee4e2f0257604e14c7f1ac7c9bd3ccef174f31d29218347837fa",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl30.bin",
+      "factory_size": 29696,
+      "factory_sha256": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498",
+      "same_as_borrowed": true
+    },
+    {
+      "name": "fip.enc",
+      "factory_size": 16384,
+      "factory_sha256": "809a68c41c450e7a9f5469f79697a63c068c4fbe07161419e9aa65de9efe475b",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "fip",
+      "factory_size": 15872,
+      "factory_sha256": "0ac76534a3fb79acc1a7546d0f39cd922de876f3cae64b63483a7b1109b48ec0",
+      "same_as_borrowed": false
+    },
+    {
+      "name": "bl301.bin",
+      "factory_size": 8192,
+      "factory_sha256": "baec5aaab0d127b2c9aef93898dfcdaf97acd6c566e57bfcd8ce46f75e5e5fe2",
+      "same_as_borrowed": false
+    }
+  ],
+  "callback_comparison": {
+    "factory_address": "0x1000a7b8",
+    "borrowed_address": "0x1000a770",
+    "length": 66,
+    "bytes_identical": true,
+    "factory_detect_key": "0x1000b654",
+    "factory_ops_initializer": "0x1000aa48",
+    "get_wakeup_literal": "0x1000aaa4",
+    "detect_key_literal": "0x1000aaa0",
+    "poweroff_mask": "0xd4",
+    "suspend_mask": "0x1d4",
+    "network_bits_advertised": false
+  },
+  "observation": "Factory registered detect_key returns reasons 8/7/2/6 for CEC/timer/IR/power and has no dedicated Wi-Fi5 or Ethernet10 branch. BL30 plaintext identical to borrowed baseline, so earlier offline BL30 analysis applies. No claim that all indirect firmware routes are excluded."
+}

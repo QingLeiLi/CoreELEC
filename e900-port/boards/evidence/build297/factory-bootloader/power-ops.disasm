@@ -1,0 +1,29 @@
+1000aa48: 0e4b     ldr      r3, [pc, #0x38]
+1000aa4a: 03f58472 add.w    r2, r3, #0x108
+1000aa4e: c3f80421 str.w    r2, [r3, #0x104]
+1000aa52: 0d4a     ldr      r2, [pc, #0x34]
+1000aa54: c3f80821 str.w    r2, [r3, #0x108]
+1000aa58: 0c4a     ldr      r2, [pc, #0x30]
+1000aa5a: c3f80c21 str.w    r2, [r3, #0x10c]
+1000aa5e: 0c4a     ldr      r2, [pc, #0x30]
+1000aa60: c3f81021 str.w    r2, [r3, #0x110]
+1000aa64: 0b4a     ldr      r2, [pc, #0x2c]
+1000aa66: c3f81421 str.w    r2, [r3, #0x114]
+1000aa6a: 0b4a     ldr      r2, [pc, #0x2c]
+1000aa6c: c3f81821 str.w    r2, [r3, #0x118]
+1000aa70: 0a4a     ldr      r2, [pc, #0x28]
+1000aa72: c3f81c21 str.w    r2, [r3, #0x11c]
+1000aa76: 0a4a     ldr      r2, [pc, #0x28]
+1000aa78: c3f82421 str.w    r2, [r3, #0x124]
+1000aa7c: 094a     ldr      r2, [pc, #0x24]
+1000aa7e: c3f82821 str.w    r2, [r3, #0x128]
+1000aa82: 7047     bx       lr
+1000aa84: .word 0x1000bcc0
+1000aa88: .word 0x1000b88b
+1000aa8c: .word 0x1000b859
+1000aa90: .word 0x1000a76d
+1000aa94: .word 0x1000a791
+1000aa98: .word 0x1000a7b5
+1000aa9c: .word 0x1000a7b7
+1000aaa0: .word 0x1000b655
+1000aaa4: .word 0x1000a7b9
