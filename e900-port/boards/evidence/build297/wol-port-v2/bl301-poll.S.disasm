@@ -1,0 +1,15 @@
+1000c740: 064b     ldr      r3, [pc, #0x18]
+1000c742: 1a68     ldr      r2, [r3]
+1000c744: 172a     cmp      r2, #0x17
+1000c746: 05d1     bne      #0x1000c754
+1000c748: 4ff0ff32 mov.w    r2, #-1
+1000c74c: 1a60     str      r2, [r3]
+1000c74e: 0a26     movs     r6, #0xa
+1000c750: fff76eb8 b.w      #0x1000b830
+1000c754: 024b     ldr      r3, [pc, #8]
+1000c756: 1a68     ldr      r2, [r3]
+1000c758: fef7e7bf b.w      #0x1000b72a
+1000c75c: a8d3     blo      #0x1000c6b0
+1000c75e: 0010     asrs     r0, r0, #0x20
+1000c760: 98d3     blo      #0x1000c694
+1000c762: 0010     asrs     r0, r0, #0x20

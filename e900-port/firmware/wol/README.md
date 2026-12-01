@@ -1,71 +1,96 @@
-# E900 wired deep-sleep WOL: offline research payload
+# E900 wired deep-sleep WOL: offline research payload v2
 
-**NOT FOR FLASH.** This is a fixed-input binary patch, not a generic community
-BL301 build or an installer. There is no device-writing command in this directory.
-It preserves the currently borrowed vendor power/DVFS code; it does not switch
-to the different factory BL301 or replace BL2/BL31/U-Boot.
+**NOT FOR FLASH.** Fixed-input binary patch; no device-writing command. Current
+v2 supersedes the original v1 padding design. Preserve borrowed vendor power/
+DVFS, BL2/BL31/U-Boot. Do not switch to a different factory BL301.
 
-## Scope
+## Layout and contract
 
-`prepare-wol-firmware.py` only accepts the two full plaintext SHA256 identities
-already recorded in `boards/evidence/build297/bootloader-offline/manifest.json`.
-It assembles the adjacent readable `.S` files at their fixed Thumb addresses,
-checks all original hook bytes and zero padding, and produces an explicit
-`OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH` manifest and changed-region disassembly.
-The original binaries are private local inputs and are not added to this repo.
+All new executable code is in a 512-byte BL301 extension c600..c800. BL301 grows
+from2200 to2400 bytes; BL30 stays7400 bytes, including its unchanged END and
+file tail. BL30 has only two changed BL instructions. Its reset vector stays
+original; IRQ23's vector is installed by the sleep wrapper after BL301 loading,
+with DSB/ISB, then restored after wake cleanup.
 
-| Stage | Patch | Retained behavior |
+| Stage | Action | Original behavior retained |
 | --- | --- | --- |
-| source response | Add source bit9 only for nonzero suspend_from | Original status/GPIO records, poweroff response unchanged |
-| BL30 arm | Original setup, slot reset, NVIC pending clear, enable IRQ23 | Original timer/IR/CEC/GPIO setup |
-| IRQ23 | Vendor wrapper bookkeeping, mask IRQ23, publish23 to slot10, vendor scheduler exit | Other vector entries and scheduling implementation |
-| BL301 loop | Consume slot10 and use original return epilogue with reason10 | Displaced CEC loads replayed, original loop if no ETH event |
-| BL30 disarm | Original cleanup, ETH mask/pending/slot cleanup when advertised | Original resume/power functions |
+| source callback | source bit9 only for nonzero suspend_from | Complete status/GPIO response and poweroff mask |
+| BL30 arm wrapper | Original setup, clear slot/pending, install vector, enableIRQ23 | Timer/IR/CEC/GPIO setup |
+| IRQ23 | Vendor bookkeeping, maskIRQ23, publish23 in slot10, vendor scheduler exit | Other IRQs/scheduler code |
+| BL301 poll | Consume23 once, original epilogue returns reason10 | Original loop when noETH |
+| BL30 disarm wrapper | Original cleanup, mask/pending/slot clear, restore vector | Original power/resume functions |
 
-IRQ masking on first entry prevents a level signal that Linux has not yet
-acknowledged from repeatedly interrupting the M3 polling task. No guessed PHY/MAC
-register write is introduced. Source bit9, return reason10, shared slot10 and
-M3 IRQ23 are separate numbering spaces. The external GPIO WOL option is unused.
+The handler masks the level interrupt before publishing; Linux has not yet
+acknowledged the MAC/PHY. No guessed peripheral register is written. M3 IRQ23,
+shared slot10, source bit9 and reason10 are distinct. External GPIO WOL unused.
 
-## Local verification
+## Evidence for loading and memory
 
-Create a Python venv with `requirements.txt`, then from the repository root:
+Pinned BL31's image has a512-byte header; actual entry10100000 corresponds to
+fileoffset200. Its loader10101244 transfers by explicit size, limit3000 for
+BL301, with512-byte chunks. For BL30 it exports pointer/length to a remote
+loader. The old BL30-tail proposal depended on that remote receiver and is
+retired. No claim is made that BL30 ROM copying has been fully reconstructed.
+
+Pinned BL30 already contains the actual BL301 receiver10002d10, entered with
+destinationa400; it copies each512-byte chunk with original memcpy10004a18,
+checks the complete digest and returns only after validation. It does not
+truncate at an embedded END. Real M3 emulation copied the whole2400 candidate
+and a2600-byte envelope-length boundary case, including all new code. Bad
+digest did not complete. Transport command ACK alone does not imply acceptance.
+
+Real nine-task initialization100006cc writes high SRAM stack regions fromcd80
+throughd37c, leavingc600..c800 unchanged. Vendor BL301 BSS clear isc548..c548.
+This establishes the startup layout in software; runtime stack high-water and
+actual hardware execution remain unmeasured.
+
+## Reproduce locally
+
+Use a Python venv with requirements.txt, from the repository root:
 
 ```sh
-python e900-port/tests/check-wol-firmware.py /path/to/decrypted/borrowed/components
+python e900-port/tests/check-wol-firmware.py /path/to/pinned/components
 python e900-port/scripts/prepare-wol-firmware.py \
-  --input /path/to/decrypted/borrowed/components --output /new/offline/directory
+  --input /path/to/pinned/components --output /new/candidate
+python e900-port/tests/check-scp-loader.py /path/to/bl31.reference.bin
+python e900-port/tests/check-scp-receiver.py \
+  /path/to/pinned/components/bl30.bin /new/candidate/bl301.offline.bin
+python e900-port/scripts/pack-wol-offline.py \
+  --bootloader /path/to/original/bootloader.PARTITION \
+  --candidate /new/candidate --gxlimg /path/to/gxlimg --output /new/packed
 ```
 
-The emulator executes emitted Thumb bytes including the original source callback
-and real NVIC-write helpers. It verifies source response preservation, suspend
-versus poweroff, arm/disarm gating and ordering, IRQ masking before publication,
-vendor scheduler entry/exit arguments, callee-saved registers/stack, exact event
-consumption, fallback instructions and rejection of wrong input before output.
-Original scheduling callbacks and original BL30 setup/cleanup are mocked in the
-wrapper tests. This does not emulate real peripheral interrupts or power rails.
-Only patch-declared bytes may change; both plaintext lengths remain unchanged.
+The builder demands exact full plaintext digests from existing provenance. It
+checks original hook bytes and new extension bounds. Human-readable .S files
+are assembled at fixed addresses; output includes hunks/disassembly/manifest.
 
-The local candidate has also passed gxlimg `-t bl3x -c` then `-d` with exact
-plaintext comparison. That verifies this tool's envelope roundtrip, **not** the
-SoC's authentication, a complete FIP package, or boot compatibility.
+Tests execute emitted Thumb instructions, original callback registration,
+original source callback, real NVIC helpers and real return epilogue. BL31
+sender and M3 receiver tests execute their real copy/compare instructions;
+command transport/hash calculation/cache/scheduler primitives are modeled.
+Wrong firmware is rejected before output; nonETH paths preserve vector/response.
 
-## Remaining gates before any deployment
+The packer requires the exact original2MiB borrowed container. It extracts the
+original stages, checks candidate baseline identities, encrypts/decrypts both
+payloads, builds FIPv2 and re-extracts it. BL2/BL31/BL33 must remain byte-identical
+and new BL30/BL301 encrypted payloads must match exactly. Failed packaging does
+not publish a partial output directory. This verifies the tool-level container
+roundtrip, not hardware authentication or booting. Private firmware binaries
+remain outside git. The research FIP is not an AML Burning Tool image or full
+eMMC backup and must not be casually written to an eMMC partition.
 
-1. Verify actual GXLX2 M3 IRQ23 PHY/MAC routing, rather than copying GXL naming.
-2. Verify the loader really copies the original file tail and that it remains
-   executable/unmodified. BL30 padding begins immediately after the END marker
-   at1000730c; the startup clear range ends72d8, while72d8..730c is initialized
-   data. A zero-filled file tail alone is not an approved code cave. BL301's
-   startup BSS bounds are c548..c548, but its tail loading also needs proof.
-3. Audit request/response state and runtime ownership, then verify the full
-   container preserves unmodified stages and can be recovered using USB ROM.
-4. Obtain deployment authorization for that concrete, reviewed payload. Existing
-   instruction to start implementation does not override the no-eMMC constraint.
-5. Hardware validation: BT off, genuine deep sleep, a no-packet quiet interval,
-   timed Magic, actual wake reason and completed Linux PM/SSH restoration. WCN
-   deep-resume failure remains a separate issue; never call timeout isolation
-   successful Bluetooth recovery.
+Latest local candidate: ../trial-build297/wol-offline-v4; full research container:
+../trial-build297/wol-offline-v4-packed.
+[Raw proof and reports](../../boards/evidence/build297/wol-port-v2/).
 
-Next investigation is the BL30/BL301 SRAM copy path, not another default `mem`
-attempt or blind injection of a community blob.
+## Remaining gates
+
+1. Prove/measure actual GXLX2 internal-PHY→M3 IRQ23 route. Existing Linux PHY
+   driver programs PHY WOL interrupt mask and retains power; this does not prove
+   the M3 wiring. Do not translate Linux MAC IRQ26/GIC40 to M3 IRQ23 by number.
+2. Verify runtime identity, authentication constraints, recovery path and storage
+   write scope before authorizing any deployment. Current repository no-eMMC
+   rule still applies; nothing has been written or suspended in this work.
+3. Single hardware test with BT off: actual deep sleep, no-packet quiet interval,
+   timed Magic, wake reason and completed PM/SSH restoration. Deep WCN/BT resume
+   remains a separate unresolved issue.

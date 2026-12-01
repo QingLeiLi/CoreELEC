@@ -1,0 +1,35 @@
+{
+  "status": "OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH",
+  "original_sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6",
+  "hardware_authenticated": false,
+  "originals_preserved": {
+    "bl2.sign": {
+      "exact": true,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    "bl31.enc": {
+      "exact": true,
+      "sha256": "28e9228b3d11e2893c80552e13b84fd719336cad88443e6823723a226af65cf5"
+    },
+    "bl33.enc": {
+      "exact": true,
+      "sha256": "5d8236eed99d80cdb748929794d569f24d4856bb352cb7953c38577ff286f902"
+    }
+  },
+  "payloads": {
+    "bl30": {
+      "plaintext_exact": true,
+      "sha256": "0cefd411f09661e102b33710805021497f2f33b232de1df2ff8b29492fb3323a",
+      "bytes": 29696
+    },
+    "bl301": {
+      "plaintext_exact": true,
+      "sha256": "7166390b62359ee76aa8e970bbbeb00acb44672de58b84a51874f399ad09a9b1",
+      "bytes": 9216
+    }
+  },
+  "container": {
+    "sha256": "74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708",
+    "bytes": 733184
+  }
+}

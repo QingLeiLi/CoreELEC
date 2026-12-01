@@ -80,7 +80,9 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
             if p['component'] == n:
                 off = int(p['address'], 16)-wol.BASE[n]
                 allowed.update(range(off, off+len(bytes.fromhex(p['after']))))
-        assert len(patched[n]) == len(original[n])
+        assert len(patched[n]) == len(original[n]) + (512 if n == 'bl301' else 0)
+        if n == 'bl301':
+            assert all(i in allowed or b == 0 for i, b in enumerate(patched[n]) if i >= len(original[n]))
         assert all(i in allowed for i, (a, b) in enumerate(zip(original[n], patched[n])) if a != b)
     bad = root/'bad'; bad.mkdir()
     for n, data in original.items():
@@ -92,11 +94,24 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
         assert 'Unsupported firmware' in str(error)
         assert not (root/'must-not-exist').exists()
 
+    assert patched['bl30'][0x9c:0xa0] == original['bl30'][0x9c:0xa0]
+    assert patched['bl30'][0x730c:] == original['bl30'][0x730c:]
+    # Run the original board registration code: the literal must really become
+    # the registered source callback, with no other control-table changes.
+    registrations = []
+    for images in (original, patched):
+        uc, calls, writes = machine(images)
+        run(uc, 0x1000aa00)
+        registrations.append(bytes(uc.mem_read(0x1000bdb8, 0x140)))
+    expected = registrations[0].replace(struct.pack('<I', 0x1000a771),
+                                        struct.pack('<I', 0x1000c701))
+    assert expected != registrations[0] and registrations[1] == expected
+
     # Run the REAL original source callback and patched callback with the same
     # entire response buffer. Only bit9 may differ and only for suspend != 0.
     for mode in [0, 1, 2, 0xffffffff]:
         buffers = []
-        for images, entry in [(original, 0x1000a770), (patched, 0x1000c550)]:
+        for images, entry in [(original, 0x1000a770), (patched, 0x1000c700)]:
             uc, calls, writes = machine(images)
             uc.mem_write(0x1000e000, b'\xa5'*256)
             uc.reg_write(UC_ARM_REG_R0, 0x1000e000)
@@ -115,24 +130,27 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
         uc.mem_write(0x1000d3a8, struct.pack('<I', 23))
         uc.reg_write(UC_ARM_REG_R0, response)
         stub(uc, 0x10003ca4, calls)
-        run(uc, 0x10007334); preserved(uc)
+        run(uc, 0x1000c640); preserved(uc)
         assert calls == [0x10003ca4]
         if mask & 0x200:
             assert u32(uc, 0x1000d3a8) == 0xffffffff
             addresses = [a for a, _, _ in writes]
-            assert addresses.index(0x1000d3a8) < addresses.index(0xe000e280) < addresses.index(0xe000e100)
+            assert addresses.index(0x1000d3a8) < addresses.index(0xe000e280) < addresses.index(0x1000009c) < addresses.index(0xe000e100)
             assert u32(uc, 0xe000e100) == 1 << 23
+            assert u32(uc, 0x1000009c) == 0x1000c601
         else:
             assert not any(a >= 0xe000e000 or a == 0x1000d3a8 for a, _, _ in writes)
+            assert u32(uc, 0x1000009c) == 0x1000016f
 
         uc, calls, writes = machine(patched)
         uc.mem_write(0x10007050, struct.pack('<I', mask))
         stub(uc, 0x10003800, calls)
-        run(uc, 0x10007370); preserved(uc)
+        run(uc, 0x1000c6a0); preserved(uc)
         assert calls == [0x10003800]
         if mask & 0x200:
             assert u32(uc, 0xe000e180) == 1 << 23
             assert u32(uc, 0xe000e280) == 1 << 23
+            assert u32(uc, 0x1000009c) == 0x1000016f
             assert u32(uc, 0x1000d3a8) == 0xffffffff
         else:
             assert not any(a >= 0xe000e000 or a == 0x1000d3a8 for a, _, _ in writes)
@@ -147,7 +165,7 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
             exit_args.append(uc.reg_read(UC_ARM_REG_R0))
             uc.reg_write(UC_ARM_REG_PC, RET | 1)
     uc.hook_add(UC_HOOK_CODE, exit)
-    run(uc, 0x10007310); preserved(uc)
+    run(uc, 0x1000c600); preserved(uc)
     assert calls == [0x10000810] and exit_args == [RET | 1]
     assert u32(uc, 0x1000d3a8) == 23
     addresses = [a for a, _, _ in writes]
@@ -162,7 +180,7 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
                 calls.append(pc)
                 uc.emu_stop()
         boundary_hook = uc.hook_add(UC_HOOK_CODE, boundary)
-        uc.emu_start(0x1000c581, 0, count=10000)
+        uc.emu_start(0x1000c741, 0, count=10000)
         if value == 23:
             assert calls == [0x1000b830]
             assert uc.reg_read(UC_ARM_REG_R6) == 10
@@ -184,4 +202,4 @@ with tempfile.TemporaryDirectory(prefix='e900-wol-fw-') as tmp:
             preserved(uc)
 
 print('PASS: emitted Thumb source response, IRQ publish/masking, arm/disarm, vendor poll fallback and exact-input rejection')
-print('PENDING: actual GXLX2 M3 routing, padding lifetime, authentication and hardware sleep/resume; NOT FOR FLASH')
+print('PENDING: actual GXLX2 M3 routing, execution/authentication and hardware sleep/resume; NOT FOR FLASH')

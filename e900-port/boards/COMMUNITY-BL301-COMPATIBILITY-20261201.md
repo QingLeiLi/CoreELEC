@@ -49,3 +49,13 @@ include/configs/generic_gxl.h的CONFIG_WOL是外部GPIOZ15/IRQ_GPIO1路径，当
 Unicorn2.1.4已执行真正生成的Thumb字节，验证原回调vs新回调完整256字节响应（仅挂起时source多bit9）、NVIC使能前清slot/pending、屏蔽IRQ后发布、非ETH fallback、原返回尾声/ABI和错误输入拒绝。keystone0.9.2汇编、capstone5.0.9反汇编。NVIC器件行为和部分原BL30调用被模拟/截获，不是硬件通过。两段加密解密后完全相同；未重包完整FIP或生成AML烧录包。候选文件在仓库外trial-build297/wol-offline-v2；仓库保留源码、manifest/修改前后字节和反汇编。
 
 **部署门槛仍未满足**：M3 IRQ23真实路由待核清。代码暂放原文件尾部零填充区；BL30原reset实际clear为5cf0..72d8，72d8..730c是初始化数据，730c是END标记（不是BSS结束），新增钩子位于7310之后。因此“文件长度包含这段/不被reset清零”仍不证明加载器复制END之后的字节。构建器和manifest明确标NOT_FOR_FLASH，不能凭仿真或加密roundtrip通过就注入。已进一步提取BL2/BL31只读分析；BL2可定位a400大小/段描述分配，但尚未闭环到M3 SRAM复制长度及尾部生命周期，不把这一段进展写成加载证明。下一先追清实际复制路径/原长度约束，必要时改为已有加载段内的受控布局，再做完整容器打包验证。没有实机挂起、网络/电源配置修改或eMMC写入。
+
+## v2：已取消BL30尾部执行依赖，发送/接收与栈布局有实码验证
+
+进一步定位本机BL31真实加载器10101244（文件有200头，不能把文件偏移直接加10100000）。BL31按长度/512块发送BL301，不扫描END；BL30真正的BL301接收器10002d10按长度copy至a400、计算摘要比较，验证通过才退出。指令仿真完整覆盖2400候选、2600边界、含中间END的数据和坏摘要；实际memcpy/memcmp执行，消息传输和hash被模型化，不冒充硬件认证。原ACK可在失败重试中出现，不能凭ACK判通过。
+
+因此v2不再把新代码放BL30文件END之后。BL30保留原长度、END及所有向量初值，只改两处BL到新wrapper；五段新代码全部放BL301新增512字节c600..c800，BL301从2200增至2400。arm时才安装IRQ23向量，清pending后DSB/ISB再使能；disarm还原原向量。原注册函数实际执行验证source wrapper确实入表。旧v1候选/证据仅作历史，不能部署。
+
+进一步执行原BL30九任务初始化100006cc：高SRAM栈写入cd80..d37c，不覆盖c600..c800；新候选完整接收后这一区域仍逐字节不变。原BL301 BSS clear c548..c548也不覆盖。解决的是软件侧启动复制/内存布局，不宣称实测了运行时栈水位。
+
+新增pack-wol-offline.py从精确原2MiB容器提取→验证输入→加密新payload→FIPv2重包→再提取，确认BL2/BL31/BL33原字节不变、两新payload完整保留。产物在trial-build297/wol-offline-v4-packed，标记NOT_FOR_FLASH；不是AML烧录包，也没有写eMMC。原始发送器/接收器/栈反汇编、仿真和FIP结果见[evidence/build297/wol-port-v2](evidence/build297/wol-port-v2/)。余下主要门槛是IRQ23真实硬件路由、实际认证/执行及授权恢复方案，深睡Linux无线恢复另验。

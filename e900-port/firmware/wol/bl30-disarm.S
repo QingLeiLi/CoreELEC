@@ -16,6 +16,11 @@ str r2, [r3]
 ldr r3, =0x1000d3a8
 mov.w r2, #-1
 str r2, [r3]
+ldr r3, =0x1000009c
+ldr r2, =0x1000016f
+str r2, [r3]
+dsb sy
+isb sy
 done:
 pop {r4, pc}
 .align 2

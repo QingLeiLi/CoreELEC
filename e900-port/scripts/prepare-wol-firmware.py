@@ -2,7 +2,7 @@
 """Create ONLY offline research payloads for one exact borrowed BL30/BL301 pair.
 
 No device, eMMC, bootloader environment, or injection tools are accessed. Native
-M3 IRQ23 routing and execution from these padding areas still require hardware
+M3 IRQ23 routing and execution from the BL301 extension still require hardware
 validation. No output is marked flashable. Dependencies: keystone-engine,
 capstone; emulator tests additionally require unicorn.
 """
@@ -20,16 +20,16 @@ SOURCES = ROOT / 'firmware/wol'
 # Full digest in the existing provenance is authoritative for this exact pair.
 PROVENANCE = ROOT / 'boards/evidence/build297/bootloader-offline/manifest.json'
 BASE = {'bl30': 0x10000000, 'bl301': 0x1000a400}
-# Each range lies after the startup zero-clear range and within the ORIGINAL
-# decrypted FILE. This does NOT prove that the loader copies the tail to SRAM.
-# BL30 has an END marker at 0x1000730c; payloads beyond it must NOT be deployed
-# until the actual copy bounds/padding lifetime are independently established.
+# All new executable code is in a 512-byte BL301 extension. Vendor BL30's real
+# receiver copies by length and real task setup writes only cd80..d37c here;
+# tests/check-scp-receiver.py verifies the extension c600..c800 survives both.
+# No BL30 file-tail execution or change to its END marker/vector at reset.
 BLOCKS = [
-    ('bl30', 0x10007310, 0x10007334, 'bl30-irq23.S'),
-    ('bl30', 0x10007334, 0x10007370, 'bl30-arm.S'),
-    ('bl30', 0x10007370, 0x100073b0, 'bl30-disarm.S'),
-    ('bl301', 0x1000c550, 0x1000c580, 'bl301-sources.S'),
-    ('bl301', 0x1000c580, 0x1000c5c0, 'bl301-poll.S'),
+    ('bl301', 0x1000c600, 0x1000c640, 'bl30-irq23.S'),
+    ('bl301', 0x1000c640, 0x1000c6a0, 'bl30-arm.S'),
+    ('bl301', 0x1000c6a0, 0x1000c700, 'bl30-disarm.S'),
+    ('bl301', 0x1000c700, 0x1000c740, 'bl301-sources.S'),
+    ('bl301', 0x1000c740, 0x1000c780, 'bl301-poll.S'),
 ]
 
 
@@ -82,6 +82,7 @@ def prepare(inputs, output):
     if struct.unpack_from('<II', original['bl301'], 0x154) != (0x1000c548, 0x1000c548):
         raise ValueError('BL301 BSS bounds mismatch')
     patched = {n: bytearray(d) for n, d in original.items()}
+    patched['bl301'].extend(bytes(512))
     patches = []
 
     def change(n, address, before, after, purpose):
@@ -99,22 +100,24 @@ def prepare(inputs, output):
         if len(code) > end-start:
             raise ValueError('Code exceeds reserved padding: '+name)
         # Check the WHOLE reserved range, not just emitted bytes.
-        if any(original[n][start-BASE[n]:end-BASE[n]]):
+        padding = patched[n][start-BASE[n]:end-BASE[n]]
+        if len(padding) != end-start or any(padding):
             raise ValueError('Nonempty padding: '+name)
         change(n, start, bytes(len(code)), code, name)
-    change('bl30', 0x1000009c, struct.pack('<I', 0x1000016f),
-           struct.pack('<I', 0x10007311), 'IRQ23 vector (community routing hypothesis)')
-    for address, old, new in [(0x10003d92, 0x10003ca4, 0x10007334),
-                              (0x10003df4, 0x10003800, 0x10007370)]:
+    for address, old, new in [(0x10003d92, 0x10003ca4, 0x1000c640),
+                              (0x10003df4, 0x10003800, 0x1000c6a0)]:
         change('bl30', address, assemble('bl #'+hex(old), address),
                assemble('bl #'+hex(new), address), 'wrap original wake configuration/cleanup')
     change('bl301', 0x1000aa5c, struct.pack('<I', 0x1000a771),
-           struct.pack('<I', 0x1000c551), 'registered wake-source callback')
+           struct.pack('<I', 0x1000c701), 'registered wake-source callback')
     change('bl301', 0x1000b726, bytes.fromhex('4a4b1a68'),
-           assemble('b.w #0x1000c580', 0x1000b726), 'prepend Ethernet poll, preserve vendor loop')
+           assemble('b.w #0x1000c740', 0x1000b726), 'prepend Ethernet poll, preserve vendor loop')
     manifest = dict(status='OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH',
-                    hardware_irq23_validated=False, padding_execution_validated=False,
-                    loader_copies_after_end_marker_validated=False,
+                    hardware_irq23_validated=False, hardware_execution_validated=False,
+                    bl30_tail_execution_required=False,
+                    layout='BL301 extension c600..c800; BL30 original length/vector/END retained',
+                    extension_receiver_and_task_init_test='check-scp-receiver.py (run separately)',
+                    output_bytes={n:len(d) for n,d in patched.items()},
                     inputs={n: digest(d) for n, d in original.items()},
                     outputs={n: digest(d) for n, d in patched.items()}, patches=patches,
                     source_hashes={name:digest((SOURCES/name).read_bytes()) for *_, name in BLOCKS})

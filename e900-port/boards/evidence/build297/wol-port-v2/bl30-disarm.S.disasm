@@ -1,0 +1,31 @@
+1000c6a0: 10b5     push     {r4, lr}
+1000c6a2: f7f7adf8 bl       #0x10003800
+1000c6a6: 0c4b     ldr      r3, [pc, #0x30]
+1000c6a8: 1b68     ldr      r3, [r3]
+1000c6aa: 13f4007f tst.w    r3, #0x200
+1000c6ae: 11d0     beq      #0x1000c6d4
+1000c6b0: 1720     movs     r0, #0x17
+1000c6b2: f3f7e7ff bl       #0x10000684
+1000c6b6: 094b     ldr      r3, [pc, #0x24]
+1000c6b8: 4ff40002 mov.w    r2, #0x800000
+1000c6bc: 1a60     str      r2, [r3]
+1000c6be: 084b     ldr      r3, [pc, #0x20]
+1000c6c0: 4ff0ff32 mov.w    r2, #-1
+1000c6c4: 1a60     str      r2, [r3]
+1000c6c6: 074b     ldr      r3, [pc, #0x1c]
+1000c6c8: 074a     ldr      r2, [pc, #0x1c]
+1000c6ca: 1a60     str      r2, [r3]
+1000c6cc: bff34f8f dsb      sy
+1000c6d0: bff36f8f isb      sy
+1000c6d4: 10bd     pop      {r4, pc}
+1000c6d6: 00bf     nop      
+1000c6d8: 5070     strb     r0, [r2, #1]
+1000c6da: 0010     asrs     r0, r0, #0x20
+1000c6dc: 80e2     b        #0x1000cbe0
+1000c6de: 00e0     b        #0x1000c6e2
+1000c6e0: a8d3     blo      #0x1000c634
+1000c6e2: 0010     asrs     r0, r0, #0x20
+1000c6e4: 9c00     lsls     r4, r3, #2
+1000c6e6: 0010     asrs     r0, r0, #0x20
+1000c6e8: 6f01     lsls     r7, r5, #5
+1000c6ea: 0010     asrs     r0, r0, #0x20

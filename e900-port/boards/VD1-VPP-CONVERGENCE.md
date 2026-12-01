@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WOL移植v2软件加载链闭环，未部署（最新）**：找到BL31发送器/BL30实际BL301接收器，实码copy/hash判定和九任务栈初始化仿真通过。新代码全移BL301扩展c600..c800，不再使用BL30 END后尾部；BL30仅两处BL，IRQ向量休眠时安装/恢复。完整FIP重包再提取验证未改三stage及新payload。余下IRQ23硬件路由/认证和部署恢复授权，未动设备。[最新布局/复现](../firmware/wol/README.md)。
+
 **WOL最小移植离线候选完成，尚不可部署（最新）**：补BL30 IRQ23默认向量、guarded arm/disarm、BL301挂起source/poll，保留当前借用板级电源/DVFS。实际Thumb仿真及两段加密roundtrip通过；原始证据已归档。真实IRQ路由和END后尾部复制/生命周期未证明，产物明确NOT_FOR_FLASH，未动设备。下一追加载路径，非继续盲测mem。[源码/边界](../firmware/wol/README.md)。
 
 **社区BL兼容性已核对（2026-12-01最新）**：Generic21含内部PHY IRQ23/槽10/返回10实现，能力为bit9（已纠正旧编号混用）。本机a400与社区a000、板级电压不同；本机BL30配置函数也无ETH使能分支，不能仅注入社区301。可移植，尚无可直接刷的已验证成品；本轮未动设备。[完整兼容表与最小路线](COMMUNITY-BL301-COMPATIBILITY-20261201.md)。

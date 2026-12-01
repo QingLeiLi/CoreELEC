@@ -14,6 +14,12 @@ str r2, [r3]
 ldr r3, =0xe000e280
 mov.w r2, #0x800000
 str r2, [r3]
+/* Install only after the BL301 transfer has completed, never at reset. */
+ldr r3, =0x1000009c
+ldr r2, =0x1000c601
+str r2, [r3]
+dsb sy
+isb sy
 movs r0, #23
 bl #0x10000648
 done:
