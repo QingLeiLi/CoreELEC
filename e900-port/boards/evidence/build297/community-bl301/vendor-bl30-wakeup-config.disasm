@@ -1,0 +1,58 @@
+10003ca4: 70b5     push     {r4, r5, r6, lr}
+10003ca6: 244c     ldr      r4, [pc, #0x90]
+10003ca8: 0368     ldr      r3, [r0]
+10003caa: 8668     ldr      r6, [r0, #8]
+10003cac: e360     str      r3, [r4, #0xc]
+10003cae: 4368     ldr      r3, [r0, #4]
+10003cb0: 0546     mov      r5, r0
+10003cb2: 2361     str      r3, [r4, #0x10]
+10003cb4: 6661     str      r6, [r4, #0x14]
+10003cb6: 04f11800 add.w    r0, r4, #0x18
+10003cba: 0021     movs     r1, #0
+10003cbc: a822     movs     r2, #0xa8
+10003cbe: 00f0dafe bl       #0x10004a76
+10003cc2: 1c22     movs     r2, #0x1c
+10003cc4: 05f10c01 add.w    r1, r5, #0xc
+10003cc8: 04f11800 add.w    r0, r4, #0x18
+10003ccc: 7243     muls     r2, r6, r2
+10003cce: 00f0a3fe bl       #0x10004a18
+10003cd2: 0120     movs     r0, #1
+10003cd4: fff7ecfc bl       #0x100036b0
+10003cd8: 1834     adds     r4, #0x18
+10003cda: 0025     movs     r5, #0
+10003cdc: 08e0     b        #0x10003cf0
+10003cde: 2268     ldr      r2, [r4]
+10003ce0: 1b69     ldr      r3, [r3, #0x10]
+10003ce2: 1a42     tst      r2, r3
+10003ce4: 02d0     beq      #0x10003cec
+10003ce6: 2046     mov      r0, r4
+10003ce8: fff7d2ff bl       #0x10003c90
+10003cec: 0135     adds     r5, #1
+10003cee: 1c34     adds     r4, #0x1c
+10003cf0: 114b     ldr      r3, [pc, #0x44]
+10003cf2: 5a69     ldr      r2, [r3, #0x14]
+10003cf4: 9542     cmp      r5, r2
+10003cf6: f2d3     blo      #0x10003cde
+10003cf8: 1b69     ldr      r3, [r3, #0x10]
+10003cfa: 13f0800f tst.w    r3, #0x80
+10003cfe: 07d0     beq      #0x10003d10
+10003d00: 0e4b     ldr      r3, [pc, #0x38]
+10003d02: 0120     movs     r0, #1
+10003d04: 1a68     ldr      r2, [r3]
+10003d06: 22f48062 bic      r2, r2, #0x400
+10003d0a: 1a60     str      r2, [r3]
+10003d0c: fcf79cfc bl       #0x10000648
+10003d10: 094b     ldr      r3, [pc, #0x24]
+10003d12: 1b69     ldr      r3, [r3, #0x10]
+10003d14: 13f0040f tst.w    r3, #4
+10003d18: 02d0     beq      #0x10003d20
+10003d1a: 2a20     movs     r0, #0x2a
+10003d1c: fcf794fc bl       #0x10000648
+10003d20: 054b     ldr      r3, [pc, #0x14]
+10003d22: 1b69     ldr      r3, [r3, #0x10]
+10003d24: 13f4807f tst.w    r3, #0x100
+10003d28: 04d0     beq      #0x10003d34
+10003d2a: 2d20     movs     r0, #0x2d
+10003d2c: bde87040 pop.w    {r4, r5, r6, lr}
+10003d30: fcf78abc b.w      #0x10000648
+10003d34: 70bd     pop      {r4, r5, r6, pc}

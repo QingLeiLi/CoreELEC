@@ -24,7 +24,7 @@
 
 BL30加载地址与BL301内部literal吻合，基址1000a400。原厂power_ops初始化1000aa48；literal1000aaa0为1000b655（Thumb detect_key），1000aaa4为1000a7b9（Thumb get_wakeup_source）。
 
-get_wakeup_source：关机mask0xd4，挂起mask0x1d4；有IR2、BT4、power6、timer7，挂起另有CEC8；**不报告Wi-Fi5/ETH_PHY10**。两组GPIO记录也与借用回调一致：AO输入2/IRQ46，非AO输入97/IRQ8。此处是固件记录的编号，不能未经交叉就当作Linux GPIO编号修改。
+get_wakeup_source：关机mask0xd4，挂起mask0x1d4；有IR2、BT4、power6、timer7，挂起另有CEC8；**不报告Wi-Fi source bit5/ETH_PHY source bit9（ETH返回原因是10）**。两组GPIO记录也与借用回调一致：AO输入2/IRQ46，非AO输入97/IRQ8。此处是固件记录的编号，不能未经交叉就当作Linux GPIO编号修改。
 
 原厂detect_key完整函数1000b654..1000b75e，轮询共享槽后按CEC、timer、IR、AO电源键退出，明确返回8、7、2、6；未发现Wi-Fi5或Ethernet10专用分支，也没有借用版的BT wake打印分支。回调表宣称BT能力与实际专用处理并非一回事，更说明能力mask本身不能当功能通过。此范围不等于证明所有固件间接调用/内联路径绝不存在，但与相同BL30、相同无网络mask及现有深睡Magic失败结果一致。
 

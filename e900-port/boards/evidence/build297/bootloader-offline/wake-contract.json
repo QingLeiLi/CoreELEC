@@ -9,7 +9,8 @@
     "power_key_6": true,
     "auto_7": true,
     "cec_8_suspend_only": true,
-    "ethernet_phy_10": false
+    "ethernet_phy_source_bit9": false,
+    "ethernet_gpio_source_bit10": false
   },
   "gpio_records": [
     {
@@ -33,5 +34,6 @@
   ],
   "gpio_count": 2,
   "evidence_type": "offline instruction-derived; not a live SCPI query",
-  "conclusion": "this vendor callback does not advertise network wake; actual runtime identity and full BL30 routes still require validation"
+  "conclusion": "this vendor callback does not advertise network wake; actual runtime identity and full BL30 routes still require validation",
+  "numbering_note": "ETH_PHY_WAKEUP return reason=10 differs from ETH_PHY_WAKEUP_SRC=(1<<9); no network capability in d4/1d4 either way."
 }

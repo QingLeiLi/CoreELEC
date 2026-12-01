@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**社区BL兼容性已核对（2026-12-01最新）**：Generic21含内部PHY IRQ23/槽10/返回10实现，能力为bit9（已纠正旧编号混用）。本机a400与社区a000、板级电压不同；本机BL30配置函数也无ETH使能分支，不能仅注入社区301。可移植，尚无可直接刷的已验证成品；本轮未动设备。[完整兼容表与最小路线](COMMUNITY-BL301-COMPATIBILITY-20261201.md)。
+
 **原厂旧机BL已离线核对（2026-12-01最新）**：原厂容器确实与借用固件不同，但BL30解密正文完全相同；BL301不同，其get_wakeup_source回调66字节完全相同（mask d4/1d4无网络），原厂注册detect_key也无Wi-Fi/ETH专用退出。不能再把借用后快照称原厂，也无证据支持回刷原厂即可深睡WOL。本轮未动设备/刷写。[详细来源、地址和边界](FACTORY-BOOTLOADER-WAKE-20261201.md)。
 
 **浅休眠Magic单次恢复（最新）**：66ae9e0d、BT关闭，freeze实际静默6.436秒，首Magic后约96ms退出machine_suspend，以太网事件0→1；PM返回0/POST完整，SSH/Kodi恢复，无POWER_SAVE超时。trace无丢失，BT配置已恢复。尚无无包对照/重复，深睡WOL仍未通过，未改持久策略。[原始证据与限制](SUSPEND-ISOLATION-20261129.md)。

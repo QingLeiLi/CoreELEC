@@ -291,7 +291,7 @@ BL301=8704字节（SHA88be586b…），Cortex-M3 Thumb。基址1000a400由多个
 
 ## 已确认本机固件公开唤醒能力不含网络（离线回调闭环）
 
-追加定位power ops初始化：literal1000aa5c=1000a771，1000aa36把get_wakeup_source回调存到结构偏移12c；detect_key仍在128。真实get_wakeup_source函数1000a770..1000a7b2，明确在response+4写sources，poweroff为d4、suspend为1d4。按匹配suspend.h语义，含REMOTE2/BT4/POWER6/AUTO7，休眠增加CEC8；不含WIFI5或ETH_PHY10。response+8写gpio_count2；两个记录分别raw input2/AO/IRQ46/falling与raw input97/nonAO/IRQ8/falling。精确字段、有效函数范围和回调字面量存wake-contract.json及反汇编；GPIO索引保持原始值，未跨版本臆断物理引脚。
+追加定位power ops初始化：literal1000aa5c=1000a771，1000aa36把get_wakeup_source回调存到结构偏移12c；detect_key仍在128。真实get_wakeup_source函数1000a770..1000a7b2，明确在response+4写sources，poweroff为d4、suspend为1d4。按匹配suspend.h语义，含REMOTE2/BT4/POWER6/AUTO7，休眠增加CEC8；不含WIFI source bit5或ETH_PHY source bit9（返回原因10，非source bit10）。response+8写gpio_count2；两个记录分别raw input2/AO/IRQ46/falling与raw input97/nonAO/IRQ8/falling。精确字段、有效函数范围和回调字面量存wake-contract.json及反汇编；GPIO索引保持原始值，未跨版本臆断物理引脚。
 
 BL30的共享槽写函数100036f8执行d380[r1]=r0，直接BL/B.W调用点清单有timer1->slot0、IR42->5、AO_GPIO46->7、AO_GPIO47->8、CEC45->6、GPIO8/9/10/11->1/2/3/4；此直接调用清单无PHY23->slot10。但扫描只覆盖直接分支，不能排除间接/内联路径。BL30实际休眠路径10003d4c从BL301请求command6能力（共享d400/d600），收到response后进入10003ca4配置GPIO并根据sources启用IR/CEC等，说明sources缺网络确实参与唤醒设置，不是闲置文档表。共享RAM结束与IRQ基址d380同社区GXL，但入口差400、工作区布局需另对齐。
 
