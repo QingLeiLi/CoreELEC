@@ -1,0 +1,19 @@
+{
+  "status": "REVIEW_ONLY_NO_WRITE_AUTHORIZATION",
+  "target_proposed": "/dev/block/mmcblk0 (user area only; verify current selection before any future write)",
+  "android_live_boot": "7e5de1d8-629a-438e-bb00-b0ae17b1f867",
+  "scope": "No boot0/boot1, force_ro, EXT_CSD, key, env or partition-table writes authorized.",
+  "proposed_offset": 512,
+  "proposed_bytes": 733184,
+  "proposed_end_exclusive": 733696,
+  "expected_before_first4m": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+  "expected_after_first4m": "5f1b73251f722d218f95588c9425fcd49682e2ee34e9a68561fbe9f76a9b98bf",
+  "unchanged_prefix_bytes": 512,
+  "unchanged_suffix_from": 733696,
+  "candidate_sha256": "74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708",
+  "current_container_sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6",
+  "authentication_hardware_tested": false,
+  "irq23_routing_hardware_tested": false,
+  "recovery": "Fresh full first4MiB baseline retained privately. USB ROM recovery requires the known working Android AML package, matching keys/tool and user physically available. Raw FIP is not an AML image.",
+  "prerequisite": "Explicit eMMC-write authorization overriding AGENTS.md, current identity recheck and proven recovery readiness. IRQ23 is still a test hypothesis."
+}

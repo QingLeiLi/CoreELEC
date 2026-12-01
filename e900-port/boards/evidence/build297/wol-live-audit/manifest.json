@@ -1,0 +1,35 @@
+{
+  "complete": true,
+  "captured_at": 1796137478.396341,
+  "boot": "7e5de1d8-629a-438e-bb00-b0ae17b1f867",
+  "images": {
+    "user-first4m": {
+      "device": "/dev/block/mmcblk0",
+      "bytes": 4194304,
+      "sha256": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+      "remote_sha256_matches": true
+    },
+    "boot0-first4m": {
+      "device": "/dev/block/mmcblk0boot0",
+      "bytes": 4194304,
+      "sha256": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+      "remote_sha256_matches": true,
+      "equals_user_first4m": true
+    },
+    "boot1-first4m": {
+      "device": "/dev/block/mmcblk0boot1",
+      "bytes": 4194304,
+      "sha256": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+      "remote_sha256_matches": true,
+      "equals_user_first4m": true
+    },
+    "bootloader-alias": {
+      "device": "/dev/block/bootloader",
+      "bytes": 4194304,
+      "sha256": "22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28",
+      "remote_sha256_matches": true,
+      "equals_user_first4m": true
+    }
+  },
+  "scope": "Only the first4MiB of each listed node was read. Equal views do not prove independent hardware boot areas or which area BootROM selects."
+}

@@ -1,0 +1,14 @@
+{
+  "PARTITION_CONFIG_179": 0,
+  "boot_ack": 0,
+  "boot_partition_enable": 0,
+  "partition_access": 0,
+  "BOOT_BUS_CONDITIONS_177": 0,
+  "BOOT_CONFIG_PROT_178": 0,
+  "BOOT_SIZE_MULT_226": 32,
+  "boot_area_bytes": 4194304,
+  "EXT_CSD_REV_192": 8,
+  "current_container_equals_pinned_baseline": true,
+  "container_sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6",
+  "scope": "Read-only EXT_CSD; BOOT_PARTITION_ENABLE describes eMMC hardware boot configuration, not proof of SoC BootROM selected path. Identical node views not independent boot-region proof."
+}

@@ -70,7 +70,8 @@ sender and M3 receiver tests execute their real copy/compare instructions;
 command transport/hash calculation/cache/scheduler primitives are modeled.
 Wrong firmware is rejected before output; nonETH paths preserve vector/response.
 
-The packer requires the exact original2MiB borrowed container. It extracts the
+The packer requires the exact original2096640-byte borrowed container
+(the2MiB user footprint has a512-byte prefix before this container). It extracts the
 original stages, checks candidate baseline identities, encrypts/decrypts both
 payloads, builds FIPv2 and re-extracts it. BL2/BL31/BL33 must remain byte-identical
 and new BL30/BL301 encrypted payloads must match exactly. Failed packaging does
@@ -94,3 +95,5 @@ Latest local candidate: ../trial-build297/wol-offline-v4; full research containe
 3. Single hardware test with BT off: actual deep sleep, no-packet quiet interval,
    timed Magic, wake reason and completed PM/SSH restoration. Deep WCN/BT resume
    remains a separate unresolved issue.
+
+[Current read-only device audit and proposed deployment scope](../../boards/WOL-DEPLOYMENT-REVIEW-20261201.md). No eMMC write authorization has been given.

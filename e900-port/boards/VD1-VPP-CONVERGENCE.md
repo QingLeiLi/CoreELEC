@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**现行BL只读身份/回退核对完成，CE已恢复（最新）**：用户允许后临时Android root ADB，四启动视图前4MiB均与早期快照相同，偏移512的实际2096640字节容器精确匹配离线基线。EXT_CSD179=0。USB内核原名/脚本已恢复，新137a836c Kodi/BT均active。候选及本地写入范围预览已准备，尚无eMMC写授权，IRQ23仍待实测。[具体范围/恢复审阅](WOL-DEPLOYMENT-REVIEW-20261201.md)。
+
 **WOL移植v2软件加载链闭环，未部署（最新）**：找到BL31发送器/BL30实际BL301接收器，实码copy/hash判定和九任务栈初始化仿真通过。新代码全移BL301扩展c600..c800，不再使用BL30 END后尾部；BL30仅两处BL，IRQ向量休眠时安装/恢复。完整FIP重包再提取验证未改三stage及新payload。余下IRQ23硬件路由/认证和部署恢复授权，未动设备。[最新布局/复现](../firmware/wol/README.md)。
 
 **WOL最小移植离线候选完成，尚不可部署（最新）**：补BL30 IRQ23默认向量、guarded arm/disarm、BL301挂起source/poll，保留当前借用板级电源/DVFS。实际Thumb仿真及两段加密roundtrip通过；原始证据已归档。真实IRQ路由和END后尾部复制/生命周期未证明，产物明确NOT_FOR_FLASH，未动设备。下一追加载路径，非继续盲测mem。[源码/边界](../firmware/wol/README.md)。

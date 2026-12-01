@@ -1,0 +1,35 @@
+# WOL候选：现场基线、写入范围与回退审阅
+
+当前状态：仅只读核对和离线预览，**没有eMMC写入授权，未部署候选**。IRQ23路由和实际启动认证仍是待实测项，不宣称WOL已修复。
+
+## 本轮已完成
+
+用户明确允许临时回安卓读取。CoreELEC297的3个USB脚本内容一致，SHA256 18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53；临时将USB的e900-Image297改名，保留脚本的已知Android fallback，不改bootcmd/env。Android4.4.2 root ADB上线后先恢复该内核文件名，摘要b540ac7f…与原一致；未用新固件替换任何东西。
+
+新脚本collect-android-bootloader.py只读user/boot0/boot1/bootloader别名各前4MiB，通过base64避免旧ADB PTY换行损坏，逐项与第二次远端读取得到的SHA256比对。四个视图均22f4993a47130712613441bf9fd153aea5f589c4b37cc50f1a499210e7de9a28，与早期备份相同。它们相同不证明是独立硬件区域，也不足以认定驱动别名或真实ROM启动路径。私有raw文件保留在trial-build297/android-audit-20261201，不入git。
+
+从user偏移512处取原容器实际2096640字节（2MiB总占位减512前缀），与离线原件e983a555…逐字节相同。此处纠正之前用“2MiB容器”作近似描述：不是从偏移512再取完整2097152字节，否则会多取下一512字节。精确长度守卫已落实到写入计划器。
+
+只读debugfs emmc/emmc:0001/ext_csd：PARTITION_CONFIG179=0、BOOT_ACK=0、BOOT_PARTITION_ENABLE=0、PARTITION_ACCESS=0；boot0/boot1大小各4MiB（BOOT_SIZE_MULT=32）。说明eMMC硬件boot分区功能未启用、当前访问user，不独立证明SoC ROM选择路径。没有切换partition_access、改force_ro或EXT_CSD。没有可直接确认SoC secure-boot状态的sysfs属性，本轮未读取密钥/eFuse原始内容；root ADB/Android ro.secure不能当SoC认证状态。
+
+最后USB内核及三脚本摘要均读回与原一致，临时提示文件删除，adb reboot恢复CoreELEC。新boot137a836c-a3d6-4cad-a451-15e9b36cc30a，Kodi/BT/firmware服务均active，flash只读，无hold文件；未观察屏幕。原始摘要/配置/恢复记录见[evidence](evidence/build297/wol-live-audit/)。
+
+## 已准备的离线候选与字节范围
+
+候选：trial-build297/wol-offline-v4-packed/bootloader.research-not-for-flash.bin，733184字节，SHA256 74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708。它是原BL2/BL31/BL33不变的FIPv2研究容器，**不是AML烧录工具镜像**。未复制到盒子，不包含自动写入器。
+
+make-wol-write-plan.py只在本机生成JSON和预览，不提供任何设备写入动作；要求新采集完整记录和精确原摘要。拟议范围为user区域[512,733696)，长度733184字节；前512、BL2原字节以及范围后所有内容保留。不改boot0/boot1、启动配置、env、key、DT/分区表。执行前仍必须重读当前状态，不能拿本轮快照代替未来现场。
+
+预览整个前4MiB的预期SHA256：5f1b73251f722d218f95588c9425fcd49682e2ee34e9a68561fbe9f76a9b98bf。独立检查确认预览范围外/BL2全部原样，损坏基线被拒绝且不创建输出。该hash用于未来精确读回审阅，不等于已写入。
+
+## 部署前必须明确授权和现场恢复
+
+AGENTS.md原约束“保持静音；不写eMMC”。用户本轮只授权临时回安卓只读核对，**不包含刷BL或撤销此约束**。候选仍NOT_FOR_FLASH，不能把“继续”或先前SD卡可覆盖授权替代eMMC启动区授权。下一项若是实机候选试验，需要明确批准上述具体范围，并确认用户在设备旁可做USB ROM恢复。
+
+原成功Android包及配套license在device-guides/E900V21C-GXLX2/本地刷机材料/01-Android/；Windows工具归档在02-工具/USB_Burning_Tool_v2.1.2.zip，历史实际使用工具版本需以用户现机为准。不能只把raw研究FIP交给USB Burning Tool导入。若ROM拒绝候选或不能启动：用既有HDMI/HEDI短接、Windows工具和成功Android包恢复；这会是单独的救援动作，不能把“有备份”当作自动可恢复。
+
+未来试验顺序：确认身份/备份/工具与授权→按核定范围写后全4MiB读回匹配预览→先验重新开机和SSH/ADB，不立即休眠→准备有线netconsole、BT关闭隔离及PM采集→单次mem真实深睡与静默窗→定时Magic→核对退出/PM POST/SSH；失败只遥控恢复取证，停止重复发包。启动认证、IRQ路由和Linux WCN恢复分别验收。
+
+## IRQ23结论仍有限
+
+社区GXL源码定义IRQ_ETH_PHY_NUM23，本机原BL30该向量为default，PHY驱动确实配置WOL与PHY interrupt mask。尚无GXLX2专用公开路由定义或本机已观测IRQ23事件；本轮未通过任意MMIO读取或盲开其它IRQ去“证明”它。当前无法纯靠这些源码将GXL编号升级为本机硬件事实，需要受控实机验证，或独立芯片路由资料。

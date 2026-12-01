@@ -1,0 +1,15 @@
+{
+  "android_boot": "7e5de1d8-629a-438e-bb00-b0ae17b1f867",
+  "coreelec_boot_before": "7eb367e2-b314-449f-bb48-60106a87eb27",
+  "coreelec_boot_after": "137a836c-a3d6-4cad-a451-15e9b36cc30a",
+  "kernel": "e900-Image297",
+  "kernel_sha256": "b540ac7f0e3f10a61f2f5bc715a490de18bb898cd75cd489f46bd941759e7b4f",
+  "three_boot_scripts_sha256": "18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53",
+  "kodi": "active",
+  "bluetooth": "active",
+  "sprd_firmware": "active",
+  "flash": "read-only",
+  "temporary_hold_and_note_removed": true,
+  "emmc_written": false,
+  "screen_observed": false
+}
