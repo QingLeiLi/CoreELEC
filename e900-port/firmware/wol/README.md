@@ -91,9 +91,12 @@ Latest local candidate: ../trial-build297/wol-offline-v4; full research containe
    the M3 wiring. Do not translate Linux MAC IRQ26/GIC40 to M3 IRQ23 by number.
 2. Verify runtime identity, authentication constraints, recovery path and storage
    write scope before authorizing any deployment. Current repository no-eMMC
-   rule still applies; nothing has been written or suspended in this work.
+   rule applies to further writes; this specific candidate was subsequently
+   written only after explicit user authorization. See deployment record below.
 3. Single hardware test with BT off: actual deep sleep, no-packet quiet interval,
    timed Magic, wake reason and completed PM/SSH restoration. Deep WCN/BT resume
    remains a separate unresolved issue.
 
-[Current read-only device audit and proposed deployment scope](../../boards/WOL-DEPLOYMENT-REVIEW-20261201.md). No eMMC write authorization has been given.
+[Current read-only device audit and proposed deployment scope](../../boards/WOL-DEPLOYMENT-REVIEW-20261201.md). This specific candidate was subsequently written under explicit user authorization;
+full readback and first software reboot passed. Deep-sleep WOL remains untested.
+The generators still produce research artifacts, not a production installer.

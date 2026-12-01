@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**授权范围写入及首次软件重启通过（最新）**：仅user offset512/733184字节写候选，完整前4MiB读回匹配预览、范围外和EXT_CSD179不变。新800238ea SSH/双网在线，Kodi/BT/firmware均active，flash只读/tracer nop。备份和rollback留本机/USB。未测屏幕、未休眠，不宣称WOL通过；下一用户方便时单轮有线深睡试验。[写入/启动证据](evidence/build297/wol-live-write/deployment.json)。
+
+**用户明确授权后已写候选，首启验收中（最新）**：Android c1d4be27，最新前4MiB仍匹配原基线、EXT_CSD179=0。仅user offset512/733184字节写入候选；完整4MiB读回逐字节匹配预览，SHA5f1b7325…，范围外/配置未变。原区备份与rollback已保留，USB内核已恢复。已请求重启，等待CE上线，未休眠。不能沿用前条“尚未写入”。[写入证据](evidence/build297/wol-live-write/deployment.json)。
+
 **现行BL只读身份/回退核对完成，CE已恢复（最新）**：用户允许后临时Android root ADB，四启动视图前4MiB均与早期快照相同，偏移512的实际2096640字节容器精确匹配离线基线。EXT_CSD179=0。USB内核原名/脚本已恢复，新137a836c Kodi/BT均active。候选及本地写入范围预览已准备，尚无eMMC写授权，IRQ23仍待实测。[具体范围/恢复审阅](WOL-DEPLOYMENT-REVIEW-20261201.md)。
 
 **WOL移植v2软件加载链闭环，未部署（最新）**：找到BL31发送器/BL30实际BL301接收器，实码copy/hash判定和九任务栈初始化仿真通过。新代码全移BL301扩展c600..c800，不再使用BL30 END后尾部；BL30仅两处BL，IRQ向量休眠时安装/恢复。完整FIP重包再提取验证未改三stage及新payload。余下IRQ23硬件路由/认证和部署恢复授权，未动设备。[最新布局/复现](../firmware/wol/README.md)。

@@ -1,6 +1,6 @@
 # WOL候选：现场基线、写入范围与回退审阅
 
-当前状态：仅只读核对和离线预览，**没有eMMC写入授权，未部署候选**。IRQ23路由和实际启动认证仍是待实测项，不宣称WOL已修复。
+当前状态：用户随后明确授权本次范围写入，已完成写入、完整读回及首次软件重启。Kodi/BT/firmware均active；未休眠，IRQ23和WOL尚未验证。以下审阅项保留写入前历史，执行结果在文末。
 
 ## 本轮已完成
 
@@ -33,3 +33,13 @@ AGENTS.md原约束“保持静音；不写eMMC”。用户本轮只授权临时�
 ## IRQ23结论仍有限
 
 社区GXL源码定义IRQ_ETH_PHY_NUM23，本机原BL30该向量为default，PHY驱动确实配置WOL与PHY interrupt mask。尚无GXLX2专用公开路由定义或本机已观测IRQ23事件；本轮未通过任意MMIO读取或盲开其它IRQ去“证明”它。当前无法纯靠这些源码将GXL编号升级为本机硬件事实，需要受控实机验证，或独立芯片路由资料。
+
+## 本次具体写入已获授权并完成，首次软件重启恢复
+
+用户在救砖步骤确认之后明确指示“那你开始写入emmc吧”，授权本次核定范围，覆盖此前不写eMMC约束；不是后续任意启动区写入授权。先从CE进入Android c1d4be27，核对root/DT与新的完整4MiB基线、EXT_CSD179=0。恢复USB内核原名，暂存候选与原范围rollback，两者远端摘要均核对。
+
+仅执行user节点/dev/block/mmcblk0，512-byte blocks，seek1/count1432，写733184字节，sync后立即再读完整4MiB。读回逐字节等于预览（SHA5f1b73251f722d218f95588c9425fcd49682e2ee34e9a68561fbe9f76a9b98bf），范围外保持原字节，EXT_CSD179仍0；没有写boot0/boot1、force_ro、env、key或配置。BusyBox dd的records显示有明显计数格式异常，但reported bytes733184，不能仅凭records推断写了巨大范围；完整读回已独立证明结果。原始before/after与rollback留trial-build297/wol-live-write-20261201；USB上e900-wol-bl-trial保留payload/rollback，无自动执行脚本。
+
+随后adb reboot（软件重启，非冷断电）。新CE boot800238ea-f7d7-4637-b621-a2beaa57ce96，SSH11恢复、Wi-Fi102在线，BT/firmware服务active，flash只读。此时Kodi仍在已有启动等待阶段，继续等待核对，不写成菜单验收。未看屏幕、未休眠，WOL/IRQ路由仍未验；成功启动只证明本次启动链能工作，不把它当成深睡通过。
+
+首次软件重启后等待完成，Kodi也已active（23:21:02），tracer nop；仍未观察HDMI画面。用户授权的启动区写入任务完成，下一独立深睡试验需用户方便提供失败恢复协助后执行，不能自动进入休眠。
