@@ -39,3 +39,13 @@ include/configs/generic_gxl.h的CONFIG_WOL是外部GPIOZ15/IRQ_GPIO1路径，当
 4. 离线容器回包解包确认保留未改部件，形成可回退方案；写固件另行授权。实机先BT关闭，深睡/静默窗/Magic/原始PM日志按顺序验，再单独解决WCN恢复及BT开启场景。
 
 当前交付是兼容性结论和原始反汇编[evidence](evidence/build297/community-bl301/)，不是已构建/部署的修复。本机仍沿用原固件，深睡WOL未通过。
+
+## 最小移植v1已经形成离线候选
+
+用户“开始吧”后完成源码化Thumb钩子、固定输入构建器和指令级仿真，并非整套Generic替换。保留的是当前借用版BL30/BL301全套板级逻辑，**没有切回不同的原厂BL301**；原厂仅作对照。详见[源码/可复现命令](../firmware/wol/README.md)和[原始验证结果](evidence/build297/wol-port-v1/verification.json)。
+
+本轮新增确定事实：BL30向量表IRQ23位置偏移9c指向默认异常1000016f；已存在timer/IR/GPIO/CEC使用专用转发处理器。最小候选补此向量及处理器，沿用vendor IRQ bookkeeping/scheduler exit，先mask避免电平中断风暴再向d3a8(slot10)写23；休眠配置和退出清理均只在source bit9开启时执行。BL301只在suspend_from非零时增加bit9，旧poweroff能力保持；原loop无ETH时重放两条被替换的load，ETH时消费slot并进入原返回尾声输出reason10。
+
+Unicorn2.1.4已执行真正生成的Thumb字节，验证原回调vs新回调完整256字节响应（仅挂起时source多bit9）、NVIC使能前清slot/pending、屏蔽IRQ后发布、非ETH fallback、原返回尾声/ABI和错误输入拒绝。keystone0.9.2汇编、capstone5.0.9反汇编。NVIC器件行为和部分原BL30调用被模拟/截获，不是硬件通过。两段加密解密后完全相同；未重包完整FIP或生成AML烧录包。候选文件在仓库外trial-build297/wol-offline-v2；仓库保留源码、manifest/修改前后字节和反汇编。
+
+**部署门槛仍未满足**：M3 IRQ23真实路由待核清。代码暂放原文件尾部零填充区；BL30原reset实际clear为5cf0..72d8，72d8..730c是初始化数据，730c是END标记（不是BSS结束），新增钩子位于7310之后。因此“文件长度包含这段/不被reset清零”仍不证明加载器复制END之后的字节。构建器和manifest明确标NOT_FOR_FLASH，不能凭仿真或加密roundtrip通过就注入。已进一步提取BL2/BL31只读分析；BL2可定位a400大小/段描述分配，但尚未闭环到M3 SRAM复制长度及尾部生命周期，不把这一段进展写成加载证明。下一先追清实际复制路径/原长度约束，必要时改为已有加载段内的受控布局，再做完整容器打包验证。没有实机挂起、网络/电源配置修改或eMMC写入。

@@ -1,0 +1,18 @@
+{
+  "thumb_emulator": "PASS: emitted source callback vs original; guarded NVIC arm/disarm; mask-before-publish; vendor scheduler args; real return epilogue; fallback; wrong-input rejection",
+  "crypto_roundtrip": {
+    "bl30": {
+      "roundtrip_exact": true,
+      "bytes": 29696,
+      "sha256": "95b83a833d023211c334d367d1ab0bb310d7b18f699fbf22db0c721b58727338"
+    },
+    "bl301": {
+      "roundtrip_exact": true,
+      "bytes": 8704,
+      "sha256": "7077e4bd931856017d2917d887dfb8c2cc949fd794bdf28048aaaaa4fb1ab2bb"
+    }
+  },
+  "full_fip_repack": false,
+  "hardware_test": false,
+  "note": "No hardware routing, loader copy extent, SRAM lifetime or boot authentication claim."
+}

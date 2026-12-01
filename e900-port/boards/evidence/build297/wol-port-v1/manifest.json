@@ -1,0 +1,93 @@
+{
+  "status": "OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH",
+  "hardware_irq23_validated": false,
+  "padding_execution_validated": false,
+  "loader_copies_after_end_marker_validated": false,
+  "inputs": {
+    "bl30": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498",
+    "bl301": "88be586b27da016b6cb460c03d6c27e6e410bf28c34ecb2297190ef933e0c549"
+  },
+  "outputs": {
+    "bl30": "95b83a833d023211c334d367d1ab0bb310d7b18f699fbf22db0c721b58727338",
+    "bl301": "7077e4bd931856017d2917d887dfb8c2cc949fd794bdf28048aaaaa4fb1ab2bb"
+  },
+  "patches": [
+    {
+      "component": "bl30",
+      "address": "0x10007310",
+      "before": "000000000000000000000000000000000000000000000000000000000000",
+      "after": "704601b5f9f77cfa1720f9f7b3f917200a21fcf7e9f9bde80140f9f7efbb",
+      "purpose": "bl30-irq23.S"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10007334",
+      "before": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "10b50446fcf7b4fc636813f4007f0ad0054b4ff0ff321a60044b4ff400021a601720f9f777f910bda8d3001080e200e0",
+      "purpose": "bl30-arm.S"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10007370",
+      "before": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "10b5fcf745fa084b1b6813f4007f0ad01720f9f77ff9054b4ff400021a60044b4ff0ff321a6010bd5070001080e200e0a8d30010",
+      "purpose": "bl30-disarm.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c550",
+      "before": "000000000000000000000000000000000000000000000000",
+      "after": "70b504460d46fef70bf9002d03d0636843f40073636070bd",
+      "purpose": "bl301-sources.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c580",
+      "before": "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "064b1a68172a05d14ff0ff321a600a26fff74eb9024b1a68fff7c7b8a8d3001098d30010",
+      "purpose": "bl301-poll.S"
+    },
+    {
+      "component": "bl30",
+      "address": "0x1000009c",
+      "before": "6f010010",
+      "after": "11730010",
+      "purpose": "IRQ23 vector (community routing hypothesis)"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10003d92",
+      "before": "fff787ff",
+      "after": "03f0cffa",
+      "purpose": "wrap original wake configuration/cleanup"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10003df4",
+      "before": "fff704fd",
+      "after": "03f0bcfa",
+      "purpose": "wrap original wake configuration/cleanup"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000aa5c",
+      "before": "71a70010",
+      "after": "51c50010",
+      "purpose": "registered wake-source callback"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000b726",
+      "before": "4a4b1a68",
+      "after": "00f02bbf",
+      "purpose": "prepend Ethernet poll, preserve vendor loop"
+    }
+  ],
+  "source_hashes": {
+    "bl30-irq23.S": "1f627b939cb838cd0b64507e421c33666163f9531d183944f88a1d327b1fd736",
+    "bl30-arm.S": "8d9f03c2e8640952c3e39a7bd09303cdda944df3edb1d4206a08550942f10565",
+    "bl30-disarm.S": "efacd65f45df52334b14ca0a93f9be05d699e393463eb9e118d8a080e4f13216",
+    "bl301-sources.S": "6818ea9428dd013f7a53c680279cf61a683c261951107dbe45f8b672b39c6abf",
+    "bl301-poll.S": "74438cb7ac9316edfe3eed667e3ee0c82011f209ad7a83726dc0b16a011a913f"
+  }
+}
