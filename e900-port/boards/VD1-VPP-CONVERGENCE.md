@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**AML制作输入接口已通（2026-12-02）**：新增aml-inputs.py，绑定同run来源与USB四文件摘要；prepare-aml-workspace新增payload-manifest，保留旧命令但拒绝混用。build297真实2.6.6容器往返10组件相同、四CE文件暂存通过；只为验证制作接口，不含最新PM修复。主机拒绝混run/改DT/缺角色检查通过，已入workflow。无实机操作；final_burn_image仍null，下一内部eMMC启动与分区集成。[原始证据](evidence/aml-inputs-20261202/README.md)。
+
 **交付与研究路线分离（2026-12-02，用户澄清）**：新用户只需研究成果：对应版本源码、已验证完整AML和简短线刷说明；Android过渡/FTP/ADB/USB均属开发历史，不列新机必经步骤。入口与新用户操作单已重写；现有1.42GiB目录为开发归档，正式AML尚待产出。本轮无实机操作。
 
 **PM主机检查云端缩进错误已修（2026-12-02）**：check-pm-radio-errors.py的resume测试main双层for补显式大括号，消除Linux Clang -Wmisleading-indentation；不关闭-Werror，不改内核/无线补丁与断言。本地主机timer/wake/resume三段GNU89/99执行通过，云端及ARM/实机仍待验证。

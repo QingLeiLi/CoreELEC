@@ -6,10 +6,15 @@ is emitted before internal boot/partition layout is validated on hardware.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
 import subprocess
+
+spec = importlib.util.spec_from_file_location('aml_inputs', Path(__file__).with_name('aml-inputs.py'))
+inputs = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(inputs)
 
 EXPECTED = {
     'DDR.USB': '36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592',
@@ -38,19 +43,28 @@ def invoke(packer, log, *args):
                        stderr=subprocess.STDOUT, check=True)
 
 
-def prepare(base, packer, payloads, output, board_dtb):
-    board_dtb = Path(board_dtb).resolve()
-    if not board_dtb.is_file():
-        raise ValueError("Missing verified board DTB")
-    base, packer, payloads, output = [Path(x).resolve() for x in
-                                      (base, packer, payloads, output)]
+def prepare(base, packer, payloads, output, board_dtb, payload_manifest=None):
+    # Keep old recorded commands reproducible, but never silently select build295
+    # for a new manifest-driven build. Runtime DT overrides are excluded here.
+    provenance = None
+    if payload_manifest:
+        if payloads or board_dtb:
+            raise ValueError('Manifest inputs cannot be mixed with legacy payload/DTB overrides')
+        provenance, selected = inputs.load(payload_manifest)
+    else:
+        if not payloads or not board_dtb:
+            raise ValueError('Use --payload-manifest, or both legacy --payloads and --board-dtb')
+        board_dtb = Path(board_dtb).resolve()
+        selected = {dst: board_dtb if dst == 'board.dtb' else Path(payloads).resolve()/src
+                    for src, dst in PAYLOADS.items()}
+        for role, path in selected.items():
+            if not path.is_file():
+                raise ValueError('Missing matching CE payload: '+role)
+    base, packer, output = [Path(x).resolve() for x in (base, packer, output)]
     if output.exists():
         raise ValueError('Use a new output directory; never overwrite prior evidence')
     if not base.is_file() or base.stat().st_size != 974598692:
         raise ValueError('Expected the inspected E900V22E-YYFROM base image')
-    for name in PAYLOADS:
-        if not (payloads/name).is_file():
-            raise ValueError('Missing matching CE payload: '+name)
     if shutil.disk_usage(output.parent).free < 4*1024**3:
         raise ValueError('Need 4GiB working space')
     output.mkdir()
@@ -86,18 +100,22 @@ def prepare(base, packer, payloads, output, board_dtb):
     stage = output/'ce-payloads-NOT-INTEGRATED'
     stage.mkdir()
     staged = []
-    for src, dst in PAYLOADS.items():
-        source_payload = board_dtb if dst == 'board.dtb' else payloads/src
+    for dst, source_payload in selected.items():
         shutil.copyfile(source_payload, stage/dst)
         value = digest(source_payload)
         if digest(stage/dst) != value:
             raise ValueError('CE payload copy mismatch')
+        if provenance and value != provenance['files'][dst]['sha256']:
+            raise ValueError('CE payload changed since input validation: '+dst)
         staged.append({'source': str(source_payload), 'staged': dst, 'sha256': value,
                        'bytes': (stage/dst).stat().st_size})
     report = {'schema': 1, 'status': 'base-roundtrip-verified-ce-not-integrated',
               'base_path': str(base), 'base_sha256': digest(base),
               'packer_path': str(packer), 'packer_sha256': digest(packer),
               'base_components': items, 'ce_payloads': staged,
+              'ce_source': provenance['source'] if provenance else None,
+              'input_manifest_sha256': digest(Path(payload_manifest)) if payload_manifest else None,
+              'legacy_unbound_inputs': not bool(payload_manifest),
               'roundtrip_sha256': digest(roundtrip),
               'final_burn_image': None, 'device_writes': False,
               'pending': ['Read-only eMMC probe without vendor init writes',
@@ -116,8 +134,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
     parser.add_argument('--packer', required=True)
-    parser.add_argument('--payloads', required=True)
+    parser.add_argument('--payloads', help='Legacy build295 payload directory only')
+    parser.add_argument('--payload-manifest', help='Version-independent matching build input manifest')
     parser.add_argument('--output', required=True)
-    parser.add_argument('--board-dtb', required=True, help='Explicit tested DTB; do not silently use old build default')
+    parser.add_argument('--board-dtb', help='Legacy explicit tested DTB; mutually exclusive with manifest')
     args = parser.parse_args()
-    prepare(args.base, args.packer, args.payloads, args.output, args.board_dtb)
+    prepare(args.base, args.packer, args.payloads, args.output, args.board_dtb, args.payload_manifest)

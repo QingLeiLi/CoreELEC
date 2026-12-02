@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "status": "base-roundtrip-verified-ce-not-integrated",
+  "base_path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img",
+  "base_sha256": "30ac903fc4e2ede881986eeefb46fba74b7a4d4d0e20044d8bcb3d62f70bcc46",
+  "packer_path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/tools/aml_image_v2_packer",
+  "packer_sha256": "3666083d441eb1abcb1e4a6a2c7ba89c2b134984d99afc1f203222080476c2e4",
+  "base_components": [
+    {
+      "name": "DDR.USB",
+      "bytes": 49152,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    {
+      "name": "UBOOT.USB",
+      "bytes": 2047488,
+      "sha256": "b335e722bfb12adfcc775df2962a44b8cb66d9b1f75f49a701849e92b9027422"
+    },
+    {
+      "name": "boot.PARTITION",
+      "bytes": 8398848,
+      "sha256": "f4ce31ea251775c3eb42c0b1dd648232028c53e379b8c7bc63ad96e6212ca428"
+    },
+    {
+      "name": "bootloader.PARTITION",
+      "bytes": 2096640,
+      "sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6"
+    },
+    {
+      "name": "keys.conf",
+      "bytes": 5,
+      "sha256": "9b523cbd6f8e825ca28ddd574680e18fb36f638d384c9df256326093e2906660"
+    },
+    {
+      "name": "logo.PARTITION",
+      "bytes": 11039328,
+      "sha256": "41eadd83117d6cf64c1ca932d2d012b2ea4359406074335360696699c418b747"
+    },
+    {
+      "name": "meson1.dtb",
+      "bytes": 133120,
+      "sha256": "06b2e2981747cd0bc69978d17e902848a1cec0e6b860282a0ff26d7d948847b2"
+    },
+    {
+      "name": "platform.conf",
+      "bytes": 201,
+      "sha256": "89202ec0a07edd091b8aba6589bb1d40471bfde875a35dfe5a5571cb447ea701"
+    },
+    {
+      "name": "recovery.PARTITION",
+      "bytes": 11026432,
+      "sha256": "499278dabb8a8efbb4c94507cb264f4209160aab825071d50cf008625c5455f6"
+    },
+    {
+      "name": "system.PARTITION",
+      "bytes": 939798528,
+      "sha256": "c2d5ec3cc215aa35e0b309bb2e8159ee2f99d7b7088821e98ed95d68952b4087"
+    }
+  ],
+  "ce_payloads": [
+    {
+      "source": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/trial-build297/e900-Image297",
+      "staged": "Image",
+      "sha256": "b540ac7f0e3f10a61f2f5bc715a490de18bb898cd75cd489f46bd941759e7b4f",
+      "bytes": 29073416
+    },
+    {
+      "source": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/trial-build297/e900-uInitrd297",
+      "staged": "uInitrd",
+      "sha256": "d0b257c8b41f032a8d3aaf2563afcd82be1b0b4ea02a8761241c5e2aacc8adcb",
+      "bytes": 3897625
+    },
+    {
+      "source": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/trial-build297/SYSTEM297",
+      "staged": "SYSTEM",
+      "sha256": "beba87876ddaf881513fa4d1fde0aeec63c25b81f39f387913e3be54682f0ce6",
+      "bytes": 174272512
+    },
+    {
+      "source": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/trial-build297/e900-dtb297",
+      "staged": "board.dtb",
+      "sha256": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7",
+      "bytes": 57014
+    }
+  ],
+  "ce_source": {
+    "commit": "d124f216d4ad16ed389f4a4a733edb5d942d7d63",
+    "run": "46262246099",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261129122949",
+    "usb_image_sha256": "0f3ff8186380320ef5756293c5a71961c56074e4172d163f941c07277a4a3570",
+    "provenance_sha256": "c0bb903795dcc0c996fe86182e3d2d532173c50a2a548e350b4dc439c765d646",
+    "usb_metadata_sha256": "3b71fd3d84ebcedca44a37f63f7c5b6cff42801046274b2c9945573bab4a2032"
+  },
+  "input_manifest_sha256": "af543b5e36e01133c4469c1bcb02d98d3f3b40a331dd889692c42b13a3783d2d",
+  "legacy_unbound_inputs": false,
+  "roundtrip_sha256": "5edbf7e8f715aead05c0aa1ec95b37c8d6859c1e6e5fd7c31c0554ee030fe0ed",
+  "final_burn_image": null,
+  "device_writes": false,
+  "pending": [
+    "Read-only eMMC probe without vendor init writes",
+    "Current eMMC bootloader/environment and MPT backup",
+    "SD/USB priority validation",
+    "Internal CE boot and matching partition design",
+    "Unique device keys/MAC preservation policy",
+    "First-boot storage initialization",
+    "Final AML package and hardware burning validation"
+  ]
+}

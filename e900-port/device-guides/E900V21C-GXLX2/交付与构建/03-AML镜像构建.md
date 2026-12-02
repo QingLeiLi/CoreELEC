@@ -4,7 +4,32 @@
 
 当前已有真实Android AML解包→重包→校验→再解包，10组件逐一相同；也有新WOL FIP单独重包。**两者都不等于CoreELEC完整AML。** CoreELEC内部Image/DTB/initrd/SYSTEM/storage启动路径、分区设计与首次初始化还未实机闭环。
 
-## 已有工具可复现什么
+## 当前构建输入：不再绑定 build295
+
+开发构建端使用 scripts/aml-inputs.py 将已有来源记录与 USB 镜像元数据绑定为 AML 输入清单，再传给 prepare-aml-workspace.py。Image、uInitrd、SYSTEM、DTB 必须匹配同一次构建的 fat_readback 与来源记录；不能用运行时 DTB 覆盖冒充原始构建。清单记录 commit/run、四文件摘要与来源文件摘要。它是本地来源核对，不是签名认证或硬件验收。
+
+以下以已保存 build297 为例，仅生成研究制作输入，不生成新用户线刷包：
+
+```sh
+python3 e900-port/scripts/aml-inputs.py \
+  --provenance ../trial-build297/provenance.json \
+  --usb-metadata ../trial-build297/CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261129122949-E900V21C-USB-TEST.img.gz.json \
+  --image ../trial-build297/e900-Image297 \
+  --initrd ../trial-build297/e900-uInitrd297 \
+  --system ../trial-build297/SYSTEM297 \
+  --dtb ../trial-build297/e900-dtb297 \
+  --output ../aml-burn-work/build297-inputs-20261202.json
+
+python3 e900-port/scripts/prepare-aml-workspace.py \
+  --base ../firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img \
+  --packer ../aml-burn-work/tools/aml_image_v2_packer \
+  --payload-manifest ../aml-burn-work/build297-inputs-20261202.json \
+  --output ../aml-burn-work/prepared-build297-manifest-20261202
+```
+
+输出须为新路径。后续新构建使用自己的同套文件和来源记录，不沿用示例297文件。provenance.json 的格式为 `{"commit":"完整40位提交","run":Actions运行号,"files":{"原文件名":{"bytes":文件大小,"sha256":"摘要"}}}`；该记录来自保存的构建来源，不是工具自动证明的源码身份。暂存输出保留 ce_source、input_manifest_sha256、NOT-FLASHABLE 与 final_burn_image=null。
+
+## 历史工具命令（仅兼容复现）
 
 从仓库根运行（需本地材料）：
 
@@ -17,7 +42,7 @@ python3 e900-port/scripts/prepare-aml-workspace.py \
   --output ../aml-burn-work/new-review-workspace
 ```
 
-这个命令是**历史build295准备流程**，不是最新版系统生成命令。脚本PAYLOADS固定SYSTEM295/e900-Image295/e900-uInitrd295/e900-dtb295；新构建集成前需把接口改为明确的配套payload manifest（带commit/run/四文件摘要），不能把297/新版本文件随意改名冒充295。当前输出ce-payloads-NOT-INTEGRATED和NOT-FLASHABLE，manifest.final_burn_image=null，这是正确的限制。
+这个命令是**历史build295准备流程**，不是最新版系统生成命令。仅 legacy --payloads 路径仍固定SYSTEM295/e900-Image295/e900-uInitrd295/e900-dtb295；新构建应使用上面的 --payload-manifest，不把297/新版本改名冒充295。当前输出ce-payloads-NOT-INTEGRATED和NOT-FLASHABLE，manifest.final_burn_image=null，这是正确的限制。
 
 ## 底包组件映射
 

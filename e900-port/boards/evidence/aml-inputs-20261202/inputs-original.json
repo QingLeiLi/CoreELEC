@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "e900-aml-inputs",
+  "source": {
+    "commit": "d124f216d4ad16ed389f4a4a733edb5d942d7d63",
+    "run": "46262246099",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261129122949",
+    "usb_image_sha256": "0f3ff8186380320ef5756293c5a71961c56074e4172d163f941c07277a4a3570",
+    "provenance_sha256": "c0bb903795dcc0c996fe86182e3d2d532173c50a2a548e350b4dc439c765d646",
+    "usb_metadata_sha256": "3b71fd3d84ebcedca44a37f63f7c5b6cff42801046274b2c9945573bab4a2032"
+  },
+  "files": {
+    "Image": {
+      "path": "../trial-build297/e900-Image297",
+      "bytes": 29073416,
+      "sha256": "b540ac7f0e3f10a61f2f5bc715a490de18bb898cd75cd489f46bd941759e7b4f"
+    },
+    "uInitrd": {
+      "path": "../trial-build297/e900-uInitrd297",
+      "bytes": 3897625,
+      "sha256": "d0b257c8b41f032a8d3aaf2563afcd82be1b0b4ea02a8761241c5e2aacc8adcb"
+    },
+    "SYSTEM": {
+      "path": "../trial-build297/SYSTEM297",
+      "bytes": 174272512,
+      "sha256": "beba87876ddaf881513fa4d1fde0aeec63c25b81f39f387913e3be54682f0ce6"
+    },
+    "board.dtb": {
+      "path": "../trial-build297/e900-dtb297",
+      "bytes": 57014,
+      "sha256": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7"
+    }
+  },
+  "status": "inputs-only-not-an-aml-image",
+  "hardware_validated": false
+}

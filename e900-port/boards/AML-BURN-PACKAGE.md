@@ -4,6 +4,10 @@
 
 2026-11-29开始。用户授权制作烧录包；不等于授权本轮覆盖eMMC、修改持久引导环境或自动重启。当前仍用独立SD运行，菜单已确认正常。
 
+## 2026-12-02 制作接口更新
+
+新增 [aml-inputs.py](../scripts/aml-inputs.py)：按同一run/四文件来源和USB元数据生成版本无关输入；prepare-aml-workspace.py新增--payload-manifest，排斥legacy参数混用。旧build295命令仅保留历史兼容。新版操作见[当前AML制作说明](../device-guides/E900V21C-GXLX2/交付与构建/03-AML镜像构建.md)。仅离线制作准备，不代表最终AML或内部启动已完成。
+
 ## 当前交付状态
 
 **已验证AML打包工具和底包组件；尚无可直接烧录的CoreELEC成品。** Android往返测试镜像仅验证封装，不能当作CE固件。先把内部启动路径做通，再生成最终AML镜像，不用重打包成功替代启动验收。
