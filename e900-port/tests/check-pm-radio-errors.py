@@ -119,11 +119,22 @@ static int resume_block(void){int ret=0;int e900_cp_wake_error=0;
 ''' + block + r'''
 continued++;return e900_cp_wake_error;
 }
-int main(void){int family,err;for(family=0;family<2;family++)for(err=-1;err<=0;err++){
- soc=family;wake_ret=err;clock_count=continued=0;
- assert(resume_block()==(family?err:0));assert(clock_count==2&&clocks[0]==1&&clocks[1]==0);
- assert(continued==1);
-}return 0;}
+int main(void)
+{
+ int family, err;
+
+ for (family = 0; family < 2; family++) {
+  for (err = -1; err <= 0; err++) {
+   soc = family;
+   wake_ret = err;
+   clock_count = continued = 0;
+   assert(resume_block() == (family ? err : 0));
+   assert(clock_count == 2 && clocks[0] == 1 && clocks[1] == 0);
+   assert(continued == 1);
+  }
+ }
+ return 0;
+}
 '''
     resume = resume.replace('static struct {int cp2_state;} manager;','')
     # Logging is compiled out by mocks above; no artificial unused manager.

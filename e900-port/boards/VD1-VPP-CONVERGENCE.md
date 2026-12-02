@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**PM主机检查云端缩进错误已修（2026-12-02）**：check-pm-radio-errors.py的resume测试main双层for补显式大括号，消除Linux Clang -Wmisleading-indentation；不关闭-Werror，不改内核/无线补丁与断言。本地主机timer/wake/resume三段GNU89/99执行通过，云端及ARM/实机仍待验证。
+
 **同型号构建/刷机交付整理（2026-12-02）**：新增[交付大纲](../device-guides/E900V21C-GXLX2/交付与构建/00-总览与大纲.md)，固定源码、成功安卓/FTP/ADB/USB路线、AML组件与内部启动门槛、发布矩阵和独立证据归档。完整CE AML尚未实现，研究BL不默认给新机；本轮仅离线整理，无设备/云构建操作。
 
 **三项PM修复源码已落实，待新内核/无线构建（最新）**：0058修GXLX2固件定时器旧寄存器残留，普通下一睡眠明确0；wireless0003修CP唤醒写错误被忽略/超时伪标已醒，并在clock/IRQ恢复后传播错误，补PM通道begin/end。BT0002有界等待仍保留。实际C路径GNU89/99、HCI/major和完整补丁顺序主机检查通过；未部署/未实测，缺ACK根因仍未确定。实机无新操作，下一decoder+image（含内核/无线）。[修复事实、边界和验收](RADIO-PM-REPAIR-20261202.md)。
