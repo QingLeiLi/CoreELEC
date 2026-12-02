@@ -32,3 +32,7 @@ V1/V2成功验证仅加回.102、eth0/24在前时正常，但关键阶段因重�
 真实固定CE镜像复制测试通过，确认文件与唯一作用范围；overlay-only缓存检查也保留已编译内核/工具链。新SYSTEM仍待正常image构建；这项配置本身不需要重编内核。最终applied.txt记录本机仅eth0 .11、查Mac走eth0、三服务active、timer0/tracer nop，临时地址/路由已清。30秒回退timer已自然完成，尝试stop显示unit未加载，不影响最终配置。
 
 限制：此策略依赖接口实际NO-CARRIER；若固件失效但仍伪报carrier-up，不能据此保证有线不受影响。全局default/其它接口参数未改；MAC/ARP策略也未改。当前保留无线未关联，不自动追加新PM。
+
+## 用户指出有线对称路径后的补充
+
+前述A/B/A只验证失链wlan0抢有线回包。用户随后询问eth0侧，已将同一策略扩展至eth0，避免将来有线掉carrier仍抢无线回包；未改all/default或其它接口。新配置在现机通过标准systemd-sysctl加载，eth0/wlan0读回均1；eth0 carrier1、到Mac仍走eth0，本次SSH持续可用，无拔线/新PM。镜像实际复制回归确认两个接口条目完整，仍保留编译缓存。对称行为基于同一内核per-interface策略；真正拔线后无线接管尚未实测，不能把wlan0的A/B/A当成这项也已实测。
