@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**用户确认恢复黑屏/遥控无反应（2026-12-02最新）**：f4a0c57b新WOL轮功能恢复失败，双网IPv4及IPv6linklocal SSH均不可达；Mac netconsole已保存PM exit/Restarting tasks done/POWER_SAVE缺ACK。停止所有新挂起/发包，待用户冷恢复后第一项取该轮本地after/returned文件，不丢弃主机日志，不先归因显示或单独Wi-Fi。[现场补充](evidence/wol685-state10000-20261202/README.md)。
+
 **0x10000部署后新WOL轮：全PM退出、Wi-Fi POWER_SAVE超时（2026-12-02最新）**：修正DT/诊断30已读回，f4a0c57b/receiver READY实收，使用单os.write只一轮。首Magic后约2.52s NIC LinkUp开始输出；其后POWER_SAVE缺ACK→主动dump→DMA warning→channel8ret-1→POST/PM exit（约9.76s）。双网SSH仍不可达，完整PSCI/CP早期日志待本机after文件，不能宣称最终WOL成功或全局PM死锁。已询问用户画面/遥控反馈，停后续挂起/发包。下一同boot本地证据/有线RX和WiFi响应链分别收敛。[实际远程证据](evidence/wol685-state10000-20261202/README.md)。
 
 **恢复后取回真实日志，WOL试验作废并修正具体缺陷（2026-12-02最新）**：aftertrace/dmesg已落盘，2d70637d两次固件入口均-22/睡0秒，Magic在脚本已返回16.77秒后才发，根本没有测试真实WOL。第二次CPwake-74但全PM退出，不是已证全局resume死锁。新板DT继承0x20000，旧已验DT0x10000，修正已入源码并真实编DT读回；当前尚未部署。Python缓冲sysfs错误close重试复现两次写，新增单os.write工具/测试。新6eac8a18正常、netconsole READY和持续LIVE_RECHECK均Mac实收；本轮不再PM。下一新DT＋启动diagnostic30＋单写＋远程实收前置再试。[实际纠正证据](evidence/wol685-first-20261202/README.md)。

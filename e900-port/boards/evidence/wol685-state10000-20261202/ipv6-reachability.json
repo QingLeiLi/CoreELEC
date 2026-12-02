@@ -1,0 +1,16 @@
+{
+  "time": 1796225114.403144,
+  "ipv6_probe": [
+    {
+      "address": "fe80::c9:28ff:fed4:bc8f",
+      "port": 22,
+      "status": "TimeoutError"
+    },
+    {
+      "address": "fe80::4a7e:48ff:fe12:8eeb",
+      "port": 22,
+      "status": "TimeoutError"
+    }
+  ],
+  "user_screen": "black and remote unresponsive"
+}

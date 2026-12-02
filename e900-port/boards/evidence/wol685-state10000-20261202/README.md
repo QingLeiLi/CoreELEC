@@ -24,3 +24,5 @@
 时间关系支持Magic后发生唤醒，但没有完整PSCI返回/真实睡眠长度、同版本无包对照和端到端网络恢复，因此**尚未最终WOL通过**。当前确定的问题为恢复后POWER_SAVE回复缺失与网络恢复失败，全局PM已经退出；有线TX可发netconsole不代表正常RX/IP/用户态服务都健康。
 
 下一：先同boot取本地完整after.trace/dmesg/returned（若管理无法恢复，等待用户现场反馈再安排恢复，并优先取落盘文件），确认CPwake→BTchannel3→WiFi TX enqueue/dequeue→IRQ/RX→响应匹配的最早断点；有线RX/ARP/IP配置另核对，不把所有网络失败都归于Wi-Fi。用户态脚本下一轮应在PM返回后立即向netconsole打服务/地址/阻塞栈摘要；不能再仅靠SSH取返回结果。未知点未收齐前不复位射频/禁用通道冒充修复。
+
+用户随后确认黑屏/遥控无反应。IPv4双网及已知MAC派生IPv6 link-local SSH均尝试仍不可达；不把菜单异常简单归为Wi-Fi，功能恢复失败已确认。netconsole保留Restarting tasks done及PM exit，仍不能证明Kodi/SSH已恢复或整机已停。停新测试，下一用户冷恢复后优先读取/storage/e900-wol685-state10000/{after.trace.gz,after.dmesg.gz,returned.json}。

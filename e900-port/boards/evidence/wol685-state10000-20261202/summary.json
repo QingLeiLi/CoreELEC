@@ -17,5 +17,9 @@
   "full_firmware_suspend_return_still_pending": true,
   "verdict": "WAKE-TIMING-POSITIVE-BUT-RESUME-FAILED-NOT-FINAL-WOL-PASS",
   "new_suspend_trials": 1,
-  "sysfs_write_method": "pm-state-once request_once -> one os.write, no error retry"
+  "sysfs_write_method": "pm-state-once request_once -> one os.write, no error retry",
+  "user_screen": "black, remote control unresponsive",
+  "functional_resume_passed": false,
+  "IPv6_link_local_SSH": "both known MAC-derived addresses timeout",
+  "recovery_required": "cold power cycle by user after preserving host netconsole; no repeat suspend"
 }
