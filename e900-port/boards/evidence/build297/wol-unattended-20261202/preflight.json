@@ -1,0 +1,49 @@
+{
+  "captured_epoch": 1796189244.023367,
+  "sleep_requested": false,
+  "reboot_requested": false,
+  "emmc_written": false,
+  "screen_observed": false,
+  "files": {
+    "boot": {
+      "value": "1acc3769-3afb-4cb6-a96e-fd1b09a8a306"
+    },
+    "uptime": {
+      "value": "15801.60 61855.41"
+    },
+    "tracer": {
+      "value": "nop"
+    },
+    "trace_events": {
+      "value": ""
+    },
+    "firmware_timeout": {
+      "value": "0"
+    },
+    "wakeup_enable": {
+      "value": "enabled"
+    },
+    "rx_errors": {
+      "value": "0"
+    },
+    "tx_errors": {
+      "value": "0"
+    },
+    "wake_reason": {
+      "errno": 1,
+      "error": "[Errno 1] Operation not permitted"
+    }
+  },
+  "services": {
+    "kodi": "active",
+    "bluetooth": "active",
+    "sprd_sdio-firmware-aml": "active"
+  },
+  "runtime_masks": {
+    "bluetooth": false,
+    "sprd_sdio-firmware-aml": false
+  },
+  "old_probe": "800238ea-f7d7-4637-b621-a2beaa57ce96",
+  "old_probe_after_trace_exists": false,
+  "pm_entry_lines": []
+}

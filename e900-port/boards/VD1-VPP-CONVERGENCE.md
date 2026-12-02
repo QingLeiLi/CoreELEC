@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**离场只读检查完成，未执行深睡（2026-12-02最新）**：新1acc3769运行约4h23m，Kodi/BT/双网正常、Wake-on g、错误计数0、tracer nop。旧800238ea只有采集准备，无完整WOL试验。新发现root suspend_reason读EPERM，源码为查询失败折叠，底层原因未定；time_out=0且定时退出未实测，不能作无人值守兜底。无新挂起/重启/eMMC写。[记录](WOL-DEPLOYMENT-REVIEW-20261201.md)。
+
 **授权范围写入及首次软件重启通过（最新）**：仅user offset512/733184字节写候选，完整前4MiB读回匹配预览、范围外和EXT_CSD179不变。新800238ea SSH/双网在线，Kodi/BT/firmware均active，flash只读/tracer nop。备份和rollback留本机/USB。未测屏幕、未休眠，不宣称WOL通过；下一用户方便时单轮有线深睡试验。[写入/启动证据](evidence/build297/wol-live-write/deployment.json)。
 
 **用户明确授权后已写候选，首启验收中（最新）**：Android c1d4be27，最新前4MiB仍匹配原基线、EXT_CSD179=0。仅user offset512/733184字节写入候选；完整4MiB读回逐字节匹配预览，SHA5f1b7325…，范围外/配置未变。原区备份与rollback已保留，USB内核已恢复。已请求重启，等待CE上线，未休眠。不能沿用前条“尚未写入”。[写入证据](evidence/build297/wol-live-write/deployment.json)。

@@ -1,0 +1,7 @@
+{
+  "scpi_protocol_url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/mailbox/scpi_protocol.c",
+  "scpi_protocol_sha256": "692d7dffe02a5be029ecb669339efd9514caf54b9609f7534ce3c9191411cc5b",
+  "read_path": "suspend_reason_show -> scpi_get_wakeup_reason -> scpi_execute_cmd; wrappers collapse failures to EPERM",
+  "actual_transport_errno_observed": false,
+  "scope": "Cannot infer unsupported command vs timeout vs mailbox binding from sysfs EPERM; do not infer bootloader fault."
+}

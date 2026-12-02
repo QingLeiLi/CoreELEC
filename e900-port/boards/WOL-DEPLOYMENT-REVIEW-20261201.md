@@ -43,3 +43,15 @@ AGENTS.md原约束“保持静音；不写eMMC”。用户本轮只授权临时�
 随后adb reboot（软件重启，非冷断电）。新CE boot800238ea-f7d7-4637-b621-a2beaa57ce96，SSH11恢复、Wi-Fi102在线，BT/firmware服务active，flash只读。此时Kodi仍在已有启动等待阶段，继续等待核对，不写成菜单验收。未看屏幕、未休眠，WOL/IRQ路由仍未验；成功启动只证明本次启动链能工作，不把它当成深睡通过。
 
 首次软件重启后等待完成，Kodi也已active（23:21:02），tracer nop；仍未观察HDMI画面。用户授权的启动区写入任务完成，下一独立深睡试验需用户方便提供失败恢复协助后执行，不能自动进入休眠。
+
+## 2026-12-02：用户离开设备，保持在线，未进入新休眠
+
+用户此前回复方便后只完成了boot800238ea的BT隔离和窄trace准备，尚未发出mem命令；现在新boot1acc3769-3afb-4cb6-a96e-fd1b09a8a306，运行15801秒（约4小时23分）。旧wol-v2-800238ea目录仅有settings和before.trace，无after；不得将它算已执行WOL试验，也不能跨boot收集/还原旧trace配置。当前trace=nop/无events，BT与固件服务active/rfkill unblocked/runtime masks不存在，无需额外重启或修复。
+
+在线读取结果：Kodi active，有线Wake-on g、link yes、device wakeup enabled，RX/TX errors均0，双网在线。当前dmesg无PM suspend entry，无新WCN assert。用户不在旁，这一轮明确不请求freeze/mem、重启、发包或写eMMC；只保存只读记录到storage并取回本机，屏幕未观察。
+
+新观测缺口：root读取/sys/devices/platform/aml_pm/suspend_reason返回errno1/EPERM。固定版本gx_pm.c的show调用scpi_get_wakeup_reason；实际mailbox/scpi_protocol.c的get函数把execute_cmd非零结果也转EPERM。命令号0x30。故不能按文件权限问题处理，也不能仅凭此断言是unsupported、超时、mailbox路由或新BL回归；实际底层状态尚未观测。源码出处/摘要见evidence/build297/wol-unattended-20261202。没有盲改CPU分支或新增一次内核构建来掩盖它。
+
+同时确认/sys/devices/platform/aml_pm/time_out存在且当前0；kernel store/syscore_suspend写debug_reg，vendor BL301有timerA轮询返回AUTO7。该参数与gx_pm.e900_pm_timeout=30诊断转储不是同一件事。源码可支持准备定时退出对照，但本机新固件上未实测，不能声称它提供了无人值守兜底。未写该属性。
+
+下一在有人能恢复时，先验证定时唤醒对照/取回PM记录，再做单次深睡Magic时间线。SCPI reason接口的errno缺口单列，不先要求重编内核；可以结合已存在的PM exit/返回码和legacy get_resume_reason日志，但仍需验证实际有记录，不把接口存在当读回成功。当前保持正常在线，不借“用户同意继续”忽略缺失的物理恢复条件。
