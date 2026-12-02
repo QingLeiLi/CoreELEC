@@ -64,7 +64,7 @@ python3 e900-port/scripts/prepare-aml-workspace.py \
 
 备份中实际BL33的命令表确认store/amlmmc命名分区读取与booti，无ext4load；优先沿用现有booti，通过命名原始boot槽读入Image/initrd/DTB，避免依赖ext文件加载或猜mmc分区号。bootfiles拟FAT承载SYSTEM文件，data拟独立ext4 storage，使用与外置介质不同的label。需要相应的新环境与更新器；这是设计，不是可刷成品。
 
-运行plan-emmc-boot.py可从MPT/env备份和匹配输入清单重新计算slot；build297仅余约508KiB，新构建必须重新检查。下一次最小U-Boot只读对照已离线准备，未部署。见[离线结论与精确容量/验证方式](../../../boards/evidence/emmc-offline-20261202/README.md)。
+运行plan-emmc-boot.py可从MPT/env备份和匹配输入清单重新计算slot；build297仅余约508KiB，新构建必须重新检查。最小U-Boot只读对照已完成：4个分区的offset0/4KiB与备份逐字节一致；长读/非零offset及内部启动仍待测。[执行结果](../../../boards/evidence/emmc-named-read-20261202/README.md)。见[离线结论与精确容量/验证方式](../../../boards/evidence/emmc-offline-20261202/README.md)。
 
 ## 最终AML按此顺序落地
 

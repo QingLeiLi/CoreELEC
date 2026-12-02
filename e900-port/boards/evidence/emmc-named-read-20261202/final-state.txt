@@ -1,0 +1,8 @@
+e027c22f-2979-44a4-a998-9520e9a21818
+active
+active
+18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53  /flash/aml_autoscript
+18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53  /flash/s905_autoscript
+18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53  /flash/cfgload
+/dev/sda1 /flash vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0
+disabled\0

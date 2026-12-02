@@ -1,0 +1,20 @@
+{
+  "status": "four-named-read-comparisons-passed",
+  "boot_before": "abc29c5f-6c1e-4217-8cac-7eca6fee4695",
+  "boot_after": "e027c22f-2979-44a4-a998-9520e9a21818",
+  "trial": "6940172d1bce",
+  "bytes_per_partition": 4096,
+  "partition_results": {
+    "reserved": "match",
+    "boot": "match",
+    "system": "match",
+    "bootfiles": "match"
+  },
+  "emmc_write_commands_executed": false,
+  "full_image_read_validated": false,
+  "internal_ce_boot_validated": false,
+  "original_usb_entries_restored": true,
+  "current_dt_emmc": "disabled",
+  "reboots": 1,
+  "physical_observation": false
+}
