@@ -55,3 +55,21 @@ AGENTS.md原约束“保持静音；不写eMMC”。用户本轮只授权临时�
 同时确认/sys/devices/platform/aml_pm/time_out存在且当前0；kernel store/syscore_suspend写debug_reg，vendor BL301有timerA轮询返回AUTO7。该参数与gx_pm.e900_pm_timeout=30诊断转储不是同一件事。源码可支持准备定时退出对照，但本机新固件上未实测，不能声称它提供了无人值守兜底。未写该属性。
 
 下一在有人能恢复时，先验证定时唤醒对照/取回PM记录，再做单次深睡Magic时间线。SCPI reason接口的errno缺口单列，不先要求重编内核；可以结合已存在的PM exit/返回码和legacy get_resume_reason日志，但仍需验证实际有记录，不把接口存在当读回成功。当前保持正常在线，不借“用户同意继续”忽略缺失的物理恢复条件。
+
+## 2026-12-02实际单轮mem：进入深睡且紧随Magic恢复，WCN/回程另失败
+
+用户在离场风险已说明后明确“现在就验证吧”，本轮只一次mem，不重复挂起。boot1acc3769，BT runtime mask/stop/rfkill blocked，动态WCN+PM trace及有线IRQ26，配置固件time_out45（不是内核diagnostic30）。建立独立UDP6667接收器，level7 READY标记实收；使用有线MAC02:c9:28:d4:bc:8f发送5包。
+
+实际PM entry UTC05:32:14.044431，进入平台16092.205119，returned0，Suspended for1.596 seconds。首Magic UTC05:32:15.984091；以同轮PM UTC/monotonic锚点及挂起时长估算，实际深睡退出约05:32:16.111，即晚于首包约127ms，远早于45秒。因此已确认真深睡/固件ret0，时间证据支持网络唤醒。**不报最终验收通过**：legacy reason仍0、SCPI reason此前失败；无无包对照；主机预先25s调度而长here-doc提交较晚，静默窗实际不足计划10s。下一应预先部署runner，以盒子专属READY标记触发主机计时，不能复用这个有调度偏差的方法。
+
+恢复首个已观察故障仍为WIFI_CMD_POWER_SAVE ACK timeout（16095.561698），驱动主动WCN assert/dump；不能把下游dump/CMD53当首因。PM resume设备耗6342.397ms，POST完整，suspend exit05:32:22.873832，未卡全局PM。Python已返回0并将time_out清0、保存after、collect恢复tracer nop和printk1；BT保持blocked直到恢复，不在故障CP上强行启动。
+
+首次有线/无线SSH均超时，但外部netconsole已见PM exit，不能称CPU仍睡。已有SSH会话排入一个有条件修复：先存route get，只有回程dev wlan0时才add192.168.31.36/32 dev eth0 src192.168.31.11。恢复后取证确实原回程选wlan0/src102、wlan0 NO-CARRIER但旧IP102仍留；改为eth0/src11后SSH恢复，同boot未靠遥控/重启。这确认双网路由造成了恢复后的管理通道失联，不等于无线驱动恢复成功。临时host route只影响本Mac，恢复重启后不持久化。
+
+trace CPU0 overrun66874（WCN转储IRQ密集），其它CPU0，不能把该trace叫全链路无损。完整dmesg提供深睡时长/return/PM完成证据；原始trace仍保留但丢失部分不得据此排除TX/RX级。外部netconsole、sender、before/after、route、stats已取回evidence/build297/wol-deep-v2-1acc3769，私人设备文件仍storage。
+
+完成取证后移除BT runtime masks，time_out0和tracer nop已确认。为恢复已assert的无线芯片，sync后一次软件重启，尚在等待上线验收；没有改eMMC/固件或再次挂起。下一正常启动确认后停止本轮，不在故障态继续测。后续矩阵要先pin有线回程/隔离无线，再做足够静默窗与无包对照；WOL入口和WCN恢复分别验收。
+
+恢复性软件重启已上线：新bf0ce4ce-f8db-4cc3-982f-dc370660a798，有线11/Wi-Fi102正常carrier，BT及固件服务active/rfkill unblocked，临时host route已消失、time_out0、tracer nop；Kodi尚在启动等待，继续核对。没有用户物理干预、第二次休眠或额外eMMC写入。
+
+最终Kodi已active，恢复收尾完成。此后的任何新试验从该正常基准开始，不拿上一故障态当参考；本轮明确未再次挂起。

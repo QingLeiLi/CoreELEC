@@ -1,0 +1,10 @@
+{
+  "boot": "1acc3769-3afb-4cb6-a96e-fd1b09a8a306",
+  "request_epoch": 1796189532.9002378,
+  "request_uptime": "16090.48 62977.98",
+  "firmware_timeout": "45",
+  "mode": "mem",
+  "pm_result": 0,
+  "return_epoch": 1796189542.879989,
+  "return_uptime": "16100.46 63007.63"
+}

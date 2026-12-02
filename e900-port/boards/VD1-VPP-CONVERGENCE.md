@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**本轮已收尾并恢复正常在线（最新）**：单轮mem后真实深睡/发包紧随恢复有证据，最终WOL验收仍待对照。回程走故障Wi-Fi导致管理失联已条件式修复并保存原路由；取证后软件重启，新bf0ce4ce Kodi/BT/双网均正常，time_out0、tracer nop、临时host route无残留。未再次挂起。[完整本轮结果](evidence/build297/wol-deep-v2-1acc3769/summary.json)。
+
+**已执行单轮真深睡，网络唤醒时间证据积极（最新）**：1acc3769固件ret0、sleep1.596s，首Magic后估算127ms退出，远早于timer45；reason0/无无包对照/静默不足使最终验收未完成。WCN POWER_SAVE再超时，但PM POST完整；SSH失联已由保存的wlan0回程和条件式eth0 host route修复确认。原始记录已取回，time_out0/tracer nop，BT masks移除，软件重启恢复无线中，不再挂起。[本轮证据](evidence/build297/wol-deep-v2-1acc3769/summary.json)。
+
 **离场只读检查完成，未执行深睡（2026-12-02最新）**：新1acc3769运行约4h23m，Kodi/BT/双网正常、Wake-on g、错误计数0、tracer nop。旧800238ea只有采集准备，无完整WOL试验。新发现root suspend_reason读EPERM，源码为查询失败折叠，底层原因未定；time_out=0且定时退出未实测，不能作无人值守兜底。无新挂起/重启/eMMC写。[记录](WOL-DEPLOYMENT-REVIEW-20261201.md)。
 
 **授权范围写入及首次软件重启通过（最新）**：仅user offset512/733184字节写候选，完整前4MiB读回匹配预览、范围外和EXT_CSD179不变。新800238ea SSH/双网在线，Kodi/BT/firmware均active，flash只读/tracer nop。备份和rollback留本机/USB。未测屏幕、未休眠，不宣称WOL通过；下一用户方便时单轮有线深睡试验。[写入/启动证据](evidence/build297/wol-live-write/deployment.json)。
