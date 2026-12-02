@@ -1,0 +1,7 @@
+/dev/loop0: [2049]:3 (/flash/SYSTEM297)
+     234        6    11016      556        0        0        0        0        0      288      556
+/dev/sda1 /flash vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0
+active
+active
+/usr/sbin/mkfs.vfat
+/usr/sbin/mke2fs

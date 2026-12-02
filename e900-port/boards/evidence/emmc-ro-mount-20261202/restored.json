@@ -1,0 +1,8 @@
+{
+  "boot": "e3f7a096-4286-4736-976a-8ed172d3f209",
+  "entries_restored": true,
+  "flash_readonly": true,
+  "running_raw_ro": true,
+  "additional_reboot": false,
+  "emmc_written": false
+}

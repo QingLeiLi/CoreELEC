@@ -1,0 +1,7 @@
+{
+  "status": "raw-ro-entry-deployed",
+  "boot_before": "e027c22f-2979-44a4-a998-9520e9a21818",
+  "kernel": "unchanged build297/0053",
+  "emmc_written": false,
+  "backup": "/storage/e900-ro-mount-20261202/previous"
+}

@@ -1,0 +1,64 @@
+{
+  "boot": "e3f7a096-4286-4736-976a-8ed172d3f209",
+  "cmdline": "boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM297 BOOT_IMAGE=e900-Image297 gx_pm.e900_pm_timeout=30 e900_pm_trial=297 e900_emmc_probe_ro=1 ssh panic=10 loglevel=7 systemd.show_status=auto",
+  "stat_before": [
+    113,
+    0,
+    5160,
+    200,
+    0,
+    0,
+    0,
+    0,
+    0,
+    140,
+    200
+  ],
+  "parts": [
+    {
+      "name": "system",
+      "offset": 1463812096,
+      "size": 1073741824,
+      "header_matches_backup": true,
+      "loop": "/dev/loop1",
+      "loop_readonly": true,
+      "mount_exit_code": 0,
+      "mount_stderr": "",
+      "mount_options": "ro,nosuid,nodev,noexec,relatime,norecovery",
+      "root_entry_count": 18,
+      "mount_ok": true,
+      "mapping_cleaned": true
+    },
+    {
+      "name": "bootfiles",
+      "offset": 2621440000,
+      "size": 536870912,
+      "header_matches_backup": true,
+      "loop": "/dev/loop2",
+      "loop_readonly": true,
+      "mount_exit_code": 0,
+      "mount_stderr": "",
+      "mount_options": "ro,nosuid,nodev,noexec,relatime,norecovery",
+      "root_entry_count": 1,
+      "mount_ok": true,
+      "mapping_cleaned": true
+    }
+  ],
+  "repaired": false,
+  "formatted": false,
+  "stat_after": [
+    234,
+    6,
+    11016,
+    556,
+    0,
+    0,
+    0,
+    0,
+    0,
+    288,
+    556
+  ],
+  "all_mounts_passed": true,
+  "emmc_block_writes": 0
+}
