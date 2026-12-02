@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**冷恢复已上线，真实首故障trace取回（2026-12-03）**：新cd3a32ee通过Wi-Fi .102登录，Kodi/BT/ConnMan active、eth0 carrier1、无本boot存储错误，tracer nop/timer0。旧e9冻结trace已保存，四CPU0丢失：恢复HCI→enqueue→TX worker→sdio_pt_write均执行，其后到冻结无IRQ47/RXread/dispatch/BT callback；不能证明物理写返回/CP接收。MMC错误晚于BT超时，分开查；当前仍黑屏，未新PM。[完整补充与原始trace](evidence/wcn-wol-console-20261203/README.md)。
+
 **单轮无Magic PM恢复：eMMC CRC错误（2026-12-03）**：e9同boot、timer45、仅一次mem；发送器等标记15秒超时，后续43.2秒检查拒绝补发，包数0，WOL未验。恢复fd09先可见缺ACK，其后eMMC CMD18/-84反复、connmand读/storage inode IO失败；仍收到PM exit。netconsole含丢printk，本机13函数trace未取到，不作已闭环声明。停止后续挂起，待用户冷恢复先取本机文件和确认存储。[完整远程证据/执行失误](evidence/wcn-wol-console-20261203/README.md)。
 
 **当前全黑不是仅屏保（2026-12-02）**：e9本boot未PM；RPC唤醒屏保true→false后用户仍黑。实际Kodi截图完整向导，OSD独立完成60/s、CH3触发正常；这不证明OSD像素/HDMI有效。早期Kodi曾SIGSEGV自动重启，现RPC响应。现场及固定OSD/HDMI已归档，不先混入新WOL/复位。下一盒子保持本boot、独立显示器恢复对照（需用户协助）。[证据及边界](evidence/idle-black-20261202/README.md)。

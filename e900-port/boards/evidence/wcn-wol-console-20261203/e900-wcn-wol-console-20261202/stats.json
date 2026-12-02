@@ -1,0 +1,6 @@
+{
+  "/sys/kernel/debug/tracing/per_cpu/cpu3/stats": "entries: 60\noverrun: 0\ncommit overrun: 0\nbytes: 3388\noldest event ts:  1942.294690\nnow ts:  2069.753452\ndropped events: 0\nread events: 0\n",
+  "/sys/kernel/debug/tracing/per_cpu/cpu2/stats": "entries: 958\noverrun: 0\ncommit overrun: 0\nbytes: 48012\noldest event ts:  2001.286904\nnow ts:  2069.754167\ndropped events: 0\nread events: 0\n",
+  "/sys/kernel/debug/tracing/per_cpu/cpu1/stats": "entries: 293\noverrun: 0\ncommit overrun: 0\nbytes: 13740\noldest event ts:  1981.932443\nnow ts:  2069.754876\ndropped events: 0\nread events: 0\n",
+  "/sys/kernel/debug/tracing/per_cpu/cpu0/stats": "entries: 643\noverrun: 0\ncommit overrun: 0\nbytes: 25216\noldest event ts:  1966.370714\nnow ts:  2069.755757\ndropped events: 0\nread events: 0\n"
+}

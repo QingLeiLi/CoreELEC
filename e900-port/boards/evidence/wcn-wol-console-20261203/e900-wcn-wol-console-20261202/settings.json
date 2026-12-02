@@ -1,0 +1,29 @@
+{
+  "boot": "e9b62abb-c88c-49ea-a047-bf2d0aa3eb15",
+  "functions": [
+    "slp_mgr_wakeup",
+    "sdiohal_tx_list_enq",
+    "sdiohal_tx_data_list_send",
+    "sdiohal_sdio_pt_write",
+    "sdiohal_sdio_pt_read",
+    "sdiohal_rx_list_dispatch",
+    "sdiohal_enable_rx_irq",
+    "sprdwl_suspend_resume_handle",
+    "sprdwl_cmd_send_recv",
+    "sprdwl_rx_rsp_process",
+    "hci_cmd_send_sync",
+    "marlin_sdio_write",
+    "marlin_sdio_rx_cb"
+  ],
+  "irqs": [
+    24,
+    25,
+    26,
+    47
+  ],
+  "tracing_on": "1",
+  "clock": "local",
+  "buffer_kb": 7,
+  "console_trigger": true,
+  "printk_before": "7\t4\t1\t7"
+}
