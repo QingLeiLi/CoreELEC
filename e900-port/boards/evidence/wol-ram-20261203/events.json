@@ -1,0 +1,144 @@
+[
+  {
+    "token": "wolram20261203a",
+    "event": "READY",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6553702,
+    "locked": true,
+    "received_epoch": 1796229456.2759092
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "READY",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6553702,
+    "locked": true,
+    "received_epoch": 1796229456.276247
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "READY",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6553702,
+    "locked": true,
+    "received_epoch": 1796229456.276343
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "REQUEST",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6613872,
+    "received_epoch": 1796229456.282839
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "REQUEST",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6613872,
+    "received_epoch": 1796229456.2831109
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "REQUEST",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229456.6613872,
+    "received_epoch": 1796229456.2832441
+  },
+  {
+    "event": "MAGIC_SENT",
+    "epoch": 1796229476.40196,
+    "bytes": 102
+  },
+  {
+    "event": "MAGIC_SENT",
+    "epoch": 1796229476.801993,
+    "bytes": 102
+  },
+  {
+    "event": "MAGIC_SENT",
+    "epoch": 1796229477.2061398,
+    "bytes": 102
+  },
+  {
+    "event": "MAGIC_SENT",
+    "epoch": 1796229477.6091971,
+    "bytes": 102
+  },
+  {
+    "event": "MAGIC_SENT",
+    "epoch": 1796229478.01331,
+    "bytes": 102
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "RETURN",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.7363136,
+    "result": {
+      "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+      "request_epoch": 1796229456.65938,
+      "request_uptime": "1778.11 6917.40",
+      "firmware_timeout": 45,
+      "write_returned": true,
+      "returned_epoch": 1796229486.7346804,
+      "returned_uptime": "1808.19 6958.85",
+      "tracing_on_at_return": "0"
+    },
+    "received_epoch": 1796229486.4311402
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "RETURN",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.7363136,
+    "result": {
+      "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+      "request_epoch": 1796229456.65938,
+      "request_uptime": "1778.11 6917.40",
+      "firmware_timeout": 45,
+      "write_returned": true,
+      "returned_epoch": 1796229486.7346804,
+      "returned_uptime": "1808.19 6958.85",
+      "tracing_on_at_return": "0"
+    },
+    "received_epoch": 1796229486.431242
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "RETURN",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.7363136,
+    "result": {
+      "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+      "request_epoch": 1796229456.65938,
+      "request_uptime": "1778.11 6917.40",
+      "firmware_timeout": 45,
+      "write_returned": true,
+      "returned_epoch": 1796229486.7346804,
+      "returned_uptime": "1808.19 6958.85",
+      "tracing_on_at_return": "0"
+    },
+    "received_epoch": 1796229486.431293
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "DONE",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.9274485,
+    "received_epoch": 1796229486.5791
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "DONE",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.9274485,
+    "received_epoch": 1796229486.5791721
+  },
+  {
+    "token": "wolram20261203a",
+    "event": "DONE",
+    "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+    "epoch": 1796229486.9274485,
+    "received_epoch": 1796229486.579202
+  }
+]
