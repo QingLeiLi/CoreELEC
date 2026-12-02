@@ -73,3 +73,15 @@ trace CPU0 overrun66874（WCN转储IRQ密集），其它CPU0，不能把该trace
 恢复性软件重启已上线：新bf0ce4ce-f8db-4cc3-982f-dc370660a798，有线11/Wi-Fi102正常carrier，BT及固件服务active/rfkill unblocked，临时host route已消失、time_out0、tracer nop；Kodi尚在启动等待，继续核对。没有用户物理干预、第二次休眠或额外eMMC写入。
 
 最终Kodi已active，恢复收尾完成。此后的任何新试验从该正常基准开始，不拿上一故障态当参考；本轮明确未再次挂起。
+
+## 无包对照：真深睡49.533秒，正常完成退出
+
+用户继续后同候选、新正常bootbf0ce4ce，只一次mem，不发任何Magic。BT按前轮关闭，提前pin本Mac有线host route；仅三项PM事件，不再记录高频IRQ/WCN函数。time_out仍45。实际returned0、Suspended for49.533秒，请求至用户态返回57.697秒（包括准备/恢复），POST/exit完整。请求45与实际49.533有偏差，只报告定时退出路径可工作，不保证精确45秒。legacy reason仍0，无包场景不能仅靠该值证明AUTO7。
+
+对比上轮发包后sleep1.596秒：本轮没有快速自醒，持续接近定时窗后才退出，进一步支持先前Magic提前唤醒；但不同boot、原因值缺失和未重复Magic，仍是受限的对照而非产品验收完成。trace四CPU overrun/dropped均0。
+
+WCN仍POWER_SAVE ACK超时、主动assert，恢复设备耗6207.607ms；Kodi active、有线SSH最终可用。管理连接恢复有延迟，原会话执行过route replace到eth0，最终route get为eth0；不能声称提前pin彻底消除了所有网络恢复延迟。time_out0、PM事件/原buffer已还原、BT runtime masks移除；未在故障CP上启动BT。原始资料取回evidence/build297/wol-control-bf0ce4ce，然后sync一次软件重启恢复无线，等待新boot核对。没有eMMC修改或追加挂起。
+
+恢复软重启已上线：新cb7f1932-653c-44b1-b639-8ed286449bca，通过Wi-Fi102 SSH取证，有线11/无线102均carrier/IP正常，BT/固件active且unblocked，time_out0、tracer nop、临时host route已清。Kodi仍在原启动等待，待最终核对；未触发第二次休眠。
+
+Kodi启动阶段实际为start-pre；journal为aml-wait-for-dispcap.sh报告No disp_cap，符合既有未接HDMI等待路径，不能声称Kodi已运行或硬解验收。未为加快验收改显示/服务配置。

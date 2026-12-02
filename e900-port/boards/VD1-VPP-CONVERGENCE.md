@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**无包深睡对照完成（最新）**：bf0ce4ce不发Magic，设timer45，实际sleep49.533s/ret0/POST完整，trace四CPU无丢失；相对上一发包轮sleep1.596s，支持Magic提前醒但reason仍0，尚未重复验收。WCN恢复超时依旧，Kodi/有线已恢复，取证后一次软重启清无线故障中，未改BL或追加挂起。[对照原始结果](evidence/build297/wol-control-bf0ce4ce/summary.json)。
+
 **本轮已收尾并恢复正常在线（最新）**：单轮mem后真实深睡/发包紧随恢复有证据，最终WOL验收仍待对照。回程走故障Wi-Fi导致管理失联已条件式修复并保存原路由；取证后软件重启，新bf0ce4ce Kodi/BT/双网均正常，time_out0、tracer nop、临时host route无残留。未再次挂起。[完整本轮结果](evidence/build297/wol-deep-v2-1acc3769/summary.json)。
 
 **已执行单轮真深睡，网络唤醒时间证据积极（最新）**：1acc3769固件ret0、sleep1.596s，首Magic后估算127ms退出，远早于timer45；reason0/无无包对照/静默不足使最终验收未完成。WCN POWER_SAVE再超时，但PM POST完整；SSH失联已由保存的wlan0回程和条件式eth0 host route修复确认。原始记录已取回，time_out0/tracer nop，BT masks移除，软件重启恢复无线中，不再挂起。[本轮证据](evidence/build297/wol-deep-v2-1acc3769/summary.json)。
