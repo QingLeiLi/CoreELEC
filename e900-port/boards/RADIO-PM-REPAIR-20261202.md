@@ -1,3 +1,5 @@
+> 2026-12-03新验收：双接口保护开机自动生效，WiFi正常连接起测，真实睡18.982秒、Magic提前唤醒后无需手工断开WiFi，有线ping/SSH成功，用户确认菜单/遥控正常。WCN fd09/POWER_SAVE超时仍存在，不能当作无线恢复通过。见[本轮原始数据](evidence/wol-ram-retry-20261203/README.md)。
+
 > 2026-12-03：已实机复现失链wlan0直连路由抢走有线回包（A/B/A，唯一MAC不变），增加仅wlan0 ignore_routes_with_linkdown=1保护，本机已生效并进入镜像overlay。这保护有线管理，不修复WCN命令缺ACK；新设置后的真实WOL尚待验收。见[原始对照](evidence/route-order-20261203/README.md)。
 
 # WOL、蓝牙、Wi-Fi：当前修复入口

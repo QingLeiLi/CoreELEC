@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**路由保护已通过一轮真实WOL，有线无需手工救回（2026-12-03）**：软重启到c5fb748e，配置自动1/1、双网正常/BTfaultN起测；单mem、20.087秒Magic，固件returned0/睡18.982s。失链wlan0旧/24在前被标dead，未手动断无线，.11 ping3/3+实际SSH恢复。用户确认菜单/遥控正常；不据此验收WiFi或旧电视兼容。WCN仍fd09-110/POWER_SAVE超时，MMC6次CRC但无CMD18/EXT4失败；当前有线可操作、faultY、不再PM。7份RAM数据和清理回执实收。[完整验收与剩余](evidence/wol-ram-retry-20261203/README.md)。
+
 **两接口均已启用失链路由保护（2026-12-03）**：按用户指出补eth0，与wlan0均ignore_routes_with_linkdown=1；本机标准加载读回1/1、有线carrier1和SSH正常。源码镜像复制检查通过；有线断线→无线接管尚未实测，不沿用无线A/B/A作为对称验收。[验证边界](evidence/route-order-20261203/README.md)。
 
 **路由黑洞已做A/B/A复现并加保护（2026-12-03）**：cd3a32ee仅重建无线旧地址和路由顺序，无新PM/射频/MAC改动；失链wlan0/24在前时eth0收到5个ping却0应答、SSH失败；只将wlan0.ignore_routes_with_linkdown置1即走eth0、5/5+SSH恢复，再置0再断。保护已原生sysctl加载读回1并加入decoder镜像overlay，实际CE镜像复制/工具链保留通过。原始PM故障当时route快照缺失，因此复现不冒充当时直接观测；新保护后的真实WOL待验。仅有线原态已恢复，FD09/POWER_SAVE超时未修。[原始A/B/A及失败阶段纠正](evidence/route-order-20261203/README.md)。
