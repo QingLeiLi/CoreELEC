@@ -1,0 +1,18 @@
+{
+  "old_dtb_sha256": "1f8a13eb9f471cb4fa4be0aa8d8a49c4d00b02899e0b2da3042914597d0bcd57",
+  "new_dtb_sha256": "5ce1675a54c85803649a4ec2bd867c0bae766e13c6748965bc957974e61eb535",
+  "dtb_bytes": 56882,
+  "changed_dtb_properties": [
+    [
+      "/cpus/idle-states/system-sleep-0",
+      "arm,psci-suspend-param"
+    ]
+  ],
+  "raw_boot_dtb_offset": 32976896,
+  "env_old_record_sha256": "30a2d46548d0222197f8e5e318dd509fe6ec85532e4ed2827609ca5871a3be6f",
+  "env_new_record_sha256": "fe600e34b333d6a3dd6d4ec0eb2b26f13eb89214666458c770c70dd75d7e2844",
+  "env_changed_keys": [
+    "start_emmc_autoscript"
+  ],
+  "diagnostic_timeout": 30
+}

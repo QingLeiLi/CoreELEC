@@ -1,0 +1,21 @@
+{
+  "boot": "f4a0c57b-cee4-47e3-a752-5535510dce59",
+  "state": "0x10000",
+  "diagnostic_seconds": 30,
+  "firmware_timeout_seconds": 45,
+  "magic_packets": 5,
+  "first_magic_epoch": 1796223724.4414332,
+  "netconsole_link_up_epoch": 1796223726.96368,
+  "link_up_after_magic_seconds": 2.522247,
+  "netconsole_PM_exit_epoch": 1796223734.201442,
+  "PM_exit_after_magic_seconds": 9.760009,
+  "global_PM_exit_received": true,
+  "channel8_return": -1,
+  "first_wireless_error": "WIFI_CMD_POWER_SAVE CMD_RSP_TIMEOUT_ERROR",
+  "secondary_dump_warning": "aml_sd_emmc_pre_dma during CP dump, after timeout",
+  "wired_and_wifi_SSH_recovered": false,
+  "full_firmware_suspend_return_still_pending": true,
+  "verdict": "WAKE-TIMING-POSITIVE-BUT-RESUME-FAILED-NOT-FINAL-WOL-PASS",
+  "new_suspend_trials": 1,
+  "sysfs_write_method": "pm-state-once request_once -> one os.write, no error retry"
+}

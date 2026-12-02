@@ -1,0 +1,15 @@
+{
+  "boot": "f4a0c57b-cee4-47e3-a752-5535510dce59",
+  "planned_delay_after_service_launch": 20,
+  "firmware_timeout": 45,
+  "packets": [
+    1796223724.4414332,
+    1796223724.945631,
+    1796223725.450082,
+    1796223725.95513,
+    1796223726.459428
+  ],
+  "launch_before": 1796223704.384555,
+  "launch_after": 1796223704.438011,
+  "launch_returncode": 0
+}

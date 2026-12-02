@@ -1,5 +1,9 @@
 # WOL、蓝牙、Wi-Fi：当前修复入口
 
+## 最新：DT修正已部署，新轮PM完整退出但无线命令失败
+
+f4a0c57b实际0x10000/diag30/receiver就绪；单次os.write深睡请求后20秒5包Magic，首包后2.52秒有线LinkUp并能发netconsole。WiFi POWER_SAVE缺ACK先出现，随后主动dump/DMA warning、channel8ret-1，最后全PM exit；SSH双网不通。缺早期PSCI/CPwake/完整RX匹配与网络状态，尚不能报最终WOL通过，不再将其描述为已证全局resume死锁。正在等用户现场反馈并保留本轮。[证据](evidence/wol685-state10000-20261202/README.md)。
+
 ## 当前进展：真实日志已取回，首轮未进入深睡
 
 冷重启后已取回完整aftertrace/dmesg/returned，必须以这些证据覆盖此前推测：固件状态0x20000入口返回-22、睡0秒，脚本在Magic前16.77秒已返回；Python缓冲写close错误重试导致两次尝试，第二次CPwake-74，但Linux PM完整退出。板级源码遗漏的0x10000已修/真实DT编译读回，单次os.write工具已补；均未部署/未再挂起。netconsole已真实实收两种测试标记，后续不再遗漏。见[纠正后的完整分析](evidence/wol685-first-20261202/README.md)。

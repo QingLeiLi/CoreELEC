@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**0x10000部署后新WOL轮：全PM退出、Wi-Fi POWER_SAVE超时（2026-12-02最新）**：修正DT/诊断30已读回，f4a0c57b/receiver READY实收，使用单os.write只一轮。首Magic后约2.52s NIC LinkUp开始输出；其后POWER_SAVE缺ACK→主动dump→DMA warning→channel8ret-1→POST/PM exit（约9.76s）。双网SSH仍不可达，完整PSCI/CP早期日志待本机after文件，不能宣称最终WOL成功或全局PM死锁。已询问用户画面/遥控反馈，停后续挂起/发包。下一同boot本地证据/有线RX和WiFi响应链分别收敛。[实际远程证据](evidence/wol685-state10000-20261202/README.md)。
+
 **恢复后取回真实日志，WOL试验作废并修正具体缺陷（2026-12-02最新）**：aftertrace/dmesg已落盘，2d70637d两次固件入口均-22/睡0秒，Magic在脚本已返回16.77秒后才发，根本没有测试真实WOL。第二次CPwake-74但全PM退出，不是已证全局resume死锁。新板DT继承0x20000，旧已验DT0x10000，修正已入源码并真实编DT读回；当前尚未部署。Python缓冲sysfs错误close重试复现两次写，新增单os.write工具/测试。新6eac8a18正常、netconsole READY和持续LIVE_RECHECK均Mac实收；本轮不再PM。下一新DT＋启动diagnostic30＋单写＋远程实收前置再试。[实际纠正证据](evidence/wol685-first-20261202/README.md)。
 
 **新685首轮WOL未完成、保留现场（2026-12-02最新）**：用户明确验证WOL；2d70637d双无线开，固件timer45、仅一次mem服务，20秒后5包Magic。超预期timer窗口.11/.102仍不可达；用户仅反馈绿灯，不能确定进深睡/由Magic退出。未取回aftertrace，不算通过；等待菜单/方向键反馈，禁止叠加挂起/发包/电源。只读PM诊断参数0无法开30，准备期回滚记录保留。下一恢复后先收同boot栈/PM/WCN证据、清临时route/timer/trace。[记录与边界](evidence/wol685-first-20261202/README.md)。
