@@ -1,0 +1,54 @@
+{
+  "boot": "cd3a32ee-bef8-4a71-a72e-cbd4f54117ec",
+  "eth0": "02:c9:28:d4:bc:8f",
+  "wlan0": "48:7e:48:12:8e:eb",
+  "arp_ignore": {
+    "all": 0,
+    "eth0": 0,
+    "wlan0": 0
+  },
+  "arp_announce": {
+    "all": 0,
+    "eth0": 0,
+    "wlan0": 0
+  },
+  "dad": {
+    "address": "192.168.31.11",
+    "interface": "eth0",
+    "probes": 3,
+    "responses": 0
+  },
+  "arp_scan_responders": {
+    "192.168.31.1": [
+      "44:f7:70:cd:c6:e5"
+    ],
+    "192.168.31.20": [
+      "02:e0:2e:48:44:ba"
+    ],
+    "192.168.31.36": [
+      "88:66:5a:40:f7:46"
+    ],
+    "192.168.31.40": [
+      "68:30:36:bc:af:94"
+    ],
+    "192.168.31.41": [
+      "50:fe:39:f5:6b:ed"
+    ],
+    "192.168.31.44": [
+      "d6:d6:46:43:db:55"
+    ],
+    "192.168.31.54": [
+      "14:d8:81:4d:52:43"
+    ],
+    "192.168.31.55": [
+      "22:5d:65:5e:be:cc"
+    ],
+    "192.168.31.79": [
+      "f4:84:8d:eb:df:bb"
+    ],
+    "192.168.31.92": [
+      "a4:1a:3a:d3:5d:e9"
+    ]
+  },
+  "limit": "Only responding local ARP devices observed; not proof excluding every possible duplicate on the entire network."
+}

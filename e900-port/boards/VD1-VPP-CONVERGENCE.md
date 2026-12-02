@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**断开Wi-Fi即恢复有线SSH；未见MAC重复（2026-12-03）**：cd3a32ee用户GUI断开WiFi连接（Powered仍True），.11 ping2/2+rootSSH恢复，未重启服务/网卡/设备。原HCI faultY仍在。双网卡MAC不同、.11 DAD3次零响应、ARP扫描未见冲突；不改MAC。完整同boot内核现已取到，固件returned0、真实睡18.174s。故障时完整路由快照仍缺，坏无线/24回程为候选而非已证具体根因；下一补地址/路由/ETH入包同态快照，不重复盲PM。[证据及纠正](evidence/postwol-ssh-20261203/README.md)。
+
 **本轮真实mem＋Magic提前返回，RAM trace已远程取全（2026-12-03）**：cd3a32ee，锁内存驻留程序绑定eth0，READY→GO→REQUEST握手后20.119秒5包Magic；约30秒mem返回、trace时钟暂停推算约18.09秒，早于45秒兜底，非仅屏保。UDP独立送回186924字节trace及统计/结果，四CPU0丢失；不依赖SSH。用户重启电视恢复菜单且IR有效；双网SSH仍超时/WiFi channel8ret-1，不算完整WOL通过。本轮远程未见MMC CRC，仍不排除上轮问题。下一查实际ETH RX/地址路由与服务，不再重复无差别PM。[原始数据与适用边界](evidence/wol-ram-20261203/README.md)。
 
 **原厂遥控已恢复，独立构建漏拷已修（2026-12-03）**：源码/685原有备份37键B3，但SYSTEM缺文件且仍选通用B2表。真实两帧b3d2→临时Down→LIRC KEY_DOWN→加载原厂全表，用户确认都正常。补decoder image overlay复制键表+选表规则；真实CE镜像复制/工具链保留检查通过，新SYSTEM待构建。eth0真实目的自身MAC的Echo Reply已证2/2，首轮3包丢失未解释；同网段ARP混用不再当作有线不拿IP。[根因/证据/修复](evidence/network-ir-20261203/README.md)。

@@ -1,0 +1,2556 @@
+Wed Dec  2 16:52:46 UTC 2026
+cd3a32ee-bef8-4a71-a72e-cbd4f54117ec
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000
+    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 192.168.31.1 dev eth0 
+192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 
+192.168.31.1 dev eth0 scope link 
+192.168.31.36 dev eth0  src 192.168.31.11 
+IP address       HW type     Flags       HW address            Mask     Device
+192.168.31.92    0x1         0x2         a4:1a:3a:d3:5d:e9     *        eth0
+217.160.165.240  0x1         0x0         00:00:00:00:00:00     *        eth0
+192.168.31.36    0x1         0x2         88:66:5a:40:f7:46     *        eth0
+192.168.31.1     0x1         0x2         44:f7:70:cd:c6:e5     *        eth0
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+ wlan0:  358389    1403    0    4    0     0          0         0   289829     983    0    0    0     0       0          0
+    lo:   23571     152    0    0    0     0          0         0    23571     152    0    0    0     0       0          0
+  eth0:  276846    1583    0  131    0     0          0         0   266192    2064    0    0    0     0       0          0
+           CPU0       CPU1       CPU2       CPU3       
+  2:          0          0          0          0     GIC-0  29 Level     arch_timer
+  3:     316426     225673     425745     381752     GIC-0  30 Level     arch_timer
+  6:          0          0          0          0     GIC-0  92 Edge      Meson TimerF
+  7:       5742          0          0          0     GIC-0 192 Level     Mali_GP
+  8:          0          0          0          0     GIC-0 193 Level     Mali_GP_MMU
+  9:       2871          0          0          0     GIC-0 194 Level     Mali_PP_Broadcast
+ 11:          0          0          0          0     GIC-0 196 Level     Mali_PP0
+ 12:          0          0          0          0     GIC-0 197 Level     Mali_PP0_MMU
+ 13:          0          0          0          0     GIC-0 198 Level     Mali_PP1
+ 14:          0          0          0          0     GIC-0 199 Level     Mali_PP1_MMU
+ 16:       2603          0          0          0     GIC-0 241 Edge    
+ 17:          8          0          0          0     GIC-0 242 Edge    
+ 18:        308          0          0          0     GIC-0 225 Edge      meson_uart
+ 19:          0          0          0          0     GIC-0  58 Edge      meson_uart
+ 20:          0          0          0          0     GIC-0 220 Edge      aml-aes, aml-tdes
+ 24:       4327          0          0          0     GIC-0 250 Edge      meson-aml-mmc
+ 25:          0          0          0          0     GIC-0 249 Edge      meson-aml-mmc
+ 26:      48940          0          0          0     GIC-0 248 Level     meson-aml-mmc
+ 27:        459          0        562          0     GIC-0  40 Edge      eth0
+ 28:          0          0          0          0     GIC-0  62 Level     xhci-hcd:usb1
+ 30:     159536          0          0          0     GIC-0  35 Edge      osd-vsync, vsync
+ 31:         21          0          0          0     GIC-0  89 Level     hdmitx
+ 32:        176        346          0          0     GIC-0 231 Edge      hdmi_aocec
+ 35:          0          0          0          0     GIC-0  75 Edge      vdec-0
+ 36:          0          0          0          0     GIC-0  76 Edge      vdec-1
+ 38:     318543          0          0          0     GIC-0 121 Edge      rdma
+ 39:          0          0          0          0     GIC-0 182 Edge      ge2d
+ 42:          0          0          0          0     GIC-0  78 Edge      pre_di
+ 46:       3042          0          0       4482     GIC-0 228 Edge      ir-meson
+ 47:       2657          0          0          0  meson-gpio-irqchip  96 Level     sdiohal_irq
+IPI0:     13428      23742      65671      64496       Rescheduling interrupts
+IPI1:       528        544        592        578       Function call interrupts
+IPI2:         0          0          0          0       CPU stop interrupts
+IPI3:         0          0          0          0       Timer broadcast interrupts
+IPI4:        12         29          4          3       IRQ work interrupts
+IPI5:         0          0          0          0       CPU wake-up interrupts
+Err:          0
+2
+2
+2
+Y
+0
+nop
+active
+active
+active
+*AO Wired                ethernet_02c928d4bc8f_cable
+Feb 27 17:26:08 CoreELEC systemd[1]: Starting connman.service...
+Feb 27 17:26:08 CoreELEC connmand[3548]: Connection Manager version 1.43
+Feb 27 17:26:08 CoreELEC connmand[3548]: Online check mode "one-shot"
+Feb 27 17:26:08 CoreELEC connmand[3548]: Online check IPv4 URL "http://ipv4.connman.net/online/status.html"
+Feb 27 17:26:08 CoreELEC connmand[3548]: Online check IPv6 URL "http://ipv6.connman.net/online/status.html"
+Feb 27 17:26:08 CoreELEC connmand[3548]: Online check interval style "geometric"
+Feb 27 17:26:08 CoreELEC connmand[3548]: Online check interval range [1, 12]
+Feb 27 17:26:08 CoreELEC systemd[1]: Started connman.service.
+Feb 27 17:26:08 CoreELEC connmand[3548]: Adding configuration e900-local-recovery
+Feb 27 17:26:08 CoreELEC connmand[3548]: Unknown configuration key AutoConnect in [service_e900_local]
+Feb 27 17:26:08 CoreELEC connmand[3548]: Adding service configuration e900_local
+Feb 27 17:26:08 CoreELEC connmand[3548]: Checking loopback interface settings
+Feb 27 17:26:08 CoreELEC connmand[3548]: System hostname is CoreELEC
+Feb 27 17:26:08 CoreELEC connmand[3548]: lo {newlink} index 1 address 00:00:00:00:00:00 mtu 65536
+Feb 27 17:26:08 CoreELEC connmand[3548]: lo {newlink} index 1 operstate 0 <UNKNOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {create} index 2 type 1 <ETHER>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {update} flags 4098 <DOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 2 <DOWN>
+Feb 27 17:26:08 CoreELEC systemd[1]: Starting sshd.service...
+Feb 27 17:26:08 CoreELEC connmand[3548]: Adding interface eth0 [ ethernet ]
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {create} index 3 type 1 <ETHER>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {update} flags 4098 <DOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 2 <DOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: Adding interface wlan0 [ wifi ]
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {update} flags 36931 <UP,RUNNING>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 0 <UNKNOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {update} flags 36867 <UP>
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 2 <DOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {update} flags 102467 <UP,RUNNING,LOWER_UP>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 0 <UNKNOWN>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {update} flags 102403 <UP,LOWER_UP>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 5 <DORMANT>
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Feb 27 17:26:08 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 5 <DORMANT>
+Feb 27 17:26:08 CoreELEC systemd[1]: Started sshd.service.
+Feb 27 17:26:08 CoreELEC sshd[3625]: Server listening on 0.0.0.0 port 22.
+Feb 27 17:26:08 CoreELEC sshd[3625]: Server listening on :: port 22.
+Feb 27 17:26:09 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is association
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {RX} 2 packets 254 bytes
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {TX} 0 packets 0 bytes
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {update} flags 102467 <UP,RUNNING,LOWER_UP>
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 6 <UP>
+Feb 27 17:26:09 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is configuration
+Feb 27 17:26:09 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is ready
+Feb 27 17:26:09 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] is the default
+Feb 27 17:26:09 CoreELEC connmand[3548]: wlan0 {add} address 192.168.31.102/24 label wlan0 family 2
+Feb 27 17:26:09 CoreELEC connmand[3548]: ntp: adjust (jump): +87172921.372259 sec
+Dec 02 16:08:11 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] IPv4 online check to http://ipv4.connman.net/online/status.html succeeded
+Dec 02 16:08:11 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is online
+Dec 02 16:08:11 CoreELEC connmand[3548]: eth0 {update} flags 102467 <UP,RUNNING,LOWER_UP>
+Dec 02 16:08:11 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Dec 02 16:08:11 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 6 <UP>
+Dec 02 16:08:11 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is configuration
+Dec 02 16:08:12 CoreELEC connmand[3548]: ipconfig state 3 ipconfig method 1
+Dec 02 16:08:12 CoreELEC connmand[3548]: rp_filter set to 2 (loose mode routing), old value was 0
+Dec 02 16:08:12 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is ready
+Dec 02 16:08:12 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is ready
+Dec 02 16:08:12 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] is the default
+Dec 02 16:08:12 CoreELEC connmand[3548]: eth0 {add} address 192.168.31.11/24 label eth0 family 2
+Dec 02 16:08:12 CoreELEC connmand[3548]: ntp: adjust (slew): +0.036258 sec
+Dec 02 16:08:12 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] IPv4 online check to http://ipv4.connman.net/online/status.html succeeded
+Dec 02 16:08:12 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is online
+Dec 02 16:08:16 CoreELEC sshd-session[3843]: Connection closed by 192.168.31.36 port 60672
+Dec 02 16:08:56 CoreELEC sshd-session[3888]: Accepted password for root from 192.168.31.36 port 60879 ssh2
+Dec 02 16:25:16 CoreELEC connmand[3548]: ntp: adjust (slew): +0.003549 sec
+Dec 02 16:38:05 CoreELEC connmand[3548]: wlan0 {RX} 1403 packets 358389 bytes
+Dec 02 16:38:05 CoreELEC connmand[3548]: wlan0 {TX} 983 packets 289829 bytes
+Dec 02 16:38:05 CoreELEC connmand[3548]: wlan0 {update} flags 36867 <UP>
+Dec 02 16:38:05 CoreELEC connmand[3548]: wlan0 {newlink} index 3 address 48:7E:48:12:8E:EB mtu 1500
+Dec 02 16:38:05 CoreELEC connmand[3548]: wlan0 {newlink} index 3 operstate 2 <DOWN>
+Dec 02 16:38:05 CoreELEC connmand[3548]: eth0 {RX} 952 packets 190892 bytes
+Dec 02 16:38:05 CoreELEC connmand[3548]: eth0 {TX} 311 packets 83406 bytes
+Dec 02 16:38:05 CoreELEC connmand[3548]: eth0 {update} flags 36867 <UP>
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 2 <DOWN>
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is disconnect
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] is the default
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is idle
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {RX} 952 packets 190892 bytes
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {TX} 346 packets 87044 bytes
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {update} flags 102467 <UP,RUNNING,LOWER_UP>
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {newlink} index 2 address 02:C9:28:D4:BC:8F mtu 1500
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {newlink} index 2 operstate 6 <UP>
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is configuration
+Dec 02 16:38:06 CoreELEC connmand[3548]: ipconfig state 3 ipconfig method 1
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is ready
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] is the default
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {del} address 192.168.31.11/24 label eth0
+Dec 02 16:38:06 CoreELEC connmand[3548]: eth0 {add} address 192.168.31.11/24 label eth0 family 2
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] IPv4 online check to http://ipv4.connman.net/online/status.html succeeded
+Dec 02 16:38:06 CoreELEC connmand[3548]: Interface eth0 [ ethernet ] state is online
+Dec 02 16:38:08 CoreELEC connmand[3548]: ntp: adjust (slew): -0.046673 sec
+Dec 02 16:50:01 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is configuration
+Dec 02 16:50:01 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is disconnect
+Dec 02 16:50:01 CoreELEC connmand[3548]: Interface wlan0 [ wifi ] state is idle
+Dec 02 16:50:01 CoreELEC connmand[3548]: wlan0 {del} address 192.168.31.102/24 label wlan0
+Dec 02 16:50:26 CoreELEC sshd-session[4204]: Connection closed by 192.168.31.36 port 51685
+Dec 02 16:50:56 CoreELEC sshd-session[4205]: Accepted password for root from 192.168.31.36 port 51721 ssh2
+[    0.000000@0]d Booting Linux on physical CPU 0x0
+[    0.000000@0]d Linux version 4.9.269 (runner@runnervm9f4oe) (gcc version 13.2.0 (GCC) ) #1 SMP PREEMPT Wed Dec 2 09:15:16 UTC 2026
+[    0.000000@0]d Boot CPU: AArch64 Processor [410fd034]
+[    0.000000@0]d CoreELEC dt-id: gxlx2_p291_1g_e900v21c
+[    0.000000@0]d Machine model: Skyworth E900V21C (GXLX2, experimental USB)
+[    0.000000@0]d 	3dc00000 - 40000000,    36864 KB, linux,meson-fb
+[    0.000000@0]d 	07400000 - 07500000,     1024 KB, ramoops@0x07400000
+[    0.000000@0]d 	10000000 - 10200000,     2048 KB, firmware_secmon@10000000
+[    0.000000@0]d 	39000000 - 3dc00000,    77824 KB, linux,ion-dev
+[    0.000000@0]d 	36800000 - 39000000,    40960 KB, linux,di_cma
+[    0.000000@0]d Reserved memory: created DMA memory pool at 0x0000000036800000, size 0 MiB
+[    0.000000@0]d 	36800000 - 36800000,        0 KB, linux,ppmgr
+[    0.000000@0]d __reserved_mem_alloc_size, start:0x0000000005000000, end:0x0000000005400000, len:4 MiB
+[    0.000000@0]d 	05000000 - 05400000,     4096 KB, linux,secmon
+[    0.000000@0]d 	26800000 - 33800000,   212992 KB, linux,codec_mm_cma
+[    0.000000@0]d 	36800000 - 36800000,        0 KB, linux,codec_mm_reserved
+[    0.000000@0]d 	35400000 - 36800000,    20480 KB, linux,vdin1_cma
+[    0.000000@0]d 	3dc00000 - 40000000,    36864 KB, linux,meson-fb
+[    0.000000@0]d cma: Reserved 8 MiB at 0x0000000034c00000
+[    0.000000@0]d On node 0 totalpages: 261376
+[    0.000000@0]d   DMA zone: 4092 pages used for memmap
+[    0.000000@0]d   DMA zone: 0 pages reserved
+[    0.000000@0]d   DMA zone: 261376 pages, LIFO batch:31
+[    0.000000@0]d psci: probing for conduit method from DT.
+[    0.000000@0]d psci: PSCIv0.2 detected in firmware.
+[    0.000000@0]d psci: Using standard PSCI v0.2 function IDs
+[    0.000000@0]d psci: Trusted OS migration not required
+[    0.000000@0]d percpu: Embedded 21 pages/cpu s47576 r8192 d30248 u86016
+[    0.000000@0]d pcpu-alloc: s47576 r8192 d30248 u86016 alloc=21*4096
+[    0.000000@0]d pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+[    0.000000@0]d Detected VIPT I-cache on CPU0
+[    0.000000@0]d CPU features: enabling workaround for ARM erratum 845719
+[    0.000000@0]d Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 257284
+[    0.000000@0]d Kernel command line: boot=LABEL=CE_E900BOOT disk=LABEL=CE_E900DATA console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM BOOT_IMAGE=e900-Image e900_internal=1 e900_emmc_mpt=rw ssh panic=10 gx_pm.e900_pm_timeout=30 loglevel=7 systemd.show_status=auto
+[    0.000000@0]d vout: 1080p60hz
+[    0.000000@0]d vout: en: 1
+[    0.000000@0]d fb: osd0
+[    0.000000@0]d fb: loaded
+[    0.000000@0]d fb: 0x3dc00000
+[    0.000000@0]d am_vecm: boot hdr_policy: 1
+[    0.000000@0]d PID hash table entries: 4096 (order: 3, 32768 bytes)
+[    0.000000@0]d Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes)
+[    0.000000@0]d Inode-cache hash table entries: 65536 (order: 7, 524288 bytes)
+[    0.000000@0]d Memory: 587388K/1045504K available (13822K kernel code, 2408K rwdata, 6080K rodata, 6016K init, 4781K bss, 56708K reserved, 401408K cma-reserved)
+[    0.000000@0]d Virtual kernel memory layout:
+[    0.000000@0]d     modules : 0xffffff8000000000 - 0xffffff8008000000   (   128 MB)
+[    0.000000@0]d     vmalloc : 0xffffff8008000000 - 0xffffffbebfff0000   (   250 GB)
+[    0.000000@0]d       .text : 0xffffff8009080000 - 0xffffff8009e00000   ( 13824 KB)
+[    0.000000@0]d     .rodata : 0xffffff8009e00000 - 0xffffff800a400000   (  6144 KB)
+[    0.000000@0]d       .init : 0xffffff800a400000 - 0xffffff800a9e0000   (  6016 KB)
+[    0.000000@0]d       .data : 0xffffff800a9e0000 - 0xffffff800ac3a008   (  2409 KB)
+[    0.000000@0]d        .bss : 0xffffff800ac3a008 - 0xffffff800b0e5664   (  4782 KB)
+[    0.000000@0]d     fixed   : 0xffffffbefe7fd000 - 0xffffffbefec00000   (  4108 KB)
+[    0.000000@0]d     PCI I/O : 0xffffffbefee00000 - 0xffffffbeffe00000   (    16 MB)
+[    0.000000@0]d     vmemmap : 0xffffffbf00000000 - 0xffffffc000000000   (     4 GB maximum)
+[    0.000000@0]d               0xffffffbf00004000 - 0xffffffbf01000000   (    15 MB actual)
+[    0.000000@0]d     memory  : 0xffffffc000100000 - 0xffffffc040000000   (  1023 MB)
+[    0.000000@0]d SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000@0]d Preemptible hierarchical RCU implementation.
+[    0.000000@0]d 	Build-time adjustment of leaf fanout to 64.
+[    0.000000@0]d 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=4.
+[    0.000000@0]d RCU: Adjusting geometry for rcu_fanout_leaf=64, nr_cpu_ids=4
+[    0.000000@0]d NR_IRQS:64 nr_irqs:64 0
+[    0.000000@0]d irq_meson_gpio: 110 to 8 gpio interrupt mux initialized
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_gpu: register meson gpu clk
+[    0.000000@0]d amlogic_init_media: register meson media clk
+[    0.000000@0]d amlogic_init_misc: register meson misc clk
+[    0.000000@0]d gxl_clkc_init initialization complete
+[    0.000000@0]d arm_arch_timer: Architected cp15 timer(s) running at 24.00MHz (phys).
+[    0.000000@0]d clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000003@0]d sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000041@0]d meson_bc_timer: mclk->mux_reg =        (ptrval),mclk->reg =        (ptrval)
+[    0.000508@0]- Console: colour dummy device 80x25
+[    0.001676@0]- console [tty0] enabled
+[    0.001703@0]- Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.001739@0]- pid_max: default: 32768 minimum: 301
+[    0.001849@0]- Security Framework initialized
+[    0.001871@0]- SELinux:  Initializing.
+[    0.001917@0]- SELinux:  Starting in permissive mode
+[    0.001945@0]- Mount-cache hash table entries: 2048 (order: 2, 16384 bytes)
+[    0.001968@0]- Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes)
+[    0.002607@0]- ftrace: allocating 43716 entries in 171 pages
+[    0.077125@0]- sched-energy: CPU device node has no sched-energy-costs
+[    0.088837@0]- ASID allocator initialised with 65536 entries
+[    0.117930@0]- secmon: can't fine clear_range
+[    0.120037@0]- chip version = 2A:E - C5:0
+[    0.165240@1]d Detected VIPT I-cache on CPU1
+[    0.165295@1]d CPU1: Booted secondary processor [410fd034]
+[    0.197293@2]d Detected VIPT I-cache on CPU2
+[    0.197337@2]d CPU2: Booted secondary processor [410fd034]
+[    0.229344@3]d Detected VIPT I-cache on CPU3
+[    0.229388@3]d CPU3: Booted secondary processor [410fd034]
+[    0.229468@0]- Brought up 4 CPUs
+[    0.229584@0]- SMP: Total of 4 processors activated.
+[    0.229604@0]- CPU features: detected feature: 32-bit EL0 Support
+[    0.229695@0]- CPU: All CPU(s) started at EL2
+[    0.229733@0]d alternatives: patching kernel code
+[    0.230445@0]- devtmpfs: initialized
+[    0.242026@0]- clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.242077@0]- futex hash table entries: 1024 (order: 4, 65536 bytes)
+[    0.242223@0]- pinctrl core: initialized pinctrl subsystem
+[    0.243296@0]- NET: Registered protocol family 16
+[    0.243927@2]- schedtune: init normalization constants...
+[    0.243960@2]- schedtune: no energy model data
+[    0.243976@2]- schedtune: disabled!
+[    0.261539@2]- cpuidle: using governor menu
+[    0.261658@2]- register canvas platform driver
+[    0.261721@2]- register rdma platform driver
+[    0.262421@2]- vdso: 2 pages (1 code @         (ptrval), 1 data @         (ptrval))
+[    0.262474@2]- hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.263427@2]- DMA: preallocated 2048 KiB pool for atomic allocations
+[    0.263639@2]- clkmsr: clkmsr: driver init
+[    0.263658@2]- codec_mm_module_init
+[    0.263695@2]- media_configs_system_init
+[    0.264635@2]- pstore: using zlib compression
+[    0.265028@2]- console [pstore-1] enabled
+[    0.265047@2]- pstore: Registered ramoops as persistent store backend
+[    0.265068@2]- ramoops: attached 0x100000@0x7400000, ecc: 0/0
+[    0.266570@2]- aml_iomap: amlogic iomap probe done
+[    0.267119@2]- meson_mhu: mhu ffffffc00037fc10 to scp done 0x1
+[    0.269583@2]- vpu: driver version: v20210916(2-gxl)
+[    0.269621@2]- vpu: load vpu_clk: 666666667Hz(7)
+[    0.269795@2]- vpu: clktree_init
+[    0.269980@2]- vpu: set vpu clk: 666666667Hz(7), readback: 664000000Hz(0x2000300)
+[    0.270080@2]- vpu: vpu_probe OK
+[    0.273076@2]- clkmsr: msr_clk_reg0=        (ptrval),msr_clk_reg2=        (ptrval)
+[    0.273126@2]- clkmsr c110875c.meson_clk_msr: failed to get msr ring reg0
+[    0.274482@2]- aml_vdac_config_probe: cpu_id:0, name:meson-gx_l_m-vdac
+[    0.274709@2]- aml_vdac_probe: ok
+[    0.279060@2]- cvbs_out: cvbsout_probe, cpu_id:0,name:meson-gxl-cvbsout
+[    0.279198@2]- cvbs_out: find performance_pal config
+[    0.279225@2]- cvbs_out: register cvbs module server ok
+[    0.279244@2]- cvbs_out: register cvbs module vout2 server ok
+[    0.279266@2]- cvbs_out: chrdev devno 264241152 for disp
+[    0.279479@2]- cvbs_out: create cdev cvbs
+[    0.279505@2]- cvbs_out: cvbsout_probe OK
+[    0.280454@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.280592@2]- codec_mm codec_mm: assigned reserved memory node linux,codec_mm_cma
+[    0.280623@2]- codec_mm_probe ok
+[    0.280857@2]- canvas_probe reg=        (ptrval),size=400
+[    0.280897@2]- canvas maped reg_base =        (ptrval)
+[    0.283251@2]- rdma_probe,cpu_type:0, ver:0, len:8,rdma_table_size:65536
+[    0.283298@2]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 57
+[    0.283567@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e00000 reg_buf         (ptrval)
+[    0.283608@2]- rdma_register success, handle 1 table_size 65536
+[    0.283628@2]- set_rdma_handle video rdma handle = 1.
+[    0.283690@2]- classs created ok
+[    0.283716@2]- classs file created ok
+[    0.508297@2]- SCSI subsystem initialized
+[    0.508492@2]- libata version 3.00 loaded.
+[    0.508765@2]- usbcore: registered new interface driver usbfs
+[    0.508857@2]- usbcore: registered new interface driver hub
+[    0.508922@2]- usbcore: registered new device driver usb
+[    0.509075@2]- media: Linux media interface: v0.10
+[    0.509140@2]- Linux video capture interface: v2.00
+[    0.509247@2]- pps_core: LinuxPPS API ver. 1 registered
+[    0.509273@2]- pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.509327@2]- PTP clock support registered
+[    0.509865@2]- secmon: reserve_mem_size:0x300000
+[    0.509961@2]- secmon secmon: assigned reserved memory node linux,secmon
+[    0.510186@2]- secmon: get page:        (ptrval), 5000
+[    0.510229@2]- secmon: share in base: 0xffffff8008378000, share out base: 0xffffff8008374000
+[    0.510260@2]- secmon: phy_in_base: 0x100fe000, phy_out_base: 0x100ff000
+[    0.510606@2]- fb: osd_init_module
+[    0.511047@2]- fb: viu vsync irq: 30
+[    0.511077@2]- fb: rdma irq: 38
+[    0.511323@2]- fb: osd_rdma_init: rdma_table p=0x34e10000,op=0x34e10000 , v=0x        (ptrval)
+[    0.511382@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e11000 reg_buf         (ptrval)
+[    0.511415@2]- rdma_register success, handle 2 table_size 4096
+[    0.511434@2]- fb: osd_rdma_init:osd reset rdma handle = 2.
+[    0.511476@2]- rdma_register, rdma_table_addr         (ptrval) rdma_table_addr_phy 34e12000 reg_buf         (ptrval)
+[    0.511508@2]- rdma_register success, handle 3 table_size 4096
+[    0.511527@2]- fb: osd_rdma_init:osd rdma handle = 3.
+[    0.511552@2]d fb: e900-osd-rearm: defer handle=3
+[    0.511572@2]- fb: mem_size: 0x800000
+[    0.511589@2]- fb: mem_size: 0x1800000
+[    0.511605@2]- fb: mem_size: 0x100000
+[    0.511622@2]- fb: mem_size: 0x0
+[    0.511638@2]- fb: mem_size: 0x0
+[    0.511708@2]- meson-fb meson-fb: assigned reserved memory node linux,meson-fb
+[    0.511739@2]- fb: reserved memory base:0x000000003dc00000, size:2400000
+[    0.511912@2]- fb: init fbdev bpp is:32
+[    0.512687@2]- fb: set osd0 reverse as NONE
+[    0.526440@2]- fb: e900-osd-wait: timeout task=swapper/0 elapsed_ms=16
+[    0.526475@2]- fb: osd probe OK
+[    0.527008@2]- hdmitx: system: Ver: 20210902
+[    0.527134@2]- hdmitx: system: hdmitx_device.drm_feature : 0
+[    0.527174@2]- hdmitx: system: hpd irq = 31, viu1_vsync = -6
+[    0.527198@2]- amhdmitx amhdmitx: experimental GXLX2 HDMI register transport; GXL PHY retained
+[    0.527854@2]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 63
+[    0.527886@2]- hdmitx: hw: alread display in uboot 0x1f
+[    0.527932@2]- hdmitx: hw: avmute set to 1
+[    0.528012@2]- hdmitx: hdmitx_uboot_audio_en[605] data = 0xf
+[    0.529600@2]- vout: error: dummy_venc_clktree_probe: get enci_top_gate error
+[    0.529793@2]- vout: dummy_venc_probe OK
+[    0.530529@2]- hdmitx: hdmitx_set_current_vmode[5644]
+[    0.530564@2]- hdmitx: system: recalc before 1080p60hz 60 1, frac 0
+[    0.530585@2]- hdmitx: system: recalc after 1080p60hz 60 1, frac 0
+[    0.530604@2]- hdmitx: alread display in uboot
+[    0.530634@2]- hdmitx: system: update rx hdr info 0
+[    0.530653@2]- vout: init mode 1080p60hz set ok
+[    0.530673@2]- fb: current vmode=1080p60hz, cmd: 0x60000
+[    0.530693@2]- vout: aml_vout_probe OK
+[    0.531244@2]- chip type:0x2a
+[    0.531279@2]- can't find port descriptor,cpu:42
+[    0.531337@2]- bytes_per_cycle:16, reg:5b
+[    0.531829@2]- MEMORY:[100000+3ff00000]
+[    0.531862@2]- ramdump_probe, storage device:data
+[    0.531881@2]- NO valid ramdump args:0 0
+[    0.531915@2]- ramdump_probe, set sticky to 8400
+[    0.532202@2]- Advanced Linux Sound Architecture Driver Initialized.
+[    0.533116@2]- NetLabel: Initializing
+[    0.533151@2]- NetLabel:  domain hash size = 128
+[    0.533168@2]- NetLabel:  protocols = UNLABELED CIPSOv4
+[    0.533238@2]- NetLabel:  unlabeled traffic allowed by default
+[    0.534099@2]- clocksource: Switched to clocksource arch_sys_counter
+[    0.598083@1]- VFS: Disk quotas dquot_6.6.0
+[    0.598280@1]- VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.598400@1]- FS-Cache: Loaded
+[    0.603333@3]d hdmitx: edid: EDID Parser:
+[    0.603425@3]d hdmitx: edid: get dtd0 vic: 3
+[    0.603446@3]d hdmitx: edid: get dtd1 vic: 16
+[    0.603465@3]d hdmitx: edid: get dtd2 vic: 19
+[    0.603484@3]d hdmitx: edid: get dtd3 vic: 20
+[    0.603531@3]d hdmitx: edid: get dtd4 vic: 16
+[    0.603555@3]d hdmitx: hdmitx: get PMT vic: 16
+[    0.603574@3]d hdmitx: edid: find IEEEOUT
+[    0.603611@3]- hdmitx: edid: blk0 raw data
+[    0.603664@3]- hdmitx: edid: 
+[    0.603664@3]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[    0.603664@3]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[    0.603664@3]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[    0.603664@3]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[    0.603664@3]- 
+[    0.603664@3]- 
+[    0.603800@3]- hdmitx: edid: blk1 raw data
+[    0.603853@3]- hdmitx: edid: 
+[    0.603853@3]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[    0.603853@3]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[    0.603853@3]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[    0.603853@3]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[    0.603853@3]- 
+[    0.603853@3]- 
+[    0.603996@3]- hdmitx: system: update rx hdr info 0
+[    0.604430@3]- hdmitx: system: can't request viu1_vsync irq
+[    0.604495@3]- hdmitx: hdmitx: get vic 31 cscd 
+[    0.604520@3]- hdmitx: hdmitx: mode name 1920x1080p50hz
+[    0.604558@3]- hdmitx: hdmitx: tmds clock 148
+[    0.604577@3]- hdmitx: hdmitx: act clock: 148
+[    0.604615@0]h hdmitx: system: irq 80000002 0
+[    0.611350@0]h hdmitx: system: irq 80000002 0
+[    0.614991@0]- NET: Registered protocol family 2
+[    0.634601@0]- TCP established hash table entries: 8192 (order: 4, 65536 bytes)
+[    0.634725@0]- TCP bind hash table entries: 8192 (order: 5, 131072 bytes)
+[    0.634928@0]- TCP: Hash tables configured (established 8192 bind 8192)
+[    0.635075@0]- UDP hash table entries: 512 (order: 2, 16384 bytes)
+[    0.635115@0]- UDP-Lite hash table entries: 512 (order: 2, 16384 bytes)
+[    0.635419@0]- NET: Registered protocol family 1
+[    0.635951@0]- RPC: Registered named UNIX socket transport module.
+[    0.635983@0]- RPC: Registered udp transport module.
+[    0.636002@0]- RPC: Registered tcp transport module.
+[    0.636022@0]- RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.636052@0]- PCI: CLS 0 bytes, default 64
+[    0.638261@0]- not match wifi_pwm_config node
+[    0.638314@0]- aml_wifi wifi: [wifi_dev_probe] pwm_double_channel_conf_dt error
+[    0.638347@0]- Wifi: bcmdhd_init_wlan_mem: [dhd] STATIC-MSG) bcmdhd_init_wlan_mem : 101.10.361.10 (wlan=r892223-20210623-1)
+[    0.639013@0]- Wifi: bcmdhd_init_wlan_mem: [dhd] STATIC-MSG) bcmdhd_init_wlan_mem : prealloc ok: 3188736(3114K)
+[    0.641289@3]- Unpacking initramfs...
+[    0.670786@2]- clear:21400000, free:21400000, tick:123217 us
+[    0.763470@0]- Freeing initrd memory: 3804K
+[    0.763977@0]- efusekeynum: 4
+[    0.764023@0]- efusekeyname:             mac	offset:     0	size:     6
+[    0.764052@0]- efusekeyname:          mac_bt	offset:     6	size:     6
+[    0.764081@0]- efusekeyname:        mac_wifi	offset:    12	size:     6
+[    0.764109@0]- efusekeyname:            usid	offset:    18	size:    16
+[    0.764365@0]- efuse efuse: probe OK!
+[    0.765321@0]- unifykey: no efuse-version set, use default value: -1
+[    0.765734@0]- unifykey: aml_unifykeys_init done!
+[    0.766465@0]- hw perfevents: clusterb_enabled = 0
+[    0.766503@0]- hw perfevents: cpumasks 0xf, 0x0
+[    0.766545@0]- hw perfevents: cluster A irq = 15
+[    0.766646@0]- hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    0.768821@0]- audit: initializing netlink subsys (disabled)
+[    0.768900@0]- audit: type=2000 audit(0.716:1): initialized
+[    0.769715@0]- workingset: timestamp_bits=45 max_order=18 bucket_order=0
+[    0.778346@0]- squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.779073@0]- FS-Cache: Netfs 'nfs' registered for caching
+[    0.779741@0]- NFS: Registering the id_resolver key type
+[    0.779795@0]- Key type id_resolver registered
+[    0.779814@0]- Key type id_legacy registered
+[    0.779840@0]- nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.779861@0]- nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.780096@0]- FS-Cache: Netfs 'cifs' registered for caching
+[    0.780982@0]- SELinux:  Registering netfilter hooks
+[    0.784129@2]- NET: Registered protocol family 38
+[    0.784172@2]- Key type asymmetric registered
+[    0.784192@2]- Asymmetric key parser 'x509' registered
+[    0.784440@2]- Block layer SCSI generic (bsg) driver version 0.4 loaded (major 240)
+[    0.784482@2]- io scheduler noop registered (default)
+[    0.784502@2]- io scheduler deadline registered
+[    0.784672@2]- io scheduler cfq registered
+[    0.787180@3]d random: fast init done
+[    0.787244@3]- random: crng init done
+[    0.787411@2]- [drm] Initialized
+[    0.787541@2]- Unable to detect cache hierarchy for CPU 0
+[    0.792857@2]- loop: module loaded
+[    0.794201@2]- mtdoops: mtd device (mtddev=name/number) must be supplied
+[    0.795028@2]- libphy: Fixed MDIO Bus: probed
+[    0.796239@2]-  ee eth reset:Addr = 0000000089b634c6
+[    0.796486@2]- meson6-dwmac c9410000.ethernet: no reset control found
+[    0.796513@2]- stmmac - user ID: 0x11, Synopsys ID: 0x37
+[    0.796532@2]-  Ring mode enabled
+[    0.796549@2]-  DMA HW capability register supported
+[    0.796559@2]-  Normal descriptors
+[    0.796585@2]-  RX Checksum Offload Engine supported
+[    0.796602@2]- 	COE Type 2
+[    0.796618@2]-  TX Checksum insertion supported
+[    0.796635@2]-  Wake-Up On Lan supported
+[    0.796694@2]- eth%d: device MAC address 02:c9:28:d4:bc:8f
+[    0.796714@2]-  Enable RX Mitigation via HW Watchdog Timer
+[    0.797561@2]- libphy: yzhang..read phyaddr=8, phyid=01814400
+[    0.799842@2]- libphy: stmmac: probed
+[    0.799881@2]- eth%d: PHY ID 01814400 at 8 IRQ POLL (stmmac-0:08) active
+[    0.801647@2]- ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    0.801707@2]- ehci-pci: EHCI PCI platform driver
+[    0.801815@2]- ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[    0.801848@2]- ohci-pci: OHCI PCI platform driver
+[    0.802463@2]- usbcore: registered new interface driver cdc_acm
+[    0.802496@2]- cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+[    0.802589@2]- usbcore: registered new interface driver usb-storage
+[    0.802722@2]- usbcore: registered new interface driver usbserial
+[    0.802785@2]- usbcore: registered new interface driver usbserial_generic
+[    0.802834@2]- usbserial: USB Serial support registered for generic
+[    0.803252@2]- mousedev: PS/2 mouse device common for all mice
+[    0.803686@2]- i2c /dev entries driver
+[    0.804796@2]- cpu cpu0: bL_cpufreq_init: CPU 0 initialized
+[    0.806003@2]- arm_big_little: bL_cpufreq_register: Registered platform driver: scpi
+[    0.807701@0]- ledtrig-cpu: registered to indicate activity on CPUs
+[    0.808237@0]- hidraw: raw HID events driver (C) Jiri Kosina
+[    0.808615@0]- usbcore: registered new interface driver usbhid
+[    0.808650@0]- usbhid: USB HID core driver
+[    0.809096@0]- c81004c0.serial: clock gate not found
+[    0.809178@0]- meson_uart c81004c0.serial: ==uart0 reg addr = 0000000041612807
+[    0.809247@0]- c81004c0.serial: ttyS0 at MMIO 0xc81004c0 (irq = 18, base_baud = 1500000) is a meson_uart
+[    0.809292@0]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 0 to 115200
+[    0.921122@0]h rdma_watchdog_setting rdma reset: 21, force flag:-1
+[    0.921128@0]h fb: osd rdma restart! 0x0
+[    0.921139@0]h fb: e900-osd-rearm: defer handle=3
+[    1.110305@2]- hdmitx: system: plugin
+[    1.239784@2]d hdmitx: edid: EDID Parser:
+[    1.239816@2]d hdmitx: edid: get dtd0 vic: 3
+[    1.239819@2]d hdmitx: edid: get dtd1 vic: 16
+[    1.239823@2]d hdmitx: edid: get dtd2 vic: 19
+[    1.239825@2]d hdmitx: edid: get dtd3 vic: 20
+[    1.239850@2]d hdmitx: edid: get dtd4 vic: 16
+[    1.239856@2]d hdmitx: hdmitx: get PMT vic: 16
+[    1.239859@2]d hdmitx: edid: find IEEEOUT
+[    1.239877@2]- hdmitx: edid: blk0 raw data
+[    1.239914@2]- hdmitx: edid: 
+[    1.239914@2]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[    1.239914@2]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[    1.239914@2]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[    1.239914@2]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[    1.239914@2]- 
+[    1.239914@2]- 
+[    1.239916@2]- hdmitx: edid: blk1 raw data
+[    1.239950@2]- hdmitx: edid: 
+[    1.239950@2]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[    1.239950@2]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[    1.239950@2]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[    1.239950@2]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[    1.239950@2]- 
+[    1.239950@2]- 
+[    1.239953@2]- hdmitx: system: update physical size: 1150 650
+[    1.241980@2]- hdmitx: E: ddc rd8b 0x50 0x00 0x00
+[    1.247005@2]- hdmitx: system: get current mode: 1080p60hz
+[    1.247007@2]- hdmitx: system: update physical size: 1150 650
+[    1.247034@2]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[    1.247055@2]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[    1.247060@2]- hdmitx: hw: div40: 0
+[    1.268107@2]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[    1.268111@2]- hdmitx: frac_rate = 0
+[    1.268118@2]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[    1.268173@2]- hdmitx: HPLL: 0xc00002b9
+[    1.268175@2]- hdmitx: config HPLL done
+[    1.268181@2]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[    1.268189@2]- hdmitx: j = 4  vid_clk_div = 1
+[    1.268209@2]- hdmitx: set enc for VIC: 16
+[    1.306106@2]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[    1.309331@0]h hdmitx: system: irq 80000001 0
+[    1.316201@2]- hdmitx: video: Sink is HDMI device
+[    1.316235@2]- hdmitx: hw: set audio
+[    1.316241@2]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[    1.316253@2]- hdmitx: fs = 3, cd = 6, tmds_clk = 148500
+[    1.316256@2]- hdmitx: hw: aud_n_para = 6144
+[    1.316264@2]- hdmitx: hw: set channel status
+[    1.316277@2]- hdmitx: hw: [0x10e3] = 0x1f
+[    1.316296@2]- hdmitx: audio: Audio Type: PCM
+[    1.316301@2]- hdmitx: system: update rx hdr info 0
+[    1.316302@2]- hdmitx: hw: set audio
+[    1.316304@2]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[    1.316315@2]- hdmitx: fs = 3, cd = 6, tmds_clk = 148500
+[    1.316317@2]- hdmitx: hw: aud_n_para = 6144
+[    1.316324@2]- hdmitx: hw: set channel status
+[    1.316337@2]- hdmitx: hw: [0x10e3] = 0x1f
+[    1.316355@2]- hdmitx: audio: Audio Type: PCM
+[    1.387388@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    1.387393@0]h fb: osd rdma restart! 0x0
+[    1.387403@0]h fb: e900-osd-rearm: defer handle=3
+[    1.417354@0]- hdmitx: [0x10000104]: 0x00000001
+[    1.417358@0]- hdmitx: [0x10000180]: 0x000000ff
+[    1.417360@0]- hdmitx: [0x10000181]: 0x000000ff
+[    1.417362@0]- hdmitx: [0x10000182]: 0x00000003
+[    1.417364@0]- hdmitx: [0x10000183]: 0x00000007
+[    1.417366@0]- hdmitx: [0x10000184]: 0x0000003f
+[    1.417368@0]- hdmitx: [0x10000185]: 0x00000002
+[    1.417370@0]- hdmitx: [0x10000187]: 0x000000ff
+[    1.417372@0]- hdmitx: [0x10000188]: 0x00000003
+[    1.738250@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    1.738254@0]h fb: osd rdma restart! 0x0
+[    1.738261@0]h fb: e900-osd-rearm: defer handle=3
+[    2.100156@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    2.100160@0]h fb: osd rdma restart! 0x0
+[    2.100164@0]h fb: e900-osd-rearm: defer handle=3
+[    2.466458@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    2.466460@0]h fb: osd rdma restart! 0x0
+[    2.466464@0]h fb: e900-osd-rearm: defer handle=3
+[    2.849840@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    2.849842@0]h fb: osd rdma restart! 0x0
+[    2.849846@0]h fb: e900-osd-rearm: defer handle=3
+[    3.091186@0]- console [ttyS0] enabled
+[    3.095393@0]- c11084c0.serial: clock gate not found
+[    3.099911@0]- meson_uart c11084c0.serial: ==uart1 reg addr = 00000000bcc07e24
+[    3.107010@0]- c11084c0.serial: ttyS1 at MMIO 0xc11084c0 (irq = 19, base_baud = 10375000) is a meson_uart
+[    3.117647@0]- amlogic-new-usb2 d0078000.usb2phy: USB2 phy probe:phy_mem:0xd0078000, iomap phy_base:0xffffff8008529000
+[    3.127372@0]- amlogic-new-usb3 d0078080.usb3phy: This phy has no usb port
+[    3.133932@0]- amlogic-new-usb3 d0078080.usb3phy: USB3 phy probe:phy_mem:0xd0078080, iomap phy_base:0xffffff800852d080
+[    3.146909@0]- aml_dma c883e000.aml_dma: Aml dma
+[    3.150635@0]- aml_aes_dma c883e000.aml_dma:aml_aes: Aml AES_dma
+[    3.155996@2]- aml_tdes_dma c883e000.aml_dma:aml_tdes: Aml TDES_dma
+[    3.164283@2]- ion_dev ion_dev: assigned reserved memory node linux,ion-dev
+[    3.168195@2]- ion-dev: failed get fb memory
+[    3.172351@2]- ion-dev: failed get secure memory
+[    3.177243@2]- ion-dev: add heap type:0 id:0
+[    3.181271@2]- ion-dev: add heap type:5 id:5
+[    3.185442@2]- ion-dev: add heap type:4 id:4
+[    3.189587@2]- ion-dev: dev_ion_probe, create 3 heaps
+[    3.194777@2]- ge2d: ge2d_init_module
+[    3.199055@2]- ge2d: ge2d clock is 398 MHZ
+[    3.199564@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    3.199574@0]h fb: osd rdma restart! 0x0
+[    3.199588@0]h fb: e900-osd-rearm: defer handle=3
+[    3.216845@2]- ge2d: register address resource is not found
+[    3.222358@2]- ge2d: reserved mem is not used
+[    3.226721@2]- ge2d: ge2d start monitor
+[    3.231100@2]- new arch is :0.
+[    3.233419@2]- [tsync_pcr_init]init success.
+[    3.237864@2]- e900-video: legacy_blend=1 mif=legacy vd1_gen=0x1a50 vd1_canvas=0x1a51 vd1_fmt=0x1a68
+[    3.246616@2]- e900-hw-init: queued fixed register init; early probe retained
+[    3.253706@2]- amvideom vsync irq: 30, cpu_type:1
+[    3.258357@2]- create_ge2d_work_queue video task ok
+[    3.263159@2]- e900-hw-init: probe.complete
+[    3.268153@2]- create_video_receiver video_render.0  00000000d080ed7c, path_id:2 success
+[    3.275349@2]- create_video_receiver video_render.1  000000007a5f7a54, path_id:3 success
+[    3.283422@2]- e900-hw-init: video_init.complete subscribe.begin
+[    3.289296@2]- e900-hw-init: notify.enter
+[    3.293257@2]- e900-hw-init: notify.locked ready_vc=0 ready_hhi=0 ready_dmc=0
+[    3.300331@2]- e900-hw-init: notify.exit ret=-11
+[    3.304898@2]- e900-hw-init: subscribe.end ret=0
+[    3.309822@2]- amvideocap_probe,amvideocap
+[    3.313531@2]- use cma buf.
+[    3.316264@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.321138@2]- hdmitx: hdcp: hdmitx_hdcp_init
+[    3.325936@2]- DI: di_module_init ok.
+[    3.329080@2]- DI: di_probe:
+[    3.331654@2]- DI: di_probe: major 507
+[    3.332936@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.340158@2]- match name: di_deinterlace:id[255]
+[    3.344655@2]- deinterlace deinterlace: assigned reserved memory node linux,di_cma
+[    3.349600@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.356662@2]- di:flag_cma=1
+[    3.359495@2]- DI: CMA size 0x2800000.
+[    3.363227@2]- pre_irq:42
+[    3.365787@2]- post_irq:43
+[    3.366230@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.373041@2]- DI: di_probe allocate rdma channel 0.
+[    3.377955@2]- di_get_vpu_clkb: get clk vpu error.
+[    3.382703@2]- DI: vpu clkb <250000000, 500000000>
+[    3.382890@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.392012@2]- di_get_vpu_clkb: get vpu clkb gate error.
+[    3.397271@2]- DI:enable vpu clkb.
+[    3.399557@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.405219@2]- DI: support multi decoding 219~220~221.
+[    3.410470@2]- DI: ic_id:0x11 [b]0
+[    3.413657@2]- DI: di_probe:Di use HRTIMER
+[    3.416226@0]h dil:err:DI_POST_REG_RD:not attach
+[    3.422471@2]- DI: di_probe:ok
+[    3.425411@2]- dim:dim_module_init
+[    3.429379@2]- dim:dim_module_init finish
+[    3.432655@2]- dil:dil_init.
+[    3.435795@2]- dil:dil_init ok.
+[    3.439122@2]- vdin_drv_init: vdin driver init done
+[    3.443885@2]- [viuin..]viuin_init_module done
+[    3.448138@2]- Reserved memory: failed to init DMA memory pool at 0x0000000036800000, size 0 MiB
+[    3.456586@2]- PPMGRDRV: info: ppmgr_dev major:505
+[    3.461647@2]- aml_vecm_init:module init
+[    3.465572@2]- VECM probe start
+[    3.468629@2]- Can't find  tv_mode.
+[    3.471729@2]- Can't find  lut3d_en.
+[    3.475264@2]- Can't find  blue stretch en.
+[    3.479426@2]- vlock clk not cfg
+[    3.494106@2]- vlock_status_init vlock_en:1
+[    3.494336@2]- aml_vecm_probe: ok
+[    3.496030@2]- amdolby_vision_init:module init
+[    3.499558@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    3.499566@0]h fb: osd rdma restart! 0x0
+[    3.499580@0]h fb: e900-osd-rearm: defer handle=3
+[    3.515995@2]- meson-mmc: mmc driver version: 3.02, 2017-05-15: New Emmc Host Controller
+[    3.562130@2]- meson-mmc: meson_mmc_probe() : success!
+[    3.565884@3]- meson-mmc: gpio_cd = 1c1
+[    3.606117@3]- meson-mmc: meson_mmc_probe() : success!
+[    3.634607@2]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.638782@2]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.646122@3]- meson-mmc: meson_mmc_probe() : success!
+[    3.647421@3]- aml_vrtc rtc: rtc core: registered aml_vrtc as rtc0
+[    3.647596@3]- input: aml_vkeypad as /devices/platform/rtc/input/input0
+[    3.649898@3]- input: cec_input as /devices/virtual/input/input1
+[    3.650266@3]- cectx c810023c.aocec: not find 'port_num'
+[    3.650280@3]- get sleep state error!
+[    3.650282@3]- get A default state
+[    3.650311@3]- cectx c810023c.aocec: no clock regs
+[    3.653632@3]- cectx c810023c.aocec: wakeup_reason:0x0
+[    3.653753@3]- cectx c810023c.aocec: wakeup_data: 0x0 0x0
+[    3.654543@3]- audio_dsp: [dsp]register dsp to char divece(257)
+[    3.654917@3]- amaudio: amaudio: driver amaudio init!
+[    3.655472@3]- amaudio: amaudio_init - amaudio: driver amaudio succuess!
+[    3.656854@3]- sysled: module init
+[    3.657437@3]- meson_wdt c11098d0.watchdog: start watchdog
+[    3.657441@3]- meson_wdt c11098d0.watchdog: create hrtimer for watch dog
+[    3.657859@3]- meson_wdt c11098d0.watchdog: AML Watchdog Timer probed done
+[    3.659276@3]- not get gpio_en
+[    3.659279@3]- not get gpio_hostwake
+[    3.659280@3]- not get gpio_btwakeup
+[    3.659633@3]- input: input_btrcu as /devices/platform/bt-dev/input/input2
+[    3.662423@3]- can't get port desc
+[    3.663420@3]- defendkey c8834500.defendkey: Reserved memory is not enough!
+[    3.663441@3]- defendkey: probe of c8834500.defendkey failed with error -22
+[    3.664825@3]- bl301_manager: driver init
+[    3.665490@3]- usbcore: registered new interface driver snd-usb-audio
+[    3.667756@3]- aml_codec_T9015 c8832000.t9015: aml_T9015_audio_codec_probe
+[    3.667791@3]- T9015 acodec used by meson, tdmout:0
+[    3.669766@3]- snd_i2s_dai: clock source gate top_glue : 00000000a0694fab
+[    3.669795@3]- snd_i2s_dai: clock source gate aud_buf : 00000000b5952ba1
+[    3.669822@3]- snd_i2s_dai: clock source gate i2s_out : 0000000040f54daa
+[    3.669864@3]- snd_i2s_dai: clock source gate amclk_measure : 00000000d72d81c4
+[    3.669897@3]- snd_i2s_dai: clock source gate aififo2 : 00000000e7fd6a46
+[    3.669934@3]- snd_i2s_dai: clock source gate aud_mixer : 0000000085896ef6
+[    3.669973@3]- snd_i2s_dai: clock source gate mixer_reg : 00000000e8ef88b9
+[    3.670016@3]- snd_i2s_dai: clock source gate adc : 00000000b71e6ab8
+[    3.670062@3]- snd_i2s_dai: clock source gate top_level : 00000000cd39e02d
+[    3.670184@3]- snd_i2s_dai: clock source gate aoclk : 000000003465ee26
+[    3.670240@3]- snd_i2s_dai: clock source gate aud_in : 000000004e8abf8b
+[    3.670250@3]- snd_i2s_dai: ignore aud_buf/vdac_clk gate
+[    3.670522@3]- aml-i2s-dai I2S: I2S Mic is in platform!
+[    3.671699@3]- snd_pcm_dai: pcm mode detection =1
+[    3.671916@3]- snd_pcm_dai: tdm config: 0x1, 0x1, 2, 16
+[    3.672601@3]- snd_spdif_dai: enterd aml_spdif_play,set_clock:-1,sample_rate=4
+[    3.672719@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[    3.672721@3]- snd_spdif_dai: set 958 audio clk div 4
+[    3.673681@3]- spdif-dit spdif_codec: audio_spdif_out_mute can't get pinctrl
+[    3.673750@3]- spdif-dit spdif_codec: audio_spdif_in_mute can't get pinctrl
+[    3.673754@3]- spdif-dit spdif_codec: audio_spdif_in can't get pinctrl
+[    3.674629@3]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    3.674717@3]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    3.674823@3]- snd_card_meson: aml_card_dai_parse_of codec_node count:1
+[    3.832892@0]h rdma_watchdog_setting rdma reset: 21, force flag:0
+[    3.832901@0]h fb: osd rdma restart! 0x0
+[    3.832914@0]h fb: e900-osd-rearm: defer handle=3
+[    3.882480@3]- snd_card_meson: headphone detection disable=1
+[    3.882486@3]- snd_card_meson: no spk event delay time set
+[    3.883434@3]- aml_meson_snd_card aml_sound_meson: T9015-audio-hifi <-> I2S mapping ok
+[    3.884147@3]- aml_meson_snd_card aml_sound_meson: dit-hifi <-> SPDIF mapping ok
+[    3.884282@3]- snd_pcm: enter aml_pcm_new dai->name: PCM dai->id: 0
+[    3.884671@3]- aml_meson_snd_card aml_sound_meson: pcm2bt-pcm <-> PCM mapping ok
+[    3.884711@3]- aml_meson_snd_card aml_sound_meson: ASoC: no source widget found for LOUTL
+[    3.884715@3]- aml_meson_snd_card aml_sound_meson: ASoC: Failed to add route LOUTL -> direct -> Ext Spk
+[    3.884720@3]- aml_meson_snd_card aml_sound_meson: ASoC: no source widget found for LOUTR
+[    3.884724@3]- aml_meson_snd_card aml_sound_meson: ASoC: Failed to add route LOUTR -> direct -> Ext Spk
+[    3.884913@3]- aml-spdif-dai SPDIF: ASoC: Failed to create S/PDIF Playback debugfs file
+[    3.884917@3]- aml-spdif-dai SPDIF: ASoC: Failed to create S/PDIF Capture debugfs file
+[    3.886832@0]- snd_card_meson: enable i2sclk in startup
+[    3.893139@0]- Register vad
+[    3.893862@0]- Initializing XFRM netlink socket
+[    3.893880@0]- IPsec XFRM device driver
+[    3.894547@0]- NET: Registered protocol family 10
+[    3.895931@1]- NET: Registered protocol family 17
+[    3.896020@1]- Key type dns_resolver registered
+[    3.896525@1]- Registered swp emulation handler
+[    3.901177@1]- Registered cp15_barrier emulation handler
+[    3.901192@1]- Registered setend emulation handler
+[    3.901260@1]- disable EAS feature
+[    3.914050@3]- registered taskstats version 1
+[    3.921861@1]- dwc3 c9000000.dwc3: Configuration mismatch. dr_mode forced to host
+[    3.925382@1]- xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    3.925410@1]- xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 1
+[    3.925856@1]- xhci-hcd xhci-hcd.0.auto: hcc params 0x0228f664 hci version 0x100 quirks 0x02010010
+[    3.925917@1]- xhci-hcd xhci-hcd.0.auto: irq 28, io mem 0xc9000000
+[    3.926172@1]- usb usb1: New USB device found, idVendor=1d6b, idProduct=0002
+[    3.926176@1]- usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    3.926180@1]- usb usb1: Product: xHCI Host Controller
+[    3.926183@1]- usb usb1: Manufacturer: Linux 4.9.269 xhci-hcd
+[    3.926186@1]- usb usb1: SerialNumber: xhci-hcd.0.auto
+[    3.926966@3]- hub 1-0:1.0: USB hub found
+[    3.927010@3]- hub 1-0:1.0: 2 ports detected
+[    3.927414@3]- xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    3.927430@3]- xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 2
+[    3.927498@3]- usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    3.927596@3]- usb usb2: New USB device found, idVendor=1d6b, idProduct=0003
+[    3.927601@3]- usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    3.927605@3]- usb usb2: Product: xHCI Host Controller
+[    3.927608@3]- usb usb2: Manufacturer: Linux 4.9.269 xhci-hcd
+[    3.927611@3]- usb usb2: SerialNumber: xhci-hcd.0.auto
+[    3.928291@0]- hub 2-0:1.0: USB hub found
+[    3.928331@0]- hub 2-0:1.0: config failed, hub doesn't have any ports! (err -19)
+[    3.928403@0]- usb usb2: Unsupported the hub
+[    3.933118@0]- aml_vrtc rtc: setting system clock to 2017-01-01 00:00:08 UTC (1483228808)
+[    3.933661@0]- dwc_otg c9100000.dwc2_a: dwc_otg_driver_probe(00000000d6aa70e7)
+[    3.933705@0]- dwc_otg: usb0: type: 2 speed: 0, config: 0, dma: 0, id: 0, phy: d0078000, ctrl: 0
+[    3.933707@0]- dwc_otg_driver_probe host only, not probe usb_otg!!!
+[    3.936215@0]- cpucore_cooling_register, max_cpu_core_num:4
+[    3.942615@0]- gxbb_pm: enter meson_pm_probe!
+[    3.942641@0]- gxbb_pm: system suspend level: 1
+[    3.942672@0]- no vddio3v3_en pin
+[    3.942672@0]- pm-meson aml_pm: Can't get switch_clk81
+[    3.942714@0]- gxbb_pm: meson_pm_probe done
+[    3.943308@0]- e900-hw-init: notify.enter
+[    3.943313@0]- e900-hw-init: notify.locked ready_vc=1 ready_hhi=1 ready_dmc=1
+[    3.943317@0]- e900-hw-init: begin fixed video register completion
+[    3.943320@0]- e900-hw-init: step=1 read.begin reg=1d27
+[    3.943324@0]- e900-hw-init: step=1 read.end reg=1d27 value=fff00fff
+[    3.943326@0]- e900-hw-init: step=1 write.begin reg=1d27 value=fff00fff
+[    3.943330@0]- e900-hw-init: step=1 write.end reg=1d27
+[    3.943332@0]- e900-hw-init: step=2 write.begin reg=1d1a value=1000
+[    3.943334@0]- e900-hw-init: step=2 write.end reg=1d1a
+[    3.943336@0]- e900-hw-init: step=3 write.begin reg=1d1e value=1000
+[    3.943337@0]- e900-hw-init: step=3 write.end reg=1d1e
+[    3.943339@0]- e900-hw-init: step=4 write.begin reg=1d00 value=4080200
+[    3.943341@0]- e900-hw-init: step=4 write.end reg=1d00
+[    3.943342@0]- e900-hw-init: fifo/windows/dummy submitted
+[    3.943344@0]- e900-hw-init: step=5 write.begin reg=1d91 value=0
+[    3.943345@0]- e900-hw-init: step=5 write.end reg=1d91
+[    3.943347@0]- e900-hw-init: step=6 write.begin reg=1d92 value=0
+[    3.943349@0]- e900-hw-init: step=6 write.end reg=1d92
+[    3.943351@0]- e900-hw-init: step=7/8 skip SR0 sync; sr_support=0
+[    3.943352@0]- e900-hw-init: sharp/bypass submitted
+[    3.943354@0]- e900-hw-init: step=10 read.begin reg=1d22
+[    3.943356@0]- e900-hw-init: step=10 read.end reg=1d22 value=8080808
+[    3.943357@0]- e900-hw-init: step=11 read.begin reg=1d27
+[    3.943360@0]- e900-hw-init: step=11 read.end reg=1d27 value=fff00fff
+[    3.943361@0]- e900-hw-init: step=12 read.begin reg=1d1a
+[    3.943363@0]- e900-hw-init: step=12 read.end reg=1d1a value=1000
+[    3.943365@0]- e900-hw-init: step=13 read.begin reg=1d1e
+[    3.943367@0]- e900-hw-init: step=13 read.end reg=1d1e value=1000
+[    3.943370@0]- e900-hw-init: complete fifo=fff00fff vd1=1000 vd2=1000 hold=8
+[    3.943371@0]- e900-hw-init: notify.exit ret=0
+[    3.943385@0]d fb: e900-osd-rearm: replay status=2 handle=3 range=34e10000..34e1000f auto=0->1000080 irq=0
+[    3.943387@0]- ALSA device list:
+[    3.943390@0]-   #0: AML-MESONAUDIO
+[    4.262231@2]s DI: DI: tasklet schedule cost 12ms.
+[    4.481772@2]- emmc: new high speed MMC card at address 0001
+[    4.483861@3]- Freeing unused kernel memory: 6016K
+[    4.491825@2]- emmc: clock 49800000, 4-bit-bus-width
+[    4.491825@2]-  
+[    4.497365@2]- mmcblk0: emmc:0001 8GTF4R 7.28 GiB 
+[    4.501875@2]- mmcblk0boot0: emmc:0001 8GTF4R partition 1 4.00 MiB
+[    4.507983@2]- mmcblk0boot1: emmc:0001 8GTF4R partition 2 4.00 MiB
+[    4.515326@2]- meson-mmc: Enter aml_emmc_partition_ops
+[    4.519584@2]- meson-mmc: [mmc_read_partition_tbl] mmc read partition OK!
+[    4.525685@2]- meson-mmc: add_emmc_partition
+[    4.531915@2]- meson-mmc: e900-emmc-mpt: existing MPT partitions=17 mode=rw; vendor maintenance skipped
+[    4.548807@0]- fb: malloc_osd_memory, cma:ffffff800acf57f8
+[    4.548864@0]- fb: malloc_osd_memory, 1224, base:0x000000003dc00000, size:37748736
+[    4.556598@0]- fb: malloc_osd_memory, 1255, fb_index=0,fb_rmem_size=25165824
+[    4.563971@2]- fb: malloc_osd_memory, cma mem
+[    4.567535@2]- fb: Frame buffer memory assigned at
+[    4.572070@2]- fb:  0, phy: 0x000000003e400000, vir:0xffffffc03e400000, size=24576K
+[    4.572070@2]- 
+[    4.581416@2]- fb: logo_index=0,fb_index=0
+[    4.585503@2]- fb: osd[0] canvas.idx =0x40
+[    4.585506@2]- fb: osd[0] canvas.addr=0x3e400000
+[    4.585507@2]- fb: osd[0] canvas.width=7680
+[    4.585509@2]- fb: osd[0] canvas.height=3240
+[    4.585510@2]- fb: osd[0] frame.width=1920
+[    4.585512@2]- fb: osd[0] frame.height=1080
+[    4.585513@2]- fb: osd[0] out_addr_id =0x0
+[    4.623589@0]- fb: osd_release now.index=0,open_count=1
+[    4.630385@2]- fb: malloc_osd_memory, cma:ffffff800acf57f8
+[    4.633965@2]- fb: malloc_osd_memory, 1224, base:0x000000003dc00000, size:37748736
+[    4.641482@2]- fb: malloc_osd_memory, 1255, fb_index=1,fb_rmem_size=1048576
+[    4.648599@2]- fb: malloc_osd_memory, cma mem
+[    4.652674@2]- fb: Frame buffer memory assigned at
+[    4.657240@2]- fb:  1, phy: 0x000000003fc00000, vir:0xffffffc03fc00000, size=1024K
+[    4.657240@2]- 
+[    4.666483@2]- fb: logo_index=0,fb_index=1
+[    4.670513@2]- fb: ---------------clear fb1 memory 00000000f47ae0b5
+[    4.677143@2]- fb: osd[1] canvas.idx =0x43
+[    4.680770@2]- fb: osd[1] canvas.addr=0x3fc00000
+[    4.685346@2]- fb: osd[1] canvas.width=128
+[    4.689393@2]- fb: osd[1] canvas.height=32
+[    4.693445@2]- fb: osd[1] frame.width=32
+[    4.697348@2]- fb: osd[1] frame.height=32
+[    4.701301@2]- fb: osd[1] out_addr_id =0x0
+[    4.716592@0]- fb: osd_release now.index=1,open_count=1
+[    4.733330@0]- VID: VD1 off
+[    4.733546@0]- fb: osd[0] enable: 1 (platform_init)
+[    4.749933@0]- fb: osd[1] enable: 0 (platform_init)
+[    4.776112@0]- init: ### Loading kernel modules
+[    4.778506@1]- init: ### Loading kernel module font
+[    4.779962@3]- init: ### Loading kernel module softcursor
+[    4.781450@0]- init: ### Loading kernel module bitblit
+[    4.783047@1]- init: ### Loading kernel module fbcon
+[    4.799713@0]- Console: switching to colour frame buffer device 240x67
+[    4.823820@1]- init: ### Set console font
+[    4.827585@1]- init: ### Checking disk(s): LABEL=CE_E900BOOT LABEL=CE_E900DATA
+[    5.565230@1]- init: ### fsck.fat 4.2 (2021-01-31)
+[    5.565461@1]- init: ### /dev/bootfiles: 8 files, 50618/130812 clusters
+[    5.565700@1]- init: ### CE_E900DATA: clean, 1345/282800 files, 46700/1129472 blocks
+[    5.567388@1]- init: ### No filesystem errors found, continuing...
+[    5.567549@1]- init: ### Mounting flash
+[    5.567647@1]- init: ### mount filesystem LABEL=CE_E900BOOT ...
+[    5.815947@1]- init: ### Cleaning up flash (if required)
+[    5.816265@1]- init: ### mount filesystem /flash/SYSTEM ...
+[    5.878344@1]- init: ### Mounting storage
+[    5.878563@1]- init: ### mount filesystem LABEL=CE_E900DATA ...
+[    6.122813@0]- EXT4-fs (mmcblk0p17): couldn't mount as ext3 due to feature incompatibilities
+[    6.123202@0]- EXT4-fs (mmcblk0p17): couldn't mount as ext2 due to feature incompatibilities
+[    6.128257@0]- EXT4-fs (mmcblk0p17): mounted filesystem with ordered data mode. Opts: (null)
+[    6.147033@0]- init: ### Loading bootsplash
+[    6.317536@1]- init: ### Checking for updates
+[    6.324694@2]- init: ### Preparing system
+[    6.338135@2]- lcd vlock_en=1, vlock_mode=0x4
+[    6.399750@0]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 12
+[    6.573177@1]- kernel-overlays-setup: setup base modules
+[    6.671575@2]- kernel-overlays-setup: added modules from /usr/lib/kernel-overlays/base/lib/modules/4.9.269
+[    6.676970@1]- kernel-overlays-setup: added firmware from /usr/lib/kernel-overlays/base/lib/firmware
+[    6.677600@1]- kernel-overlays-setup: adding overlays from /storage/.cache/kernel-overlays
+[    6.678982@0]- kernel-overlays-setup: done
+[    6.882076@1]- systemd[1]: System time before build time, advancing clock.
+[    6.936040@1]- cgroup: cgroup2: unknown option "nsdelegate"
+[    6.945166@1]- systemd[1]: systemd 255.4 running in system mode (-PAM -AUDIT -SELINUX -APPARMOR -IMA -SMACK -SECCOMP -GCRYPT -GNUTLS -OPENSSL -ACL +BLKID -CURL -ELFUTILS -FIDO2 +IDN2 -IDN -IPTC +KMOD -LIBCRYPTSETUP -LIBFDISK -PCRE2 -PWQUALITY -P11KIT -QRENCODE -TPM2 -BZIP2 -LZ4 -XZ -ZLIB -ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=hybrid)
+[    6.945190@1]- systemd[1]: Detected architecture arm64.
+[    6.946141@0]- systemd[1]: Warning! Reported kernel version 4.9.269 is older than systemd's required baseline kernel version 4.15. Your mileage may vary.
+[    7.436766@1]- systemd[1]: Queued start job for default target kodi.target.
+[    7.472816@0]- Netfilter messages via NETLINK v0.30.
+[    7.515388@1]- systemd[1]: Created slice system-modprobe.slice.
+[    7.518274@1]- systemd[1]: Created slice system-wg\x2dquick.slice.
+[    7.520343@1]- systemd[1]: Created slice user.slice.
+[    7.520827@1]- systemd[1]: Started systemd-ask-password-console.path.
+[    7.521098@1]- systemd[1]: Started systemd-ask-password-wall.path.
+[    7.521402@1]- systemd[1]: Reached target nss-lookup.target.
+[    7.521512@1]- systemd[1]: Reached target paths.target.
+[    7.521667@1]- systemd[1]: Reached target slices.target.
+[    7.539962@1]- systemd[1]: Listening on rpcbind.socket.
+[    7.540165@1]- systemd[1]: Reached target rpcbind.target.
+[    7.540664@1]- systemd[1]: Listening on systemd-initctl.socket.
+[    7.541878@1]- systemd[1]: Listening on systemd-journald-dev-log.socket.
+[    7.543242@1]- systemd[1]: Listening on systemd-journald.socket.
+[    7.544878@1]- systemd[1]: Listening on systemd-udevd-control.socket.
+[    7.545808@1]- systemd[1]: Listening on systemd-udevd-kernel.socket.
+[    7.553511@1]- systemd[1]: Mounting dev-mqueue.mount...
+[    7.558595@1]- systemd[1]: Mounting sys-kernel-debug.mount...
+[    7.563749@1]- systemd[1]: Mounting sys-kernel-tracing.mount...
+[    7.569304@1]- systemd[1]: Mounting var.mount...
+[    7.577258@0]- systemd[1]: Starting kmod-static-nodes.service...
+[    7.583816@0]- systemd[1]: Starting machine-id.service...
+[    7.589964@0]- systemd[1]: Starting modprobe@configfs.service...
+[    7.597904@3]- systemd[1]: Starting modprobe@drm.service...
+[    7.607992@2]- systemd[1]: Starting modprobe@fuse.service...
+[    7.614631@2]- systemd[1]: Starting storage-log.service...
+[    7.620526@0]- systemd[1]: Starting swap.service...
+[    7.624489@0]- systemd[1]: systemd-hwdb-update.service was skipped because no trigger condition checks were met.
+[    7.633956@1]- systemd[1]: Starting systemd-modules-load.service...
+[    7.639711@1]- systemd[1]: Starting systemd-timesyncd-setup.service...
+[    7.646508@1]- systemd[1]: Starting systemd-udev-trigger.service...
+[    7.648160@2]- fuse init (API version 7.26)
+[    7.652897@1]- systemd[1]: Starting wait-time-sync.service...
+[    7.664287@1]- systemd[1]: Mounted dev-mqueue.mount.
+[    7.665058@1]- systemd[1]: Mounted sys-kernel-debug.mount.
+[    7.665767@1]- systemd[1]: Mounted sys-kernel-tracing.mount.
+[    7.666723@1]- systemd[1]: Mounted var.mount.
+[    7.668694@1]- systemd[1]: Finished kmod-static-nodes.service.
+[    7.670009@1]- systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[    7.671044@1]- systemd[1]: Finished modprobe@configfs.service.
+[    7.672392@1]- systemd[1]: modprobe@drm.service: Deactivated successfully.
+[    7.673677@1]- systemd[1]: Finished modprobe@drm.service.
+[    7.675474@1]- systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[    7.676832@1]- systemd[1]: Finished modprobe@fuse.service.
+[    7.687769@1]- systemd[1]: Mounting sys-fs-fuse-connections.mount...
+[    7.783855@1]- amlvideo-000: V4L2 device registered as video10
+[    7.783863@1]- amlvid:info: v4l2_dev.name=:amlvideo-001
+[    7.784094@0]- amlvideo-001: V4L2 device registered as video23
+[    7.792016@0]- uwe5621_bsp_sdio: loading out-of-tree module taints kernel.
+[    7.803506@1]- systemd[1]: Mounting sys-kernel-config.mount...
+[    7.806068@0]- WCN: marlin_init entry!
+[    7.806820@0]- WCN: wcn config bt wake host
+[    7.806838@0]- sdiohal:sdiohal_parse_dt adma_tx:0, adma_rx:0, pwrseq:0, irq type:gpio, gpio_num:0, blksize:512
+[    7.809112@1]- systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service...
+[    7.809876@0]- sdiohal err: sdio, BITS =64, PageSize =4096, order=3, 5
+[    7.810515@0]- sdiohal:sdiohal_host_irq_init sdio gpio irq num:47, trigger_type:high
+[    7.810520@0]- sdiohal:sdiohal_init ok
+[    7.810665@0]- WCN: failed to apply for static device number
+[    7.811563@0]- WCN: marlin_probe ok!
+[    7.816661@1]- systemd[1]: Finished machine-id.service.
+[    7.821398@0]- systemd[1]: Finished systemd-timesyncd-setup.service.
+[    7.824166@0]- systemd[1]: Finished storage-log.service.
+[    7.825047@0]- systemd[1]: Mounted sys-fs-fuse-connections.mount.
+[    7.834823@2]- sprdwl_ng: no symbol version for get_wcn_bus_ops
+[    7.839491@2]- WCN: start_marlin [MARLIN_WIFI]
+[    7.839500@2]- WCN: marlin power state:0, subsys: [MARLIN_WIFI] power 1
+[    7.839502@2]- WCN: the first power on start
+[    7.887344@2]- systemd[1]: Mounted sys-kernel-config.mount.
+[    7.892641@2]- systemd[1]: var-log.mount was skipped because no trigger condition checks were met.
+[    7.897762@2]- systemd[1]: systemd-journald.service: bpf-firewall: Attaching egress BPF program to cgroup /sys/fs/cgroup/unified/system.slice/systemd-journald.service failed: Argument list too long
+[    7.899973@2]- systemd[1]: Starting systemd-journald.service...
+[    7.936288@0]- systemd-journald[2342]: Collecting audit messages is disabled.
+[    7.948458@2]- systemd[1]: Finished swap.service.
+[    7.948990@2]- systemd[1]: Reached target swap.target.
+[    7.954400@2]- systemd[1]: Mounting tmp.mount...
+[    7.956596@2]- systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service.
+[    7.962405@2]- systemd[1]: Starting systemd-tmpfiles-setup-dev.service...
+[    8.025131@1]- systemd[1]: Mounted tmp.mount.
+[    8.046159@2]- meson-mmc: [sdio_notify] finish
+[    8.064494@1]- systemd[1]: Started systemd-journald.service.
+[    8.110853@2]- systemd-journald[2342]: Received client request to flush runtime journal.
+[    8.258175@2]- meson-mmc: [sdio_notify] finish
+[    8.259569@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[    8.259578@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[    8.259653@0]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:52
+[    8.261273@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[    8.261279@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[    8.261310@0]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:52
+[    8.266012@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[    8.266019@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[    8.266057@0]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:8
+[    8.284673@2]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    8.284766@2]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    8.285882@2]- sdio: new high speed SDIO card at address 8800
+[    8.285887@0]- sdio: clock 49800000, 4-bit-bus-width
+[    8.285887@0]-  
+[    8.286458@0]- meson-mmc: [sdio_reinit] finish
+[    8.286467@0]- WCN: marlin chip wifi power on
+[    8.286490@0]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Disable! 486
+[    8.394248@1]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Enable! 486
+[    8.394255@1]- WCN: marlin chip en pull up
+[    8.422171@3]- BT Enable! set_usb_bt_power 1
+[    8.462197@2]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Disable! 486
+[    8.571129@0]- aml_wifi wifi: [extern_wifi_set_enable] WIFI  Enable! 486
+[    8.571139@0]- WCN: marlin gnss chip en reset
+[    8.610196@1]- sdiohal:sdiohal_scan_card
+[    8.610205@1]- sdio_reset_comm():
+[    8.635766@1]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    8.635911@1]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    8.635921@1]- meson-mmc: [sdio_reinit] finish
+[    8.636091@0]- sdiohal:sdiohal_probe: func->class=0, vendor=0x0000, device=0x0000, func_num=0x0001, clock=50000000, SDIOHAL_RX_RECVBUF_LEN:32,SDIOHAL_32_BIT_RX_RECVBUF_LEN:128.
+[    8.636098@0]- meson-mmc: [sdio_set_max_regs] finish
+[    8.636737@1]- WCN: marlin_get_wcn_chipid: chipid: 0x56630001
+[    8.636796@1]- WCN: marlin_scan_finish!
+[    8.636802@1]- sdiohal:sdiohal_probe: sdio_dev_host, max_req_size=0x80000, max_blk_count=0x1000, max_blk_size=0x1000
+[    8.636803@1]- sdiohal:probe ok
+[    8.636901@1]- sdiohal:scan end!
+[    8.636906@1]- WCN: then marlin start to download
+[    8.636929@1]- WCN: marlin_request_firmware request_firmware unisoc/wcnmodem.bin start!
+[    8.686002@1]- WCN: marlin_firmware_parse_image imagepack is WCNE type,need parse it
+[    8.686010@1]- WCN: marlin marlin_firmware_write imagepack is WCNE type,need parse it
+[    8.800561@1]- WCN: combin_img 4 marlin_firmware_write finish and successful
+[    8.800940@1]- WCN: marlin_start_run read reset reg val:0x180008
+[    8.800946@1]- WCN: after do marlin_start_run reset reg val:0x80008
+[    8.801072@1]- WCN: s_marlin_bootup_time=8801068632
+[    8.806302@1]- WCN: clock mode: TCXO, outside clock
+[    8.806425@1]- WCN: marlin_write_cali_data sync init_state:0x0
+[    8.834340@1]- WCN: marlin_write_cali_data sync init_state:0x0
+[    8.862294@1]- WCN: marlin_write_cali_data sync init_state:0x0
+[    8.890315@1]- WCN: marlin_write_cali_data sync init_state:0xf0f0f0f1
+[    8.890322@1]- WCN: sdio_config rx mode:[sdma]
+[    8.890324@1]- WCN: sdio_config blksize:[512]
+[    8.890326@1]- WCN: sdio_config bt_wake_host trigger:[low]
+[    8.890329@1]- WCN: sdio_config sdio_irq:[esmd3]
+[    8.890331@1]- WCN: sdio_config sdio_irq trigger:[high]
+[    8.890334@1]- WCN: sdio_config wake_host_level_duration_time:[30ms]
+[    8.890337@1]- WCN: marlin_send_sdio_config_to_cp sdio_config:0x8c7931 (enable config)
+[    8.890565@1]- WCN: marlin_write_cali_data finish
+[    8.890688@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[    8.918338@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[    8.946350@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[    8.974415@1]- WCN: check_cp_ready sync val:0xf0f0f0f2, prj_type val:0xe0e0e0e0
+[    9.002371@1]- WCN: check_cp_ready sync val:0xf0f0f0ff, prj_type val:0xe0e0e0e0
+[    9.002379@1]- sdiohal:sdiohal_runtime_get entry
+[    9.002385@1]- WCN: get_cp2_version entry!
+[    9.003726@0]- WCN: WCND at cmd read:WCN_VER:Platform Version:MARLIN3E_20A_W22.47.2~Project Version:uwe5623_marlin3E_ott~11-22-2022 10:03:59~
+[    9.003754@1]- WCN: switch_cp2_log - close entry!
+[    9.004713@0]- WCN: WCND at cmd read:OK
+[    9.004769@2]- WCN: then marlin download finished and run ok
+[    9.055782@1]- WCN: cali_ini_need_download return 1
+[    9.056591@0]- WCN: WCND at cmd read:3
+[    9.056638@3]- WCN: get_board_ant_num [three_ant]
+[    9.056649@3]- wifi ini path = /lib/firmware/unisoc/wifi_56630001_3ant.ini
+[    9.098407@0]- unisoc_wifi unisoc_wifi wlan0: mixed HW and IP checksum settings.
+[    9.098713@0]- netif_napi_add() called with weight 128 on device wlan0
+[    9.126213@3]- uwe5621_bt_tty_init
+[    9.127225@3]- mtty_probe unisoc soc, continue
+[    9.129190@3]- mtty_probe init device addr: 0x00000000faa48bf9
+[    9.129227@3]- rfkill_bluetooth_init
+[    9.129396@3]- rfkill_bluetooth_init end
+[    9.129405@3]- marlin_sdio_init
+[    9.135881@3]- Registered frame rate driver success.
+[    9.141490@3]- register clk_set_setting cpu[42]
+[    9.149582@3]- Registered firmware driver success.
+[    9.150703@3]- Try to load video/h264_enc.bin  ...
+[    9.152087@3]- load firmware size : 76288, Name : video/h264_enc.bin.
+[    9.152890@3]- Try to load video/video_ucode.bin  ...
+[    9.205024@3]- load firmware size : 1871104, Name : video/video_ucode.bin.
+[    9.205366@3]- The fw driver version (v0.2) is lower than the pkg version (v0.3).
+[    9.205369@3]- The driver version is too low that may affect the work please update asap.
+[    9.235261@1]- Bluetooth: Core ver 2.22
+[    9.235394@1]- NET: Registered protocol family 31
+[    9.235400@1]- Bluetooth: HCI device and connection manager initialized
+[    9.235416@1]- Bluetooth: HCI socket layer initialized
+[    9.235426@1]- Bluetooth: L2CAP socket layer initialized
+[    9.235466@1]- Bluetooth: SCO socket layer initialized
+[    9.271180@2]- Bluetooth: HCI UART driver ver 2.3
+[    9.271189@2]- Bluetooth: HCI UART protocol H4 registered
+[    9.271192@2]- Bluetooth: HCI UART protocol BCSP registered
+[    9.271194@2]- Bluetooth: HCI UART protocol LL registered
+[    9.271197@2]- Bluetooth: HCI UART protocol ATH3K registered
+[    9.271199@2]- Bluetooth: HCI UART protocol Three-wire (H5) registered
+[    9.271839@2]- Bluetooth: HCI UART protocol Intel registered
+[    9.272207@2]- Bluetooth: HCI UART protocol Broadcom registered
+[    9.272213@2]- Bluetooth: HCI UART protocol QCA registered
+[    9.272216@2]- Bluetooth: HCI UART protocol AG6XX registered
+[    9.272219@2]- Bluetooth: HCI UART protocol Marvell registered
+[    9.299664@2]- Amlogic A/V streaming port init
+[    9.305894@2]- get gate demux control ok 0000000032f9ef92
+[    9.305913@2]- get gate parser_top control ok 000000004452dd61
+[    9.305930@2]- get gate vdec control ok 00000000a4f0d294
+[    9.305952@2]- get gate clk_81 control ok 000000001c3c785b
+[    9.305977@2]- get gate clk_vdec_mux control ok 00000000f513fe51
+[    9.306005@2]- get gate clk_hcodec_mux control ok 000000009e42643f
+[    9.306037@2]- get gate clk_hevc_mux control ok 0000000087e97e3e
+[    9.306044@2]- get gate clk_hevcb_mux control failed           (null)
+[    9.306049@2]- get gate ahbarb0 control failed           (null)
+[    9.306053@2]- get gate asyncfifo control failed           (null)
+[    9.306057@2]- get gate clk_hevcf_mux control failed           (null)
+[    9.306060@2]- get mux clk err.
+[    9.306061@2]- get mux clk err.
+[    9.306063@2]- get mux clk err.
+[    9.306064@2]- get mux clk err.
+[    9.390615@1]- amvdec_avs module init
+[    9.403781@2]- amvdec_h264 module init
+[    9.416221@2]- amvdec_h265 module init
+[    9.443314@1]- ammvdec_h264 module init
+[    9.452045@1]- ammvdec_mpeg12 module init
+[    9.455367@1]- ammvdec_mpeg4_driver_init_module 
+[    9.482812@0]- amvdec_vc1 module init
+[    9.495417@0]- amvdec_av1 module init
+[    9.505569@2]- amvdec_vp9 module init
+[    9.588041@3]- wireguard: WireGuard 1.0.20220627 loaded. See www.wireguard.com for information.
+[    9.588048@3]- wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    9.953530@2]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 115200 to 115200
+[    9.953945@2]- meson_uart c81004c0.serial: ttyS0 use xtal(8M) 24000000 change 115200 to 115200
+[   10.061322@2]- mali-utgard d00c0000.mali: set min pp to default 1
+[   10.061331@2]- mali-utgard d00c0000.mali: set min clk default to 0
+[   10.061456@2]- mali-utgard d00c0000.mali: max clk set 2
+[   10.061461@2]- mali-utgard d00c0000.mali: turbo clk set to 3
+[   10.090983@2]- thermal thermal_zone0: binding zone soc_thermal with cdev thermal-gpufreq-0 failed:-22
+[   10.090997@2]- gpu cooling register okay with err=0
+[   10.093919@1]- gpu core cooling register okay with err=0
+[   10.094941@1]- Mali: Mali device driver loaded
+[   10.117381@1]- Installing knfsd (copyright (C) 1996 okir@monad.swb.de).
+[   10.256114@2]- fb: osd_release now.index=0,open_count=1
+[   10.256188@2]- Console: switching to colour dummy device 80x25
+[   10.526214@2]- bluetooth_set_power: start_block=0
+[   10.526222@2]- WCN: start_marlin [MARLIN_BLUETOOTH]
+[   10.526230@2]- WCN: marlin power state:4, subsys: [MARLIN_BLUETOOTH] power 1
+[   10.526233@2]- WCN: marlin have open, GNSS is closed
+[   10.526236@2]- bluetooth_set_power: end_block=0
+[   10.678439@3]- mtty_open probe is success!
+[   10.678447@3]- bluetooth_set_power: start_block=0
+[   10.678451@3]- WCN: start_marlin [MARLIN_BLUETOOTH]
+[   10.678458@3]- WCN: marlin power state:5, subsys: [MARLIN_BLUETOOTH] power 1
+[   10.678460@3]- WCN: marlin have open, GNSS is closed
+[   10.678463@3]- bluetooth_set_power: end_block=0
+[   10.771246@0]- recv_kernel_event address 48:7e:48:12:8e:ec
+[   11.359876@2]- internal phy init
+[   11.431513@0]- internal phy init
+[   11.449577@1]- meson6-dwmac c9410000.ethernet eth0: fail to init PTP.
+[   11.457710@2]- IPv6: ADDRCONF(NETDEV_UP): eth0: link is not ready
+[   11.481943@3]- stmmac: wakeup enable
+[   11.595724@3]- proc: unrecognized mount option "hidepid=invisible" or missing value
+[   12.128462@3]- Registered IR keymap rc-empty
+[   12.136110@3]- input: meson-ir as /devices/platform/c8100580.meson-ir/rc/rc0/input3
+[   12.136392@3]- rc rc0: meson-ir as /devices/platform/c8100580.meson-ir/rc/rc0
+[   12.142043@2]- meson-ir c8100580.meson-ir: receiver initialized
+[   12.151196@0]- lirc_dev: IR Remote Control driver registered, major 496
+[   12.162900@3]- rc rc0: lirc_dev: driver ir-lirc-codec (meson-ir) registered at minor = 0
+[   12.162908@3]- IR LIRC bridge handler initialized
+[   12.289613@2]- IR NEC protocol handler initialized
+[   12.332234@1]- IR RC6 protocol handler initialized
+[   12.466277@1]- wol_reg12[12]==0, error
+[   13.490592@1]d meson6-dwmac c9410000.ethernet eth0: Link is Up - 100Mbps/Full - flow control off
+[   13.490626@1]- IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready
+[   13.507327@3]- 8021q: 802.1Q VLAN Support v1.8
+[   15.656778@2]- snd_spdif_dai: enterd aml_spdif_play,set_clock:4,sample_rate=4
+[   15.656811@2]- snd_spdif_dai: set 958 audio clk div 2
+[   15.688915@2]- audio_dsp: buf=0
+[   15.688926@2]- audio_dsp: IEC958_mode_raw=0
+[   15.696650@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[   15.696660@2]- snd_spdif_dai: set 958 audio clk div 4
+[   15.696673@2]- hdmitx: hw: set audio
+[   15.696678@2]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[   15.696693@2]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[   15.696696@2]- hdmitx: hw: aud_n_para = 6272
+[   15.696704@2]- hdmitx: hw: set channel status
+[   15.696718@2]- hdmitx: hw: [0x10e3] = 0x1f
+[   15.696737@2]- hdmitx: audio: Audio Type: PCM
+[   15.696739@2]- hdmitx: audio: set audio param
+[   15.697035@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[   17.082659@0]- cectx c810023c.aocec: CEC framework ctrl enabled
+[   62.475926@2]- fb: mem_free_work, free memory: addr:800000
+[  142.995051@0]h hdmitx: system: irq 80000004 0
+[  142.995113@0]- hdmitx: system: update rx hdr info 0
+[  142.995115@0]- hdmitx: system: plugout
+[  142.995120@0]- hdmitx: hw: hdmitx_get_isaformat:0x0
+[  142.995122@0]- hdmitx: hw: P_HHI_HDMI_CLK_CNTL :0x100
+[  142.995124@0]- hdmitx: hw: P_HHI_HDMI_PLL_CNTL :0xc00002b9
+[  142.995129@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[  142.995140@0]d hdmitx: TV not support DV, clr dv_vsif
+[  142.995156@0]d hdmitx: hdmitx: H14b VSIF, switching signal to SDR
+[  142.995178@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[  142.995221@0]- hdmitx: system: update physical size: 16 9
+[  143.011718@0]h hdmitx: system: irq 80000002 0
+[  143.021045@0]h hdmitx: system: irq 80000004 0
+[  143.021090@0]- hdmitx: system: update rx hdr info 0
+[  143.021092@0]- hdmitx: system: plugout
+[  143.021097@0]- hdmitx: hw: hdmitx_get_isaformat:0x0
+[  143.021099@0]- hdmitx: hw: P_HHI_HDMI_CLK_CNTL :0x100
+[  143.021101@0]- hdmitx: hw: P_HHI_HDMI_PLL_CNTL :0xc00002b9
+[  143.021105@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[  143.021118@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[  143.021148@0]- hdmitx: system: update physical size: 16 9
+[  144.301396@0]h hdmitx: system: irq 80000002 0
+[  144.803645@0]- hdmitx: system: plugin
+[  144.976120@0]d hdmitx: edid: EDID Parser:
+[  144.976127@0]d hdmitx: edid: PLUGIN_DVI_OUT
+[  144.976131@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976137@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976139@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976142@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976145@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976147@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976150@0]d hdmitx: edid: unkonw Extension Tag detected, continue
+[  144.976176@0]d hdmitx: edid: not find IEEEOUT
+[  144.976180@0]d hdmitx: edid: check sum invalid
+[  144.976193@0]- hdmitx: edid: check sum invalid
+[  144.976205@0]- hdmitx: edid: blk0 raw data
+[  144.976242@0]- hdmitx: edid: 
+[  144.976242@0]- 00ffffffffffff0000ffffffffffff0000ffffffffffff0000ffffffffffff00
+[  144.976242@0]- 00ffffffffffff0000ffffffffffff0000ffffffffffff0000ffffffffffff00
+[  144.976242@0]- 00ffffffffffff0000ffffffffffff0000ffffffffffff0000ffffffffffff00
+[  144.976242@0]- 00ffffffffffff0000ffffffffffff0000ffffffffffff0000ffffffffffff00
+[  144.976242@0]- 
+[  144.976242@0]- 
+[  144.976247@0]- hdmitx: system: update physical size: 2550 2550
+[  144.978271@0]- hdmitx: E: ddc rd8b 0x50 0x00 0x00
+[  144.983300@0]- hdmitx: system: get current mode: 1080p60hz
+[  144.983308@0]- hdmitx: system: update physical size: 2550 2550
+[  144.983332@0]- hdmitx: hdmitx: display colourdepth is auto set to 8 bits (VIC: 16)
+[  144.983360@0]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[  144.983363@0]- hdmitx: video: rx edid only support RGB format
+[  144.983366@0]- hdmitx: hw: div40: 0
+[  145.009621@0]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[  145.009634@0]- hdmitx: frac_rate = 0
+[  145.009640@0]- hdmitx: config HPLL = 5940000 frac_rate = 0
+[  145.009695@0]- hdmitx: HPLL: 0xc000027b
+[  145.009697@0]- hdmitx: config HPLL done
+[  145.009704@0]- hdmitx: set_hpll_od3_clk_div[687] div = 6
+[  145.009710@0]- hdmitx: j = 4  vid_clk_div = 1
+[  145.009725@0]- hdmitx: set enc for VIC: 16
+[  145.051630@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:4 cs: 0
+[  145.061735@0]- hdmitx: video: Sink is HDMI device
+[  145.061888@0]- hdmitx: hw: set audio
+[  145.061898@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[  145.061910@0]- hdmitx: fs = 2, cd = 4, tmds_clk = 148500
+[  145.061913@0]- hdmitx: hw: aud_n_para = 6272
+[  145.061922@0]- hdmitx: hw: set channel status
+[  145.061935@0]- hdmitx: hw: [0x10e3] = 0x1f
+[  145.061954@0]- hdmitx: audio: Audio Type: PCM
+[  145.061959@0]- hdmitx: system: update rx hdr info 0
+[  145.061961@0]- hdmitx: hw: set audio
+[  145.061964@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[  145.061975@0]- hdmitx: fs = 2, cd = 4, tmds_clk = 148500
+[  145.061977@0]- hdmitx: hw: aud_n_para = 6272
+[  145.061985@0]- hdmitx: hw: set channel status
+[  145.061998@0]- hdmitx: hw: [0x10e3] = 0x1f
+[  145.062017@0]- hdmitx: audio: Audio Type: PCM
+[  150.846915@0]h hdmitx: system: irq 4 0
+[  150.846978@0]- hdmitx: system: update rx hdr info 0
+[  150.846981@0]- hdmitx: system: plugout
+[  150.846986@0]- hdmitx: hw: hdmitx_get_isaformat:0x0
+[  150.846988@0]- hdmitx: hw: P_HHI_HDMI_CLK_CNTL :0x100
+[  150.846991@0]- hdmitx: hw: P_HHI_HDMI_PLL_CNTL :0xc000027b
+[  150.846994@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[  150.847006@0]d hdmitx: TV not support DV, clr dv_vsif
+[  150.847023@0]d hdmitx: hdmitx: H14b VSIF, switching signal to SDR
+[  150.847043@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[  150.847074@0]- hdmitx: system: update physical size: 16 9
+[  152.051839@0]h hdmitx: system: irq 2 0
+[  152.579009@0]- hdmitx: system: plugin
+[  152.698520@0]d hdmitx: edid: EDID Parser:
+[  152.698552@0]d hdmitx: edid: get dtd0 vic: 3
+[  152.698555@0]d hdmitx: edid: get dtd1 vic: 16
+[  152.698558@0]d hdmitx: edid: get dtd2 vic: 19
+[  152.698561@0]d hdmitx: edid: get dtd3 vic: 20
+[  152.698578@0]d hdmitx: edid: get dtd4 vic: 16
+[  152.698584@0]d hdmitx: hdmitx: get PMT vic: 16
+[  152.698587@0]d hdmitx: edid: find IEEEOUT
+[  152.698609@0]- hdmitx: edid: blk0 raw data
+[  152.698647@0]- hdmitx: edid: 
+[  152.698647@0]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[  152.698647@0]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[  152.698647@0]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[  152.698647@0]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[  152.698647@0]- 
+[  152.698647@0]- 
+[  152.698650@0]- hdmitx: edid: blk1 raw data
+[  152.698686@0]- hdmitx: edid: 
+[  152.698686@0]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[  152.698686@0]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[  152.698686@0]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[  152.698686@0]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[  152.698686@0]- 
+[  152.698686@0]- 
+[  152.698691@0]- hdmitx: system: update physical size: 1150 650
+[  152.705752@0]- hdmitx: system: get current mode: 1080p60hz
+[  152.705762@0]- hdmitx: system: update physical size: 1150 650
+[  152.705786@0]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[  152.705811@0]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[  152.705816@0]- hdmitx: hw: div40: 0
+[  152.731187@0]h hdmitx: system: irq 80000001 0
+[  152.732968@0]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[  152.732977@0]- hdmitx: frac_rate = 0
+[  152.732984@0]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[  152.733039@0]- hdmitx: HPLL: 0xc00002b9
+[  152.733041@0]- hdmitx: config HPLL done
+[  152.733047@0]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[  152.733053@0]- hdmitx: j = 4  vid_clk_div = 1
+[  152.733067@0]- hdmitx: set enc for VIC: 16
+[  152.733081@0]h hdmitx: system: irq 80000001 0
+[  152.774972@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[  152.785079@0]- hdmitx: video: Sink is HDMI device
+[  152.785235@0]- hdmitx: hw: set audio
+[  152.785247@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[  152.785260@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[  152.785263@0]- hdmitx: hw: aud_n_para = 6272
+[  152.785271@0]- hdmitx: hw: set channel status
+[  152.785285@0]- hdmitx: hw: [0x10e3] = 0x1f
+[  152.785305@0]- hdmitx: audio: Audio Type: PCM
+[  152.785309@0]- hdmitx: system: update rx hdr info 0
+[  152.785311@0]- hdmitx: hw: set audio
+[  152.785314@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[  152.785325@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[  152.785327@0]- hdmitx: hw: aud_n_para = 6272
+[  152.785335@0]- hdmitx: hw: set channel status
+[  152.785349@0]- hdmitx: hw: [0x10e3] = 0x1f
+[  152.785368@0]- hdmitx: audio: Audio Type: PCM
+[  152.834989@0]- hdmitx: [0x10000104]: 0x00000001
+[  152.834998@0]- hdmitx: [0x10000180]: 0x000000ff
+[  152.835000@0]- hdmitx: [0x10000181]: 0x000000ff
+[  152.835003@0]- hdmitx: [0x10000182]: 0x00000003
+[  152.835005@0]- hdmitx: [0x10000183]: 0x00000007
+[  152.835008@0]- hdmitx: [0x10000184]: 0x0000003f
+[  152.835011@0]- hdmitx: [0x10000185]: 0x00000002
+[  152.835013@0]- hdmitx: [0x10000187]: 0x000000ff
+[  152.835016@0]- hdmitx: [0x10000188]: 0x00000003
+[  976.629963@1]- audio_dsp: buf=0
+[  976.629973@1]- audio_dsp: IEC958_mode_raw=0
+[  976.637778@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[  976.638029@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[  976.639806@2]d snd_spdif_dai: aiu 958 playback enable
+[  976.734684@2]s snd_spdif_dai: aiu 958 playback disable
+[  976.734744@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[  977.660357@1]d snd_spdif_dai: aiu 958 playback enable
+[  977.754683@1]s snd_spdif_dai: aiu 958 playback disable
+[  977.754750@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[  978.791559@1]d snd_spdif_dai: aiu 958 playback enable
+[  978.886675@1]s snd_spdif_dai: aiu 958 playback disable
+[  978.886731@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[  980.031912@1]d snd_spdif_dai: aiu 958 playback enable
+[  980.310692@1]s snd_spdif_dai: aiu 958 playback disable
+[  980.311143@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[  981.733778@1]d snd_spdif_dai: aiu 958 playback enable
+[  982.010665@1]s snd_spdif_dai: aiu 958 playback disable
+[  982.011098@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1210.641097@1]- audio_dsp: buf=0
+[ 1210.641107@1]- audio_dsp: IEC958_mode_raw=0
+[ 1210.649113@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1210.649408@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1210.650835@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1210.928476@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1210.928575@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1218.622723@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1218.904413@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1218.904495@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1225.055152@3]d snd_spdif_dai: aiu 958 playback enable
+[ 1225.332348@3]s snd_spdif_dai: aiu 958 playback disable
+[ 1225.332415@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1226.750772@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1227.028383@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1227.028478@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1229.898527@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1229.992327@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1229.992419@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1230.433442@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1230.528306@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1230.528394@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1230.900194@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1230.992298@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1230.992378@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1231.609239@0]d snd_spdif_dai: aiu 958 playback enable
+[ 1231.704354@0]s snd_spdif_dai: aiu 958 playback disable
+[ 1231.704452@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1418.768489@1]- audio_dsp: buf=0
+[ 1418.768499@1]- audio_dsp: IEC958_mode_raw=0
+[ 1418.776273@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1418.776542@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1418.778131@2]d snd_spdif_dai: aiu 958 playback enable
+[ 1418.871131@2]s snd_spdif_dai: aiu 958 playback disable
+[ 1418.871249@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1419.250707@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1419.343119@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1419.343317@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1419.767193@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1419.863093@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1419.863176@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1420.283580@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1420.379091@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1420.379171@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1420.733541@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1420.827091@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1420.827153@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1421.410864@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1421.503108@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1421.503208@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1422.569870@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1422.663074@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1422.663146@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1424.305014@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1424.399066@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1424.399133@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1425.119507@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1425.403078@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1425.403146@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1426.649936@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1426.743079@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1426.743463@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1427.277420@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1427.371091@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1427.371193@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1427.934602@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1428.027061@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1428.027150@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1428.626532@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1428.719082@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1428.719177@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1429.658699@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1429.755069@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1429.755152@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1430.564686@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1430.659039@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1430.659103@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1431.435599@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1431.719049@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1431.719530@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1433.463968@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1433.743044@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1433.743108@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1435.501605@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1435.779029@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1435.779491@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1436.466373@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1436.743008@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1436.743438@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1633.274837@3]- netpoll: netconsole: local port 6665
+[ 1633.274846@3]- netpoll: netconsole: local IPv4 address 192.168.31.11
+[ 1633.274849@3]- netpoll: netconsole: interface 'eth0'
+[ 1633.274851@3]- netpoll: netconsole: remote port 6666
+[ 1633.274854@3]- netpoll: netconsole: remote IPv4 address 192.168.31.36
+[ 1633.274857@3]- netpoll: netconsole: remote ethernet address 88:66:5a:40:f7:46
+[ 1633.275134@3]- console [netcon0] enabled
+[ 1633.275136@3]- netconsole: network logging started
+[ 1633.278151@1]- E900_NETCONSOLE_READY mode=pm boot=cd3a32ee-bef8-4a71-a72e-cbd4f54117ec
+[ 1778.130791@2]- E900_WOL_RAM_REQUEST wolram20261203a
+[ 1778.131243@2]- PM: suspend entry 2026-12-02 16:37:36.661720739 UTC
+[ 1778.136303@3]- PM: Syncing filesystems ... done.
+[ 1778.144488@0]- receive suspend notify
+[ 1778.144590@0]- meson_wdt c11098d0.watchdog: pm_notify: disable watchdog, event = 3
+[ 1778.152217@0]- early_suspend: call handlers
+[ 1778.156118@0]- early_suspend: video_early_suspend
+[ 1778.160773@0]- video_early_suspend ok
+[ 1778.164382@0]- early_suspend: aocec_early_suspend
+[ 1778.169172@0]- early_suspend: hdmitx_early_suspend
+[ 1778.185100@0]h video suspend, vsync exit
+[ 1778.187661@0]- hdmitx: hw: avmute set to 2
+[ 1778.293888@0]- hdmitx: system: HDMITX: Early Suspend
+[ 1778.294037@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[ 1778.298762@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[ 1778.304200@0]- hdmitx: system: update rx hdr info 0
+[ 1778.309186@0]- early_suspend: aml_vout_early_suspend
+[ 1778.313945@0]- early_suspend: osd_early_suspend
+[ 1778.318428@0]- fb: osd_suspended
+[ 1778.321568@0]- early_suspend: bt_earlysuspend
+[ 1778.325903@0]- early_suspend: done
+[ 1778.329241@0]- gxbb_pm: e900-pm: diagnostic armed seconds=30
+[ 1778.334901@0]- Freezing user space processes ... (elapsed 0.001 seconds) done.
+[ 1778.342030@0]- Freezing remaining freezable tasks ... (elapsed 0.001 seconds) done.
+[ 1778.350024@0]- cectx c810023c.aocec: aml_cec_pm_prepare
+[ 1778.356402@0]- mtty_suspend
+[ 1778.357593@1]- force to skip cfg80211_leave_all due to wifi suspend/resume issue
+[ 1778.357611@2]- sdiohal:[sdiohal_suspend]enter
+[ 1778.357620@2]- bt_tx_powerchange channel 3 is_resume 0 need_indicate_cp2_woble 0
+[ 1778.357639@2]- bt_tx_powerchange is_resume =0
+[ 1778.357640@2]- hci_disconnect start
+[ 1778.357646@2]- 10 00 13
+[ 1778.357668@2]- hci_cmd_send_sync max_len=258+++
+[ 1778.357671@2]- e900-bt: sync send opcode=0406 bytes=8
+[ 1778.357710@2]- e900-bt: sync write opcode=0406 ret=8
+[ 1778.369366@0]- e900-bt: sync ack opcode=0406 status=18
+[ 1778.369408@0]- hci_cmd_send_sync ---
+[ 1778.369427@0]- mmsg[4]=16
+[ 1778.369428@0]- mmsg[5]=0
+[ 1778.369430@0]- hci_disconnect end
+[ 1778.369432@0]- suspen_disconnect2
+[ 1778.369434@0]- hci_cleanup_wakeup_list start
+[ 1778.369438@0]- hci_cmd_send_sync max_len=258+++
+[ 1778.369440@0]- e900-bt: sync send opcode=fd0b bytes=8
+[ 1778.369460@0]- e900-bt: sync write opcode=fd0b ret=8
+[ 1778.380986@0]- e900-bt: sync ack opcode=fd0b status=0
+[ 1778.381013@0]- hci_cmd_send_sync ---
+[ 1778.381015@0]- hci_cleanup_wakeup_list end
+[ 1778.381037@0]- hci_set_scan_enable start
+[ 1778.381044@0]- 00 00 00 00 00 00
+[ 1778.381054@0]- hci_cmd_send_sync max_len=258+++
+[ 1778.381056@0]- e900-bt: sync send opcode=2042 bytes=12
+[ 1778.381071@0]- e900-bt: sync write opcode=2042 ret=12
+[ 1778.388337@0]- e900-bt: sync ack opcode=2042 status=12
+[ 1778.388363@0]- hci_cmd_send_sync ---
+[ 1778.388372@0]- hci_set_scan_enable end
+[ 1778.388383@0]- hci_set_ap_sleep_mode start
+[ 1778.388388@0]- 01 00 00 00 00
+[ 1778.388393@0]- hci_cmd_send_sync max_len=258+++
+[ 1778.388395@0]- e900-bt: sync send opcode=fd09 bytes=12
+[ 1778.388410@0]- e900-bt: sync write opcode=fd09 ret=12
+[ 1778.396331@0]- e900-bt: sync ack opcode=fd09 status=0
+[ 1778.396355@0]- hci_cmd_send_sync ---
+[ 1778.396364@0]- hci_set_ap_sleep_mode end
+[ 1778.396366@0]- hci_set_ap_start_sleep start
+[ 1778.396370@0]- hci_cmd_send_sync max_len=258+++
+[ 1778.396371@0]- e900-bt: sync send opcode=fd0d bytes=8
+[ 1778.396387@0]- e900-bt: sync write opcode=fd0d ret=8
+[ 1778.406343@0]- e900-bt: sync ack opcode=fd0d status=0
+[ 1778.406368@0]- hci_cmd_send_sync ---
+[ 1778.406370@0]- hci_set_ap_start_sleep end
+[ 1778.551831@2]- WCN: [marlin_suspend]enter
+[ 1778.556653@3]d meson-ir c8100580.meson-ir: don't find the node <wakeup_protocol>, use last protocol 9
+[ 1778.564705@3]d meson-ir c8100580.meson-ir: use wake up protocol 9
+[ 1778.570806@3]- amvecm: suspend module
+[ 1778.574460@3]- snd_card_meson: enter aml_suspend_pre
+[ 1778.580336@3]- aml_T9015_audio_suspend!
+[ 1778.583142@3]- snd_card_meson: enter aml_suspend_post
+[ 1778.588253@3]- hdmitx: amhdmitx: suspend and reset hdcp
+[ 1778.593340@3]- suspend inter = 0
+[ 1779.436154@2]- sdiohal:sdiohal_suspend pm_flags=0x1, caps=0x10f
+[ 1779.936905@0]- amvdac_drv_suspend: private_flag:0x0
+[ 1779.937130@0]- vpu: suspend clk: 664000000Hz(0x2000300)
+[ 1779.941673@0]- PM: suspend of devices complete after 1585.381 msecs
+[ 1779.947626@0]- gxbb_pm: enter meson_pm_prepare!
+[ 1779.952867@2]- di_clear_for_suspend
+[ 1779.955588@2]- di_clear_for_suspend end
+[ 1779.959345@2]- di: di_suspend
+[ 1779.962595@1]- PM: late suspend of devices complete after 10.496 msecs
+[ 1779.970240@0]- PM: noirq suspend of devices complete after 1.463 msecs
+[ 1779.975223@0]- Disabling non-boot CPUs ...
+[ 1779.994285@1]d IRQ32 no longer affine to CPU1
+[ 1779.994303@1]d IRQ35 no longer affine to CPU1
+[ 1779.994316@1]d IRQ42 no longer affine to CPU1
+[ 1779.994368@0]- CPU1: shutdown
+[ 1779.994517@0]- psci: CPU1 killed (polled 0 ms)
+[ 1780.038259@2]d IRQ27 no longer affine to CPU2
+[ 1780.038288@2]d IRQ36 no longer affine to CPU2
+[ 1780.038392@0]- CPU2: shutdown
+[ 1780.038532@0]- psci: CPU2 killed (polled 0 ms)
+[ 1780.082205@3]d IRQ28 no longer affine to CPU3
+[ 1780.082244@3]d IRQ46 no longer affine to CPU3
+[ 1780.082289@0]- CPU3: shutdown
+[ 1780.082437@0]- psci: CPU3 killed (polled 0 ms)
+[ 1780.105178@0]d gxbb_pm: enter meson_pm_suspend!
+[ 1780.105178@0]d gxbb_pm: ... wake up
+[ 1780.105178@0]d gxbb_pm: e900-pm: suspend level=1 returned=0
+[ 1780.105178@0]d Suspended for 18.174 seconds
+[ 1780.105300@0]- Enabling non-boot CPUs ...
+[ 1780.118673@1]d Detected VIPT I-cache on CPU1
+[ 1780.118751@1]d CPU1: Booted secondary processor [410fd034]
+[ 1780.119255@1]- CPU1 is up
+[ 1780.134856@2]d Detected VIPT I-cache on CPU2
+[ 1780.134937@2]d CPU2: Booted secondary processor [410fd034]
+[ 1780.135462@2]- CPU2 is up
+[ 1780.159029@3]d Detected VIPT I-cache on CPU3
+[ 1780.159111@3]d CPU3: Booted secondary processor [410fd034]
+[ 1780.159828@0]- CPU3 is up
+[ 1780.160307@0]- cectx c810023c.aocec: cec resume noirq!
+[ 1780.162981@0]- cectx c810023c.aocec: wakeup_reason:0x0
+[ 1780.167217@0]- cectx c810023c.aocec: wakeup_data: 0x0 0x0
+[ 1780.176803@2]- PM: noirq resume of devices complete after 16.798 msecs
+[ 1780.179372@2]- di_resume
+[ 1780.181398@2]- di: resume module
+[ 1780.185142@3]- PM: early resume of devices complete after 6.110 msecs
+[ 1780.191018@3]- gxbb_pm: enter meson_pm_finish!
+[ 1780.196363@3]- vpu: set vpu clk: 666666667Hz(7), readback: 664000000Hz(0x2000300)
+[ 1780.202833@3]- vpu: resume clk: 664000000Hz(0x2000300)
+[ 1780.208005@3]- amvdac_drv_resume: private_flag:0x0
+[ 1780.212751@3]- meson-mmc: sdio vendor is 0x0
+[ 1780.216899@3]- resuem inter = 0
+[ 1780.216955@0]- sdiohal:[sdiohal_resume]enter
+[ 1780.217460@0]- meson-mmc: clk always on (1): cfg = 44891
+[ 1780.218375@0]- [slp_mgr]e900-wcn: pm wake begin cached=0 active=0x0
+[ 1780.236177@3]- [slp_mgr]e900-wcn: pm awake status=0x6 read_ret=0
+[ 1780.241591@3]- sdiohal:e900-wcn: resume cp_wake ret=0 state=1
+[ 1780.246136@2]- ERROR ethclk81/eth0, debugfs create directory failed
+[ 1780.246139@2]- stmmac_hw_setup: failed debugFS registration
+[ 1780.259526@3]- meson-mmc: clk always on (0): cfg = 804821
+[ 1780.264983@2]- sdiohal:sdiohal_resume pm_flags=0x0, caps=0x10f
+[ 1780.270155@2]- sdiohal:e900-wcn: resume RX ready type=0 irq=47 flag=1
+[ 1780.276544@2]- sdiohal:e900-wcn: resume channel=0 begin
+[ 1780.281712@2]- sdiohal:e900-wcn: resume channel=0 end ret=0
+[ 1780.287218@2]- sdiohal:e900-wcn: resume channel=3 begin
+[ 1780.292405@2]- bt_tx_powerchange channel 3 is_resume 1 need_indicate_cp2_woble 0
+[ 1780.299564@2]- bt_tx_powerchange is_resume =1
+[ 1780.303885@2]- hci_set_ap_sleep_mode start
+[ 1780.307925@2]- 00 00 00 00 00
+[ 1780.310871@2]- hci_cmd_send_sync max_len=258+++
+[ 1780.315121@3]- internal phy init
+[ 1780.315269@3]- don't power down phy
+[ 1780.322000@2]- e900-bt: sync send opcode=fd09 bytes=12
+[ 1780.327111@2]- e900-bt: sync write opcode=fd09 ret=12
+[ 1780.387124@3]- internal phy init
+[ 1780.394631@3]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[ 1780.398840@3]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[ 1780.408382@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff2004, virqc:3fff
+[ 1780.415482@0]h meson-mmc: @ cmd 8 arg 0 with 00000000e5a60f32; stop 0, status 4
+[ 1780.422724@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[ 1780.429209@3]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[ 1780.435081@3]- meson-mmc: meson_mmc_irq_thread() 2869: set 1st retry!
+[ 1780.441460@3]- meson-mmc: retry cmd 8 the 10-th time(s)
+[ 1780.446636@3]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[ 1780.463124@2]- internal phy init
+[ 1780.474762@2]- meson6-dwmac c9410000.ethernet eth0: fail to init PTP.
+[ 1780.475625@2]- ERROR ethclk81/eth0, debugfs create directory failed
+[ 1780.481846@2]- stmmac_hw_setup: failed debugFS registration
+[ 1780.496810@2]- snd_card_meson: enter aml_resume_pre
+[ 1780.496867@2]- aml_T9015_audio_resume!
+[ 1780.499903@0]- amvecm: resume module
+[ 1780.503831@0]d usb usb1: root hub lost power or was reset
+[ 1780.508674@0]d usb usb2: root hub lost power or was reset
+[ 1780.641927@0]- WCN: [marlin_resume]enter
+[ 1780.642096@1]- mtty_resume
+[ 1780.706591@2]- snd_card_meson: enter aml_resume_post
+[ 1781.513899@2]- wol_reg12[12]==0, error
+[ 1782.345807@2]- e900-bt: sync opcode=fd09 err=-110; quarantined until module reload
+[ 1782.347774@2]- hci_set_ap_sleep_mode end
+[ 1782.351711@2]- hci_set_scan_enable start
+[ 1782.355570@2]- 00 00 00 00 00 00
+[ 1782.358750@2]- hci_set_scan_enable end
+[ 1782.362456@2]- resume_null2...
+[ 1782.365444@2]- sdiohal:e900-wcn: resume channel=3 end ret=0
+[ 1782.370989@2]- sdiohal:e900-wcn: resume channel=8 begin
+[ 1782.538227@2]d meson6-dwmac c9410000.ethernet eth0: Link is Up - 100Mbps/Full - flow control off
+[ 1785.577831@0]- WCN: mdbg_assert_interface:[CMD] WIFI_CMD_POWER_SAVE, [REASON] CMD_RSP_TIMEOUT_ERROR
+[ 1785.581303@0]- sdiohal:carddump flag set[1]
+[ 1785.585472@0]- sdiohal:disable rx int for dump
+[ 1785.589835@0]- sdiohal:chn8 tx push old, cmdid=5, mstime=1782366, record_time=1782366
+[ 1785.597607@0]- chn8 tx push old: 00 00 00 00 10 05 0e 00 5e 32 1b 00 00 00 00 00  ........^2......
+[ 1785.606485@0]- sdiohal:chn8 tx denq old, cmdid=5, mstime=1782366, record_time=1782366
+[ 1785.614305@0]- chn8 tx denq old: 00 07 00 08 10 05 0e 00 5e 32 1b 00 00 00 00 00  ........^2......
+[ 1785.623134@0]- sdiohal:chn22 rx dispatch old, cmdid=72, mstime=1769670, record_time=1769671
+[ 1785.631409@0]- chn22 rx dispatch old: 3f 06 00 0a 00 48 0c 00 c6 00 1b 00 00 5f 00 00  ?....H......._..
+[ 1785.640726@0]- sdiohal:chn8 tx push new, cmdid=25, mstime=1785568, record_time=1785568
+[ 1785.648574@0]- chn8 tx push new: 00 00 00 00 10 19 49 00 e0 3e 1b 00 00 00 00 00  ......I..>......
+[ 1785.657458@0]- sdiohal:chn8 tx denq new, cmdid=25, mstime=1785568, record_time=1785568
+[ 1785.665307@0]- chn8 tx denq new: 80 24 00 08 10 19 49 00 e0 3e 1b 00 00 00 00 00  .$....I..>......
+[ 1785.674192@0]- sdiohal:chn22 rx dispatch new, cmdid=5, mstime=1779424, record_time=1779425
+[ 1785.682383@0]- chn22 rx dispatch new: 3f 06 00 0a 08 05 0c 00 e0 26 1b 00 00 68 00 00  ?........&...h..
+[ 1785.691702@0]- swd_dump_arm_reg entry
+[ 1785.695392@2]- reg value is:0x0
+[ 1785.698497@2]- reg value is:0xe0
+[ 1785.779601@3]- swd_read_dpidr idcode:0xbe12477
+[ 1785.779670@3]- swd_power_up entry
+[ 1785.799592@3]- swd_power_up read ctrl stat:0xf0000000
+[ 1785.825671@3]- swd_read_apidr idcode:0x14770015
+[ 1785.905917@3]- swd_hold_btwf_core arm hold btwf reg value is 0x3130003:
+[ 1785.951608@3]- swd_set_debug_mode arm debug reg value is 0x11007f1:
+[ 1785.997139@3]- swd_read_arm_core R0 :0x2
+[ 1786.042083@3]- swd_read_arm_core R1 :0x0
+[ 1786.086857@3]- swd_read_arm_core R2 :0x0
+[ 1786.131728@3]- swd_read_arm_core R3 :0x1
+[ 1786.176585@3]- swd_read_arm_core R4 :0x3
+[ 1786.221504@3]- swd_read_arm_core R5 :0x40610004
+[ 1786.266491@3]- swd_read_arm_core R6 :0x111020
+[ 1786.311237@3]- swd_read_arm_core R7 :0x4082809c
+[ 1786.356044@3]- swd_read_arm_core R8 :0x0
+[ 1786.400932@3]- swd_read_arm_core R9 :0x111270
+[ 1786.445896@3]- swd_read_arm_core R10:0x40130004
+[ 1786.490628@3]- swd_read_arm_core R11:0x4082c024
+[ 1786.535464@3]- swd_read_arm_core R12:0x124d74
+[ 1786.580278@3]- swd_read_arm_core R13:0x118b40
+[ 1786.625126@3]- swd_read_arm_core R14:0x124a27
+[ 1786.669969@3]- swd_read_arm_core R15:0x124a84
+[ 1786.714731@3]- swd_read_arm_core PSR:0x61000000
+[ 1786.759511@3]- swd_read_arm_core MSP:0x121248
+[ 1786.804317@3]- swd_read_arm_core PSP:0x118b40
+[ 1786.808464@3]- reg value is:0xa0
+[ 1786.808569@3]- reg value is:0x0
+[ 1786.809370@3]- swd_dump_arm_reg end
+[ 1786.813155@3]- WCN: marlin_hold_cpu reset reg val:0x80008
+[ 1786.818483@3]- WCN: CP DCACHE ENABLE
+[ 1786.850098@3]- WCN: section[0] [0x40500000 0x4057abff 0x150]
+[ 1786.850158@3]- WCN: section[1] [0x40580000 0x4059a7ff 0x7ad50]
+[ 1786.855950@3]- WCN: section[2] [0x406a0000 0x406f3fff 0x95550]
+[ 1786.861722@3]- WCN: section[3] [0x40f00000 0x40f6ffff 0xe9550]
+[ 1786.867500@3]- WCN: section[4] [0x42000000 0x4208a7ff 0x159550]
+[ 1786.873364@3]- WCN: section[5] [0x40930000 0x409300e3 0x1e3d50]
+[ 1786.879229@3]- WCN: section[6] [0x4082c000 0x4082c3b3 0x1e3e34]
+[ 1786.885094@3]- WCN: section[7] [0x40610000 0x4061018f 0x1e41e8]
+[ 1786.890959@3]- WCN: section[8] [0x40828000 0x408281ff 0x1e4378]
+[ 1786.896824@3]- WCN: section[9] [0x40834220 0x40834357 0x1e4578]
+[ 1786.902688@3]- WCN: section[10] [0x40834000 0x40834053 0x1e46b0]
+[ 1786.908640@3]- WCN: section[11] [0x40130000 0x4013029b 0x1e4704]
+[ 1786.914593@3]- WCN: section[12] [0x40970000 0x4097ffff 0x1e49a0]
+[ 1786.920543@3]- WCN: section[13] [0x400f0000 0x400ffeff 0x1f49a0]
+[ 1786.926494@3]- WCN: section[14] [0x40300000 0x40327fff 0x2048a0]
+[ 1786.932445@3]- WCN: section[15] [0x400b0000 0x400b7fff 0x22c8a0]
+[ 1786.938397@3]- WCN: section[16] [0x40200000 0x4027fffe 0x2348a0]
+[ 1786.944347@3]- WCN: section[17] [0x40280000 0x402ffffe 0x2b48a0]
+[ 1786.950299@3]- WCN: dumpmem_rx_callback
+[ 1786.958008@3]- WCN: dumpmem_rx_callback
+[ 1786.958073@3]- WCN_ERR: dumpmem_rx_callback open  error no.-21 retry:1
+[ 1786.967768@3]- WCN: dumpmem_rx_callback
+[ 1786.971520@3]- WCN: dumpmem_rx_callback
+[ 1786.975327@3]- WCN: dumpmem_rx_callback
+[ 1786.979152@3]- WCN: dumpmem_rx_callback
+[ 1786.982864@3]- WCN: dumpmem_rx_callback
+[ 1786.986718@3]- WCN: dumpmem_rx_callback
+[ 1786.990484@3]- WCN: dumpmem_rx_callback
+[ 1786.994276@3]- WCN: dumpmem_rx_callback
+[ 1786.998058@3]- WCN: dumpmem_rx_callback
+[ 1787.001850@3]- WCN: dumpmem_rx_callback
+[ 1787.005641@3]- WCN: dumpmem_rx_callback
+[ 1787.009465@3]- WCN: dumpmem_rx_callback
+[ 1787.013249@3]- WCN: dumpmem_rx_callback
+[ 1787.017170@3]- WCN: dumpmem_rx_callback
+[ 1787.018737@3]- WCN: dumpmem_rx_callback
+[ 1787.021270@3]- WCN: dump cp reg section[0] ok!
+[ 1787.029226@3]- WCN: dumpmem_rx_callback
+[ 1787.032937@3]- WCN: dumpmem_rx_callback
+[ 1787.036742@3]- WCN: dumpmem_rx_callback
+[ 1787.038218@3]- WCN: dumpmem_rx_callback
+[ 1787.040845@3]- WCN: dump cp reg section[1] ok!
+[ 1787.048764@3]- WCN: dumpmem_rx_callback
+[ 1787.052491@3]- WCN: dumpmem_rx_callback
+[ 1787.056195@3]- WCN: dumpmem_rx_callback
+[ 1787.060084@3]- WCN: dumpmem_rx_callback
+[ 1787.063902@3]- WCN: dumpmem_rx_callback
+[ 1787.067650@3]- WCN: dumpmem_rx_callback
+[ 1787.071423@3]- WCN: dumpmem_rx_callback
+[ 1787.075226@3]- WCN: dumpmem_rx_callback
+[ 1787.079013@3]- WCN: dumpmem_rx_callback
+[ 1787.082790@3]- WCN: dumpmem_rx_callback
+[ 1787.084922@3]- WCN: dumpmem_rx_callback
+[ 1787.087026@3]- WCN: dump cp reg section[2] ok!
+[ 1787.094838@3]- WCN: dumpmem_rx_callback
+[ 1787.098589@3]- WCN: dumpmem_rx_callback
+[ 1787.102371@3]- WCN: dumpmem_rx_callback
+[ 1787.106159@3]- WCN: dumpmem_rx_callback
+[ 1787.109909@3]- WCN: dumpmem_rx_callback
+[ 1787.113700@3]- WCN: dumpmem_rx_callback
+[ 1787.117531@3]- WCN: dumpmem_rx_callback
+[ 1787.121286@3]- WCN: dumpmem_rx_callback
+[ 1787.125242@3]- WCN: dumpmem_rx_callback
+[ 1787.129008@3]- WCN: dumpmem_rx_callback
+[ 1787.132787@3]- WCN: dumpmem_rx_callback
+[ 1787.136577@3]- WCN: dumpmem_rx_callback
+[ 1787.140349@3]- WCN: dumpmem_rx_callback
+[ 1787.144150@3]- WCN: dumpmem_rx_callback
+[ 1787.144521@3]- WCN: dump cp reg section[3] ok!
+[ 1787.152425@3]- WCN: dumpmem_rx_callback
+[ 1787.156175@3]- WCN: dumpmem_rx_callback
+[ 1787.159948@3]- WCN: dumpmem_rx_callback
+[ 1787.163739@3]- WCN: dumpmem_rx_callback
+[ 1787.167529@3]- WCN: dumpmem_rx_callback
+[ 1787.171311@3]- WCN: dumpmem_rx_callback
+[ 1787.175105@3]- WCN: dumpmem_rx_callback
+[ 1787.178900@3]- WCN: dumpmem_rx_callback
+[ 1787.182689@3]- WCN: dumpmem_rx_callback
+[ 1787.186488@3]- WCN: dumpmem_rx_callback
+[ 1787.190259@3]- WCN: dumpmem_rx_callback
+[ 1787.194051@3]- WCN: dumpmem_rx_callback
+[ 1787.197809@3]- WCN: dumpmem_rx_callback
+[ 1787.201588@3]- WCN: dumpmem_rx_callback
+[ 1787.205431@3]- WCN: dumpmem_rx_callback
+[ 1787.209228@3]- WCN: dumpmem_rx_callback
+[ 1787.216999@3]- WCN: dumpmem_rx_callback
+[ 1787.218219@3]- WCN: dumpmem_rx_callback
+[ 1787.219213@3]- WCN: dump cp reg section[4] ok!
+[ 1787.223802@3]- WCN: dumpmem_rx_callback
+[ 1787.227428@3]- WCN: dump cp reg section[5] ok!
+[ 1787.232080@3]- WCN: dumpmem_rx_callback
+[ 1787.235621@3]- WCN: dump cp reg section[6] ok!
+[ 1787.240191@3]- WCN: dumpmem_rx_callback
+[ 1787.243815@3]- WCN: dump cp reg section[7] ok!
+[ 1787.248546@3]- WCN: dumpmem_rx_callback
+[ 1787.252015@3]- WCN: dump cp reg section[8] ok!
+[ 1787.256582@3]- WCN: dumpmem_rx_callback
+[ 1787.260203@3]- WCN: dump cp reg section[9] ok!
+[ 1787.264754@3]- WCN: dumpmem_rx_callback
+[ 1787.268394@3]- WCN: dump cp reg section[10] ok!
+[ 1787.273082@3]- WCN: dumpmem_rx_callback
+[ 1787.276676@3]- WCN: dump cp reg section[11] ok!
+[ 1787.284708@3]- WCN: dumpmem_rx_callback
+[ 1787.288484@3]- WCN: dumpmem_rx_callback
+[ 1787.288727@3]- WCN: dump cp reg section[12] ok!
+[ 1787.297180@3]- WCN: dumpmem_rx_callback
+[ 1787.301092@3]- WCN: dumpmem_rx_callback
+[ 1787.301137@3]- WCN: dump cp reg section[13] ok!
+[ 1787.308788@3]- WCN: dumpmem_rx_callback
+[ 1787.312421@3]- WCN: dumpmem_rx_callback
+[ 1787.316336@3]- WCN: dumpmem_rx_callback
+[ 1787.320088@3]- WCN: dumpmem_rx_callback
+[ 1787.323889@3]- WCN: dumpmem_rx_callback
+[ 1787.324265@3]- WCN: dump cp reg section[14] ok!
+[ 1787.333034@3]- WCN: dumpmem_rx_callback
+[ 1787.333091@3]- WCN: dump cp reg section[15] ok!
+[ 1787.340552@3]- WCN: dumpmem_rx_callback
+[ 1787.344347@3]- WCN: dumpmem_rx_callback
+[ 1787.348097@3]- WCN: dumpmem_rx_callback
+[ 1787.351892@3]- WCN: dumpmem_rx_callback
+[ 1787.355674@3]- WCN: dumpmem_rx_callback
+[ 1787.359473@3]- WCN: dumpmem_rx_callback
+[ 1787.363245@3]- WCN: dumpmem_rx_callback
+[ 1787.367040@3]- WCN: dumpmem_rx_callback
+[ 1787.370856@3]- WCN: dumpmem_rx_callback
+[ 1787.374773@3]- WCN: dumpmem_rx_callback
+[ 1787.378427@3]- WCN: dumpmem_rx_callback
+[ 1787.382300@3]- WCN: dumpmem_rx_callback
+[ 1787.386000@3]- WCN: dumpmem_rx_callback
+[ 1787.389889@3]- WCN: dumpmem_rx_callback
+[ 1787.393563@3]- WCN: dumpmem_rx_callback
+[ 1787.397467@3]d ------------[ cut here ]------------
+[ 1787.398792@3]d WARNING: CPU: 3 PID: 3244 at aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1787.405677@3]d Modules linked in: netconsole 8021q ir_rc6_decoder ir_nec_decoder ir_lirc_codec lirc_dev meson_ir nfsd mali(O) nfs_acl exportfs wireguard ip6_udp_tunnel udp_tunnel amvdec_vp9(O) amvdec_av1(O) amvdec_vc1(O) amvdec_real(O) amvdec_ports(O) v4l2_mem2mem amvdec_mpeg4(O) amvdec_mpeg12(O) amvdec_mmpeg4(O) amvdec_mmpeg12(O) amvdec_mmjpeg(O) amvdec_mjpeg(O) amvdec_mh264(O) amvdec_h265(O) amvdec_h264mvc(O) amvdec_h264(O) amvdec_mavs(O) amvdec_avs(O) amvdec_avs2(O) stream_input(O) hci_uart btqca btbcm decoder_common(O) btintel bluetooth firmware(O) media_clock(O) video_framerate_adapter(O) sprdbt_tty(O) sprdwl_ng(O) uwe5621_bsp_sdio(O) amlvideodri videobuf_res videobuf_core fuse nfnetlink fbcon bitblit softcursor font
+[ 1787.469157@3]d 
+[ 1787.470888@3]d CPU: 3 PID: 3244 Comm: kworker/u9:0 Tainted: G           O    4.9.269 #1
+[ 1787.478817@3]d Hardware name: Skyworth E900V21C (GXLX2, experimental USB) (DT)
+[ 1787.486147@3]d Workqueue: sprdwl_work sprdwl_get_tail_msg_buf [sprdwl_ng]
+[ 1787.492706@3]d task: 00000000c7d1039f task.stack: 000000006ec81448
+[ 1787.498835@3]d PC is at aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1787.504004@3]d LR is at aml_sd_emmc_pre_dma+0xb4/0x3b0
+[ 1787.509093@3]d R19 : ffffff80085d3000, PFN:34e18
+[ 1787.513664@3]d pc : [<ffffff8009a9eb90>] lr : [<ffffff8009a9ea14>] pstate: 000000c5
+[ 1787.521252@3]d sp : ffffffc02270f6c0
+[ 1787.524788@3]d x29: ffffffc02270f6c0 x28: 0000000000000000 
+[ 1787.530308@3]d x27: 00000000000001ff x26: 0000000000000000 
+[ 1787.535828@3]d x25: 0000000000000000 x24: ffffffc02270f978 
+[ 1787.541348@3]d x23: 0000000000000000 x22: 0000000000000000 
+[ 1787.546868@3]d x21: ffffffc02270f930 x20: ffffffc00a7b8800 
+[ 1787.552388@3]d x19: ffffff80085d3000 x18: ffffffffffffffff 
+[ 1787.557908@3]d x17: ffffffc02385c02c x16: 0000000000000003 
+[ 1787.563428@3]d x15: ffffffffffffffff x14: ffffff808ac43fe7 
+[ 1787.568948@3]d x13: 0000000000000002 x12: 0000000000000038 
+[ 1787.574468@3]d x11: 0000000000000000 x10: 0101010101010101 
+[ 1787.579988@3]d x9 : 7f7f7f7f7f7f7f7f x8 : 7f7f7f7f7f7f7f7f 
+[ 1787.585508@3]d x7 : fefefefefefefeff x6 : f0e9ef8080808080 
+[ 1787.591028@3]d x5 : 00000000000001ff x4 : ffffffc02270f8d0 
+[ 1787.596548@3]d x3 : 000000000000003f x2 : ffffffc02270f930 
+[ 1787.602068@3]d x1 : 00000000000001ff x0 : 0000000000000000 
+[ 1787.607590@3]d 
+[ 1787.607590@3]d SP: 0xffffffc02270f640:
+[ 1787.613021@3]d f640  00000000 00000000 00000000 00000000 2270f978 ffffffc0 00000000 00000000
+[ 1787.621387@3]d f660  00000000 00000000 000001ff 00000000 00000000 00000000 2270f6c0 ffffffc0
+[ 1787.629753@3]d f680  09a9ea14 ffffff80 2270f6c0 ffffffc0 09a9eb90 ffffff80 000000c5 00000000
+[ 1787.638120@3]d f6a0  2270f930 ffffffc0 00000001 00000000 ffffffff ffffffff 2270f978 ffffffc0
+[ 1787.646486@3]d f6c0  2270f750 ffffffc0 09a9e02c ffffff80 085d3000 ffffff80 0a7b8800 ffffffc0
+[ 1787.654852@3]d f6e0  2270f978 ffffffc0 0035c000 ffffffc0 0a330278 ffffff80 00000001 00000000
+[ 1787.663218@3]d f700  0035c940 ffffffc0 085d3000 ffffff80 00000000 00000000 0000ffff 00000000
+[ 1787.671585@3]d f720  00000000 00000000 00000000 00000000 2270f7a0 00000000 09aa11e0 ffffff80
+[ 1787.679954@3]d 
+[ 1787.679954@3]d X2: 0xffffffc02270f8b0:
+[ 1787.685385@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1787.693751@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1787.702117@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1787.710483@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1787.718850@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1787.727216@3]d f950  00000000 00000000 2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0
+[ 1787.735582@3]d f970  00000000 00000000 00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0
+[ 1787.743948@3]d f990  00000000 00000000 00000000 00000000 00000000 00000000 2270f9a8 ffffffc0
+[ 1787.752317@3]d 
+[ 1787.752317@3]d X4: 0xffffffc02270f850:
+[ 1787.757749@3]d f850  2569e000 ffffffc0 000001ff 00000000 2270fa00 ffffffc0 097e7954 ffffff80
+[ 1787.766115@3]d f870  000001ff 00000000 000001ff 00000000 0000000f 00000000 00000001 00000000
+[ 1787.774481@3]d f890  00000000 00000000 00000200 00000000 000001ff 00000000 23b4e800 ffffffc0
+[ 1787.782847@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1787.791213@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1787.799580@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1787.807946@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1787.816312@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1787.824685@3]d 
+[ 1787.824685@3]d X17: 0xffffffc02385bfac:
+[ 1787.830199@3]d bfac  00000000 0000bec4 00000001 00000000 00000000 22453d18 ffffffc0 00000000
+[ 1787.838565@3]d bfcc  00000000 026979a0 ffffffc0 22453d60 ffffffc0 00000002 00000000 00000000
+[ 1787.846931@3]d bfec  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.855297@3]d c00c  00000000 09bef300 ffffffc0 00000004 00000000 00000008 00000000 00000020
+[ 1787.863663@3]d c02c  00000075 00000001 00000002 00000000 00000000 00000000 00000000 00000000
+[ 1787.872030@3]d c04c  00000001 0000931f 00000000 0005ac7e 00000001 00000008 00000000 000034a1
+[ 1787.880396@3]d c06c  00000000 0005acb8 00000001 00000000 00000000 00000000 00000000 00000000
+[ 1787.888762@3]d c08c  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.897132@3]d 
+[ 1787.897132@3]d X20: 0xffffffc00a7b8780:
+[ 1787.902649@3]d 8780  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.911015@3]d 87a0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.919381@3]d 87c0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.927747@3]d 87e0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1787.936114@3]d 8800  2585cc10 ffffffc0 00000000 00000000 00000000 00000000 2585cc00 ffffffc0
+[ 1787.944480@3]d 8820  00000000 00000000 0035c000 ffffffc0 00000000 00000000 0ab73398 ffffff80
+[ 1787.952846@3]d 8840  2270f8f0 ffffffc0 00000000 00000000 133b64c0 ffffffc0 259cc800 ffffffc0
+[ 1787.961212@3]d 8860  133b6f80 ffffffc0 001fbb48 ffffffc0 085d0000 ffffff80 00000000 00000000
+[ 1787.969580@3]d 
+[ 1787.969580@3]d X21: 0xffffffc02270f8b0:
+[ 1787.975099@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1787.983465@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1787.991831@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1788.000197@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1788.008563@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1788.016930@3]d f950  00000000 00000000 2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0
+[ 1788.025296@3]d f970  00000000 00000000 00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0
+[ 1788.033662@3]d f990  00000000 00000000 00000000 00000000 00000000 00000000 2270f9a8 ffffffc0
+[ 1788.042031@3]d 
+[ 1788.042031@3]d X24: 0xffffffc02270f8f8:
+[ 1788.047549@3]d f8f8  00000000 00000000 00000000 00000000 000001b5 00000000 00000000 00000000
+[ 1788.055915@3]d f918  00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0 3b9aca00 00000000
+[ 1788.064281@3]d f938  000001ff 00000001 00000000 00000200 00000000 00000000 00000000 00000000
+[ 1788.072647@3]d f958  2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0 00000000 00000000
+[ 1788.081013@3]d f978  00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0 00000000 00000000
+[ 1788.089380@3]d f998  00000000 00000000 00000000 00000000 2270f9a8 ffffffc0 2270f9a8 ffffffc0
+[ 1788.097746@3]d f9b8  00000000 00000000 00000000 00000000 2270f9c8 ffffffc0 2270f9c8 ffffffc0
+[ 1788.106112@3]d f9d8  097d7da0 ffffff80 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1788.114482@3]d 
+[ 1788.114482@3]d X29: 0xffffffc02270f640:
+[ 1788.119999@3]d f640  00000000 00000000 00000000 00000000 2270f978 ffffffc0 00000000 00000000
+[ 1788.128365@3]d f660  00000000 00000000 000001ff 00000000 00000000 00000000 2270f6c0 ffffffc0
+[ 1788.136731@3]d f680  09a9ea14 ffffff80 2270f6c0 ffffffc0 09a9eb90 ffffff80 000000c5 00000000
+[ 1788.145097@3]d f6a0  2270f930 ffffffc0 00000001 00000000 ffffffff ffffffff 2270f978 ffffffc0
+[ 1788.153464@3]d f6c0  2270f750 ffffffc0 09a9e02c ffffff80 085d3000 ffffff80 0a7b8800 ffffffc0
+[ 1788.161830@3]d f6e0  2270f978 ffffffc0 0035c000 ffffffc0 0a330278 ffffff80 00000001 00000000
+[ 1788.170196@3]d f700  0035c940 ffffffc0 085d3000 ffffff80 00000000 00000000 0000ffff 00000000
+[ 1788.178562@3]d f720  00000000 00000000 00000000 00000000 2270f7a0 00000000 09aa11e0 ffffff80
+[ 1788.186929@3]d 
+[ 1788.188656@3]d ---[ end trace d2aefd5a16116b13 ]---
+[ 1788.193485@3]d Call trace:
+[ 1788.196163@3]d Exception stack(0xffffffc02270f4e0 to 0xffffffc02270f610)
+[ 1788.202804@3]d f4e0: ffffff80085d3000 0000007fffffffff ffffffc02270f6c0 ffffff8009a9eb90
+[ 1788.210824@3]d f500: 00000000000000c5 0000000000000000 ffffffc02270f540 ffffff80090eba7c
+[ 1788.218845@3]d f520: ffffffc02270f540 ffffff80090ebadc ffffffc02270f550 ffffff80090ef9a4
+[ 1788.226866@3]d f540: 0000000000000400 ffffff80090d7c88 ffffffc02270f570 ffffff80090fc53c
+[ 1788.234887@3]d f560: ffffffc022760e40 ffffffc022760e40 ffffffc02270f5d0 ffffff80090fcb54
+[ 1788.242909@3]d f580: ffffffc02270f5b0 ffffff8009dea574 0000000000000000 00000000000001ff
+[ 1788.250929@3]d f5a0: ffffffc02270f930 000000000000003f ffffffc02270f8d0 00000000000001ff
+[ 1788.258951@3]d f5c0: f0e9ef8080808080 fefefefefefefeff 7f7f7f7f7f7f7f7f 7f7f7f7f7f7f7f7f
+[ 1788.266972@3]d f5e0: 0101010101010101 0000000000000000 0000000000000038 0000000000000002
+[ 1788.274993@3]d f600: ffffff808ac43fe7 ffffffffffffffff
+[ 1788.280093@3]d [<0000000065981e28>] aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1788.286295@3]d [<00000000c599cc29>] meson_mmc_start_cmd+0x24c/0x5b0
+[ 1788.292503@3]d [<000000001d7c1dca>] meson_mmc_request+0xe0/0x1cc
+[ 1788.298455@3]d [<000000009bbf869e>] __mmc_start_request+0x60/0x190
+[ 1788.304577@3]d [<00000000ebc43d75>] mmc_start_request+0x10c/0x260
+[ 1788.310615@3]d [<000000007b36e9b7>] mmc_wait_for_req+0x90/0x104
+[ 1788.316483@3]d [<00000000a7292456>] mmc_io_rw_extended+0x248/0x270
+[ 1788.322604@3]d [<0000000078e8ccd5>] sdio_io_rw_ext_helper+0x194/0x230
+[ 1788.328986@3]d [<00000000a08bc85e>] sdio_memcpy_fromio+0x48/0x60
+[ 1788.335059@3]d [<00000000c345c050>] sdiohal_dt_read+0xac/0x1a0 [uwe5621_bsp_sdio]
+[ 1788.342465@3]d [<00000000a7ca8efa>] module_bus_init+0x258/0x460 [uwe5621_bsp_sdio]
+[ 1788.349958@3]d [<000000004fd71601>] marlin_reset_reg+0x4d0/0x690 [uwe5621_bsp_sdio]
+[ 1788.357546@3]d [<00000000264bcacb>] wcn_dump_cp_data+0x50/0x80 [uwe5621_bsp_sdio]
+[ 1788.364964@3]d [<000000004765c9a3>] mdbg_dump_mem+0x240/0xdf0 [uwe5621_bsp_sdio]
+[ 1788.372296@3]d [<00000000a729c6d3>] mdbg_assert_interface+0x9c/0x268 [uwe5621_bsp_sdio]
+[ 1788.380284@3]d [<00000000997e0f46>] sprdwl_rx_data_process+0x208/0x580 [sprdwl_ng]
+[ 1788.387764@3]d [<00000000c1766bce>] wlan_set_assert+0x40/0x50 [sprdwl_ng]
+[ 1788.394489@3]d [<0000000093e724b8>] sprdwl_get_tail_msg_buf+0x31c/0x40c [sprdwl_ng]
+[ 1788.401963@3]d [<00000000569db17d>] process_one_work+0x1c0/0x4e4
+[ 1788.407907@3]d [<00000000f5e0180b>] worker_thread+0x58/0x510
+[ 1788.413513@3]d [<00000000e8a70acd>] kthread+0xf8/0xfc
+[ 1788.418516@3]d [<00000000d8abbc38>] ret_from_fork+0x10/0x50
+[ 1788.424143@3]- WCN: dumpmem_rx_callback
+[ 1788.427868@3]- WCN: dump cp reg section[16] ok!
+[ 1788.435881@3]- WCN: dumpmem_rx_callback
+[ 1788.439606@3]- WCN: dumpmem_rx_callback
+[ 1788.443396@3]- WCN: dumpmem_rx_callback
+[ 1788.447184@3]- WCN: dumpmem_rx_callback
+[ 1788.450950@3]- WCN: dumpmem_rx_callback
+[ 1788.454743@3]- WCN: dumpmem_rx_callback
+[ 1788.458541@3]- WCN: dumpmem_rx_callback
+[ 1788.462327@3]- WCN: dumpmem_rx_callback
+[ 1788.466105@3]- WCN: dumpmem_rx_callback
+[ 1788.469898@3]- WCN: dumpmem_rx_callback
+[ 1788.473670@3]- WCN: dumpmem_rx_callback
+[ 1788.477495@3]- WCN: dumpmem_rx_callback
+[ 1788.481265@3]- WCN: dumpmem_rx_callback
+[ 1788.485200@3]- WCN: dumpmem_rx_callback
+[ 1788.488984@3]- WCN: dumpmem_rx_callback
+[ 1788.492770@3]d ------------[ cut here ]------------
+[ 1788.494081@3]d WARNING: CPU: 3 PID: 3244 at aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1788.500966@3]d Modules linked in: netconsole 8021q ir_rc6_decoder ir_nec_decoder ir_lirc_codec lirc_dev meson_ir nfsd mali(O) nfs_acl exportfs wireguard ip6_udp_tunnel udp_tunnel amvdec_vp9(O) amvdec_av1(O) amvdec_vc1(O) amvdec_real(O) amvdec_ports(O) v4l2_mem2mem amvdec_mpeg4(O) amvdec_mpeg12(O) amvdec_mmpeg4(O) amvdec_mmpeg12(O) amvdec_mmjpeg(O) amvdec_mjpeg(O) amvdec_mh264(O) amvdec_h265(O) amvdec_h264mvc(O) amvdec_h264(O) amvdec_mavs(O) amvdec_avs(O) amvdec_avs2(O) stream_input(O) hci_uart btqca btbcm decoder_common(O) btintel bluetooth firmware(O) media_clock(O) video_framerate_adapter(O) sprdbt_tty(O) sprdwl_ng(O) uwe5621_bsp_sdio(O) amlvideodri videobuf_res videobuf_core fuse nfnetlink fbcon bitblit softcursor font
+[ 1788.564445@3]d 
+[ 1788.566177@3]d CPU: 3 PID: 3244 Comm: kworker/u9:0 Tainted: G        W  O    4.9.269 #1
+[ 1788.574106@3]d Hardware name: Skyworth E900V21C (GXLX2, experimental USB) (DT)
+[ 1788.581432@3]d Workqueue: sprdwl_work sprdwl_get_tail_msg_buf [sprdwl_ng]
+[ 1788.587995@3]d task: 00000000c7d1039f task.stack: 000000006ec81448
+[ 1788.594124@3]d PC is at aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1788.599293@3]d LR is at aml_sd_emmc_pre_dma+0xb4/0x3b0
+[ 1788.604382@3]d R19 : ffffff80085d3000, PFN:34e18
+[ 1788.608952@3]d pc : [<ffffff8009a9eb90>] lr : [<ffffff8009a9ea14>] pstate: 000000c5
+[ 1788.616541@3]d sp : ffffffc02270f6c0
+[ 1788.620077@3]d x29: ffffffc02270f6c0 x28: 0000000000000000 
+[ 1788.625596@3]d x27: 00000000000001ff x26: 0000000000000000 
+[ 1788.631116@3]d x25: 0000000000000000 x24: ffffffc02270f978 
+[ 1788.636637@3]d x23: 0000000000000000 x22: 0000000000000000 
+[ 1788.642157@3]d x21: ffffffc02270f930 x20: ffffffc00a7b8800 
+[ 1788.647676@2]- x19: ffffff80085d3000 
+[ 1788.649811@2]- sdiohal:e900-wcn: resume channel=8 end ret=-1
+[ 1788.649815@2]- sdiohal:[sdiohal_resume] chn:8 resume fail
+[ 1788.649872@0]- PM: resume of devices complete after 8454.507 msecs
+[ 1788.651481@0]- cectx c810023c.aocec: wakeup_reason:0x0
+[ 1788.651581@0]- cectx c810023c.aocec: aml_cec_pm_complete
+[ 1788.651903@0]- Restarting tasks ... 
+[ 1788.667695@0]- done.
+[ 1788.670597@1]- meson_wdt c11098d0.watchdog: pm_notify: enable watchdog, event = 4
+[ 1788.670614@1]- late_resume: call handlers
+[ 1788.670626@1]- late_resume: bt_lateresume
+[ 1788.670636@1]- late_resume: osd_late_resume
+[ 1788.670648@1]- fb: osd_resumed
+[ 1788.670657@1]- late_resume: aml_vout_late_resume
+[ 1788.670666@1]- late_resume: hdmitx_late_resume
+[ 1788.670693@1]- hdmitx: this mode doesn't have frac_rate
+[ 1788.670696@1]- hdmitx: frac_rate = 0
+[ 1788.670706@1]- hdmitx: config HPLL = 3450000 frac_rate = 0
+[ 1788.670764@1]- hdmitx: HPLL: 0xc000028f
+[ 1788.670766@1]- hdmitx: config HPLL done
+[ 1788.670774@1]- hdmitx: set_hpll_od3_clk_div[687] div = 6
+[ 1788.670781@1]- hdmitx: j = 10  vid_clk_div = 1
+[ 1788.670803@1]- hdmitx: hdmitx hpd state: 1
+[ 1788.677493@0]h hdmitx: system: irq 80000001 0
+[ 1788.737961@1]d hdmitx: edid: EDID Parser:
+[ 1788.737999@1]d hdmitx: edid: get dtd0 vic: 3
+[ 1788.738003@1]d hdmitx: edid: get dtd1 vic: 16
+[ 1788.738007@1]d hdmitx: edid: get dtd2 vic: 19
+[ 1788.738010@1]d hdmitx: edid: get dtd3 vic: 20
+[ 1788.738037@1]d hdmitx: edid: get dtd4 vic: 16
+[ 1788.738045@1]d hdmitx: hdmitx: get PMT vic: 16
+[ 1788.738048@1]d hdmitx: edid: find IEEEOUT
+[ 1788.738073@1]- hdmitx: edid: blk0 raw data
+[ 1788.738117@1]- hdmitx: edid: 
+[ 1788.738117@1]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[ 1788.738117@1]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[ 1788.738117@1]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[ 1788.738117@1]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[ 1788.738117@1]- 
+[ 1788.738117@1]- 
+[ 1788.738120@1]- hdmitx: edid: blk1 raw data
+[ 1788.738161@1]- hdmitx: edid: 
+[ 1788.738161@1]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[ 1788.738161@1]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[ 1788.738161@1]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[ 1788.738161@1]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[ 1788.738161@1]- 
+[ 1788.738161@1]- 
+[ 1788.738198@1]- hdmitx: system: get current mode: 1080p60hz
+[ 1788.738235@1]- hdmitx: system: update physical size: 1150 650
+[ 1788.738271@1]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[ 1788.738309@1]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[ 1788.738315@1]- hdmitx: hw: div40: 0
+[ 1788.771898@1]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[ 1788.771913@1]- hdmitx: frac_rate = 0
+[ 1788.771919@1]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[ 1788.771977@1]- hdmitx: HPLL: 0xc00002b9
+[ 1788.771978@1]- hdmitx: config HPLL done
+[ 1788.771987@1]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[ 1788.771995@1]- hdmitx: j = 4  vid_clk_div = 1
+[ 1788.772021@1]- hdmitx: set enc for VIC: 16
+[ 1788.777899@0]- hdmitx: [0x10000104]: 0x00000001
+[ 1788.777907@0]- hdmitx: [0x10000180]: 0x000000ff
+[ 1788.777910@0]- hdmitx: [0x10000181]: 0x000000ff
+[ 1788.777913@0]- hdmitx: [0x10000182]: 0x00000003
+[ 1788.777915@0]- hdmitx: [0x10000183]: 0x00000007
+[ 1788.777917@0]- hdmitx: [0x10000184]: 0x0000003f
+[ 1788.777920@0]- hdmitx: [0x10000185]: 0x00000002
+[ 1788.777923@0]- hdmitx: [0x10000187]: 0x000000ff
+[ 1788.777925@0]- hdmitx: [0x10000188]: 0x00000003
+[ 1788.813870@1]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[ 1788.814006@0]h hdmitx: system: irq 80000001 0
+[ 1788.824001@1]- hdmitx: video: Sink is HDMI device
+[ 1788.824046@1]- hdmitx: hw: set audio
+[ 1788.824056@1]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[ 1788.824070@1]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[ 1788.824074@1]- hdmitx: hw: aud_n_para = 6272
+[ 1788.824084@1]- hdmitx: hw: set channel status
+[ 1788.824100@1]- hdmitx: hw: [0x10e3] = 0x1f
+[ 1788.824122@1]- hdmitx: audio: Audio Type: PCM
+[ 1788.824129@1]- hdmitx: system: update rx hdr info 0
+[ 1788.825199@1]- hdmitx: amhdmitx: late resume module 361
+[ 1788.825205@1]- hdmitx: hw: e900-resume: final reset begin
+[ 1788.825264@1]- hdmitx: hw: swrstzreq
+[ 1788.825266@1]- hdmitx: hw: e900-resume: final reset end
+[ 1788.830418@1]- hdmitx: system: HDMITX: Late Resume
+[ 1788.830441@1]- late_resume: aocec_late_resume
+[ 1788.830455@1]- cectx c810023c.aocec: aocec_late_resume, suspend sts:0
+[ 1788.830462@1]- late_resume: video_late_resume
+[ 1788.830465@1]- video_late_resume ok
+[ 1788.830466@1]- late_resume: done
+[ 1788.830475@1]- gxbb_pm: e900-pm: POST_SUSPEND diagnostic timer canceled
+[ 1788.917864@1]- hdmitx: [0x10000104]: 0x00000001
+[ 1788.917872@1]- hdmitx: [0x10000180]: 0x000000ff
+[ 1788.917875@1]- hdmitx: [0x10000181]: 0x000000ff
+[ 1788.917877@1]- hdmitx: [0x10000182]: 0x00000003
+[ 1788.917880@1]- hdmitx: [0x10000183]: 0x00000007
+[ 1788.917882@1]- hdmitx: [0x10000184]: 0x0000003f
+[ 1788.917884@1]- hdmitx: [0x10000185]: 0x00000002
+[ 1788.917887@1]- hdmitx: [0x10000187]: 0x000000ff
+[ 1788.917890@1]- hdmitx: [0x10000188]: 0x00000003
+[ 1789.118972@3]d x18: ffffffffffffffff 
+[ 1789.118976@3]d x17: ffffffc02385c02c 
+[ 1789.118978@3]d x16: 0000000000000003 
+[ 1789.118981@3]d x15: ffffffffffffffff 
+[ 1789.118982@3]d x14: ffffff808ac43fe7 
+[ 1789.118985@3]d x13: 0000000000000002 
+[ 1789.118987@3]d x12: 0000000000000038 
+[ 1789.118989@3]d x11: 0000000000000000 
+[ 1789.118991@3]d x10: 0101010101010101 
+[ 1789.118993@3]d x9 : 7f7f7f7f7f7f7f7f 
+[ 1789.118996@3]d x8 : 7f7f7f7f7f7f7f7f 
+[ 1789.119000@3]d x7 : fefefefefefefeff x6 : f0e9ef8080808080 
+[ 1789.119004@3]d x5 : 00000000000001ff x4 : ffffffc02270f8d0 
+[ 1789.119016@3]d x3 : 000000000000003f x2 : ffffffc02270f930 
+[ 1789.119020@3]d x1 : 00000000000001ff x0 : 0000000000000000 
+[ 1789.119024@3]d 
+[ 1789.119024@3]d SP: 0xffffffc02270f640:
+[ 1789.119040@3]d f640  00000000 00000000 00000000 00000000 2270f978 ffffffc0 00000000 00000000
+[ 1789.119052@3]d f660  00000000 00000000 000001ff 00000000 00000000 00000000 2270f6c0 ffffffc0
+[ 1789.119064@3]d f680  09a9ea14 ffffff80 2270f6c0 ffffffc0 09a9eb90 ffffff80 000000c5 00000000
+[ 1789.119076@3]d f6a0  2270f930 ffffffc0 00000001 00000000 ffffffff ffffffff 2270f978 ffffffc0
+[ 1789.119088@3]d f6c0  2270f750 ffffffc0 09a9e02c ffffff80 085d3000 ffffff80 0a7b8800 ffffffc0
+[ 1789.119100@3]d f6e0  2270f978 ffffffc0 0035c000 ffffffc0 0a330278 ffffff80 00000001 00000000
+[ 1789.119112@3]d f700  0035c940 ffffffc0 085d3000 ffffff80 00000000 00000000 0000ffff 00000000
+[ 1789.119124@3]d f720  00000000 00000000 00000000 00000000 2270f7a0 00000000 09aa11e0 ffffff80
+[ 1789.119127@3]d 
+[ 1789.119127@3]d X2: 0xffffffc02270f8b0:
+[ 1789.119140@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1789.119152@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1789.119163@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1789.119175@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1789.119187@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1789.119199@3]d f950  00000000 00000000 2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0
+[ 1789.119210@3]d f970  00000000 00000000 00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0
+[ 1789.119222@3]d f990  00000000 00000000 00000000 00000000 00000000 00000000 2270f9a8 ffffffc0
+[ 1789.119225@3]d 
+[ 1789.119225@3]d X4: 0xffffffc02270f850:
+[ 1789.119237@3]d f850  2569e000 ffffffc0 000001ff 00000000 2270fa00 ffffffc0 097e7954 ffffff80
+[ 1789.119248@3]d f870  000001ff 00000000 000001ff 00000000 0000000f 00000000 00000001 00000000
+[ 1789.119260@3]d f890  00000000 00000000 00000200 00000000 000001ff 00000000 23b4e800 ffffffc0
+[ 1789.119272@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1789.119283@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1789.119295@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1789.119307@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1789.119318@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1789.119325@3]d 
+[ 1789.119325@3]d X17: 0xffffffc02385bfac:
+[ 1789.119337@3]d bfac  00000000 0000bec4 00000001 00000000 00000000 22453d18 ffffffc0 00000000
+[ 1789.119349@3]d bfcc  00000000 026979a0 ffffffc0 22453d60 ffffffc0 00000002 00000000 00000000
+[ 1789.119360@3]d bfec  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119372@3]d c00c  00000000 09bef300 ffffffc0 00000004 00000000 00000008 00000000 00000020
+[ 1789.119384@3]d c02c  00000075 00000001 00000002 00000000 00000000 00000000 00000000 00000000
+[ 1789.119395@3]d c04c  00000001 0000931f 00000000 0005ad87 00000001 00000008 00000000 00003403
+[ 1789.119407@3]d c06c  00000000 0005ae81 00000001 00000000 00000000 00000000 00000000 00000000
+[ 1789.119418@3]d c08c  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119421@3]d 
+[ 1789.119421@3]d X20: 0xffffffc00a7b8780:
+[ 1789.119433@3]d 8780  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119444@3]d 87a0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119456@3]d 87c0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119468@3]d 87e0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119480@3]d 8800  2585cc10 ffffffc0 00000000 00000000 00000000 00000000 2585cc00 ffffffc0
+[ 1789.119491@3]d 8820  00000000 00000000 0035c000 ffffffc0 00000000 00000000 0ab73398 ffffff80
+[ 1789.119503@3]d 8840  2270f8f0 ffffffc0 00000000 00000000 133b64c0 ffffffc0 259cc800 ffffffc0
+[ 1789.119515@3]d 8860  133b6f80 ffffffc0 001fbb48 ffffffc0 085d0000 ffffff80 00000000 00000000
+[ 1789.119517@3]d 
+[ 1789.119517@3]d X21: 0xffffffc02270f8b0:
+[ 1789.119529@3]d f8b0  21457e00 ffffffc0 00000040 00000000 2270f8f0 ffffffc0 097d9080 ffffff80
+[ 1789.119541@3]d f8d0  008515c2 ffffffbf 00000e00 000001ff 21457e00 00000000 000001ff 00000000
+[ 1789.119553@3]d f8f0  00000035 14001fff 00000000 00000000 00000000 00000000 000001b5 00000000
+[ 1789.119564@3]d f910  00000000 00000000 00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0
+[ 1789.119576@3]d f930  3b9aca00 00000000 000001ff 00000001 00000000 00000200 00000000 00000000
+[ 1789.119587@3]d f950  00000000 00000000 2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0
+[ 1789.119599@3]d f970  00000000 00000000 00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0
+[ 1789.119610@3]d f990  00000000 00000000 00000000 00000000 00000000 00000000 2270f9a8 ffffffc0
+[ 1789.119613@3]d 
+[ 1789.119613@3]d X24: 0xffffffc02270f8f8:
+[ 1789.119625@3]d f8f8  00000000 00000000 00000000 00000000 000001b5 00000000 00000000 00000000
+[ 1789.119637@3]d f918  00000000 00000000 2270f930 ffffffc0 2270f978 ffffffc0 3b9aca00 00000000
+[ 1789.119648@3]d f938  000001ff 00000001 00000000 00000200 00000000 00000000 00000000 00000000
+[ 1789.119660@3]d f958  2270f978 ffffffc0 00000001 00000000 2270f8d0 ffffffc0 00000000 00000000
+[ 1789.119672@3]d f978  00000000 00000000 2270f8f0 ffffffc0 2270f930 ffffffc0 00000000 00000000
+[ 1789.119684@3]d f998  00000000 00000000 00000000 00000000 2270f9a8 ffffffc0 2270f9a8 ffffffc0
+[ 1789.119696@3]d f9b8  00000000 00000000 00000000 00000000 2270f9c8 ffffffc0 2270f9c8 ffffffc0
+[ 1789.119708@3]d f9d8  097d7da0 ffffff80 00000000 00000000 00000000 00000000 00000000 00000000
+[ 1789.119711@3]d 
+[ 1789.119711@3]d X29: 0xffffffc02270f640:
+[ 1789.119723@3]d f640  00000000 00000000 00000000 00000000 2270f978 ffffffc0 00000000 00000000
+[ 1789.119735@3]d f660  00000000 00000000 000001ff 00000000 00000000 00000000 2270f6c0 ffffffc0
+[ 1789.119746@3]d f680  09a9ea14 ffffff80 2270f6c0 ffffffc0 09a9eb90 ffffff80 000000c5 00000000
+[ 1789.119758@3]d f6a0  2270f930 ffffffc0 00000001 00000000 ffffffff ffffffff 2270f978 ffffffc0
+[ 1789.119770@3]d f6c0  2270f750 ffffffc0 09a9e02c ffffff80 085d3000 ffffff80 0a7b8800 ffffffc0
+[ 1789.119782@3]d f6e0  2270f978 ffffffc0 0035c000 ffffffc0 0a330278 ffffff80 00000001 00000000
+[ 1789.119793@3]d f700  0035c940 ffffffc0 085d3000 ffffff80 00000000 00000000 0000ffff 00000000
+[ 1789.119805@3]d f720  00000000 00000000 00000000 00000000 2270f7a0 00000000 09aa11e0 ffffff80
+[ 1789.119806@3]d 
+[ 1789.119810@3]d ---[ end trace d2aefd5a16116b14 ]---
+[ 1789.119813@3]d Call trace:
+[ 1789.119820@3]d Exception stack(0xffffffc02270f4e0 to 0xffffffc02270f610)
+[ 1789.119826@3]d f4e0: ffffff80085d3000 0000007fffffffff ffffffc02270f6c0 ffffff8009a9eb90
+[ 1789.119830@3]d f500: 00000000000000c5 ffffffc02270f60c ffffffc02270f540 ffffff80090eba7c
+[ 1789.119835@3]d f520: ffffffc02270f540 ffffff80090ebadc ffffffc02270f550 ffffff80090ef9a4
+[ 1789.119839@3]d f540: 0000000000000400 ffffff80090d7c88 ffffffc02270f570 ffffff80090fc53c
+[ 1789.119844@3]d f560: ffffffc022760e40 ffffffc022760e40 ffffffc02270f5d0 ffffff80090fcb54
+[ 1789.119848@3]d f580: ffffffc02270f5b0 ffffff8009dea574 0000000000000000 00000000000001ff
+[ 1789.119852@3]d f5a0: ffffffc02270f930 000000000000003f ffffffc02270f8d0 00000000000001ff
+[ 1789.119856@3]d f5c0: f0e9ef8080808080 fefefefefefefeff 7f7f7f7f7f7f7f7f 7f7f7f7f7f7f7f7f
+[ 1789.119860@3]d f5e0: 0101010101010101 0000000000000000 0000000000000038 0000000000000002
+[ 1789.119863@3]d f600: ffffff808ac43fe7 ffffffffffffffff
+[ 1789.119883@3]d [<0000000065981e28>] aml_sd_emmc_pre_dma+0x230/0x3b0
+[ 1789.119891@3]d [<00000000c599cc29>] meson_mmc_start_cmd+0x24c/0x5b0
+[ 1789.119896@3]d [<000000001d7c1dca>] meson_mmc_request+0xe0/0x1cc
+[ 1789.119903@3]d [<000000009bbf869e>] __mmc_start_request+0x60/0x190
+[ 1789.119908@3]d [<00000000ebc43d75>] mmc_start_request+0x10c/0x260
+[ 1789.119913@3]d [<000000007b36e9b7>] mmc_wait_for_req+0x90/0x104
+[ 1789.119922@3]d [<00000000a7292456>] mmc_io_rw_extended+0x248/0x270
+[ 1789.119927@3]d [<0000000078e8ccd5>] sdio_io_rw_ext_helper+0x194/0x230
+[ 1789.119932@3]d [<00000000a08bc85e>] sdio_memcpy_fromio+0x48/0x60
+[ 1789.120067@3]d [<00000000c345c050>] sdiohal_dt_read+0xac/0x1a0 [uwe5621_bsp_sdio]
+[ 1789.120173@3]d [<00000000a7ca8efa>] module_bus_init+0x258/0x460 [uwe5621_bsp_sdio]
+[ 1789.120275@3]d [<000000004fd71601>] marlin_reset_reg+0x4d0/0x690 [uwe5621_bsp_sdio]
+[ 1789.120377@3]d [<00000000264bcacb>] wcn_dump_cp_data+0x50/0x80 [uwe5621_bsp_sdio]
+[ 1789.120479@3]d [<000000004765c9a3>] mdbg_dump_mem+0x240/0xdf0 [uwe5621_bsp_sdio]
+[ 1789.120582@3]d [<00000000a729c6d3>] mdbg_assert_interface+0x9c/0x268 [uwe5621_bsp_sdio]
+[ 1789.120753@3]d [<00000000997e0f46>] sprdwl_rx_data_process+0x208/0x580 [sprdwl_ng]
+[ 1789.120883@3]d [<00000000c1766bce>] wlan_set_assert+0x40/0x50 [sprdwl_ng]
+[ 1789.121009@3]d [<0000000093e724b8>] sprdwl_get_tail_msg_buf+0x31c/0x40c [sprdwl_ng]
+[ 1789.121023@3]d [<00000000569db17d>] process_one_work+0x1c0/0x4e4
+[ 1789.121028@3]d [<00000000f5e0180b>] worker_thread+0x58/0x510
+[ 1789.121036@3]d [<00000000e8a70acd>] kthread+0xf8/0xfc
+[ 1789.121043@3]d [<00000000d8abbc38>] ret_from_fork+0x10/0x50
+[ 1789.122711@2]- WCN: dumpmem_rx_callback
+[ 1789.122728@2]- WCN: dump cp reg section[17] ok!
+[ 1789.173805@2]- WCN: dumpmem_rx_callback
+[ 1789.173813@2]- WCN: dump str finish!
+[ 1789.173813@2]- WCN: mdbg dump memory finish
+[ 1789.908493@3]- cectx c810023c.aocec: CEC framework ctrl disabled
+[ 1790.023195@0]- PM: suspend exit 2026-12-02 16:38:06.728492115 UTC
+[ 1790.335382@3]- cectx c810023c.aocec: CEC framework ctrl enabled
+[ 1790.474103@0]d vpu: switch_vpu_mem_pd: unsupport vpu mod: 12
+[ 1842.571399@0]h hdmitx: system: irq 80000004 0
+[ 1842.571541@0]- hdmitx: system: update rx hdr info 0
+[ 1842.575128@0]- hdmitx: system: plugout
+[ 1842.578823@0]- hdmitx: hw: hdmitx_get_isaformat:0x0
+[ 1842.583584@0]- hdmitx: hw: P_HHI_HDMI_CLK_CNTL :0x100
+[ 1842.588564@0]h hdmitx: system: irq 80000002 0
+[ 1842.593023@0]- hdmitx: hw: P_HHI_HDMI_PLL_CNTL :0xc00002b9
+[ 1842.598314@0]h hdmitx: system: irq 80000004 0
+[ 1842.602704@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[ 1842.608203@0]d hdmitx: TV not support DV, clr dv_vsif
+[ 1842.613058@0]d hdmitx: hdmitx: H14b VSIF, switching signal to SDR
+[ 1842.619202@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[ 1842.624731@0]- hdmitx: system: update physical size: 16 9
+[ 1843.933268@0]h hdmitx: system: irq 80000002 0
+[ 1844.435494@0]- hdmitx: system: plugin
+[ 1844.608020@0]d hdmitx: edid: EDID Parser:
+[ 1844.608100@0]d hdmitx: edid: PLUGIN_DVI_OUT
+[ 1844.610587@0]d hdmitx: edid: EDID BlockCount=0
+[ 1844.614989@0]d hdmitx: edid: edid blk0 checksum:16 ext_flag:0
+[ 1844.620676@0]d hdmitx: edid: set default vic
+[ 1844.625126@0]- hdmitx: edid: check sum invalid
+[ 1844.629356@0]- hdmitx: edid: blk0 raw data
+[ 1844.633426@0]- hdmitx: edid: 
+[ 1844.633426@0]- 00000000000000c100000000000000c100000000000000c100000000000000c1
+[ 1844.633426@0]- 00000000000000c100000000000000c100000000000000c100000000000000c1
+[ 1844.633426@0]- 00000000000000c100000000000000c100000000000000c100000000000000c1
+[ 1844.633426@0]- 00000000000000c100000000000000c100000000000000c100000000000000c1
+[ 1844.633426@0]- 
+[ 1844.633426@0]- 
+[ 1844.668920@0]- hdmitx: system: update physical size: 16 9
+[ 1844.676219@0]- hdmitx: E: ddc rd8b 0x50 0x00 0x00
+[ 1844.683759@0]- hdmitx: system: get current mode: 1080p60hz
+[ 1844.684161@0]- hdmitx: system: update physical size: 16 9
+[ 1844.689556@0]- hdmitx: hdmitx: display colourdepth is auto set to 8 bits (VIC: 16)
+[ 1844.697272@0]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[ 1844.703026@0]- hdmitx: video: rx edid only support RGB format
+[ 1844.708835@0]- hdmitx: hw: div40: 0
+[ 1844.741631@0]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[ 1844.741731@0]- hdmitx: frac_rate = 0
+[ 1844.744284@0]- hdmitx: config HPLL = 5940000 frac_rate = 0
+[ 1844.749770@0]- hdmitx: HPLL: 0xc000027b
+[ 1844.753602@0]- hdmitx: config HPLL done
+[ 1844.757287@0]- hdmitx: set_hpll_od3_clk_div[687] div = 6
+[ 1844.762533@0]- hdmitx: j = 4  vid_clk_div = 1
+[ 1844.766993@0]- hdmitx: set enc for VIC: 16
+[ 1844.811569@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:4 cs: 0
+[ 1844.812098@0]h hdmitx: system: irq 80000001 0
+[ 1844.825348@0]- hdmitx: video: Sink is HDMI device
+[ 1844.825616@0]- hdmitx: hw: set audio
+[ 1844.828083@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[ 1844.837407@0]- hdmitx: fs = 2, cd = 4, tmds_clk = 148500
+[ 1844.842761@0]- hdmitx: hw: aud_n_para = 6272
+[ 1844.846869@0]- hdmitx: hw: set channel status
+[ 1844.851168@0]- hdmitx: hw: [0x10e3] = 0x1f
+[ 1844.855257@0]- hdmitx: audio: Audio Type: PCM
+[ 1844.859742@0]- hdmitx: system: update rx hdr info 0
+[ 1844.864371@0]- hdmitx: hw: set audio
+[ 1844.867915@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[ 1844.877377@0]- hdmitx: fs = 2, cd = 4, tmds_clk = 148500
+[ 1844.882496@0]- hdmitx: hw: aud_n_para = 6272
+[ 1844.886716@0]- hdmitx: hw: set channel status
+[ 1844.891009@0]- hdmitx: hw: [0x10e3] = 0x1f
+[ 1844.895212@0]- hdmitx: audio: Audio Type: PCM
+[ 1844.915705@0]- hdmitx: [0x10000104]: 0x00000001
+[ 1844.915798@0]- hdmitx: [0x10000180]: 0x000000ff
+[ 1844.919144@0]- hdmitx: [0x10000181]: 0x000000ff
+[ 1844.923692@0]- hdmitx: [0x10000182]: 0x00000003
+[ 1844.928315@0]- hdmitx: [0x10000183]: 0x00000007
+[ 1844.932641@0]- hdmitx: [0x10000184]: 0x0000003f
+[ 1844.937173@0]- hdmitx: [0x10000185]: 0x00000002
+[ 1844.941600@0]- hdmitx: [0x10000187]: 0x000000ff
+[ 1844.946227@0]- hdmitx: [0x10000188]: 0x00000003
+[ 1850.478806@0]h hdmitx: system: irq 80000004 0
+[ 1850.478957@0]- hdmitx: system: update rx hdr info 0
+[ 1850.482464@0]- hdmitx: system: plugout
+[ 1850.486157@0]- hdmitx: hw: hdmitx_get_isaformat:0x0
+[ 1850.490987@0]- hdmitx: hw: P_HHI_HDMI_CLK_CNTL :0x100
+[ 1850.496112@0]- hdmitx: hw: P_HHI_HDMI_PLL_CNTL :0xc000027b
+[ 1850.501451@0]d hdmitx: hdmitx_set_drm_pkt: disable drm pkt
+[ 1850.506902@0]d hdmitx: TV not support DV, clr dv_vsif
+[ 1850.511850@0]d hdmitx: hdmitx: H14b VSIF, switching signal to SDR
+[ 1850.518057@0]- hdmitx: hdmitx_set_hdr10plus_pkt: null vsif
+[ 1850.523391@0]- hdmitx: system: update physical size: 16 9
+[ 1851.683730@0]h hdmitx: system: irq 80000002 0
+[ 1852.212837@0]- hdmitx: system: plugin
+[ 1852.330509@0]d hdmitx: edid: EDID Parser:
+[ 1852.330626@0]d hdmitx: edid: get dtd0 vic: 3
+[ 1852.333177@0]d hdmitx: edid: get dtd1 vic: 16
+[ 1852.337490@0]d hdmitx: edid: get dtd2 vic: 19
+[ 1852.341802@0]d hdmitx: edid: get dtd3 vic: 20
+[ 1852.346130@0]d hdmitx: edid: get dtd4 vic: 16
+[ 1852.350430@0]d hdmitx: hdmitx: get PMT vic: 16
+[ 1852.354831@0]d hdmitx: edid: find IEEEOUT
+[ 1852.359041@0]- hdmitx: edid: blk0 raw data
+[ 1852.362933@0]- hdmitx: edid: 
+[ 1852.362933@0]- 00ffffffffffff002de130000200000001170103807341780acf74a755469824
+[ 1852.362933@0]- 10494b210800818095009040a9c0a940b30061407140023a801871382d40582c
+[ 1852.362933@0]- 4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054
+[ 1852.362933@0]- 565f4d4f4e49544f520a2020000000fd00324b0e5b12000a2020202020200128
+[ 1852.362933@0]- 
+[ 1852.362933@0]- 
+[ 1852.398476@0]- hdmitx: edid: blk1 raw data
+[ 1852.402378@0]- hdmitx: edid: 
+[ 1852.402378@0]- 02032ef24d010384050710129314161f2022260907071117508301000070030c
+[ 1852.402378@0]- 001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018
+[ 1852.402378@0]- 023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e
+[ 1852.402378@0]- 2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1
+[ 1852.402378@0]- 
+[ 1852.402378@0]- 
+[ 1852.437793@0]- hdmitx: system: update physical size: 1150 650
+[ 1852.450589@0]- hdmitx: system: get current mode: 1080p60hz
+[ 1852.450682@0]- hdmitx: system: update physical size: 1150 650
+[ 1852.456236@0]- hdmitx: hdmitx: display colourdepth is auto set to 12 bits (VIC: 16)
+[ 1852.463990@0]- hdmitx: video: already init VIC = 0  Now VIC = 16
+[ 1852.469775@0]- hdmitx: hw: div40: 0
+[ 1852.502867@0]- hdmitx: E: ddc w1b 0x54 0x20 0x00
+[ 1852.502963@0]- hdmitx: frac_rate = 0
+[ 1852.505491@0]- hdmitx: config HPLL = 4455000 frac_rate = 0
+[ 1852.511131@0]- hdmitx: HPLL: 0xc00002b9
+[ 1852.514711@0]- hdmitx: config HPLL done
+[ 1852.518770@0]- hdmitx: set_hpll_od3_clk_div[687] div = 10
+[ 1852.523911@0]- hdmitx: j = 4  vid_clk_div = 1
+[ 1852.528350@0]- hdmitx: set enc for VIC: 16
+[ 1852.572894@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2
+[ 1852.573427@0]h hdmitx: system: irq 80000001 0
+[ 1852.586678@0]- hdmitx: video: Sink is HDMI device
+[ 1852.586927@0]- hdmitx: hw: set audio
+[ 1852.589373@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[ 1852.598710@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[ 1852.604104@0]- hdmitx: hw: aud_n_para = 6272
+[ 1852.608182@0]- hdmitx: hw: set channel status
+[ 1852.612539@0]- hdmitx: hw: [0x10e3] = 0x1f
+[ 1852.616558@0]- hdmitx: audio: Audio Type: PCM
+[ 1852.621000@0]- hdmitx: system: update rx hdr info 0
+[ 1852.625707@0]- hdmitx: hw: set audio
+[ 1852.629223@0]- hdmitx: hw: hdmitx tx_aud_src = 0, audio_param->channel_num = 1, hdev->aud_output_ch = 0
+[ 1852.638693@0]- hdmitx: fs = 2, cd = 6, tmds_clk = 148500
+[ 1852.643819@0]- hdmitx: hw: aud_n_para = 6272
+[ 1852.648023@0]- hdmitx: hw: set channel status
+[ 1852.652380@0]- hdmitx: hw: [0x10e3] = 0x1f
+[ 1852.656570@0]- hdmitx: audio: Audio Type: PCM
+[ 1852.676943@0]- hdmitx: [0x10000104]: 0x00000001
+[ 1852.677035@0]- hdmitx: [0x10000180]: 0x000000ff
+[ 1852.680385@0]- hdmitx: [0x10000181]: 0x000000ff
+[ 1852.684957@0]- hdmitx: [0x10000182]: 0x00000003
+[ 1852.689565@0]- hdmitx: [0x10000183]: 0x00000007
+[ 1852.693879@0]- hdmitx: [0x10000184]: 0x0000003f
+[ 1852.698386@0]- hdmitx: [0x10000185]: 0x00000002
+[ 1852.702847@0]- hdmitx: [0x10000187]: 0x000000ff
+[ 1852.707475@0]- hdmitx: [0x10000188]: 0x00000003
+[ 1866.322078@1]- audio_dsp: buf=0
+[ 1866.322165@1]- audio_dsp: IEC958_mode_raw=0
+[ 1866.332204@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1866.332591@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1866.338260@2]d snd_spdif_dai: aiu 958 playback enable
+[ 1866.435118@2]s snd_spdif_dai: aiu 958 playback disable
+[ 1866.435285@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1985.840508@2]- audio_dsp: buf=0
+[ 1985.840597@2]- audio_dsp: IEC958_mode_raw=0
+[ 1985.851569@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1985.852032@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1985.858372@2]d snd_spdif_dai: aiu 958 playback enable
+[ 1985.958695@2]s snd_spdif_dai: aiu 958 playback disable
+[ 1985.958919@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1986.286415@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1986.378722@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1986.378886@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1987.164033@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1987.442820@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1987.443384@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1989.314202@3]d snd_spdif_dai: aiu 958 playback enable
+[ 1989.407044@3]s snd_spdif_dai: aiu 958 playback disable
+[ 1989.407236@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1989.585650@3]d snd_spdif_dai: aiu 958 playback enable
+[ 1989.679059@3]s snd_spdif_dai: aiu 958 playback disable
+[ 1989.679239@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1990.046355@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1990.139136@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1990.139342@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1990.675621@2]d snd_spdif_dai: aiu 958 playback enable
+[ 1990.959191@2]s snd_spdif_dai: aiu 958 playback disable
+[ 1990.959783@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1992.006376@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1992.099319@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1992.099863@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1992.338952@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1992.431365@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1992.431561@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1994.939541@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1995.223671@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1995.223876@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 1996.718127@1]d snd_spdif_dai: aiu 958 playback enable
+[ 1996.995815@1]s snd_spdif_dai: aiu 958 playback disable
+[ 1996.996374@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2181.272128@1]- audio_dsp: buf=0
+[ 2181.272217@1]- audio_dsp: IEC958_mode_raw=0
+[ 2181.283223@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2181.283630@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2181.289408@3]d snd_spdif_dai: aiu 958 playback enable
+[ 2181.390496@3]s snd_spdif_dai: aiu 958 playback disable
+[ 2181.390700@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2184.166443@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2184.258654@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2184.258826@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2185.308335@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2185.402742@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2185.402939@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2185.981364@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2186.074780@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2186.074961@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2186.678012@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2186.770821@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2186.771024@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2187.235470@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2187.330827@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2187.331013@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2187.751916@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2187.846858@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2187.847020@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2188.997287@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2189.274981@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2189.275640@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2190.960269@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2191.055048@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2191.055557@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2191.540542@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2191.639100@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2191.639645@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2192.034471@0]d snd_spdif_dai: aiu 958 playback enable
+[ 2192.127115@0]s snd_spdif_dai: aiu 958 playback disable
+[ 2192.127665@0]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2192.528537@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2192.623141@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2192.623311@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2192.980662@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2193.075165@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2193.075662@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2193.729841@3]d snd_spdif_dai: aiu 958 playback enable
+[ 2194.007246@3]s snd_spdif_dai: aiu 958 playback disable
+[ 2194.007416@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2376.640524@1]- audio_dsp: buf=0
+[ 2376.640605@1]- audio_dsp: IEC958_mode_raw=0
+[ 2376.652194@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2376.652575@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2376.658386@2]d snd_spdif_dai: aiu 958 playback enable
+[ 2376.760024@2]s snd_spdif_dai: aiu 958 playback disable
+[ 2376.760208@2]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2377.460849@0]d snd_spdif_dai: aiu 958 playback enable
+[ 2377.740084@0]s snd_spdif_dai: aiu 958 playback disable
+[ 2377.740258@0]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2378.586713@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2378.680099@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2378.680594@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2378.962441@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2379.240142@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2379.240344@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2381.077876@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2381.172224@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2381.172428@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2381.516543@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2381.608215@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2381.608367@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2479.115044@1]- audio_dsp: buf=0
+[ 2479.115130@1]- audio_dsp: IEC958_mode_raw=0
+[ 2479.126042@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2479.126492@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2479.132478@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2479.231745@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2479.231898@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2480.294893@0]d snd_spdif_dai: aiu 958 playback enable
+[ 2480.391786@0]s snd_spdif_dai: aiu 958 playback disable
+[ 2480.391942@0]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2482.659480@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2482.751865@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2482.752020@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2486.206659@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2486.483988@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2486.484171@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2499.474309@1]- audio_dsp: buf=0
+[ 2499.474396@1]- audio_dsp: IEC958_mode_raw=0
+[ 2499.485205@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2499.485715@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2499.491829@3]d snd_spdif_dai: aiu 958 playback enable
+[ 2499.772421@3]s snd_spdif_dai: aiu 958 playback disable
+[ 2499.772987@3]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2500.673605@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2500.768465@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2500.768950@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2501.599317@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2501.876492@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2501.877084@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2504.292178@1]d snd_spdif_dai: aiu 958 playback enable
+[ 2504.572617@1]s snd_spdif_dai: aiu 958 playback disable
+[ 2504.572828@1]- snd_spdif_dai: set normal 512 fs /4 fs
+[ 2504.612403@0]- IPv6: ADDRCONF(NETDEV_UP): wlan0: link is not ready
