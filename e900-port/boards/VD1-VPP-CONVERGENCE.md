@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**无包对照恢复收尾（最新）**：新cb7f1932 Kodi/蓝牙active，双网carrier与IP正常、Wi-Fi SSH可用，time_out0/tracer nop/临时路由已清；无包sleep49.533s对比发包轮1.596s支持提前网络唤醒。WCN恢复超时单列待修，不再挂起。
+
 **无包深睡对照完成（最新）**：bf0ce4ce不发Magic，设timer45，实际sleep49.533s/ret0/POST完整，trace四CPU无丢失；相对上一发包轮sleep1.596s，支持Magic提前醒但reason仍0，尚未重复验收。WCN恢复超时依旧，Kodi/有线已恢复，取证后一次软重启清无线故障中，未改BL或追加挂起。[对照原始结果](evidence/build297/wol-control-bf0ce4ce/summary.json)。
 
 **本轮已收尾并恢复正常在线（最新）**：单轮mem后真实深睡/发包紧随恢复有证据，最终WOL验收仍待对照。回程走故障Wi-Fi导致管理失联已条件式修复并保存原路由；取证后软件重启，新bf0ce4ce Kodi/BT/双网均正常，time_out0、tracer nop、临时host route无残留。未再次挂起。[完整本轮结果](evidence/build297/wol-deep-v2-1acc3769/summary.json)。

@@ -18,7 +18,7 @@
   "ethernet_ipv4": "192.168.31.11",
   "wifi_ipv4": "192.168.31.102",
   "recovery_bluetooth": "active/unblocked",
-  "recovery_kodi": "activating",
+  "recovery_kodi": "active",
   "time_out_after": 0,
   "tracer_after": "nop",
   "temporary_host_route_remaining": false

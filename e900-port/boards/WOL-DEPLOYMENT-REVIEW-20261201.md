@@ -85,3 +85,5 @@ WCN仍POWER_SAVE ACK超时、主动assert，恢复设备耗6207.607ms；Kodi act
 恢复软重启已上线：新cb7f1932-653c-44b1-b639-8ed286449bca，通过Wi-Fi102 SSH取证，有线11/无线102均carrier/IP正常，BT/固件active且unblocked，time_out0、tracer nop、临时host route已清。Kodi仍在原启动等待，待最终核对；未触发第二次休眠。
 
 Kodi启动阶段实际为start-pre；journal为aml-wait-for-dispcap.sh报告No disp_cap，符合既有未接HDMI等待路径，不能声称Kodi已运行或硬解验收。未为加快验收改显示/服务配置。
+
+13:50:32最终确认Kodi active；恢复收尾完成，无新挂起。
