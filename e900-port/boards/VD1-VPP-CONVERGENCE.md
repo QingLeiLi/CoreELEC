@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**真实拔USB冷启动通过（2026-12-02最新）**：用户拔盘冷启到2d70637d，无USB/SD块设备，内核/内部FAT/SYSTEM/ext4均eMMC实证。Wi-Fi无需服务重启自动关联.102，绑定无线网关ping通过，supplicant completed/Scanning=false；BT UP/errors0/faultN，有线WOL g。新PM未测、画面未反馈；首启空配置扫描挂起未复现不等于永久根因解决。[证据](evidence/emmc-coldboot-no-usb-20261202/README.md)。
+
 **Wi-Fi普通通信/扫描恢复，蓝牙发现基线通过（2026-12-02最新）**：四轮同boot493cb627对照：前两轮用户态挂起、新请求未进内核；仅重启supplicant后scan3完整驱动done→cfg80211 work→netlink完成；不再重启的scan4也3.6秒成功。原网络配置仅在盒子内恢复，wlan0 .102/绑定接口网关ping3/3；BT持久客户端发现5秒true/停止false、errors0/faultN，未配对。无PM/重启/BL/ENV写，USB优先不变。首启卡扫描永久根因未解决；新PM/WOL测试等用户可断电恢复回复，不自动挂起。[原始对照](evidence/radio-scan-convergence-20261202/README.md)。
 
 **切回无线/PM修复，已取新构建基线（2026-12-02最新）**：用户要求AML资料记好后修WOL/BT/Wi-Fi；当前493cb627/eMMC685，USB优先不改。0002/0003模块标记实际存在，BT UP/errors0/faultN，有线WOL g。Wi-Fi无内部profile且supplicant持续scanning/BSS0，内核cached scan有热点、ConnMan无无线service；一次扫描客户端挂起后仅清理客户端，未reset/休眠。固定源码已取得，下一对驱动done/timeout→cfg80211工作→netlink→supplicant四阶段窄取证，不猜射频寄存器。新PM/配对测试仍需用户能恢复时协作。[当前唯一执行计划](RADIO-PM-REPAIR-20261202.md)。

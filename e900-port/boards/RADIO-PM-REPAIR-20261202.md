@@ -2,6 +2,8 @@
 
 ## 当前进展：扫描/普通Wi-Fi已恢复，PM尚未测试
 
+用户拔USB冷启动到2d70637d，实际无USB/SD、纯eMMC根盘通过；无需重启supplicant，Wi-Fi自动关联.102/网关通信通过，BT errors0/faultN。见[冷启基线](evidence/emmc-coldboot-no-usb-20261202/README.md)。当前已配置网络冷启正常；空配置首启挂扫描和PM仍分开保留。
+
 同493cb627：scan1/2新扫描未进入内核；标准取消失败仍scanning。仅重启supplicant的scan3首次得到完整驱动→cfg80211→netlink完成链；随后不重启服务的scan4同样3.6秒完成。ConnMan29服务，supplicant44BSS/Scanning=false。配置同盒原网络（凭据只在盒子内），wlan0 .102实际关联、绑定接口ping网关3/3。蓝牙保持D-Bus会话的发现5秒true、停止false、HCI errors0/faultN，未配对。原一次性busctl发现测试无效已记录，没有据此打补丁。
 
 [四轮原始trace、私有配置边界和最终状态](evidence/radio-scan-convergence-20261202/README.md)。未改内核/模块/BL/ENV/启动入口；恢复用户态本轮可用性不等于首启竞态永久修复。下一首启早期补扫描完成/用户态状态证据；新WOL/无线PM单轮必须等用户能断电恢复的明确回复。不要直接安排第二次服务重启或射频reset当根因修复。
