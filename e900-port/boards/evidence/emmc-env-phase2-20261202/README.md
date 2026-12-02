@@ -27,3 +27,7 @@
 v4完整候选离线重生成，纳入已验证bootargs尾空格/FILL零块；pack/check/unpack通过，无需重新编ARM内核。候选使用公共BL默认ENV，不携带本机私有记录。kernel/SYSTEM来自同685/run46845869682；生产默认ENV全项和实际Windows整机烧录仍须验收，不能以本机最小ENV改动测试替代完整AML线刷。
 
 当前未验：物理拔USB/SD后的断电冷启、屏幕/播放与PM新版本回归、Windows无key导入/FILL sparse真正烧入/烧后MPT、救援及同型第二机。v4仍NOT-HARDWARE-VALIDATED，不放进新用户已验证正式固件目录。
+
+## 用户最终选择：USB优先（覆盖前述临时桥接配置）
+
+随后用户明确“改成u盘优先，我回去拔掉，方便救砖”。已将当前USB三个入口恢复原sha18a1bf…，去掉内部优先桥接；原备份仍保留，USB297四个payload存在，FAT已sync/ro。没有修改ENV、没有重启；当前493cb627继续eMMC运行。今后插这只U盘重启优先USB297，未插则由持久ENV启动eMMC。恢复原已知入口的内容核对通过，本轮没有再次实机启动USB；物理拔盘冷启仍待用户回家验。当前策略以usb-priority-restored.json为准。

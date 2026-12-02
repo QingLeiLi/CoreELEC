@@ -1,0 +1,1 @@
+{"boot": "493cb627-9620-43e4-b596-91d515f023ca", "policy": "USB297 first when inserted; persistent eMMC when absent", "usb_scripts_sha256": "18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53", "backup_preserved": true, "usb_payloads_unchanged": true, "USB_fat_readonly": true, "ENV_written": false, "reboot": false, "current_system": "eMMC"}
