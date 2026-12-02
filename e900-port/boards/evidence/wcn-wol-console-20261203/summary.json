@@ -1,0 +1,95 @@
+[
+  {
+    "pattern": "e900-bt: sync opcode=",
+    "count": 1,
+    "first": [
+      "[2026-12-02T16:02:55.758266+00:00 192.168.31.11:6665] [ 2019.105692@0]- e900-bt: sync opcode=fd09 err=-110; quarantined until module reload"
+    ],
+    "last": [
+      "[2026-12-02T16:02:55.758266+00:00 192.168.31.11:6665] [ 2019.105692@0]- e900-bt: sync opcode=fd09 err=-110; quarantined until module reload"
+    ]
+  },
+  {
+    "pattern": "PM channel=",
+    "count": 0,
+    "first": [],
+    "last": []
+  },
+  {
+    "pattern": "PSCI",
+    "count": 0,
+    "first": [],
+    "last": []
+  },
+  {
+    "pattern": "Suspended for",
+    "count": 0,
+    "first": [],
+    "last": []
+  },
+  {
+    "pattern": "suspend ret",
+    "count": 0,
+    "first": [],
+    "last": []
+  },
+  {
+    "pattern": "wakeup ret",
+    "count": 0,
+    "first": [],
+    "last": []
+  },
+  {
+    "pattern": "PM: suspend exit",
+    "count": 1,
+    "first": [
+      "[2026-12-02T16:03:45.693503+00:00 192.168.31.11:6665] [ 2069.040247@3]- PM: suspend exit 2026-12-02 16:03:45.905038303 UTC"
+    ],
+    "last": [
+      "[2026-12-02T16:03:45.693503+00:00 192.168.31.11:6665] [ 2069.040247@3]- PM: suspend exit 2026-12-02 16:03:45.905038303 UTC"
+    ]
+  },
+  {
+    "pattern": "Restarting tasks",
+    "count": 1,
+    "first": [
+      "[2026-12-02T16:03:02.708850+00:00 192.168.31.11:6665] [ 2026.056382@0]- Restarting tasks ... "
+    ],
+    "last": [
+      "[2026-12-02T16:03:02.708850+00:00 192.168.31.11:6665] [ 2026.056382@0]- Restarting tasks ... "
+    ]
+  },
+  {
+    "pattern": "req failed (CMD18)",
+    "count": 744,
+    "first": [
+      "[2026-12-02T16:03:02.844994+00:00 192.168.31.11:6665] [ 2026.186949@1]- meson-mmc: emmc: req failed (CMD18): -84, retrying...",
+      "[2026-12-02T16:03:02.896000+00:00 192.168.31.11:6665] [ 2026.187448@1]- meson-mmc: emmc: req failed (CMD18): -84, retrying..."
+    ],
+    "last": [
+      "[2026-12-02T16:03:45.620601+00:00 192.168.31.11:6665] [ 2026.966622@1]- meson-mmc: emmc: req failed (CMD18): -84, retrying..."
+    ]
+  },
+  {
+    "pattern": "EXT4-fs error",
+    "count": 2,
+    "first": [
+      "[2026-12-02T16:03:04.452944+00:00 192.168.31.11:6665] [ 2026.673912@3]- EXT4-fs error (device mmcblk0p17): __ext4_get_inode_loc:4467: inode #130278: block 524382: comm connmand: unable to read itable block",
+      "[2026-12-02T16:03:04.466091+00:00 192.168.31.11:6665] [ 2026.674264@3]- EXT4-fs error (device mmcblk0p17) in ext4_reserve_inode_write:5595: IO failure"
+    ],
+    "last": [
+      "[2026-12-02T16:03:04.466091+00:00 192.168.31.11:6665] [ 2026.674264@3]- EXT4-fs error (device mmcblk0p17) in ext4_reserve_inode_write:5595: IO failure"
+    ]
+  },
+  {
+    "pattern": "printk messages dropped",
+    "count": 39,
+    "first": [
+      "[2026-12-02T16:03:03.258365+00:00 192.168.31.11:6665] ** 38 printk messages dropped ** [ 2026.192186@2]- hdmitx: system: update physical size: 1150 650",
+      "[2026-12-02T16:03:03.267080+00:00 192.168.31.11:6665] ** 191 printk messages dropped ** [ 2026.201910@0]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:18"
+    ],
+    "last": [
+      "[2026-12-02T16:03:03.629825+00:00 192.168.31.11:6665] ** 15 printk messages dropped ** [ 2026.668416@0]h meson-mmc: @ cmd 18 arg 9f2220 with 00000000f97a67e6; stop 0, status 4"
+    ]
+  }
+]
