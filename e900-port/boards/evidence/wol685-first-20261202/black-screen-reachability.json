@@ -1,0 +1,16 @@
+{
+  "time": 1796222888.451117,
+  "ports": [
+    {
+      "ip": "192.168.31.11",
+      "port": 22,
+      "status": "TimeoutError"
+    },
+    {
+      "ip": "192.168.31.102",
+      "port": 22,
+      "status": "TimeoutError"
+    }
+  ],
+  "user_screen": "black; remote keys no visible response"
+}

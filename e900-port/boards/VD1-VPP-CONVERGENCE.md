@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**恢复后取回真实日志，WOL试验作废并修正具体缺陷（2026-12-02最新）**：aftertrace/dmesg已落盘，2d70637d两次固件入口均-22/睡0秒，Magic在脚本已返回16.77秒后才发，根本没有测试真实WOL。第二次CPwake-74但全PM退出，不是已证全局resume死锁。新板DT继承0x20000，旧已验DT0x10000，修正已入源码并真实编DT读回；当前尚未部署。Python缓冲sysfs错误close重试复现两次写，新增单os.write工具/测试。新6eac8a18正常、netconsole READY和持续LIVE_RECHECK均Mac实收；本轮不再PM。下一新DT＋启动diagnostic30＋单写＋远程实收前置再试。[实际纠正证据](evidence/wol685-first-20261202/README.md)。
+
 **新685首轮WOL未完成、保留现场（2026-12-02最新）**：用户明确验证WOL；2d70637d双无线开，固件timer45、仅一次mem服务，20秒后5包Magic。超预期timer窗口.11/.102仍不可达；用户仅反馈绿灯，不能确定进深睡/由Magic退出。未取回aftertrace，不算通过；等待菜单/方向键反馈，禁止叠加挂起/发包/电源。只读PM诊断参数0无法开30，准备期回滚记录保留。下一恢复后先收同boot栈/PM/WCN证据、清临时route/timer/trace。[记录与边界](evidence/wol685-first-20261202/README.md)。
 
 **真实拔USB冷启动通过（2026-12-02最新）**：用户拔盘冷启到2d70637d，无USB/SD块设备，内核/内部FAT/SYSTEM/ext4均eMMC实证。Wi-Fi无需服务重启自动关联.102，绑定无线网关ping通过，supplicant completed/Scanning=false；BT UP/errors0/faultN，有线WOL g。新PM未测、画面未反馈；首启空配置扫描挂起未复现不等于永久根因解决。[证据](evidence/emmc-coldboot-no-usb-20261202/README.md)。

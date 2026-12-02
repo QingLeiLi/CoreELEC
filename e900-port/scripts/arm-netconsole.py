@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""On the box, arm netconsole in wait mode. Never release video init here."""
+"""Arm wired netconsole for video-init or PM diagnostics; never suspend here."""
 import argparse
 import ipaddress
 from pathlib import Path
@@ -13,16 +13,20 @@ def main():
     parser.add_argument('--receiver-mac', required=True)
     parser.add_argument('--interface', default='eth0')
     parser.add_argument('--port', type=int, default=6666)
+    parser.add_argument('--mode', choices=['video-init', 'pm'], default='video-init')
     args = parser.parse_args()
     if not re.fullmatch(r'(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}', args.receiver_mac):
         parser.error('Expected receiver Ethernet/Wi-Fi MAC address')
     if not re.fullmatch(r'[a-zA-Z0-9_.-]{1,15}', args.interface) or not 1 <= args.port <= 65535:
         parser.error('Invalid interface or port')
-    params = Path('/sys/module/amvideo/parameters')
-    if (params / 'gxlx2_hw_init_wait').read_text().strip() != 'Y':
-        raise SystemExit('Reboot with amvideo.gxlx2_hw_init_wait=1 first')
-    if (params / 'gxlx2_hw_init_status').read_text().strip() != '1':
-        raise SystemExit('Video register init is not pending')
+    if Path('/proc/device-tree/coreelec-dt-id').read_bytes().rstrip(b'\0') != b'gxlx2_p291_1g_e900v21c':
+        raise SystemExit('Wrong board')
+    if args.mode == 'video-init':
+        params = Path('/sys/module/amvideo/parameters')
+        if (params / 'gxlx2_hw_init_wait').read_text().strip() != 'Y':
+            raise SystemExit('Reboot with amvideo.gxlx2_hw_init_wait=1 first')
+        if (params / 'gxlx2_hw_init_status').read_text().strip() != '1':
+            raise SystemExit('Video register init is not pending')
     if Path('/sys/module/netconsole').exists():
         raise SystemExit('netconsole already loaded; inspect existing target before changing it')
     if (Path('/sys/class/net') / args.interface / 'carrier').read_text().strip() != '1':
@@ -40,8 +44,9 @@ def main():
     values[0] = str(max(7, int(values[0])))
     levels.write_text(' '.join(values) + '\n')
     with Path('/dev/kmsg').open('w') as kmsg:
-        kmsg.write('<6>E900_NETCONSOLE_READY video_init_pending=1\n')
-    print('Armed. Confirm E900_NETCONSOLE_READY on the receiver before releasing init.')
+        kmsg.write('<6>E900_NETCONSOLE_READY mode=' + args.mode + ' boot=' +
+                   Path('/proc/sys/kernel/random/boot_id').read_text().strip() + '\n')
+    print('Armed. Confirm E900_NETCONSOLE_READY on the receiver before any experiment.')
 
 
 if __name__ == '__main__':

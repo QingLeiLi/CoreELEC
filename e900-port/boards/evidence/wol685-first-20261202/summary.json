@@ -6,16 +6,39 @@
   "wifi_and_bluetooth_on": true,
   "magic_packets": 5,
   "send_after_service_launch_seconds": 20,
-  "actual_deep_sleep_entered": "unverified",
+  "actual_deep_sleep_entered": false,
   "resume": "unverified",
   "user_LED": "green; transition not timestamped",
   "wired_and_wifi_SSH_recovered": false,
-  "verdict": "INCOMPLETE-NOT-WOL-PASS",
+  "verdict": "INVALID-WOL-TRIAL-FIRMWARE-ENTRY-REJECTED",
   "further_suspend_or_packets": false,
   "awaiting": "local screen responsiveness; retain scene until feedback",
   "persistent_trace_location": "/storage/e900-wol685-20261202",
   "remote_service": "e900-wol685-once",
   "trace_cleanup": "not confirmed remotely; script restores on return, cold power loss resets runtime state",
   "known_setup_limitation": "e900_pm_timeout is read-only0; timed blocked-stack diagnostic not armed",
-  "temporary_route": "192.168.31.36/32 dev eth0 src .11; delete only after same-boot recovery if still present"
+  "temporary_route": "192.168.31.36/32 dev eth0 src .11; delete only after same-boot recovery if still present",
+  "suspend_returns": [
+    [
+      "1",
+      "-22"
+    ],
+    [
+      "1",
+      "-22"
+    ]
+  ],
+  "suspend_durations_seconds": [
+    "0.000",
+    "0.000"
+  ],
+  "request_call_returned_error": "OSError: [Errno 22] Invalid argument",
+  "script_return_before_first_magic_seconds": 16.77167510986328,
+  "internal_suspend_attempts": 2,
+  "pm_exit_completed": true,
+  "wireless_second_attempt": "CP wake -74, channel callbacks skipped; first recovery CP awake/channel3+8 ret0",
+  "wifi_network_black_screen_after_full_PM_exit": "unresolved; not evidence of async PM global freeze",
+  "trace_overrun_or_dropped": false,
+  "buffered_single_write_reproduction": "TextIOWrapper(BufferedWriter(RawIOBase raising EINVAL)) calls raw.write twice on close",
+  "next": "netconsole verified; persist corrected board PSCI0x10000, use pm-state-once unbuffered; enable diagnostic bootarg before controlled retest"
 }

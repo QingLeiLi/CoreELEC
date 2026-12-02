@@ -1,0 +1,8 @@
+{
+  "source": "e900-port/boards/gxlx2_p291_1g_e900v21c.dts",
+  "kernel_reference": "coreelec-audit/linux-board-reference",
+  "compiler": "clang preprocessor + real dtc",
+  "verified_path": "/cpus/idle-states/system-sleep-0",
+  "verified_psci_state": "0x10000",
+  "hardware_deployed": false
+}

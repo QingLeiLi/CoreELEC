@@ -1,0 +1,19 @@
+{
+  "boot": "2d70637d-35c9-4315-80ed-9360fcc8983e",
+  "mode": "mem",
+  "request_epoch": 1796221480.9357564,
+  "request_uptime": "504.12 1940.82",
+  "firmware_timeout": "45",
+  "error": "OSError: [Errno 22] Invalid argument",
+  "returned_epoch": 1796221483.7420588,
+  "returned_uptime": "506.93 1950.04",
+  "stats": {
+    "cpu3": "entries: 2408\noverrun: 0\ncommit overrun: 0\nbytes: 120184\noldest event ts:   476.115532\nnow ts:   507.285985\ndropped events: 0\nread events: 0\n",
+    "cpu2": "entries: 480\noverrun: 0\ncommit overrun: 0\nbytes: 27644\noldest event ts:   504.196691\nnow ts:   507.286525\ndropped events: 0\nread events: 0\n",
+    "cpu1": "entries: 42\noverrun: 0\ncommit overrun: 0\nbytes: 1704\noldest event ts:   504.195907\nnow ts:   507.287075\ndropped events: 0\nread events: 0\n",
+    "cpu0": "entries: 1682\noverrun: 0\ncommit overrun: 0\nbytes: 89456\noldest event ts:   504.315473\nnow ts:   507.287710\ndropped events: 0\nread events: 0\n"
+  },
+  "time_out_before_cleanup": "0",
+  "trace_restored": true,
+  "time_out_final": "0"
+}

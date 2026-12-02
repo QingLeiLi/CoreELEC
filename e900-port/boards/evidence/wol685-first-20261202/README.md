@@ -1,13 +1,23 @@
-# 新685/蓝牙Wi-Fi开启的首轮mem/Magic：未完成
+# 685首轮WOL：固件入口被拒绝，非真正深睡
 
-用户明确要求“验证下wol”。同boot2d70637d，eMMC685、patched v4 BL，ETH supportsug/wakeg、链路up、wakeup enabled，Wi-Fi已关联/BTfaultN，tracernop。管理回程先固定到临时有线host route，避免旧轮Wi-Fi恢复故障造成误判。
+以下是冷重启后实际取回日志纠正的结论，覆盖本文件此前“可能PM卡住/after日志未保存”的待定判断。所有after.trace/dmesg/returned已在故障期间成功写入eMMC，冷断电后取回。无pstore残留，但不需要用推测替代这些实际日志。
 
-准备首次尝试因gx_pm.e900_pm_timeout为0444只读0返回EPERM，尚未挂起；固件timer和trace回滚，临时route保留。第二次移除这个不可写操作，实际firmware time_out读回45，低频PM callbacks/suspend_resume＋slp_mgr_wakeup/hci_cmd_send_sync/sprdwl_suspend_resume_handle已开启，诊断timeout保持0，未换内核。
+## 同步事实
 
-systemd唯一服务e900-wol685-once执行一次/sys/power/state=mem。发送器等待service launch后20秒，发送一次5包Magic，所有epoch见sender.json。此时没有实时PM入口日志，故不能先声称实际静默20秒/深睡已进。固件45秒是进入固件后兜底，不保证挂起/设备恢复卡死时能救回。
+- 用户授权一次WOL验证，boot2d70637d双无线开启，timer45，唯一systemd脚本请求mem。
+- 请求epoch1796221480.935756，脚本以EINVAL返回epoch1796221483.742059；首Magic1796221500.513734，即脚本已返回约16.77秒后才发包。
+- 实际内核有两组suspend entry/exit；两次CPU固件入口都是level1/return-22，Suspended for0.000。没有真正深睡，本轮不能证明WOL有效或无效。
+- 首次恢复CP由cached0实际wake成功status6，RXready、BTchannel3与Wi-Fichannel8均ret0，HCI fd09 ACK0；2042 ACKstatus12不是正常成功，现有包装没有传播状态。
+- 第二次恢复ap_wakeup_cp返回-74，0003按设计跳过通道命令、仍恢复IRQ/flags，sdio:8800:1 resume async报-74；PM仍完成late_resume与suspend exit。
+- 四CPU trace overrun/dropped0，错误回调见nonzero-pm-callbacks.json。之后双网不可达、屏幕黑/遥控无反馈是真的，但不能说是这次PM仍未退出；后来用户断电恢复。
 
-发包后及超过预期45秒窗口，有线.11/无线.102均TCP超时。用户说“绿了”，只作为指示灯反馈，未记录精确由红转绿时刻。**不能据此证明Magic触发退出，也可能挂起尚未进入/恢复未完。** 没有连续第二轮、没有追加Magic批次、没有按电源/自动重启/断电命令。
+## 两项具体缺陷与修正
 
-已询问用户电视菜单/方向键是否响应，回复前保留现场；当前没有取回after.trace/dmesg/returned.json，因此本轮不是WOL通过，也不以源码候选替代栈证据。若同boot恢复，第一件事读取service/trace与WCN/HCI日志，然后清临时route/trace/timer；若只能冷重启，不能假称RAM after trace已保存，先看脚本落盘文件是否存在。
+1. 新685源码板DT继承system-sleep-0 arm,psci-suspend-param=0x20000；旧USB297已验深睡DT为0x10000。该运行时修正遗漏于源码，现补板级DTS并加validate-board拒绝回归；PSCI函数ID/其他板不变。使用本地固定内核DT引用树真实cpp/dtc编译后读回0x10000。当前运行DT尚未更新，根因因果仍需受控同板对照确认，不能把源码改好当已恢复WOL。
+2. 测试脚本用Python文本缓冲写sysfs。相同错误RawIOBase复现：一次with f.write('mem')遇EINVAL，close期间raw.write调用两次；与两组内核尝试一致。新增pm-state-once.py只做一次os.write，错误/短写不重试；host mock覆盖ok/EINVAL/short及close。以后PM脚本必须调用此入口，禁止BufferedWriter/Path.write_text写state。
 
-白盒补充（非本轮根因）：BT marlin_sdio_write在HCI ACK的down_timeout之前还有TX sem_id无界down，部分失败分支不释放token；这是下一读栈/补全错误处理候选，当前未证明命中，不改BL/寄存器或直接重测mem。
+## 日志链补齐
+
+新boot6eac8a18网络已恢复，实际固件timer0/tracernop。PM netconsole模式不再错误依赖video init wait。接收端先绑定Mac .36:6666，modprobe发READY后真实收到12包含标记；持续接收器又实际收到LIVE_RECHECK（boot6eac8a18），记录于recovery/netconsole-test.json及netconsole-live-excerpt.log。这只证明当前NIC正常时UDP工作；NIC暂停前/恢复后缺包不自动等于CPU没运行。
+
+当前只准备/修源码，未再次挂起、未部署新DT/启动参数。下一受控试验必须：新DT0x10000读回、gx_pm.e900_pm_timeout=30由启动参数启用并读回、receiver真实标记、unbuffered单写、实际进入深睡时刻，再按Magic/无包对照判断。保留有线回程和现场恢复条件，错误即停止。

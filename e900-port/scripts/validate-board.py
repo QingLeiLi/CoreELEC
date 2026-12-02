@@ -66,6 +66,8 @@ def validate(path):
     assert b"amlogic,gxlx2\0" in nodes["/"]["compatible"]
     assert b"amlogic, Gxl\0" in nodes["/"]["compatible"]
     assert nodes["/cpu_ver_name"]["compatible"] == b"amlogic, cpu-major-id-gxlx2\0"
+    assert cells(nodes["/cpus/idle-states/system-sleep-0"]["arm,psci-suspend-param"]) == [0x10000], \
+        "E900 BL31 rejects inherited 0x20000; preserve the tested suspend state"
     assert cells(nodes["/memory@00000000"]["linux,usable-memory"]) == [0, 0x100000, 0, 0x3ff00000]
     secure = nodes["/reserved-memory/firmware_secmon@10000000"]
     assert cells(secure["reg"]) == [0, 0x10000000, 0, 0x200000]

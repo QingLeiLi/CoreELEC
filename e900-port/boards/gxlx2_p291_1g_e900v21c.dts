@@ -9,6 +9,19 @@
 	amlogic-dt-id = "gxlx2_p291_1g";
 	coreelec-dt-id = "gxlx2_p291_1g_e900v21c";
 
+	/* This box's BL31 rejects inherited P212 state 0x20000 with -EINVAL.
+	 * The previously tested USB297 runtime DT used 0x10000 and entered
+	 * actual deep sleep. Persist that board-specific firmware contract;
+	 * do not change the PSCI function ID or other boards' idle states.
+	 */
+	cpus {
+		idle-states {
+			system-sleep-0 {
+				arm,psci-suspend-param = <0x10000>;
+			};
+		};
+	};
+
 	cpu_ver_name {
 		compatible = "amlogic, cpu-major-id-gxlx2";
 	};
