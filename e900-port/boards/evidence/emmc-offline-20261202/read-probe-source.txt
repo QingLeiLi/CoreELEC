@@ -1,0 +1,75 @@
+echo "E900V21C CoreELEC USB boot"
+setenv e900_saved_bootargs "${bootargs}"
+usb start
+if usb dev 0; then
+setenv e900_read_reserved notrun
+if fatload usb 0:1 0x19002000 E9REF.BIN 0x1000 0x0; then
+  mw.b 0x19000000 0xa5 0x1000
+  if store read reserved 0x19000000 0 0x1000; then
+    if cmp.b 0x19000000 0x19002000 0x1000; then
+      setenv e900_read_reserved match
+    else
+      setenv e900_read_reserved mismatch
+    fi
+  else
+    setenv e900_read_reserved read_error
+  fi
+else
+  setenv e900_read_reserved reference_error
+fi
+setenv e900_read_boot notrun
+if fatload usb 0:1 0x19002000 E9REF.BIN 0x1000 0x1000; then
+  mw.b 0x19000000 0xa5 0x1000
+  if store read boot 0x19000000 0 0x1000; then
+    if cmp.b 0x19000000 0x19002000 0x1000; then
+      setenv e900_read_boot match
+    else
+      setenv e900_read_boot mismatch
+    fi
+  else
+    setenv e900_read_boot read_error
+  fi
+else
+  setenv e900_read_boot reference_error
+fi
+setenv e900_read_system notrun
+if fatload usb 0:1 0x19002000 E9REF.BIN 0x1000 0x2000; then
+  mw.b 0x19000000 0xa5 0x1000
+  if store read system 0x19000000 0 0x1000; then
+    if cmp.b 0x19000000 0x19002000 0x1000; then
+      setenv e900_read_system match
+    else
+      setenv e900_read_system mismatch
+    fi
+  else
+    setenv e900_read_system read_error
+  fi
+else
+  setenv e900_read_system reference_error
+fi
+setenv e900_read_bootfiles notrun
+if fatload usb 0:1 0x19002000 E9REF.BIN 0x1000 0x3000; then
+  mw.b 0x19000000 0xa5 0x1000
+  if store read bootfiles 0x19000000 0 0x1000; then
+    if cmp.b 0x19000000 0x19002000 0x1000; then
+      setenv e900_read_bootfiles match
+    else
+      setenv e900_read_bootfiles mismatch
+    fi
+  else
+    setenv e900_read_bootfiles read_error
+  fi
+else
+  setenv e900_read_bootfiles reference_error
+fi
+  if fatload usb 0:1 0x11000000 e900-Image297; then
+    if fatload usb 0:1 0x15000000 e900-uInitrd297; then
+      if fatload usb 0:1 0x18000000 e900-dtb297-suspend10000; then
+        setenv bootargs "boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM297 BOOT_IMAGE=e900-Image297 gx_pm.e900_pm_timeout=30 e900_pm_trial=297 e900_read_trial=6940172d1bce e900_read_reserved=${e900_read_reserved} e900_read_boot=${e900_read_boot} e900_read_system=${e900_read_system} e900_read_bootfiles=${e900_read_bootfiles} ssh panic=10 loglevel=7 "
+        booti 0x11000000 0x15000000 0x18000000
+      fi
+    fi
+  fi
+fi
+setenv bootargs "${e900_saved_bootargs}"
+echo "E900 USB boot unavailable; return to existing bootloader fallback"

@@ -1,0 +1,31 @@
+[
+  {
+    "path": "drivers/amlogic/mmc/amlsd.c",
+    "sha256": "d31c7ab247caf38e24d8295653b06ed189f41df50f9a9ee6e7e3eaf066c70d02",
+    "blob": "edfedb241929dcb1f49b37fc7491ff0ab6b1c12c",
+    "url": "https://api.github.com/repos/CoreELEC/linux-amlogic/git/blobs/edfedb241929dcb1f49b37fc7491ff0ab6b1c12c"
+  },
+  {
+    "path": "drivers/amlogic/mmc/amlsd_of.c",
+    "sha256": "cc919630713087d0fe5fb67589b56bb4bebe6d60b99e12fb8dd5e99e879572dc",
+    "blob": "d64a16726012b550de202dc7cd2e190ee295487e",
+    "url": "https://api.github.com/repos/CoreELEC/linux-amlogic/git/blobs/d64a16726012b550de202dc7cd2e190ee295487e"
+  },
+  {
+    "path": "drivers/amlogic/pinctrl/pinctrl-meson-gxl.c",
+    "sha256": "194562c7325f4a57500de5f3e4e14dfa166acfaca48cd69f710d830e64212cea",
+    "blob": "9366a7705d85987188a02380e309f4522e9cc2c5",
+    "url": "https://api.github.com/repos/CoreELEC/linux-amlogic/git/blobs/9366a7705d85987188a02380e309f4522e9cc2c5"
+  },
+  {
+    "path": "include/linux/mmc/emmc_partitions.h",
+    "sha256": "df96e65b440005a9ac1f1518931a909525a089d91432538db5d8327860e17278",
+    "blob": "441a8d02d12b948c576cdd106b789fdfa6844379",
+    "url": "https://api.github.com/repos/CoreELEC/linux-amlogic/git/blobs/441a8d02d12b948c576cdd106b789fdfa6844379"
+  },
+  {
+    "path": "drivers/mmc/core/mmc.c",
+    "sha256": "671b0cc703be50e427c848323ac1aee8b0e41f9923bc83c3320b56e5a685ebbd",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/mmc/core/mmc.c"
+  }
+]

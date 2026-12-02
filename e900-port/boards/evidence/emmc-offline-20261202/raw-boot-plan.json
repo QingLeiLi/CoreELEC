@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "status": "offline-plan-only-NOT-FLASHABLE",
+  "source": {
+    "commit": "d124f216d4ad16ed389f4a4a733edb5d942d7d63",
+    "run": "46262246099",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261129122949",
+    "usb_image_sha256": "0f3ff8186380320ef5756293c5a71961c56074e4172d163f941c07277a4a3570",
+    "provenance_sha256": "c0bb903795dcc0c996fe86182e3d2d532173c50a2a548e350b4dc439c765d646",
+    "usb_metadata_sha256": "3b71fd3d84ebcedca44a37f63f7c5b6cff42801046274b2c9945573bab4a2032"
+  },
+  "backup_sha256": "4733e223ec6ba0c44e7eb0778d98aee56da26d8aa456ece927f2f39e21f8cce2",
+  "env_backup_sha256": "95d4f594fbf00fc981ec84da29b11aac104b0a599682baa32b6ac1a04ab70764",
+  "mpt": {
+    "bootloader": {
+      "offset": 0,
+      "bytes": 4194304,
+      "flags": 0
+    },
+    "reserved": {
+      "offset": 37748736,
+      "bytes": 67108864,
+      "flags": 0
+    },
+    "cache": {
+      "offset": 113246208,
+      "bytes": 536870912,
+      "flags": 2
+    },
+    "env": {
+      "offset": 658505728,
+      "bytes": 8388608,
+      "flags": 0
+    },
+    "logo": {
+      "offset": 675282944,
+      "bytes": 33554432,
+      "flags": 1
+    },
+    "recovery": {
+      "offset": 717225984,
+      "bytes": 33554432,
+      "flags": 1
+    },
+    "rsv": {
+      "offset": 759169024,
+      "bytes": 8388608,
+      "flags": 1
+    },
+    "tee": {
+      "offset": 775946240,
+      "bytes": 8388608,
+      "flags": 1
+    },
+    "crypt": {
+      "offset": 792723456,
+      "bytes": 33554432,
+      "flags": 1
+    },
+    "misc": {
+      "offset": 834666496,
+      "bytes": 33554432,
+      "flags": 1
+    },
+    "instaboot": {
+      "offset": 876609536,
+      "bytes": 536870912,
+      "flags": 1
+    },
+    "boot": {
+      "offset": 1421869056,
+      "bytes": 33554432,
+      "flags": 1
+    },
+    "system": {
+      "offset": 1463812096,
+      "bytes": 1073741824,
+      "flags": 1
+    },
+    "params": {
+      "offset": 2545942528,
+      "bytes": 67108864,
+      "flags": 2
+    },
+    "bootfiles": {
+      "offset": 2621440000,
+      "bytes": 536870912,
+      "flags": 2
+    },
+    "swdb": {
+      "offset": 3166699520,
+      "bytes": 16777216,
+      "flags": 2
+    },
+    "data": {
+      "offset": 3191865344,
+      "bytes": 4626317312,
+      "flags": 4
+    }
+  },
+  "current_boot_environment": {
+    "bootcmd": "run start_autoscript; run storeboot",
+    "start_autoscript": "if mmcinfo; then run start_mmc_autoscript; fi; if usb start; then run start_usb_autoscript; fi; run start_emmc_autoscript",
+    "start_emmc_autoscript": "if fatload mmc 1 1020000 emmc_autoscript; then autoscr 1020000; fi;",
+    "storeboot": "if imgread kernel boot ${loadaddr}; then bootm ${loadaddr}; fi;run update;"
+  },
+  "candidate": {
+    "entries": [
+      {
+        "role": "Image",
+        "partition": "boot",
+        "offset": 0,
+        "bytes": 29073416,
+        "read_bytes": 29073920,
+        "load_address": 285212672
+      },
+      {
+        "role": "uInitrd",
+        "partition": "boot",
+        "offset": 29077504,
+        "bytes": 3897625,
+        "read_bytes": 3897856,
+        "load_address": 352321536
+      },
+      {
+        "role": "board.dtb",
+        "partition": "boot",
+        "offset": 32976896,
+        "bytes": 57014,
+        "read_bytes": 57344,
+        "load_address": 402653184
+      }
+    ],
+    "boot_partition_bytes": 33554432,
+    "remaining_bytes": 520192,
+    "filesystems": {
+      "bootfiles": "proposed FAT containing SYSTEM; currently ext",
+      "data": "proposed clean ext4 storage; NOT initialized"
+    }
+  },
+  "device_accessed": false,
+  "pending": [
+    "Normal eMMC-enabled DT and controlled partition enumeration",
+    "Actual named-partition read at U-Boot stage",
+    "New environment design, SD/USB rescue and bootargs",
+    "FAT bootfiles / clean storage / unique identity generation",
+    "Internal cold/soft boot and compatible update path",
+    "Final AML and physical flash validation"
+  ]
+}

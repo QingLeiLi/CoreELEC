@@ -1,0 +1,6 @@
+{
+  "compressed_bytes": 502973,
+  "expanded_bytes": 930168,
+  "sha256": "70599849681cd299913482d60398ffcc8165aba71504d6c293080def95b56d66",
+  "source": "../trial-build297/bootloader-offline/bl33.enc"
+}

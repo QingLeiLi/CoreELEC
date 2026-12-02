@@ -60,6 +60,12 @@ python3 e900-port/scripts/prepare-aml-workspace.py \
 | conf/platform | 原平台配置 | 审查实际工具参数，不默认继承为CE配置 |
 | data/storage（新设计） | 需明确创建 | 只在目标数据区首次初始化；每机UUID/SSH钥独立 |
 
+## 当前内部加载候选（开发者）
+
+备份中实际BL33的命令表确认store/amlmmc命名分区读取与booti，无ext4load；优先沿用现有booti，通过命名原始boot槽读入Image/initrd/DTB，避免依赖ext文件加载或猜mmc分区号。bootfiles拟FAT承载SYSTEM文件，data拟独立ext4 storage，使用与外置介质不同的label。需要相应的新环境与更新器；这是设计，不是可刷成品。
+
+运行plan-emmc-boot.py可从MPT/env备份和匹配输入清单重新计算slot；build297仅余约508KiB，新构建必须重新检查。下一次最小U-Boot只读对照已离线准备，未部署。见[离线结论与精确容量/验证方式](../../../boards/evidence/emmc-offline-20261202/README.md)。
+
 ## 最终AML按此顺序落地
 
 1. 先验当前新image在USB上的功能，记录稳定release候选run/commit/sha。修完无线/蓝牙恢复、timer残留，给WOL明确支持级别。

@@ -1,0 +1,22 @@
+{
+  "status": "PREPARED-NOT-DEPLOYED",
+  "trial": "6940172d1bce",
+  "baseline_sha256": "18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53",
+  "reference_sha256": "6940172d1bceefed521b464af25eb6bbeed5b9c1e5863d4a35ca431c03ba5541",
+  "probe_script_sha256": "e10b6a6ab5477ac0343591cd0428214cdd280b75906074dd984c4c10c3c60161",
+  "read_bytes_total": 16384,
+  "partitions": [
+    "reserved",
+    "boot",
+    "system",
+    "bootfiles"
+  ],
+  "result_channel": "kernel cmdline e900_read_<partition>; match requires read success AND full 4KiB comparison",
+  "device_accessed": false,
+  "rebooted": false,
+  "emmc_written": false,
+  "extra_requirements": [
+    "Deploy E9REF.BIN and backed-up script on actual USB; one explicit test boot",
+    "Still needs guard/stop/restore procedure at deployment time"
+  ]
+}

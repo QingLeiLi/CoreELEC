@@ -1,0 +1,82 @@
+[
+  {
+    "name": "amlmmc",
+    "table_offset": "0xd7818",
+    "function": "0x101316c",
+    "maxargs": 6,
+    "usage": "AMLMMC sub system",
+    "help": "read  <partition_name> ram_addr addr_byte# cnt_byte\namlmmc write <partition_name> ram_addr addr_byte# cnt_byte\namlmmc erase <partition_name> addr_byte# cnt_byte\namlmmc erase <partition_name>/<device num>\namlmmc rescan <device_num>\namlmmc part <device_num> - show partition infomation of mmc\namlmmc list - lists available devices\namlmmc switch <device_num> <part name> - part name : boot0, boot1, user\namlmmc status <device_num> - read sd/emmc device status\namlmmc ext_csd <bit> <value> - read/write sd/emmc device EXT_CSD [bit] value\namlmmc response <device_num> - read sd/emmc last command response\namlmmc controller <device_num> - read sd/emmc controller register\n"
+  },
+  {
+    "name": "booti",
+    "table_offset": "0xd7938",
+    "function": "0x100ab7c",
+    "maxargs": 64,
+    "usage": "boot arm64 Linux Image image from memory",
+    "help": "[addr [initrd[:size]] [fdt]]\n    - boot Linux Image stored in memory\n\tThe argument 'initrd' is optional and specifies the address\n\tof the initrd in memory. The optional argument ':size' allows\n\tspecifying the size of RAW initrd.\n\tSince booting a Linux kernelrequires a flat device-tree\n\ta third argument is required which is the address of the\n\tdevice-tree blob. To boot that kernel without an initrd image,\n\tuse a '-' for the second argument.\n"
+  },
+  {
+    "name": "bootm",
+    "table_offset": "0xd7968",
+    "function": "0x100aa1c",
+    "maxargs": 64,
+    "usage": "boot application image from memory",
+    "help": "[addr [arg ...]]\n    - boot application image stored in memory\n\tpassing arguments 'arg ...'; when booting a Linux kernel,\n\t'arg' can be the address of an initrd image\n\tWhen booting a Linux kernel which requires a flat device-tree\n\ta third argument is required which is the address of the\n\tdevice-tree blob. To boot that kernel without an initrd image,\n\tuse a '-' for the second argument. If you do not pass a third\n\ta bd_info struct will be passed instead\n\t\nFor the new multi component uImage format (FIT) addresses\n\tmust be extened to include component or configuration unit name:\n\taddr:<subimg_uname> - direct component image specification\n\taddr#<conf_uname>   - configuration specification\n\tUse iminfo command to get the list of existing component\n\timages and configurations.\n\nSub-commands to do part of the bootm sequence.  The sub-commands must be\nissued in the order below (it's ok to not issue all sub-commands):\n\tstart [addr [arg ...]]\n\tloados  - load OS image\n\tramdisk - relocate initrd, set env initrd_start/initrd_end\n\tfdt     - relocate flat device tree\n\tcmdline - OS specific command line processing/setup\n\tbdt     - OS specific bd_t processing\n\tprep    - OS specific prep before relocation or go\n\tgo      - start OS"
+  },
+  {
+    "name": "cmp",
+    "table_offset": "0xd7998",
+    "function": "0x1011790",
+    "maxargs": 4,
+    "usage": "memory compare",
+    "help": "[.b, .w, .l, .q] addr1 addr2 count"
+  },
+  {
+    "name": "crc32",
+    "table_offset": "0xd79f8",
+    "function": "0x1011bb8",
+    "maxargs": 4,
+    "usage": "checksum calculation",
+    "help": "address count [addr]\n    - compute CRC32 checksum [save at addr]"
+  },
+  {
+    "name": "fatload",
+    "table_offset": "0xd8028",
+    "function": "0x100e0dc",
+    "maxargs": 7,
+    "usage": "load binary file from a dos filesystem",
+    "help": "<interface> [<dev[:part]> [<addr> [<filename> [bytes [pos]]]]]\n    - Load binary file 'filename' from 'dev' on 'interface'\n      to address 'addr' from dos filesystem.\n      'pos' gives the file position to start loading from.\n      If 'pos' is omitted, 0 is used. 'pos' requires 'bytes'.\n      'bytes' gives the size to load. If 'bytes' is 0 or omitted,\n      the load stops on end of file.\n      If either 'pos' or 'bytes' are not aligned to\n      ARCH_DMA_MINALIGN then a misaligned buffer warning will\n      be printed and performance will suffer for the load."
+  },
+  {
+    "name": "itest",
+    "table_offset": "0xd8298",
+    "function": "0x1011490",
+    "maxargs": 4,
+    "usage": "return true/false on integer compare",
+    "help": "[.b, .w, .l, .s] [*]value1 <op> [*]value2"
+  },
+  {
+    "name": "mmc",
+    "table_offset": "0xd8418",
+    "function": "0x1011f20",
+    "maxargs": 7,
+    "usage": "MMC sub system",
+    "help": "info - display info of the current MMC device\nmmc read addr blk# cnt\nmmc write addr blk# cnt\nmmc erase blk# cnt\nmmc rescan\nmmc part - lists available partition on current mmc device\nmmc dev [dev] [part] - show or set current mmc device [partition]\nmmc list - lists available devices\nmmc lifetime - show dev life time estimate type A/B\nmmc ext_csd [bit] <val> - read/write ext_csd [bit] value\nmmc setdsr <value> - set DSR register value\n"
+  },
+  {
+    "name": "mw",
+    "table_offset": "0xd8478",
+    "function": "0x1011998",
+    "maxargs": 4,
+    "usage": "memory write (fill)",
+    "help": "[.b, .w, .l, .q] address value [count]"
+  },
+  {
+    "name": "store",
+    "table_offset": "0xd8898",
+    "function": "0x101502c",
+    "maxargs": 64,
+    "usage": "STORE sub-system",
+    "help": "store init flag\nstore read name addr off|partition size\n    read 'size' bytes starting at offset 'off'\n    to/from memory address 'addr', skipping bad blocks.\nstore write name addr off|partition size\n    write 'size' bytes starting at offset 'off'\n    to/from memory address 'addr', skipping bad blocks.\nstore rom_write add off size.\n\twrite uboot to the boot device\nstore erase boot/data: \n\terase the area which is uboot or data \nstore erase partition <partition_name>: \n\terase the area which partition in u-boot \nstore erase dtb \nstore erase key \nstore disprotect key \nstore rom_protect on/off \nstore scrub off|partition size\n\tscrub the area from offset and size \nstore dtb iread/read/write addr <size>\n\tread/write dtb, size is optional \nstore key read/write addr <size>\n\tread/write key, size is optional \nstore mbr addr\n   update mbr/partition table by dtb\n"
+  }
+]
