@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**PHY预关闭源码已对齐，待新构建（2026-12-03）**：新增0062默认off开关 `gxlx2_suspend_phy_preoff`，目标板INT_MIN独立回调在整个legacy组之前使用原生PHY关闭操作，原resume不变、remove注销。与0061较晚位置分开，后者测试时保持off。实际调度/回调64组合×2轮GNU89/99检查通过；未部署、未追加实机操作。下一decoder+image后验证日志顺序、连续legacy恢复，再重启清manual sticky后单轮真实WOL；只把现有一次成功当隔离线索。[实现、判据、停止与恢复](HDMI-PHY-PREOFF-20261203.md)。
+
 **本地PHY预关闭一次成功，范围为挂起外送瞬态（2026-12-03）**：423同电视/8bit，用户确认正常参考后原生PHY0→legacy1/1s/0，用户确认菜单正常；无mem/刷二进制/存储变更。相比原8bit legacy失败，支持提前断PHY可避免一次锁黑。但PHY提前到整个handler组/AVMUTE之前，不能仅归因PLL；源码0061位置更晚、不等价，仍未实测，不能改默认on。当前菜单正常、临时8bit/manual sticky，未再试。下一源码时点对齐和单变量分阶段，不重复盲PM。[原始结果与边界](evidence/tv-phy-preoff-20261203/README.md)。
 
 **老电视8bit也复现黑屏；新PHY/PLL顺序隔离待构建（2026-12-03）**：用户重新要求电视兼容；423同端点1080p60/444只12→8bit，用户确认正常后单legacy周期仍黑，未mem。排除仅降色深足以修复；已请用户重启电视，当前临时8bit/manual sticky，未追加显示写入。源码early先扰PLL再关PHY，0061默认off仅GXLX2/direct/GXL按开关提前关PHY，64组合实际函数检查通过，已入decoder/CI，ARM/实机未验。不是此前已失败的跳过末尾reset。[原始证据/停点/判据](evidence/tv-8bit-20261203/README.md)。

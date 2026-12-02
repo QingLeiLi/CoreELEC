@@ -1,0 +1,81 @@
+Subject: [DIAGNOSTIC] GXLX2 PHY pre-off before the full legacy handler group
+
+Matches the successful 2026-12-03 local sysfs trial boundary. Default off.
+0061 remains a separate, later isolation; keep it off when testing this one.
+
+--- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
++++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
+@@ -235,6 +235,43 @@
+ }
+ #ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
+ #include <linux/amlogic/pm.h>
++/* Separate from the later PHY-before-PLL isolation in hw/hdmi_tx_hw.c.
++ * The successful local trial disabled PHY before the ENTIRE legacy group,
++ * including AVMUTE and video/OSD callbacks. Keep normal resume unchanged:
++ * its mode-set restores PHY; enabling it here would expose an incomplete link.
++ * Default off until repeated suspend and real mem/WOL pass on the old TV.
++ */
++static bool gxlx2_suspend_phy_preoff;
++module_param(gxlx2_suspend_phy_preoff, bool, 0644);
++MODULE_PARM_DESC(gxlx2_suspend_phy_preoff,
++	"Disable GXLX2 HDMI PHY before all legacy suspend handlers (diagnostic)");
++static bool e900_phy_preoff_registered;
++
++static void e900_hdmi_phy_preoff(struct early_suspend *h)
++{
++	struct hdmitx_dev *hdev = h->param;
++
++	if (!READ_ONCE(gxlx2_suspend_phy_preoff) ||
++	    !is_meson_gxlx2_cpu() || !hdev->gxlx2_direct_hdmi ||
++	    hdev->chip_type != MESON_CPU_ID_GXL)
++		return;
++
++	/* Same existing operation as the successful sysfs phy=0 trial.
++	 * No PLL/AVMUTE/EDID writes or delay are added at this boundary.
++	 */
++	pr_info(SYS "e900-hdmi-compat: preoff before legacy handlers begin\n");
++	hdev->hwop.cntlmisc(hdev, MISC_TMDS_PHY_OP, TMDS_PHY_DISABLE);
++	pr_info(SYS "e900-hdmi-compat: preoff before legacy handlers done\n");
++}
++
++static struct early_suspend e900_phy_preoff_handler = {
++	/* Pinned dispatcher sorts ascending; all existing handlers are later.
++	 * No resume callback: existing HDMI mode-set owns link restoration.
++	 */
++	.level = INT_MIN,
++	.suspend = e900_hdmi_phy_preoff,
++	.param = &hdmitx_device,
++};
+ static void hdmitx_early_suspend(struct early_suspend *h)
+ {
+ 	struct hdmitx_dev *phdmi = (struct hdmitx_dev *)h->param;
+@@ -7122,6 +7159,14 @@
+ 	vsem_init_cfg(&hdmitx_device);
+ 
+ 	HDMITX_Meson_Init(&hdmitx_device);
++#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
++	/* hwop must be initialized before exposing the additional callback. */
++	if (is_meson_gxlx2_cpu() && hdmitx_device.gxlx2_direct_hdmi &&
++	    hdmitx_device.chip_type == MESON_CPU_ID_GXL) {
++		register_early_suspend(&e900_phy_preoff_handler);
++		e900_phy_preoff_registered = true;
++	}
++#endif
+ 	hdmitx_hdr_state_init(&hdmitx_device);
+ 	/* When init hdmi, clear the hdmitx module edid ram and edid buffer. */
+ 	hdmitx_edid_clear(&hdmitx_device);
+@@ -7163,6 +7208,14 @@
+ static int amhdmitx_remove(struct platform_device *pdev)
+ {
+ 	struct device *dev = hdmitx_device.hdtx_dev;
++
++#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
++	/* Unregister waits on the dispatcher lock before hwop teardown. */
++	if (e900_phy_preoff_registered) {
++		unregister_early_suspend(&e900_phy_preoff_handler);
++		e900_phy_preoff_registered = false;
++	}
++#endif
+ 
+ 	cancel_work_sync(&hdmitx_device.work_hdr);
+ 

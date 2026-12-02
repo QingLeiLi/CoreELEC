@@ -774,5 +774,13 @@
     "git_blob_sha1": "6ab51f377e4cec7db0031bae433c8592bbf299ce",
     "sha256": "671b0cc703be50e427c848323ac1aee8b0e41f9923bc83c3320b56e5a685ebbd",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/pm/lgcy_early_suspend.c",
+    "git_blob_sha1": "4cc4b0976e5afdbd9780826c82d347e75246e11c",
+    "sha256": "b18e718fcf712ddd650dd6c744c73e2845704ea9f07d7765dfde9bcaa6cfcbdf",
+    "verified": true
   }
 ]
