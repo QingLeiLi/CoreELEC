@@ -1,6 +1,10 @@
 # WOL、蓝牙、Wi-Fi：当前修复入口
 
-## 当前进展：扫描/普通Wi-Fi已恢复，PM尚未测试
+## 当前进展：新PM首轮未完成，等待现场反馈
+
+用户明确验证WOL后执行一次双无线开启mem＋45秒固件兜底＋20秒后5包Magic；超预期窗口双网不可达，用户仅反馈绿灯。未取得真实PM进入/退出日志、不能算WOL成功，已停后续测试并询问画面响应。见[首轮原始记录](evidence/wol685-first-20261202/README.md)。
+
+### 此轮之前的普通无线基线
 
 用户拔USB冷启动到2d70637d，实际无USB/SD、纯eMMC根盘通过；无需重启supplicant，Wi-Fi自动关联.102/网关通信通过，BT errors0/faultN。见[冷启基线](evidence/emmc-coldboot-no-usb-20261202/README.md)。当前已配置网络冷启正常；空配置首启挂扫描和PM仍分开保留。
 

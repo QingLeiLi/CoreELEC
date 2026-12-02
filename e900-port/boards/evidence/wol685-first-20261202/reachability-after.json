@@ -1,0 +1,14 @@
+{
+  "time": 1796221599.749608,
+  "ports": [
+    {
+      "ip": "192.168.31.11",
+      "status": "TimeoutError"
+    },
+    {
+      "ip": "192.168.31.102",
+      "status": "TimeoutError"
+    }
+  ],
+  "user_LED": "green after Magic/timer trial; transition time not observed"
+}

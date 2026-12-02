@@ -1,0 +1,21 @@
+{
+  "boot": "2d70637d-35c9-4315-80ed-9360fcc8983e",
+  "source": "68570169/run46845869682",
+  "requested_mode": "mem",
+  "firmware_timeout_seconds": 45,
+  "wifi_and_bluetooth_on": true,
+  "magic_packets": 5,
+  "send_after_service_launch_seconds": 20,
+  "actual_deep_sleep_entered": "unverified",
+  "resume": "unverified",
+  "user_LED": "green; transition not timestamped",
+  "wired_and_wifi_SSH_recovered": false,
+  "verdict": "INCOMPLETE-NOT-WOL-PASS",
+  "further_suspend_or_packets": false,
+  "awaiting": "local screen responsiveness; retain scene until feedback",
+  "persistent_trace_location": "/storage/e900-wol685-20261202",
+  "remote_service": "e900-wol685-once",
+  "trace_cleanup": "not confirmed remotely; script restores on return, cold power loss resets runtime state",
+  "known_setup_limitation": "e900_pm_timeout is read-only0; timed blocked-stack diagnostic not armed",
+  "temporary_route": "192.168.31.36/32 dev eth0 src .11; delete only after same-boot recovery if still present"
+}
