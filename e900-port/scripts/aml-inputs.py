@@ -25,8 +25,8 @@ def digest(path):
 def validate_source(source):
     if not isinstance(source, dict) or not re.fullmatch('[0-9a-f]{40}', str(source.get('commit', ''))):
         raise ValueError('Missing full source commit')
-    if not str(source.get('run', '')).isdigit():
-        raise ValueError('Missing numeric Actions run')
+    if not (str(source.get('run', '')).isdigit() or source.get('run') == 'local'):
+        raise ValueError('Missing numeric Actions run or explicit local build identity')
 
 
 def create(output, provenance, usb_metadata, files):

@@ -1,0 +1,57 @@
+# E900V21C完整AML生成（开发/发布维护者）
+
+新用户交付目标仍是对应源码＋已验证AML＋简短线刷说明；这里是生成固件的方法，用户不必重走Android/ADB/Armbian探索过程。
+
+## 当前版本
+
+内核来源68570169b9e64f224c8eddcce1330458ca454edd / Actions46845869682，包含受控MPT补丁0059。之后新增的打包脚本无需重新编译内核。首个完整候选已离线生成并逐组件解包比对；内部启动和Windows线刷未验，不能放入正式交付。
+
+`E900V21C-GXLX2.json`是收敛后的硬件/容量/分区和固定底包摘要，正常生成不依赖私有eMMC备份或研究证据目录。仅适用GXLX2/P291/1GB/此8GB容量；其他主板/容量不是同一发布目标。
+
+## 输入和工具
+
+- 成功decoder+image的USB-TEST.img.gz及其.json（同一run）；不能用仅decoder的零散模块。
+- 固定已验证E900V22E Android底包的解包目录；组件摘要在型号JSON里。仅复用DDR/USB加载器、BL、厂商DT容器、logo、recovery和platform。Android boot/system、keys.conf、MAC及授权文件不入新包。
+- 本机原生dtc、mtools的mformat/mcopy、mke2fs、aml_image_v2_packer；另需gxlimg和liblz4提取固定BL33默认环境。mcopy/mformat需保持程序名，不能将调用名都解析为mtools。
+- Python3；约3GiB可用临时空间。所有脚本仅操作普通镜像文件，不接收块设备。
+
+## 命令
+
+以下变量指向本机文件，OUTPUT必须为新目录。SOURCE_COMMIT是产生成功USB产物的完整提交号；旧metadata未记port_source_commit时由Actions记录提供，新metadata自动绑定。
+
+```sh
+python3 e900-port/scripts/extract-aml-inputs.py \
+  --image "$USB_IMAGE" --metadata "$USB_IMAGE.json" \
+  --source-commit "$SOURCE_COMMIT" --mcopy "$MCOPY" --output "$INPUT_DIR"
+
+python3 e900-port/scripts/extract-aml-uboot.py \
+  --bootloader "$BASE/bootloader.PARTITION" --gxlimg "$GXLIMG" \
+  --output "$BL33"  # 必要时加 --lz4-library 完整路径
+
+python3 e900-port/scripts/build-aml-image.py \
+  --inputs "$INPUT_DIR/inputs.json" --base-components "$BASE" \
+  --uboot-payload "$BL33" --dtc "$DTC" --mformat "$MFORMAT" \
+  --mcopy "$MCOPY" --mke2fs "$MKE2FS" --packer "$PACKER" --output "$OUTPUT"
+```
+
+默认采用固定底包原BL，明确不含WOL修改。与当前测试盒一致的WOL版本需额外传`--wol-candidate`，仅接受经过审阅的v4/733184字节前缀，随后还校验完整2096640字节BL。不得将任意社区BL替换进来。最终发布应明确选定BL策略并独立验收，不能静默改变WOL行为。
+
+## 内部格式和启动路径
+
+- boot：32MiB raw，顺序4KiB对齐放Image/uInitrd/板级DT，U-Boot按命名分区和字节偏移读入0x11000000/0x15000000/0x18000000后booti。
+- bootfiles：512MiB FAT，标签CE_E900BOOT，含SYSTEM、内核/ramdisk/DT副本及post-sysroot.sh。
+- data：干净ext4标签CE_E900DATA，显式老内核兼容features、root:root，不克隆现有/storage或凭据。FAT/data使用Android sparse封装。
+- env：固定BL33默认项＋SD→USB→内部raw启动；64KiB CRC32环境记录，其余env分区填FF。失败读/booti返回时还原原bootargs，再走已有storeboot。
+- 内部DT为4位/50MHz、不启DDR/HS200，配0059及显式e900_emmc_mpt=rw。USB只读验证使用ro参数；旧内核不能使用此MPT模式。
+- 内部安装通过源级post-sysroot钩子关闭上游通用OTA，防止只更新FAT副本而遗漏raw boot槽。配套安全更新器尚未实现，不能宣称通用OTA已支持。
+
+生成物含components、readback、manifest.json、tools.log、公开启动环境、AML候选及NOT-READY-FOR-FLASH.txt。UUID/时间随机，逐次生成不是字节相同；每次manifest记录真实摘要和脚本/工具来源。构造完成不删除NOT_READY，不自动访问设备或刷机。
+
+## 发布门槛
+
+1. 新内核受控MPT RO枚举、所有分区范围/RO属性；失败不走原维护写路径。
+2. 明确写入范围和回退，经授权后内部系统/root读写、无USB独立启动及软/冷启动。
+3. Windows无MAC key导入、实际sparse烧写与烧后MPT几何核对，SD/USB救援。
+4. 播放/网络/遥控等回归；最终源码、AML摘要和简短线刷说明一起归档。更新方式如未实现须明确限制。
+
+当前实证：[候选及文件系统验证](../../boards/evidence/aml-candidate-20261202/README.md)。没有通过这些门槛的候选不得替代已验证正式AML。

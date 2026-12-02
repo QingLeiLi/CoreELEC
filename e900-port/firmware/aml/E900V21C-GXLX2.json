@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "model": "E900V21C-GXLX2-P291-1G",
+  "capacity_bytes": 7818182656,
+  "hardware": {
+    "soc": "S905L3-B/GXLX2",
+    "ram_bytes": 1073741824,
+    "storage": "8GTF4R / observed 8GB eMMC geometry"
+  },
+  "mpt": {
+    "offset": 37748736,
+    "version": "01.00.00",
+    "partitions": [
+      {
+        "name": "bootloader",
+        "offset": 0,
+        "size": 4194304,
+        "flags": 0,
+        "end": 4194304
+      },
+      {
+        "name": "reserved",
+        "offset": 37748736,
+        "size": 67108864,
+        "flags": 0,
+        "end": 104857600
+      },
+      {
+        "name": "cache",
+        "offset": 113246208,
+        "size": 536870912,
+        "flags": 2,
+        "end": 650117120
+      },
+      {
+        "name": "env",
+        "offset": 658505728,
+        "size": 8388608,
+        "flags": 0,
+        "end": 666894336
+      },
+      {
+        "name": "logo",
+        "offset": 675282944,
+        "size": 33554432,
+        "flags": 1,
+        "end": 708837376
+      },
+      {
+        "name": "recovery",
+        "offset": 717225984,
+        "size": 33554432,
+        "flags": 1,
+        "end": 750780416
+      },
+      {
+        "name": "rsv",
+        "offset": 759169024,
+        "size": 8388608,
+        "flags": 1,
+        "end": 767557632
+      },
+      {
+        "name": "tee",
+        "offset": 775946240,
+        "size": 8388608,
+        "flags": 1,
+        "end": 784334848
+      },
+      {
+        "name": "crypt",
+        "offset": 792723456,
+        "size": 33554432,
+        "flags": 1,
+        "end": 826277888
+      },
+      {
+        "name": "misc",
+        "offset": 834666496,
+        "size": 33554432,
+        "flags": 1,
+        "end": 868220928
+      },
+      {
+        "name": "instaboot",
+        "offset": 876609536,
+        "size": 536870912,
+        "flags": 1,
+        "end": 1413480448
+      },
+      {
+        "name": "boot",
+        "offset": 1421869056,
+        "size": 33554432,
+        "flags": 1,
+        "end": 1455423488
+      },
+      {
+        "name": "system",
+        "offset": 1463812096,
+        "size": 1073741824,
+        "flags": 1,
+        "end": 2537553920
+      },
+      {
+        "name": "params",
+        "offset": 2545942528,
+        "size": 67108864,
+        "flags": 2,
+        "end": 2613051392
+      },
+      {
+        "name": "bootfiles",
+        "offset": 2621440000,
+        "size": 536870912,
+        "flags": 2,
+        "end": 3158310912
+      },
+      {
+        "name": "swdb",
+        "offset": 3166699520,
+        "size": 16777216,
+        "flags": 2,
+        "end": 3183476736
+      },
+      {
+        "name": "data",
+        "offset": 3191865344,
+        "size": 4626317312,
+        "flags": 4,
+        "end": 7818182656
+      }
+    ]
+  },
+  "base_components": {
+    "DDR.USB": {
+      "bytes": 49152,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    "UBOOT.USB": {
+      "bytes": 2047488,
+      "sha256": "b335e722bfb12adfcc775df2962a44b8cb66d9b1f75f49a701849e92b9027422"
+    },
+    "boot.PARTITION": {
+      "bytes": 8398848,
+      "sha256": "f4ce31ea251775c3eb42c0b1dd648232028c53e379b8c7bc63ad96e6212ca428"
+    },
+    "bootloader.PARTITION": {
+      "bytes": 2096640,
+      "sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6"
+    },
+    "keys.conf": {
+      "bytes": 5,
+      "sha256": "9b523cbd6f8e825ca28ddd574680e18fb36f638d384c9df256326093e2906660"
+    },
+    "logo.PARTITION": {
+      "bytes": 11039328,
+      "sha256": "41eadd83117d6cf64c1ca932d2d012b2ea4359406074335360696699c418b747"
+    },
+    "meson1.dtb": {
+      "bytes": 133120,
+      "sha256": "06b2e2981747cd0bc69978d17e902848a1cec0e6b860282a0ff26d7d948847b2"
+    },
+    "platform.conf": {
+      "bytes": 201,
+      "sha256": "89202ec0a07edd091b8aba6589bb1d40471bfde875a35dfe5a5571cb447ea701"
+    },
+    "recovery.PARTITION": {
+      "bytes": 11026432,
+      "sha256": "499278dabb8a8efbb4c94507cb264f4209160aab825071d50cf008625c5455f6"
+    },
+    "system.PARTITION": {
+      "bytes": 939798528,
+      "sha256": "c2d5ec3cc215aa35e0b309bb2e8159ee2f99d7b7088821e98ed95d68952b4087"
+    }
+  },
+  "generic_bl33_sha256": "70599849681cd299913482d60398ffcc8165aba71504d6c293080def95b56d66",
+  "provenance": "Consolidated from observed MPT and fixed Android base; no device identities or raw backup needed to build",
+  "source_evidence": [
+    "boards/evidence/emmc-probe-20261202/mpt.json",
+    "boards/evidence/aml-burn-20261129/android-roundtrip.json"
+  ]
+}

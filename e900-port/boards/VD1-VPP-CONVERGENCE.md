@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**685构建已取得、首个完整AML离线生成（2026-12-02）**：用户唯一已编译68570169对应run46845869682成功，0059与四payload配对成立。277MiB候选pack/check/unpack字节比对通过，FAT/data sparse往返通过；旧内核挂载新文件系统文件也通过，未安装。收敛型号契约和构建脚本无需私有备份，后续离线打包代码不需重编内核。下一成套USB685的MPT RO枚举；尚未写新eMMC系统，正式线刷未验。[证据](evidence/aml-candidate-20261202/README.md) / [生成说明](../firmware/aml/README.md)。
+
 **原297内核偏移映射/挂载通过（2026-12-02最新）**：用户纠正验证不应以前0059为前提。只用现有0053一次启动e3f7a096，对system/bootfiles用RO loop按MPT映射，ro,noload挂载成功，块写统计0，挂载/loop已清理。原入口恢复、flash ro、Kodi/BT active；当前仍raw RO，下次重启回正常DT。正式枚举与验证分开推进；持续goal已建立，下一分区镜像/ENV/AML生成。写入仍需具体方案授权。[实证](evidence/emmc-ro-mount-20261202/README.md)。
 
 **受控eMMC MPT源码完成，待ARM（2026-12-02最新）**：0059新增显式e900_emmc_mpt=ro/rw，校验原MPT并枚举，跳过key/DTB/tuning/DDR维护；raw RO仍优先，错误不落旧分支。实际C GNU89/99、真实17表/模式与故障路径、完整补丁顺序和decoder安装通过；DT工具可派生4位50MHz且无DDR。未访问设备、未部署。现297不含0059，禁止直接配MPT DT；下一decoder+image后先MPT RO实测，不写盘。[契约/验证/部署门槛](CONTROLLED-EMMC-MPT-20261202.md)。

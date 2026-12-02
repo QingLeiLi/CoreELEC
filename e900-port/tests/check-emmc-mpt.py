@@ -182,9 +182,9 @@ int main(void){
 '''
     # Exercise the actual observed 17-entry table as well as malformed synthetic
     # vectors. This evidence contains geometry only, no raw device identities.
-    real = json.loads((PORT/'boards/evidence/emmc-probe-20261202/mpt.json').read_text())
-    vector = [' reset();fixture.part_num='+str(len(real['partitions']))+';']
-    for index, part in enumerate(real['partitions']):
+    real = json.loads((PORT/'firmware/aml/E900V21C-GXLX2.json').read_text())
+    vector = [' reset();fixture.part_num='+str(len(real['mpt']['partitions']))+';']
+    for index, part in enumerate(real['mpt']['partitions']):
         vector += [f' strcpy(fixture.partitions[{index}].name,{json.dumps(part["name"])});',
                    f' fixture.partitions[{index}].offset={part["offset"]}ULL;',
                    f' fixture.partitions[{index}].size={part["size"]}ULL;']

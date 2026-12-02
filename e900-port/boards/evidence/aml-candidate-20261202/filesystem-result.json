@@ -1,0 +1,27 @@
+{
+  "storage_features": {
+    "compat": 60,
+    "incompat": 578,
+    "ro_compat": 123
+  },
+  "bootfile_hashes": {
+    "SYSTEM": "beba87876ddaf881513fa4d1fde0aeec63c25b81f39f387913e3be54682f0ce6",
+    "e900-Image": "b540ac7f0e3f10a61f2f5bc715a490de18bb898cd75cd489f46bd941759e7b4f",
+    "e900-uInitrd": "d0b257c8b41f032a8d3aaf2563afcd82be1b0b4ea02a8761241c5e2aacc8adcb",
+    "dtb.img": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7",
+    "post-sysroot.sh": "c0c71251cde5164c9b47baca592f294b28d534d6bfef245c9b080b08cb0e3444"
+  },
+  "status": "filesystem-only-test-NOT-AN-OS-IMAGE",
+  "source": "build297 files as filesystem data, no internal boot attempted",
+  "capacity": 7818182656,
+  "component_files": {
+    "bootfiles.PARTITION": {
+      "bytes": 208672796,
+      "sha256": "eefc485210faabe51c5168c01fc79369639e201bdd97e561e1f94c5ff79a4b07"
+    },
+    "data.PARTITION": {
+      "bytes": 13684460,
+      "sha256": "84950c83fe06ee8dd6bdaf85979baa6b8ada0847cb7f933b5ccb3f237a52c9cf"
+    }
+  }
+}

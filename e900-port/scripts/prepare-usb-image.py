@@ -226,6 +226,7 @@ def prepare(repo):
     checksum = output.with_name(output.name + ".sha256")
     checksum.write_text(f"{digest}  {output.name}\n")
     metadata = dict(schema=2, run_id=os.environ.get("GITHUB_RUN_ID", "local"),
+                    port_source_commit=os.environ.get("GITHUB_SHA"),
                     run_attempt=os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
                     build_filename=build_name, source_image=str(source_image.relative_to(repo)),
                     image=str(output.relative_to(repo)), sha256=digest, board=validated,
