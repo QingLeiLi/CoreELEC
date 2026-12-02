@@ -6,9 +6,9 @@
 
 - 已验证：当前BL的命名读取4分区各4KiB，与备份cmp一致。
 - 已验证：旧297/0053内核可raw只读访问MPT；用RO loop可挂载system/bootfiles，零块写。无需为这些验证重编内核。
-- 当前设备：e3f7a096，USB297，raw RO；原三USB入口恢复，下次重启正常DT。无新eMMC系统写入。
+- 当前设备：8dc2390a，USB685/MPT RO，Wi-Fi .102；原三USB入口已恢复，下次重启回297正常DT。无新eMMC系统写入。
 - 正式可控枚举0059已由用户构建68570169，Actions46845869682成功；不是继续验证旧系统读取的前提。
-- 已完成：固定型号契约＋685成套payload生成raw boot、干净ENV、FAT/SYSTEM、空ext4 storage和277MiB AML候选；实际容器往返与USB文件镜像RO挂载通过。普通生成无需私有备份。当前验证正式MPT只读枚举，不写eMMC。[构建方法](../firmware/aml/README.md)，[实证](evidence/aml-candidate-20261202/README.md)。
+- 已完成：固定型号契约＋685成套payload生成raw boot、干净ENV、FAT/SYSTEM、空ext4 storage和277MiB AML候选；实际容器往返与USB文件镜像RO挂载通过。普通生成无需私有备份。正式MPT只读枚举和直接分区挂载已通过，17范围/RO一致、块写0；未写eMMC。[实机证据](evidence/emmc-mpt685-ro-20261202/README.md)。[构建方法](../firmware/aml/README.md)，[实证](evidence/aml-candidate-20261202/README.md)。
 
 ## 下一批产物及边界
 

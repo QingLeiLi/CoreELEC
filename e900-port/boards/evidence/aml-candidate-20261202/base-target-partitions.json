@@ -1,0 +1,78 @@
+{
+  "board": "gxlx2_p291_1g",
+  "dtb_uncompressed_offset": 327680,
+  "declared_partitions": [
+    {
+      "name": "logo",
+      "declared_bytes": 33554432,
+      "contract_bytes": 33554432
+    },
+    {
+      "name": "recovery",
+      "declared_bytes": 33554432,
+      "contract_bytes": 33554432
+    },
+    {
+      "name": "rsv",
+      "declared_bytes": 8388608,
+      "contract_bytes": 8388608
+    },
+    {
+      "name": "tee",
+      "declared_bytes": 8388608,
+      "contract_bytes": 8388608
+    },
+    {
+      "name": "crypt",
+      "declared_bytes": 33554432,
+      "contract_bytes": 33554432
+    },
+    {
+      "name": "misc",
+      "declared_bytes": 33554432,
+      "contract_bytes": 33554432
+    },
+    {
+      "name": "instaboot",
+      "declared_bytes": 536870912,
+      "contract_bytes": 536870912
+    },
+    {
+      "name": "boot",
+      "declared_bytes": 33554432,
+      "contract_bytes": 33554432
+    },
+    {
+      "name": "system",
+      "declared_bytes": 1073741824,
+      "contract_bytes": 1073741824
+    },
+    {
+      "name": "cache",
+      "declared_bytes": 536870912,
+      "contract_bytes": 536870912
+    },
+    {
+      "name": "params",
+      "declared_bytes": 67108864,
+      "contract_bytes": 67108864
+    },
+    {
+      "name": "bootfiles",
+      "declared_bytes": 536870912,
+      "contract_bytes": 536870912
+    },
+    {
+      "name": "swdb",
+      "declared_bytes": 16777216,
+      "contract_bytes": 16777216
+    },
+    {
+      "name": "data",
+      "declared_bytes": 18446744073709551615,
+      "contract_bytes": 4626317312
+    }
+  ],
+  "matched": true,
+  "physical_post_flash_geometry_validated": false
+}

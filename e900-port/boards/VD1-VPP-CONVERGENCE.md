@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**685受控MPT只读实机通过（2026-12-02最新）**：新8dc2390a运行用户685构建，Wi-Fi .102/SSH、Kodi/BT active；17分区全部范围与RO匹配，直接挂载system/bootfiles成功，用户区块写统计0。4位49.8MHz，明确vendor maintenance skipped。原三USB入口已恢复、flash ro；当前685 MPT RO，下次回297。下一准确三分区写入/回退方案和授权，不再重做只读验证。[完整记录](evidence/emmc-mpt685-ro-20261202/README.md)。
+
 **685构建已取得、首个完整AML离线生成（2026-12-02）**：用户唯一已编译68570169对应run46845869682成功，0059与四payload配对成立。277MiB候选pack/check/unpack字节比对通过，FAT/data sparse往返通过；旧内核挂载新文件系统文件也通过，未安装。收敛型号契约和构建脚本无需私有备份，后续离线打包代码不需重编内核。下一成套USB685的MPT RO枚举；尚未写新eMMC系统，正式线刷未验。[证据](evidence/aml-candidate-20261202/README.md) / [生成说明](../firmware/aml/README.md)。
 
 **原297内核偏移映射/挂载通过（2026-12-02最新）**：用户纠正验证不应以前0059为前提。只用现有0053一次启动e3f7a096，对system/bootfiles用RO loop按MPT映射，ro,noload挂载成功，块写统计0，挂载/loop已清理。原入口恢复、flash ro、Kodi/BT active；当前仍raw RO，下次重启回正常DT。正式枚举与验证分开推进；持续goal已建立，下一分区镜像/ENV/AML生成。写入仍需具体方案授权。[实证](evidence/emmc-ro-mount-20261202/README.md)。
