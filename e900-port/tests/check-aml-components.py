@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory(prefix='e900-aml-components-') as directory:
     raw.write_bytes(data)
     encoded, expanded = root/'sparse', root/'expanded'
     sparse.encode(raw, encoded)
+    assert struct.unpack_from('<H', encoded.read_bytes(), 28)[0] == sparse.FILL
     sparse.expand(encoded, expanded, len(data))
     assert expanded.read_bytes() == data
     assert encoded.stat().st_size < raw.stat().st_size

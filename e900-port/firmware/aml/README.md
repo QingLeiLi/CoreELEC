@@ -40,7 +40,7 @@ python3 e900-port/scripts/build-aml-image.py \
 
 - boot：32MiB raw，顺序4KiB对齐放Image/uInitrd/板级DT，U-Boot按命名分区和字节偏移读入0x11000000/0x15000000/0x18000000后booti。
 - bootfiles：512MiB FAT，标签CE_E900BOOT，含SYSTEM、内核/ramdisk/DT副本及post-sysroot.sh。
-- data：干净ext4标签CE_E900DATA，显式老内核兼容features、root:root，不克隆现有/storage或凭据。FAT/data使用Android sparse封装。
+- data：干净ext4标签CE_E900DATA，显式老内核兼容features、root:root，不克隆现有/storage或凭据。FAT/data使用Android sparse封装。零块显式编码为FILL(0)，不使用DONT_CARE，因此不依赖目标已擦空；实际Windows烧录支持仍须验收。
 - env：固定BL33默认项＋SD→USB→内部raw启动；64KiB CRC32环境记录，其余env分区填FF。失败读/booti返回时还原原bootargs，再走已有storeboot。
 - 内部DT为4位/50MHz、不启DDR/HS200，配0059及显式e900_emmc_mpt=rw。USB只读验证使用ro参数；旧内核不能使用此MPT模式。
 - 内部安装通过源级post-sysroot钩子关闭上游通用OTA，防止只更新FAT副本而遗漏raw boot槽。配套安全更新器尚未实现，不能宣称通用OTA已支持。
@@ -55,3 +55,19 @@ python3 e900-port/scripts/build-aml-image.py \
 4. 播放/网络/遥控等回归；最终源码、AML摘要和简短线刷说明一起归档。更新方式如未实现须明确限制。
 
 当前实证：[候选及文件系统验证](../../boards/evidence/aml-candidate-20261202/README.md)。没有通过这些门槛的候选不得替代已验证正式AML。
+
+## 三分区开发安装器（默认只读）
+
+`install-internal-emmc.py`是分阶段内部验证工具，不是新用户必经步骤，不会修改BL/ENV或自动重启。把当前candidate的manifest和boot/bootfiles/data三个组件、型号JSON及该脚本放在现有USB /storage后：
+
+```sh
+python3 install-internal-emmc.py --candidate /storage/e900-aml-candidate-v3 \
+  --contract /storage/e900-aml-candidate-v3/E900V21C-GXLX2.json \
+  --report /storage/e900-aml-candidate-v3/preflight-new.json
+```
+
+默认只做源摘要/sparse/型号/容量/17分区/设备号/USB回退核对，不打开任何写设备。只接受普通输入文件、固定三设备节点；所有用户区分区必须未挂载，恢复系统的/flash和/storage必须在USB。实际RO模式预检已通过，有线IPv4存在。
+
+实际写入还必须已有明确授权、单独启动685的MPT RW模式，并同时提供`--apply --ack ERASE-ANDROID-BOOT-BOOTFILES-DATA`和新的USB报告路径。缺任一条件拒绝写入；当前尚未执行。全部三目标以exclusive方式取得并核对容量之后才有第一次写；每分区完整写入（含零块）、fsync、清块缓存、逐字节读回，再进入下一分区。写前意图和各分区完成状态持久保存USB；任何错误停止，可能存在部分写入，不承诺自动回滚。
+
+主机测试仅操作临时普通文件，覆盖默认只读、缺ack/日志/RW、源摘要错误、坏sparse、短I/O、第二设备打不开时零写、读回错即停止、预填非零目标正确清零。不能替代真实RW保护/驱动ioctl/刷写和内部启动验收。[实际写入范围与回退](../../boards/AML-INTERNAL-INSTALL-PLAN.md)。

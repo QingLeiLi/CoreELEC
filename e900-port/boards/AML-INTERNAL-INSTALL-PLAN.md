@@ -1,6 +1,6 @@
 # 当前候选的内部安装验证方案（尚未授权写入）
 
-候选来源：68570169 / run46845869682。完整AML由离线打包代码0aaa01aa77生成；0059/MPT RO实机见[已验记录](evidence/emmc-mpt685-ro-20261202/README.md)。不需要新内核构建。
+候选来源：68570169 / run46845869682。完整AML由离线打包代码0aaa01aa77起生成，当前候选v3显式FILL零块；0059/MPT RO实机见[已验记录](evidence/emmc-mpt685-ro-20261202/README.md)。不需要新内核构建。
 
 ## 第一阶段：保留现有BL和持久ENV
 
@@ -12,7 +12,7 @@
 | bootfiles | /dev/bootfiles | 2621440000 | 536870912 | FAT及SYSTEM/副本/禁用错误OTA钩子 |
 | data | /dev/data | 3191865344 | 4626317312 | 新ext4内部/storage |
 
-bootfiles/data将被替换，安卓应用、用户设置和数据会丢失；不触碰USB的/storage和整套297回退。元数据/组件来源、实际hash和预期展开长度见AML manifest及本机proposed-install-plan.json。Android sparse的DONT_CARE不是安全擦除承诺。
+bootfiles/data将被替换，安卓应用、用户设置和数据会丢失；不触碰USB的/storage和整套297回退。元数据/组件来源、实际hash和预期展开长度见AML manifest及本机proposed-install-plan.json。当前候选v3不含DONT_CARE，使用FILL(0)定义零块；逻辑清零不等于对eMMC物理残留的安全擦除承诺。
 
 写入前固定核对当前model、用户容量、17项MPT、USB根盘、目标设备major/minor和无挂载；保存现有boot和必要元数据，准备现有已验Android线刷包。实际写入后每个有效写范围读回比对；任何范围/来源/读回不匹配停止，不写ENV。USB三入口和可用297回退保留。
 
@@ -27,3 +27,5 @@ bootfiles/data将被替换，安卓应用、用户设置和数据会丢失；不
 当前完整工作USB297仍保留，失败先恢复原入口；若内部Android区域已被覆盖，不能宣称恢复入口就恢复安卓，需要原已验证Android线刷固件，Windows晶晨工具＋HDMI短接头可用。已有原BL/ENV/首64MiB备份；这不是Android data完整备份，也不保证恢复用户数据。用户离场时出问题停止，等回家恢复，不反复写BL/休眠。
 
 最终AML还须Windows无key导入、真实sparse烧入、烧后MPT范围、独立开机及功能/救援验收。软件三分区安装只验证内部系统方案，不能替代完整AML线刷验收；没有通过前候选不得给新用户直接刷。
+
+可执行入口`e900-port/scripts/install-internal-emmc.py`已实现，默认只读预检。写入模式需已有授权＋显式MPT RW＋apply/ack＋USB持久报告；精确实现和只读命令见[构建说明](../firmware/aml/README.md)。脚本实现完成不代表获得写入许可。

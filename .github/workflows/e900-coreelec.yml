@@ -243,6 +243,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-aml-inputs.py"
           python3 "$PORT_ROOT/tests/check-emmc-boot-plan.py"
           python3 "$PORT_ROOT/tests/check-aml-components.py"
+          python3 "$PORT_ROOT/tests/check-internal-installer.py"
           python3 "$PORT_ROOT/tests/check-osd-boot-recovery.py"
           python3 "$PORT_ROOT/tests/check-osd-bus-rearm.py"
           python3 "$PORT_ROOT/tests/check-osd-image-overlay.py"

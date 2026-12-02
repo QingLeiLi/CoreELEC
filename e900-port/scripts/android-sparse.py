@@ -99,7 +99,12 @@ def encode(source, target):
                     raise ValueError('Raw input changed alignment during encoding')
                 count = len(data)//BLOCK
                 if data == zero[:len(data)]:
-                    output.write(struct.pack('<2H2I', SKIP, 0, count, 12))
+                    # A fresh filesystem requires actual zero bytes, including
+                    # initialized inode tables. DONT_CARE permits old contents
+                    # to survive when a burner does not erase first. FILL(0)
+                    # states the intended bytes without a large RAW payload.
+                    output.write(struct.pack('<2H2I', FILL, 0, count, 16))
+                    output.write(bytes(4))
                 else:
                     output.write(struct.pack('<2H2I', RAW, 0, count, 12+len(data)))
                     output.write(data)

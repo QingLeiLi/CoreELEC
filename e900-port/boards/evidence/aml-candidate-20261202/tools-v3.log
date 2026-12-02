@@ -1,0 +1,35 @@
+[Msg]Pack Item[USB         ,              DDR] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/DDR.USB),sz[0xc000]B,fileType[normal]	
+[Msg]Pack Item[USB         ,            UBOOT] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/UBOOT.USB),sz[0x1f3e00]B,fileType[normal]	
+[Msg]Pack Item[PARTITION   ,             boot] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/boot.PARTITION),sz[0x2000000]B,fileType[normal]	
+[Msg]Pack Item[VERIFY      ,             boot] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/boot.PARTITION),vry[sha1sum 423c42c36bdbb2b48559387935da9ecf0bd9ea5e]	
+[Msg]Pack Item[PARTITION   ,        bootfiles] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/bootfiles.PARTITION),sz[0xc701d00]B,fileType[sparse]	
+[Msg]Pack Item[VERIFY      ,        bootfiles] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/bootfiles.PARTITION),vry[sha1sum a1d3a860485f66a45d8b8f9a425a434926c55afb]	
+[Msg]Pack Item[PARTITION   ,       bootloader] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/bootloader.PARTITION),sz[0x1ffe00]B,fileType[normal]	
+[Msg]Pack Item[VERIFY      ,       bootloader] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/bootloader.PARTITION),vry[sha1sum c61a67eb5ed83347198efcadf10254086d1c6339]	
+[Msg]Pack Item[PARTITION   ,             data] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/data.PARTITION),sz[0xd113a8]B,fileType[sparse]	
+[Msg]Pack Item[VERIFY      ,             data] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/data.PARTITION),vry[sha1sum 34c581e2b5bfef43a4e03e8b7f3098d7c4338ec2]	
+[Msg]Pack Item[PARTITION   ,              env] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/env.PARTITION),sz[0x800000]B,fileType[normal]	
+[Msg]Pack Item[VERIFY      ,              env] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/env.PARTITION),vry[sha1sum 8b31b46f3affcc80b29f7bd0829f30f97c489268]	
+[Msg]Pack Item[PARTITION   ,             logo] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/logo.PARTITION),sz[0xa87260]B,fileType[normal]	
+[Msg]Pack Item[VERIFY      ,             logo] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/logo.PARTITION),vry[sha1sum 75e6c1eb0b76089f275dcc2f3a7b5a855c4ceccb]	
+[Msg]Pack Item[dtb         ,           meson1] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/meson1.dtb),sz[0x20800]B,fileType[normal]	
+[Msg]Pack Item[conf        ,         platform] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/platform.conf),sz[0xc9]B,fileType[normal]	
+[Msg]Pack Item[PARTITION   ,         recovery] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/recovery.PARTITION),sz[0xa84000]B,fileType[normal]	
+[Msg]Pack Item[VERIFY      ,         recovery] from (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/components/recovery.PARTITION),vry[sha1sum c56d55c36c55c03377d34d2d4e1b3dd485034bd8]	
+[Msg]version:0x2 crc:0xbbb209fc size:290722280 bytes[277MB]
+Pack image[/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/E900V21C-INTERNAL-CANDIDATE-NOT-VERIFIED.img] OK
+Image check OK
+[Msg]Image package version 0x2
+[Msg]Unpack item [USB         ,              DDR] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/DDR.USB) size:49152 bytes
+[Msg]Unpack item [USB         ,            UBOOT] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/UBOOT.USB) size:2047488 bytes
+[Msg]Unpack item [PARTITION   ,             boot] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/boot.PARTITION) size:33554432 bytes
+[Msg]Unpack item [PARTITION   ,        bootfiles] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/bootfiles.PARTITION) size:208674048 bytes
+[Msg]Unpack item [PARTITION   ,       bootloader] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/bootloader.PARTITION) size:2096640 bytes
+[Msg]Unpack item [PARTITION   ,             data] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/data.PARTITION) size:13702056 bytes
+[Msg]Unpack item [PARTITION   ,              env] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/env.PARTITION) size:8388608 bytes
+[Msg]Unpack item [PARTITION   ,             logo] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/logo.PARTITION) size:11039328 bytes
+[Msg]Unpack item [dtb         ,           meson1] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/meson1.dtb) size:133120 bytes
+[Msg]Unpack item [conf        ,         platform] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/platform.conf) size:201 bytes
+[Msg]Unpack item [PARTITION   ,         recovery] to (/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/recovery.PARTITION) size:11026432 bytes
+[Msg]Write config file "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/candidate-46845869682-v3/readback/image.cfg" OK!
+Image unpack OK!

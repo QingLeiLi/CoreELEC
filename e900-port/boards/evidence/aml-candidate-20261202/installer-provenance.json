@@ -1,0 +1,7 @@
+{
+  "installer_sha256": "7c9f5a2e7d8d00ea1ae304cd58452cd9faf7f46a45ef6b439584dfbe767be47f",
+  "candidate_manifest_sha256": "3601eb078d4c73b51c881ca129ce9f5ff8730481fbba108ee1815bef4bed15ba",
+  "preflight_boot": "a56cdc03-8c4a-4c01-8d08-b44600858910",
+  "apply_executed": false,
+  "source_kernel_unchanged": true
+}
