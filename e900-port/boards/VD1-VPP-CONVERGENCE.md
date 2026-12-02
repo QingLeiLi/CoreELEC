@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**AML v4工具导入包已整理（2026-12-02最新）**：按用户要求，Downloads/E900V21C-CoreELEC-AML-v4-20261202包含277MiB AML v4 TEST.img、配套源码归档/manifest/SHA256/已有Windows工具/中文导入说明。没有访问盒子，当前USB优先配置不变。下一由用户Windows晶晨工具导入解析，再现场实际烧录验收；未验擦除组合不写成既定参数。[清单与边界](evidence/aml-delivery-v4-20261202/README.md)。
+
 **按用户最终要求恢复USB优先（2026-12-02最新）**：当前USB三个入口已恢复原USB297 sha18a1bf…，备份/payload保留，FAT sync/ro。ENV未改、未重启；当前493cb627继续eMMC。后续插当前U盘启动优先USB297，拔盘走持久ENV/eMMC；覆盖上一轮临时内部优先桥接策略。物理拔盘冷启仍待用户回家。[记录](evidence/emmc-env-phase2-20261202/usb-priority-restored.json)。
 
 **持久ENV软启动通过，U盘可保持连接（2026-12-02最新）**：用户授权ENV首64KiB，只改start_emmc_autoscript，尾部/其他变量/BL/MPT不变。USB三入口缺席、无SD的39b6af0e软启直接进eMMC，证ENV不依赖USB脚本。随后为当前U盘设内部优先/加载返回时USB297桥接，原脚本备份保留；新493cb627再次内部根，最终Kodi/BT/ConnMan active，ENV持久20c564…。物理U盘始终连接，冷启/真正拔盘和屏幕未验。v4候选已离线生成并往返，未真正线刷。[全部实证/回退](evidence/emmc-env-phase2-20261202/README.md)。

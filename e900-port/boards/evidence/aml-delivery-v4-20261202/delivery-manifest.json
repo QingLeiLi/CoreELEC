@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "status": "IMPORT-TEST-CANDIDATE-PHYSICAL-BURN-NOT-VERIFIED",
+  "board": "E900V21C S905L3-B/GXLX2 P291 1GB DDR3L 8GB eMMC",
+  "image": "CoreELEC-E900V21C-GXLX2-1G-8G-68570169-AML-v4-TEST.img",
+  "image_bytes": 290722280,
+  "image_sha256": "b88ae04561e550af35affffa72a05bd88243d25fc64624be6947271b5ff05386",
+  "OS_source": {
+    "commit": "68570169b9e64f224c8eddcce1330458ca454edd",
+    "run": "46845869682",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261202085953",
+    "usb_image_sha256": "86358fd41506b2d0ab3e9440cc25ef4ad3715c9f1cd7678cd99a0db5b9614e9e",
+    "provenance_sha256": "7f1b024fa8bc662eff0e1d9d21f3b43e44d4b770e00f5c6d9bcee9ecfea79d69",
+    "usb_metadata_sha256": "3d5166de244398e83c5717178a875d283b90bdf9f285f7c94e7541dcf1591dc1"
+  },
+  "packaging_source_commit": "81ae0f678a79432781b352bcc148d61c427a7938",
+  "source_archive": "CoreELEC-source-81ae0f678a79.tar.gz",
+  "bootloader_policy": "v4 WOL prefix + immutable base tail; matches current-device full component; final WOL acceptance pending",
+  "verified": [
+    "AML pack/check/unpack component hashes",
+    "paired OS eMMC install/readback and true internal root",
+    "minimal per-device persistent ENV boot with USB scripts absent"
+  ],
+  "not_verified": [
+    "Windows tool import for this new AML",
+    "full AML burn including generic default ENV",
+    "FILL sparse burning and post-burn MPT",
+    "physical unplugged-USB cold boot",
+    "screen/playback on new internal install"
+  ],
+  "private_keys_or_device_env_included": false,
+  "files": [
+    {
+      "path": "CoreELEC-E900V21C-GXLX2-1G-8G-68570169-AML-v4-TEST.img",
+      "bytes": 290722280,
+      "sha256": "b88ae04561e550af35affffa72a05bd88243d25fc64624be6947271b5ff05386"
+    },
+    {
+      "path": "CoreELEC-source-81ae0f678a79.tar.gz",
+      "bytes": 25608445,
+      "sha256": "3a46b027aadd7187f6fd69531ad53ea9a9400f53f030105a18981fd1235041df"
+    },
+    {
+      "path": "USB_Burning_Tool_v2.1.2.zip",
+      "bytes": 8673055,
+      "sha256": "257dec64aca917927546f625933637a133f7291ae40f41b60231b39a002f593c"
+    },
+    {
+      "path": "build-manifest.json",
+      "bytes": 7001,
+      "sha256": "8f54c20cc9228be7277bcc858f584bf73c3b4c57514758847a6bf9e87f189afb"
+    },
+    {
+      "path": "导入与刷写说明.md",
+      "bytes": 3989,
+      "sha256": "aa1689b66249d8c700317def790182209d7ab640caf00a84efd8a9acd395604a"
+    }
+  ]
+}

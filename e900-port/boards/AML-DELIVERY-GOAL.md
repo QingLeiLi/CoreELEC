@@ -29,3 +29,5 @@
 2026-12-02第二阶段也获授权并完成。ENV首64KiB仅改start_emmc_autoscript，其他值/尾部/BL/MPT保持；39b6af0e在USB脚本缺席时持久ENV直接内部启动通过。USB最终配内部优先及加载返回时USB297桥接，493cb627软启通过、Kodi/BT/ConnMan active。当前不需拔USB也可日常软启内部系统。物理USB未拔、冷启动和完整AML线刷未验；v4候选离线重包/往返已成，仍非正式已验固件。[证据](evidence/emmc-env-phase2-20261202/README.md)。
 
 用户随后最终指定USB优先：原USB297三入口已恢复、FAT sync/ro，ENV不改且未重启，当前仍493cb627/eMMC。后续插U盘优先外置，拔盘走eMMC。临时内部优先桥接已撤销；物理拔盘/冷启等用户回家验证。
+
+用户要求先制作供后续晶晨工具导入的包，已整理v4 TEST.img＋配套源码81ae0f678a79/工具/摘要/说明到Downloads/E900V21C-CoreELEC-AML-v4-20261202。未动设备；下一Windows导入和实机线刷，仍未满足完整goal验收。
