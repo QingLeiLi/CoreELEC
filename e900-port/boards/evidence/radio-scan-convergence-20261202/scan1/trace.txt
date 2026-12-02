@@ -1,0 +1,13 @@
+# tracer: function
+#
+# entries-in-buffer/entries-written: 2/2   #P:4
+#
+#                              _-----=> irqs-off
+#                             / _----=> need-resched
+#                            | / _---=> hardirq/softirq
+#                            || / _--=> preempt-depth
+#                            ||| /     delay
+#           TASK-PID   CPU#  ||||    TIMESTAMP  FUNCTION
+#              | |       |   ||||       |         |
+         python3-9979  [001] ...1  3895.517221: tracing_mark_write: E900_SCAN1_BEGIN
+         python3-9979  [000] ...1  3915.535593: tracing_mark_write: E900_SCAN1_END

@@ -1,0 +1,13 @@
+{
+  "boot": "493cb627-9620-43e4-b596-91d515f023ca",
+  "paired_or_trusted_modified": false,
+  "discovering_during": "b false",
+  "stop_returncode": 1,
+  "discovering_after": "b false",
+  "fault": "N",
+  "controller_status": [
+    "UP RUNNING",
+    "RX bytes:982 acl:0 sco:0 events:48 errors:0",
+    "TX bytes:3199 acl:0 sco:0 commands:48 errors:0"
+  ]
+}

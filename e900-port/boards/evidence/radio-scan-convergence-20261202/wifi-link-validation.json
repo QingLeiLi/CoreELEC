@@ -1,0 +1,12 @@
+{
+  "boot": "493cb627-9620-43e4-b596-91d515f023ca",
+  "wifi_ipv4": "192.168.31.102",
+  "associated": true,
+  "wifi_bound_gateway_ping_ok": true,
+  "ping_summary": [
+    "3 packets transmitted, 3 packets received, 0% packet loss"
+  ],
+  "eth_carrier": "1",
+  "BT_fault": "N",
+  "tracer": "nop"
+}

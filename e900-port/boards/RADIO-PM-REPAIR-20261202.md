@@ -1,5 +1,11 @@
 # WOL、蓝牙、Wi-Fi：当前修复入口
 
+## 当前进展：扫描/普通Wi-Fi已恢复，PM尚未测试
+
+同493cb627：scan1/2新扫描未进入内核；标准取消失败仍scanning。仅重启supplicant的scan3首次得到完整驱动→cfg80211→netlink完成链；随后不重启服务的scan4同样3.6秒完成。ConnMan29服务，supplicant44BSS/Scanning=false。配置同盒原网络（凭据只在盒子内），wlan0 .102实际关联、绑定接口ping网关3/3。蓝牙保持D-Bus会话的发现5秒true、停止false、HCI errors0/faultN，未配对。原一次性busctl发现测试无效已记录，没有据此打补丁。
+
+[四轮原始trace、私有配置边界和最终状态](evidence/radio-scan-convergence-20261202/README.md)。未改内核/模块/BL/ENV/启动入口；恢复用户态本轮可用性不等于首启竞态永久修复。下一首启早期补扫描完成/用户态状态证据；新WOL/无线PM单轮必须等用户能断电恢复的明确回复。不要直接安排第二次服务重启或射频reset当根因修复。
+
 ## 2026-12-02最新状态（覆盖后文旧297待构建说法）
 
 用户要求AML资料收尾后开始三项修复。AML v4导入包已整理，源码/摘要/工具/导入步骤已归档；Windows导入/实际烧录仍未验。盒子当前493cb627运行eMMC685/run46845869682，USB优先救援已恢复，不因无线调试改BL/ENV或内部安装布局。

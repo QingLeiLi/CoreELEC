@@ -1,0 +1,22 @@
+{
+  "boot": "493cb627-9620-43e4-b596-91d515f023ca",
+  "method": "persistent bluetoothctl D-Bus owner; no pair/trust",
+  "before": "b false",
+  "samples": [
+    "b true",
+    "b true",
+    "b true",
+    "b true",
+    "b true"
+  ],
+  "after_stop": "b false",
+  "after_client_exit": "b false",
+  "fault": "N",
+  "controller_status": [
+    "UP RUNNING",
+    "RX bytes:5382 acl:0 sco:0 events:180 errors:0",
+    "TX bytes:3232 acl:0 sco:0 commands:52 errors:0"
+  ],
+  "discovery_started": true,
+  "pairing_verified": false
+}

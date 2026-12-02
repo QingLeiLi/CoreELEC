@@ -1,0 +1,24 @@
+# tracer: function
+#
+# entries-in-buffer/entries-written: 13/13   #P:4
+#
+#                              _-----=> irqs-off
+#                             / _----=> need-resched
+#                            | / _---=> hardirq/softirq
+#                            || / _--=> preempt-depth
+#                            ||| /     delay
+#           TASK-PID   CPU#  ||||    TIMESTAMP  FUNCTION
+#              | |       |   ||||       |         |
+         python3-10172 [002] ...1  4013.636186: tracing_mark_write: E900_SCAN3_BEGIN
+  wpa_supplicant-10184 [000] ...1  4013.796528: nl80211_trigger_scan <-genl_family_rcv_msg
+  wpa_supplicant-10184 [000] ....  4013.796544: rdev_scan: phy0
+  wpa_supplicant-10184 [000] ...1  4013.798319: sprdwl_scan <-sprdwl_cancel_scan
+  SPRD_RX_THREAD-3280  [000] ...1  4017.230871: sprdwl_event_scan_done <-sprdwl_rx_event_process
+  SPRD_RX_THREAD-3280  [000] ...1  4017.230878: sprdwl_scan_done <-sprdwl_event_scan_done
+  SPRD_RX_THREAD-3280  [000] ...2  4017.230885: cfg80211_scan_done <-sprdwl_scan_done
+  SPRD_RX_THREAD-3280  [000] ...1  4017.230888: cfg80211_scan_done: aborted: false, scan start (TSF): 0, tsf_bssid: 00:00:00:00:00:00
+    kworker/u8:3-102   [000] ...1  4017.230920: __cfg80211_scan_done <-process_one_work
+    kworker/u8:3-102   [000] ...1  4017.230922: ___cfg80211_scan_done <-__cfg80211_scan_done
+    kworker/u8:3-102   [000] ...1  4017.230925: nl80211_build_scan_msg <-___cfg80211_scan_done
+    kworker/u8:3-102   [000] ...1  4017.230959: nl80211_send_scan_result <-___cfg80211_scan_done
+         python3-10172 [002] ...1  4019.257539: tracing_mark_write: E900_SCAN3_END
