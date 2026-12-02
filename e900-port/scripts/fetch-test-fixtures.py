@@ -43,6 +43,6 @@ def fetch(row):
 
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-    list(executor.map(fetch, manifest))
+    list(executor.map(fetch, manifest + json.loads((root / "tests/kodi-boot-fixtures.json").read_text())))
 (audit / "source-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-print(f"Verified {len(manifest)} public source fixtures")
+print(f"Verified {len(manifest)} main source fixtures and 3 pinned Kodi boot-timing fixtures")

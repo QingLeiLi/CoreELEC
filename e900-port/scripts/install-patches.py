@@ -183,6 +183,13 @@ def invalidated_packages(previous, state):
     if (previous.get("build_options") != state.get("build_options") or
             previous.get("capture_config") != state.get("capture_config")):
         packages.update(["linux", "media_modules-aml"])
+    old_timing = {e["destination"]: e for e in previous.get("boot_timing", [])}
+    new_timing = {e["destination"]: e for e in state.get("boot_timing", [])}
+    for name in old_timing.keys() | new_timing.keys():
+        if old_timing.get(name) != new_timing.get(name):
+            for entry in [old_timing.get(name), new_timing.get(name)]:
+                if entry:
+                    packages.update(entry["packages"])
     if "linux" in packages and "uwe5631-aml" in new_install:
         packages.add("uwe5631-aml")
     return sorted(packages)
@@ -464,6 +471,20 @@ def image_build_fix(repo, enabled, previous):
     return relative, content, dict(destination=relative, sha256=hashlib.sha256(content.encode()).hexdigest()) if enabled else None
 
 
+def boot_timing_policy():
+    spec = importlib.util.spec_from_file_location("e900_boot_timing_policy", PORT / "scripts/boot-timing-policy.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def boot_timing_inputs(profile):
+    if profile != "decoder":
+        return {}
+    return {name: hashlib.sha256((PORT / name).read_bytes()).hexdigest()
+            for name in ["scripts/boot-timing-policy.py", "patches/kodi/0001-e900-boot-timing.patch"]}
+
+
 def image_overlay_files(profile):
     """Managed image overlay and build-only helper; no compiler invalidation."""
     if profile != "decoder":
@@ -478,6 +499,10 @@ def image_overlay_files(profile):
     files = {
         # build.sh starts from pinned upstream, not this repository's projects/.
         # Explicitly export the backup-derived keymap and its selection rule.
+        "usr/lib/e900-boot/e900-boot-mark.sh": (PORT / "scripts/e900-boot-mark.sh").read_bytes(),
+        "usr/lib/e900-boot/e900-boot-timing.py": (PORT / "scripts/e900-boot-timing.py").read_bytes(),
+        "usr/lib/systemd/system/e900-boot-timing.service": (PORT / "config/e900-boot-timing.service").read_bytes(),
+        "usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf": (PORT / "config/40-e900-boot-timing.conf").read_bytes(),
         "etc/rc_maps.cfg": (PORT / "config/e900-rc_maps.cfg").read_bytes(),
         "usr/lib/udev/rc_keymaps/e900v21c.toml": (PORT / "config/e900v21c.toml").read_bytes(),
         "usr/lib/sysctl.d/90-e900-linkdown-routes.conf": (PORT / "config/90-e900-linkdown-routes.conf").read_bytes(),
@@ -511,6 +536,7 @@ def install(repo, profile):
     marker = repo / ".e900-profile.json"
     previous = json.loads(marker.read_text()) if marker.exists() else None
     image_fix = image_build_fix(repo, profile == "decoder", (previous or {}).get("image_builder"))
+    timing_fixes = boot_timing_policy().plan(PORT, repo, profile == "decoder", (previous or {}).get("boot_timing"))
     capture_enabled = os.environ.get("E900_VDIN_CAPTURE", "0") == "1"
     capture_fix = capture_config_fix(repo, capture_enabled) if capture_enabled or (previous or {}).get("capture_config") else None
     validate_packages(repo)
@@ -540,6 +566,7 @@ def install(repo, profile):
                  build_options=option_metadata, board_dtb=BOARD if profile == "decoder" else None,
                  image_files=image_overlay_metadata(profile),
                  image_builder=image_fix[2] if image_fix else None,
+                 boot_timing=[f[2] for f in timing_fixes],
                  status="experimental-unvalidated")
 
     old_host = (previous or {}).get("host_codegen")
@@ -591,6 +618,10 @@ def install(repo, profile):
         dest.write_bytes(data)
     if image_fix:
         (repo / image_fix[0]).write_text(image_fix[1])
+    for name, data, _ in timing_fixes:
+        dest = repo / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(data)
     for source_path, source_content, _ in source_fixes:
         (repo / source_path).write_text(source_content)
     (repo / host_path).write_text(host_content)

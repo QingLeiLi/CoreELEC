@@ -1,0 +1,76 @@
+# 从SoC上电到Kodi画面：阶段与耗时观测
+
+2026-12-03。新增源码能力，当前运行685尚未包含，未重启/刷写盒子。主机验证不替代ARM构建、实际启动及电视画面验收。
+
+## 完整拓扑
+
+主CPU冷启动：
+
+```
+上电/复位
+  → SoC BootROM（启动介质选择/加载）
+  → BL2/DDR训练与后续镜像加载
+  → BL31安全运行时初始化/交接
+  → BL33/U-Boot
+      → preboot：init_display安卓图、升级/冷启动烧录检测、IR检测
+      → SD/USB救援扫描
+      → eMMC读取Image、initrd、DTB
+      → booti（准备DT/缓存/MMU并跳入内核）
+  → Linux早期入口、内存/中断/驱动与显示初始化
+  → /init特殊文件系统挂载
+  → platform_init：HDMI模式、fb几何/缩放/图层开关
+  → 模块加载、fsck、FLASH/SYSTEM/STORAGE挂载
+  → load_splash（CoreELEC图提交）
+  → switch_root/systemd
+  → 模块/网络等依赖、OSD健康检查/必要恢复
+  → Kodi启动、GUI渲染、EGL缓冲交换
+  → GPU/OSD/RDMA/VPP/HDMI扫描输出
+  → 电视接收锁定、面板实际显示
+```
+
+BL30/SCP是并行的辅助控制器分支，不能机械串成“BL30耗时+BL301耗时+BL31耗时+BL33耗时”的总和。BL301的装载与电源回调属于该控制支路，现有移植钩子在WOL源配置、IRQ23、轮询和清理路径。源码及打包能力在firmware/wol与prepare-wol-firmware.py；保留厂商BL2/BL31/BL33及BL30 reset vector。**已改过BL30/BL301不代表冷启动主链所有阶段已有计时。** 本轮未改这组固件，也未新增未经校准的跨CPU共享内存/计时寄存器。
+
+## 已接入的观测
+
+| 区间/事件 | 数据来源 | 时间与含义 |
+| --- | --- | --- |
+| BootROM/BL2/DDR/BL31/BL33 | 当前仍缺阶段时间戳 | 不能从Linux uptime或安卓标推算；报告保留缺项/null |
+| Linux首条printk、init memory释放 | 已有kmsg原生事件 | printk时钟；首条日志不等于SoC上电时刻 |
+| 固定媒体初始化、OSD rearm提交 | 已有有界内核日志 | 不新增高频硬件读；提交不等于像素完成 |
+| HDMI检测模式、硬件配置入口 | 已有原生日志 | 可见VIC/模式变化，不等于显示器锁定完成 |
+| init.special_mounts_ready | 注入/init，/dev/proc/sys/run挂好之后 | CLOCK_BOOTTIME，以/proc/uptime读取，约10ms粒度；不是最早/init指令 |
+| platform.begin/end | /init调用前后 | HDMI/fb接管整体耗时 |
+| HDMI mode_null、frac_policy、mode_set | 原命令前后 | 只在原条件实际执行时出现，不强制重设模式 |
+| fb0/fb1 geometry、free_scale、video.disable、fb0.unblank、fb1.blank | 原命令前后 | 保留原命令/返回码；可量化等待，不改变超时策略 |
+| init每个BOOT_STEP.begin/end | 原步骤循环前后 | 包括load_modules/check_disks/mount_flash/mount_sysroot/mount_storage/load_splash等全部步骤；未闭合表示未返回/日志缺失，不填0 |
+| init.switch_root.begin | exec switch_root之前 | 不是systemd已经完成启动 |
+| systemd关键单元 | 原生Monotonic时间属性 | 独立标注CLOCK_MONOTONIC微秒，不与墙钟/NTP跳变混算 |
+| kodi.dispcap_wait.begin/end | Amlogic原显示能力等待脚本前后 | 包括等待disp_cap的完整耗时，保留原超时/功能 |
+| kodi.service_start | Kodi现有ExecStartPre之后附加marker | 服务调用边界，不等于kodi.bin已经渲染 |
+| kodi.gui_render_returned | CApplication::Render内GUI路径、hasRendered=true且AfterRender之后 | 有GUI绘制返回；不保证是Home菜单，也不证明像素到HDMI |
+| kodi.first_egl_swap | 真实eglSwapBuffers返回EGL_TRUE后 | 首次成功交换可能是启动图；失败/无surface不记成功 |
+| kodi.first_gui_egl_swap | 同一进程GUI已渲染之后的首次成功交换 | 软件提交侧终点；与单独首次EGL交换区分 |
+| 电视可见首帧 | 仍需目视录像/外部采集 | **软件交换成功不能代替此终点**；报告总上电到像素时间仍null |
+
+报告使用CLOCK_BOOTTIME读取shell阶段和Kodi纳秒标记；原生kmsg时间单列kernel_printk_s；systemd字段单列MONOTONIC usec。冷启动阶段无PM时可作对照，但不将休眠后的跨时钟差值当开机时间。嵌套span相互重叠，禁止将所有elapsed相加。
+
+实际Amlogic包覆盖使用 **CoreELEC/xbmc acc0fc66bc6af69c31a93c5d17e36900343263b7**，并非通用包的上游21.2-Omega。补丁放在Amlogic-ng设备patch目录，安装器校验实际包配方摘要。已核对该版本 `CWinSystemAmlogicGLESContext::PresentRenderImpl` 的真实调用为 `m_pGLContext.TrySwapBuffers()`；不是选择一个未使用的通用EGL入口。三份固定源码fixture独立校验并纳入CI。
+
+Kodi的两个编译单元共享C++17 inline原子状态，避免“渲染点和交换点各自一份变量”。每进程最多3条Kodi标记，之后走快速返回；失败交换保留原返回值。日志writer单次非阻塞best-effort，打不开/dev/kmsg就不记，不能据缺记录宣称未渲染。
+
+## 收集、开关与构建
+
+- decoder安装器管理三份固定CE脚本源码的有界插入块及独立Kodi补丁；拒绝原文件漂移/本地修改。剥离插入块后原命令逐字相同，步骤的返回码不被记录函数吞掉。
+- decoder SYSTEM overlay加入收集器、轻量marker、Kodi drop-in与收集service。收集器Wants启动但After=kodi.service，**Kodi不等待收集器完成**；Nice=10、最多90秒，/dev/kmsg非阻塞读取，最多512条相关事件。内核记录溢出及事件缺失明确标出。
+- 同一pid关联GUI与交换，防止把前一次Kodi崩溃前的渲染同后一次进程的交换拼成一次成功。不是只看kodi.target。
+- 默认启用这组有界计时。启动参数加 `e900_boot_timing=0` 同时关闭initramfs、Kodi marker和收集服务；不禁用Kodi/OSD/网络功能。旧运行镜像尚无新开关。
+- 自动输出：`/run/e900-boot-timing/<boot-id>.json`；持久副本 `/storage/.cache/e900-boot-timing/<boot-id>.json`。只在结束/超时后保存一次，写入失败不阻塞Kodi。结果有events、spans、缺失点、未返回区间、rc、systemd原生属性以及软件GUI交换时间。
+- 单份离线kmsg可用 `python3 e900-port/scripts/e900-boot-timing.py --input <记录文件>` 生成同结构报告，不访问设备或持久目录。
+- 构建 **decoder + image**，无需新增checkbox。本轮改变busybox:init产物与Kodi源码，选择性失效busybox、linux、media和kodi；已有Linux→无线模块依赖清理规则继续生效。工具链不清空。必须实际重编Kodi并生成新initrd，不能只替换SYSTEM就宣称早期标记已部署。
+
+## 剩余工作与验收
+
+1. 主机实际shell、Kodi交换函数/跨编译单元状态、异常/缺失报告、安装幂等/拒绝本地编辑、缓存清理、最终SYSTEM overlay检查通过后提交。CI执行相同检查。
+2. 新构建配套部署后，经用户方便再重启，检查开关/同boot JSON、各成对事件、原启动功能、同pid first_gui_egl_swap；与电视录像的上电/安卓图/黑屏/CE图/菜单边界对齐。先只观测，不同时改输出模式。
+3. 对前Linux区间：先对白盒可用BL2/BL31/BL33启动链定位入口/交接和计时源；BL30/BL301可修改部分仍须验证冷启路径是否经过、时钟单位/复位/回绕、缓冲保留/导出。当前U-Boot已提取的命令表没有time/gettime/timer/bootstage，不能假造脚本支持。没有安全时间戳传递方案前，前段仅用外部录像/串口测量，报告保持未测，不把固件移植当覆盖完成。
+4. 统计后才做单变量优化：优先核对1080p50→60切换，其次冷启动检测/扫描/加载、OSD检查开销。SD/USB救援优先、真实恢复兜底和存储检查继续保留。

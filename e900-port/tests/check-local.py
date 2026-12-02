@@ -167,7 +167,10 @@ void hdmitx_wr_reg_normal(unsigned int a, unsigned int d) { (void)a; (void)d; ro
                      "packages/network/wireguard-tools/package.mk",
                      "projects/Amlogic-ce/packages/tools/u-boot-tools/package.mk",
                      "packages/tools/megatools/package.mk",
-                     "config/optimize", "scripts/image"]:
+                     "config/optimize", "scripts/image", "packages/sysutils/busybox/scripts/init",
+                     "projects/Amlogic-ce/devices/Amlogic-ng/initramfs/platform_init",
+                     "projects/Amlogic-ce/packages/mediacenter/kodi/scripts/aml-wait-for-dispcap.sh",
+                     "projects/Amlogic-ce/packages/mediacenter/kodi/package.mk"]:
         dest = checkout / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REFERENCE / relative, dest)

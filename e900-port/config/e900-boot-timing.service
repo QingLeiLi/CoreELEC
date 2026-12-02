@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect bounded E900 boot timing observations
+After=kodi.service
+ConditionKernelCommandLine=!e900_boot_timing=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-boot-timing.py
+TimeoutStopSec=3
+Nice=10

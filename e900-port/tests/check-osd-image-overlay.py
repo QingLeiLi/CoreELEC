@@ -20,12 +20,12 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
  root=Path(tmp);checkout=root/'repo';port=root/'port'
  for name in ['scripts','patches','boards','config']:shutil.copytree(PORT/name,port/name,ignore=shutil.ignore_patterns('__pycache__'))
  shutil.copy2(PORT/'pins.json',port/'pins.json');installer.PORT=port
- recipes=['projects/Amlogic-ce/packages/linux/package.mk','projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/package.mk','projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/package.mk','packages/sysutils/keyutils/package.mk','packages/sysutils/usbutils/package.mk','packages/network/connman/package.mk','packages/network/wireguard-linux-compat/package.mk','packages/network/wireguard-tools/package.mk','projects/Amlogic-ce/packages/tools/u-boot-tools/package.mk','packages/tools/megatools/package.mk','config/optimize','scripts/image']
+ recipes=['projects/Amlogic-ce/packages/linux/package.mk','projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/package.mk','projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/package.mk','packages/sysutils/keyutils/package.mk','packages/sysutils/usbutils/package.mk','packages/network/connman/package.mk','packages/network/wireguard-linux-compat/package.mk','packages/network/wireguard-tools/package.mk','projects/Amlogic-ce/packages/tools/u-boot-tools/package.mk','packages/tools/megatools/package.mk','config/optimize','scripts/image','packages/sysutils/busybox/scripts/init','projects/Amlogic-ce/devices/Amlogic-ng/initramfs/platform_init','projects/Amlogic-ce/packages/mediacenter/kodi/scripts/aml-wait-for-dispcap.sh','projects/Amlogic-ce/packages/mediacenter/kodi/package.mk']
  for rel in recipes:
   dest=checkout/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(REF/rel,dest)
  with mock.patch.dict(os.environ,{'E900_SOURCE_TRACE':'0','E900_VDIN_CAPTURE':'0','E900_INCREMENTAL_REUSE':'1'}),mock.patch.object(installer.subprocess,'check_output',return_value=installer.PINS['coreelec']):
   installer.install(checkout,'decoder')
-  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==13
+  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==17
   # Run the pinned CE functions, rather than reimplementing their copy behavior.
   functions=(REF/'config/functions').read_text();a=functions.index('enable_service() {');b=functions.index('### MULTI-THREADED',a)
   image=(REF/'scripts/image').read_text();a=image.index('# Copy DEVICE related files');b=image.index('# Replace placeholders',a)
@@ -53,6 +53,12 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'ConditionKernelCommandLine=amvideo.gxlx2_hw_init_wait=0' in unit
   drop=(target/'usr/lib/systemd/system/kodi.service.d/30-e900-osd-rdma-image.conf').read_text()
   assert 'Requires=e900-osd-rdma-image.service' in drop and 'After=e900-osd-rdma-image.service' in drop
+  timing=(target/'usr/lib/systemd/system/e900-boot-timing.service').read_text()
+  timing_drop=(target/'usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf').read_text()
+  assert 'After=kodi.service' in timing and 'ConditionKernelCommandLine=!e900_boot_timing=0' in timing
+  assert 'Wants=e900-boot-timing.service' in timing_drop and 'After=e900-boot-timing.service' not in timing_drop
+  assert (target/'usr/lib/e900-boot/e900-boot-timing.py').is_file()
+  assert (target/'usr/lib/e900-boot/e900-boot-mark.sh').is_file()
   network=(target/'usr/lib/systemd/system/kodi-waitonnetwork.service.d/20-e900-fast-boot.conf').read_text()
   assert 'ConditionPathExists=/storage/.config/e900-boot-wait-network' in network
   assert 'ExecStart=' not in network and 'connman.service' not in network

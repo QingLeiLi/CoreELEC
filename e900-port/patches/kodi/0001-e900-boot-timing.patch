@@ -1,0 +1,122 @@
+Subject: [E900] record first rendered GUI and successful EGL presentation timestamps
+
+Boot-scoped observations only; no pixels/HDMI delivery guarantee.
+
+--- a/xbmc/utils/EGLUtils.cpp
++++ b/xbmc/utils/EGLUtils.cpp
+@@ -7,6 +7,7 @@
+  */
+ 
+ #include "EGLUtils.h"
++#include "E900BootTiming.h"
+ 
+ #include "ServiceBroker.h"
+ #include "StringUtils.h"
+@@ -618,5 +619,7 @@
+     return false;
+   }
+ 
+-  return (eglSwapBuffers(m_eglDisplay, m_eglSurface) == EGL_TRUE);
+-}
++  const bool success = (eglSwapBuffers(m_eglDisplay, m_eglSurface) == EGL_TRUE);
++  E900BootSwapComplete(success);
++  return success;
++}
+--- a/xbmc/application/Application.cpp
++++ b/xbmc/application/Application.cpp
+@@ -7,6 +7,7 @@
+  */
+ 
+ #include "Application.h"
++#include "utils/E900BootTiming.h"
+ 
+ #include "Autorun.h"
+ #include "CompileInfo.h"
+@@ -903,6 +904,8 @@
+     }
+     // execute post rendering actions (finalize window closing)
+     CServiceBroker::GetGUI()->GetWindowManager().AfterRender();
++    if (hasRendered)
++      E900BootGuiSubmitted();
+ 
+     m_lastRenderTime = std::chrono::steady_clock::now();
+   }
+--- /dev/null
++++ b/xbmc/utils/E900BootTiming.h
+@@ -0,0 +1,76 @@
++/* E900 boot timing: bounded software milestones, NOT HDMI/pixel proof. */
++#pragma once
++
++#include <atomic>
++#include <cstdio>
++#include <cstring>
++#include <fcntl.h>
++#include <time.h>
++#include <unistd.h>
++
++inline bool E900BootTimingEnabled()
++{
++  static const bool enabled = [] {
++    char command[8192] = {};
++    FILE* f = fopen("/proc/cmdline", "r");
++    if (!f)
++      return false;
++    const bool read = fgets(command, sizeof(command), f) != nullptr;
++    fclose(f);
++    if (!read)
++      return false;
++    command[strcspn(command, "\r\n")] = 0;
++    // Token boundaries, so '=01' or a substring in a filename cannot disable.
++    char padded[8196] = {};
++    snprintf(padded, sizeof(padded), " %s ", command);
++    return strstr(padded, " e900_boot_timing=0 ") == nullptr &&
++           strstr(padded, "amvideo.gxlx2_hw_init_wait=") != nullptr;
++  }();
++  return enabled;
++}
++
++inline void E900BootMark(const char* stage)
++{
++  if (!E900BootTimingEnabled())
++    return;
++  struct timespec ts = {};
++  if (clock_gettime(CLOCK_BOOTTIME, &ts) != 0)
++    return;
++  char record[256] = {};
++  const int len = snprintf(record, sizeof(record),
++      "<6>e900-boot: stage=%s boottime_ns=%llu pid=%ld rc=0\n", stage,
++      static_cast<unsigned long long>(ts.tv_sec) * 1000000000ULL + ts.tv_nsec,
++      static_cast<long>(getpid()));
++  if (len <= 0 || static_cast<size_t>(len) >= sizeof(record))
++    return;
++  // Best effort once per event; never block on persistence or network.
++  const int fd = open("/dev/kmsg", O_WRONLY | O_CLOEXEC | O_NONBLOCK);
++  if (fd < 0)
++    return;
++  (void)write(fd, record, len);
++  close(fd);
++}
++
++// C++17 inline state is shared between Application.cpp and EGLUtils.cpp.
++// Track GUI rendering separately: the first EGL swap may only contain a splash.
++inline std::atomic<bool> e900BootGuiSubmitted{false};
++inline void E900BootGuiSubmitted()
++{
++  if (e900BootGuiSubmitted.load(std::memory_order_relaxed))
++    return;
++  if (!e900BootGuiSubmitted.exchange(true, std::memory_order_relaxed))
++    E900BootMark("kodi.gui_render_returned");
++}
++
++inline void E900BootSwapComplete(bool success)
++{
++  static std::atomic<bool> firstSwap{false};
++  static std::atomic<bool> guiSwap{false};
++  if (!success || guiSwap.load(std::memory_order_relaxed))
++    return;
++  if (!firstSwap.exchange(true, std::memory_order_relaxed))
++    E900BootMark("kodi.first_egl_swap");
++  if (e900BootGuiSubmitted.load(std::memory_order_relaxed) &&
++      !guiSwap.exchange(true, std::memory_order_relaxed))
++    E900BootMark("kodi.first_gui_egl_swap");
++}

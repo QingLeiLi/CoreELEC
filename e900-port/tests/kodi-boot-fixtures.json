@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "CoreELEC/xbmc",
+    "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7",
+    "path": "xbmc/utils/EGLUtils.cpp",
+    "git_blob_sha1": "2793df8d31fac568a60a946684b2f1941514477a",
+    "sha256": "3a3fc71a1150e03d6cc926fe30135986e7b9b9b06dc6f8d0eb1b5f7aa8899ff6",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/xbmc",
+    "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7",
+    "path": "xbmc/application/Application.cpp",
+    "git_blob_sha1": "60acffa32021c7c367c885439ef93b9c399f9fe9",
+    "sha256": "a1dce55c4292afd8829195f874f48e055c3cbb276bc3ae974d08824122d19080",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/xbmc",
+    "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7",
+    "path": "xbmc/windowing/amlogic/WinSystemAmlogicGLESContext.cpp",
+    "git_blob_sha1": "529c85668381f4d54070ea8541953afd73c84a21",
+    "sha256": "10ce21f5de344713dce8155561b466ec4a4e23ade607e1b7650543350beb1891",
+    "verified": true
+  }
+]

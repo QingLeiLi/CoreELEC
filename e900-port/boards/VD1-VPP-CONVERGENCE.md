@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**启动分段计时已入源码，待构建（2026-12-03）**：用户要求SoC至Kodi阶段统计。新增/init每步骤、platform HDMI/fb命令前后标记、Kodi GUI渲染及首次成功EGL/GUI后EGL标记、非阻塞有界收集与同boot JSON；不拿target或交换成功冒充电视亮屏。默认有界启用，e900_boot_timing=0关闭。BL30/BL301已有WOL移植不等于冷启动全覆盖，BL2/DDR/BL31/BL33计时和物理首帧仍显式缺项；本轮未改固件/设备。下一decoder+image含Kodi与新initrd，工具链保留；先统计再优化。[完整拓扑、数据、开关与边界](BOOT-TIMING-20261203.md)。
+
 **eMMC启动链只读复核（2026-12-03）**：用户报告安卓标黑后重现。423同boot直接读取CRC有效ENV：hdmimode1080p50，CE vout1080p60；日志VIC31→16配置切换，有具体格式交接候选，尚无逐帧关联。Linux至kodi.target13.554s（不含BL/非菜单首帧），hwdb已跳过；晚期OSD901ms仅already-completing检查，原platform_init秒级等待已不再出现。保留SD/USB优先救援，未重启或写ENV。下一先核对/对齐模式再计BL各阶段，不盲换BL/删显示初始化。[当前路径与优化顺序](BOOT-CHAIN-20261203.md)。
 
 **PHY预关闭源码已对齐，待新构建（2026-12-03）**：新增0062默认off开关 `gxlx2_suspend_phy_preoff`，目标板INT_MIN独立回调在整个legacy组之前使用原生PHY关闭操作，原resume不变、remove注销。与0061较晚位置分开，后者测试时保持off。实际调度/回调64组合×2轮GNU89/99检查通过；未部署、未追加实机操作。下一decoder+image后验证日志顺序、连续legacy恢复，再重启清manual sticky后单轮真实WOL；只把现有一次成功当隔离线索。[实现、判据、停止与恢复](HDMI-PHY-PREOFF-20261203.md)。
