@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**三项PM修复源码已落实，待新内核/无线构建（最新）**：0058修GXLX2固件定时器旧寄存器残留，普通下一睡眠明确0；wireless0003修CP唤醒写错误被忽略/超时伪标已醒，并在clock/IRQ恢复后传播错误，补PM通道begin/end。BT0002有界等待仍保留。实际C路径GNU89/99、HCI/major和完整补丁顺序主机检查通过；未部署/未实测，缺ACK根因仍未确定。实机无新操作，下一decoder+image（含内核/无线）。[修复事实、边界和验收](RADIO-PM-REPAIR-20261202.md)。
+
 **无包对照恢复收尾（最新）**：新cb7f1932 Kodi/蓝牙active，双网carrier与IP正常、Wi-Fi SSH可用，time_out0/tracer nop/临时路由已清；无包sleep49.533s对比发包轮1.596s支持提前网络唤醒。WCN恢复超时单列待修，不再挂起。
 
 **无包深睡对照完成（最新）**：bf0ce4ce不发Magic，设timer45，实际sleep49.533s/ret0/POST完整，trace四CPU无丢失；相对上一发包轮sleep1.596s，支持Magic提前醒但reason仍0，尚未重复验收。WCN恢复超时依旧，Kodi/有线已恢复，取证后一次软重启清无线故障中，未改BL或追加挂起。[对照原始结果](evidence/build297/wol-control-bf0ce4ce/summary.json)。

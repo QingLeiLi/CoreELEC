@@ -734,5 +734,21 @@
     "git_blob_sha1": "34c1b1d48f5f1690079fccf8e1503a55f9fcf154",
     "sha256": "00686fea4c0eeb30600d378a3a2ca1d52b1e33ae1fb061a3a47e2dd5e86eb949",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BSP/sleep/slp_mgr.c",
+    "git_blob_sha1": "29272a17445a12d5dae40dff0db271fe37f0211f",
+    "sha256": "c984ac178341640ef731fabed2e652f346ae572298053551220790f4955b819f",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BSP/sdio/sdiohal_main.c",
+    "git_blob_sha1": "75ab6fb21f930c88b0580a37fe93a2626d0a3d56",
+    "sha256": "4346c808795cd779adb96ae12f7c658dc5c70801785893b704e2d98135a614d9",
+    "verified": true
   }
 ]

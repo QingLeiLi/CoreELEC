@@ -1,0 +1,24 @@
+Subject: [PATCH] expire GXLX2 firmware wake deadline after resume
+
+--- a/drivers/amlogic/pm/gx_pm.c
++++ b/drivers/amlogic/pm/gx_pm.c
+@@ -254,7 +254,8 @@
+ 
+ int gx_pm_syscore_suspend(void)
+ {
+-	if (sys_time_out)
++	/* Explicit zero prevents reusing a previous test deadline. */
++	if (sys_time_out || is_meson_gxlx2_cpu())
+ 		writel_relaxed(sys_time_out, debug_reg);
+ 	return 0;
+ }
+@@ -262,6 +263,9 @@
+ void gx_pm_syscore_resume(void)
+ {
+ 	sys_time_out = 0;
++	/* One-shot firmware deadline, distinct from diagnostic trace timer. */
++	if (is_meson_gxlx2_cpu())
++		writel_relaxed(0, debug_reg);
+ 	set_resume_method(get_resume_reason());
+ }
+ 
