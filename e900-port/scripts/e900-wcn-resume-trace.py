@@ -18,6 +18,7 @@ FUNCTIONS = [
     'sdiohal_sdio_pt_write', 'sdiohal_sdio_pt_read', 'sdiohal_rx_list_dispatch',
     'sdiohal_enable_rx_irq', 'sprdwl_suspend_resume_handle',
     'sprdwl_cmd_send_recv', 'sprdwl_rx_rsp_process',
+    'hci_cmd_send_sync', 'marlin_sdio_write', 'marlin_sdio_rx_cb',
 ]
 EVENTS = ['power/device_pm_callback_start', 'power/device_pm_callback_end',
           'power/suspend_resume', 'irq/irq_handler_entry', 'irq/irq_handler_exit']
@@ -71,6 +72,8 @@ def preflight():
 def restore(state):
     if text('/proc/sys/kernel/random/boot_id') != state['boot']:
         raise RuntimeError('Different boot; do not apply old trace settings')
+    if 'freeze_hci_before' in state:
+        Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault').write_text(state['freeze_hci_before'])
     (TRACE/'tracing_on').write_text('0')
     (TRACE/'current_tracer').write_text('nop')
     for name in EVENTS:
@@ -91,6 +94,8 @@ def main():
     mode.add_argument('--arm', action='store_true')
     mode.add_argument('--collect', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--freeze-on-hci-fault', action='store_true',
+                        help='Requires wireless0004; opt-in freeze before later dump traffic')
     args = parser.parse_args()
     out = args.output
     if args.collect:
@@ -108,6 +113,14 @@ def main():
         print('Collected and restored; inspect overruns before drawing conclusions.')
         return
     state = preflight()
+    if args.freeze_on_hci_fault:
+        parameter = Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault')
+        if not parameter.exists():
+            raise RuntimeError('Running BT module lacks wireless0004; do not arm an incomplete capture')
+        prior = text(parameter)
+        if prior not in ('N', '0'):
+            raise RuntimeError('Another owner already enabled first-fault capture')
+        state['freeze_hci_before'] = prior
     if args.check:
         print(json.dumps(state, indent=2))
         return
@@ -127,6 +140,8 @@ def main():
             if name.startswith('irq/'):
                 (path/'filter').write_text(irq_filter)
             (path/'enable').write_text('1')
+        if args.freeze_on_hci_fault:
+            Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault').write_text('Y')
         (TRACE/'tracing_on').write_text('1')
         (TRACE/'trace_marker').write_text('E900_WCN_TRACE_READY '+state['boot'])
     except Exception:

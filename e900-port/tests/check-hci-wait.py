@@ -9,8 +9,13 @@ with tempfile.TemporaryDirectory(prefix='e900-hci-') as tmp:
  r=Path(tmp);row=next(x for x in json.loads((P/'tests/source-fixtures.json').read_text()) if x['path']==N)
  data=(A/'sources'/N.replace('/','__')).read_bytes();assert hashlib.sha256(data).hexdigest()==row['sha256']
  p=r/N;p.parent.mkdir(parents=True);p.write_bytes(data)
- patch=P/'patches/wireless/0002-gxlx2-hci-bounded-wait.patch'
- with patch.open() as f:subprocess.run(['patch','--batch','--fuzz=0','-p1','-d',str(r)],stdin=f,check=True,stdout=subprocess.PIPE)
+ for extra in ['BT/tty-sdio/sdio.c','BT/tty-sdio/include/hci.h']:
+  row=next(x for x in json.loads((P/'tests/source-fixtures.json').read_text()) if x['path']==extra and x['repo']=='CoreELEC/uwe5631-aml')
+  raw=(A/'sources'/extra.replace('/','__')).read_bytes();assert hashlib.sha256(raw).hexdigest()==row['sha256']
+  target=r/extra;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+ for name in ['0002-gxlx2-hci-bounded-wait.patch','0004-gxlx2-bt-pm-error-propagation.patch']:
+  patch=P/'patches/wireless'/name
+  with patch.open() as f:subprocess.run(['patch','--batch','--fuzz=0','-p1','-d',str(r)],stdin=f,check=True,stdout=subprocess.PIPE)
  s=p.read_text();start=s.index('int hci_cmd_send_sync(');a=s.index('{',start);end=a+1;depth=1
  while depth:depth+=(s[end]=='{')-(s[end]=='}');end+=1
  body=s[start:end]
@@ -30,7 +35,9 @@ with tempfile.TemporaryDirectory(prefix='e900-hci-') as tmp:
 #define ARRAY_TO_STREAM(p,d,n) do{memcpy(p,d,n);p+=(n);}while(0)
 struct HC_BT_HDR {unsigned short len;unsigned char data[255];};
 static struct {unsigned short opcode;int wait;} hci_cmd;
-static bool e900_hci_sync_fault, soc=true;
+static bool e900_hci_sync_fault, soc=true, e900_hci_freeze_trace_on_fault;
+static int trace_frozen;
+static void tracing_off(void){trace_frozen++;}
 static int e900_hci_sync_lock, writes, waited, unbounded, wait_error, write_error;
 static int is_meson_gxlx2_cpu(void){return soc;}
 static int mutex_trylock(int *l){if(*l)return 0;*l=1;return 1;}
@@ -48,13 +55,14 @@ static void report(const char *f,...){(void)f;}
 static void reset(void){
  e900_hci_sync_fault=false;e900_hci_sync_lock=0;wait_error=0;write_error=0;
  writes=0;waited=0;unbounded=0;hci_cmd.opcode=0;soc=true;
+ e900_hci_freeze_trace_on_fault=false;trace_frozen=0;
 }
 int main(void){
  struct HC_BT_HDR payload={.len=3,.data={1,2,3}};int before;
  reset();assert(hci_cmd_send_sync(0xfd09,&payload,0)==0);
  assert(writes==1&&waited==1&&!unbounded&&!e900_hci_sync_fault&&!e900_hci_sync_lock&&!hci_cmd.opcode);
  reset();wait_error=-ETIME;assert(hci_cmd_send_sync(0xfd09,0,0)==-ETIMEDOUT);
- assert(e900_hci_sync_fault&&!e900_hci_sync_lock&&!hci_cmd.opcode);
+ assert(e900_hci_sync_fault&&!e900_hci_sync_lock&&!hci_cmd.opcode&&!trace_frozen);
  /* Late completion cannot satisfy another command: no new send or wait. */
  hci_cmd.wait=1;before=writes;wait_error=0;
  assert(hci_cmd_send_sync(0xfd09,0,0)==-EIO&&writes==before&&waited==1);
@@ -66,6 +74,11 @@ int main(void){
  assert(!writes&&!waited&&e900_hci_sync_lock==1);
  reset();soc=false;write_error=-ENOMEM;assert(hci_cmd_send_sync(0xfd09,0,0)==0);
  assert(writes==1&&unbounded==1&&!waited&&!e900_hci_sync_fault);
+ reset();e900_hci_freeze_trace_on_fault=true;wait_error=-ETIME;
+ assert(hci_cmd_send_sync(0xfd09,0,0)==-ETIMEDOUT&&trace_frozen==1);
+ assert(hci_cmd_send_sync(0xfd09,0,0)==-EIO&&trace_frozen==1);
+ reset();e900_hci_freeze_trace_on_fault=true;
+ assert(hci_cmd_send_sync(0xfd09,0,0)==0&&!trace_frozen);
  return 0;
 }
 '''

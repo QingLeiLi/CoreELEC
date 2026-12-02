@@ -14,12 +14,29 @@
   "first_wireless_error": "WIFI_CMD_POWER_SAVE CMD_RSP_TIMEOUT_ERROR",
   "secondary_dump_warning": "aml_sd_emmc_pre_dma during CP dump, after timeout",
   "wired_and_wifi_SSH_recovered": false,
-  "full_firmware_suspend_return_still_pending": true,
+  "full_firmware_suspend_return_still_pending": false,
   "verdict": "WAKE-TIMING-POSITIVE-BUT-RESUME-FAILED-NOT-FINAL-WOL-PASS",
   "new_suspend_trials": 1,
   "sysfs_write_method": "pm-state-once request_once -> one os.write, no error retry",
   "user_screen": "black, remote control unresponsive",
   "functional_resume_passed": false,
   "IPv6_link_local_SSH": "both known MAC-derived addresses timeout",
-  "recovery_required": "cold power cycle by user after preserving host netconsole; no repeat suspend"
+  "recovery_required": "cold power cycle by user after preserving host netconsole; no repeat suspend",
+  "firmware_suspend_ret": 0,
+  "actual_sleep_seconds": 18.58,
+  "global_PM_single_attempt": true,
+  "sysfs_write_returned": true,
+  "first_resume_error": "BT opcode fd09 timeout after 2s; transport write ret12, ACK missing",
+  "CP_wake": {
+    "cached_before": 0,
+    "hardware_sleep_status": "0x6",
+    "read_ret": 0,
+    "wake_ret": 0,
+    "RX_ready": true
+  },
+  "BT_channel_report_masked_failure": true,
+  "wifi_channel_later_error": -1,
+  "recovered_boot": "e9b62abb-c88c-49ea-a047-bf2d0aa3eb15",
+  "recovered_services": "kodi/bluetooth/connman/wpa_supplicant active; WiFi completed; BT faultN",
+  "trace_overrun_all_cpus": 0
 }

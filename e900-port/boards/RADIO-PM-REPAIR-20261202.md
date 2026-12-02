@@ -1,5 +1,11 @@
 # WOL、蓝牙、Wi-Fi：当前修复入口
 
+## 当前最新：CP醒后首个BT命令未回ACK，已补假成功与首错冻结
+
+恢复至e9b62abb后取回全本机证据：仅一次mem、实际睡18.580s/PSCIret0；CP硬件wake成功/RXready，BTchannel3 fd09 write12但2秒无ACK→quarantine，旧回调仍报ret0；WiFi通道随后POWER_SAVE缺ACK。全PM和脚本返回，不能再称全局resume死锁。WOL时序积极，但端到端恢复失败未验收。
+
+wireless0004修这个已证假成功，加默认关闭首HCI故障冻结trace；增强窄trace覆盖BT实际write/rx入口。GNU89/99 sender/实际callback矩阵、全补丁顺序和增量缓存主机检查通过；新BT模块尚未ARM构建/部署，不宣称ACK根因已修。下轮必须先具备首错冻结/队列→硬件TX→IRQ/RX→ACK匹配观察；PM返回后补即时netconsole服务/IP/RX摘要，不靠SSH猜。当前e9WiFi自动关联、BTerrors0/faultN，未新挂起。
+
 ## 最新：DT修正已部署，新轮PM完整退出但无线命令失败
 
 f4a0c57b实际0x10000/diag30/receiver就绪；单次os.write深睡请求后20秒5包Magic，首包后2.52秒有线LinkUp并能发netconsole。WiFi POWER_SAVE缺ACK先出现，随后主动dump/DMA warning、channel8ret-1，最后全PM exit；SSH双网不通。缺早期PSCI/CPwake/完整RX匹配与网络状态，尚不能报最终WOL通过，不再将其描述为已证全局resume死锁。正在等用户现场反馈并保留本轮。[证据](evidence/wol685-state10000-20261202/README.md)。

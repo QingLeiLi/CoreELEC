@@ -750,5 +750,21 @@
     "git_blob_sha1": "75ab6fb21f930c88b0580a37fe93a2626d0a3d56",
     "sha256": "4346c808795cd779adb96ae12f7c658dc5c70801785893b704e2d98135a614d9",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BT/tty-sdio/sdio.c",
+    "git_blob_sha1": "4b4bef9f3c67322db14bfb4fa9ffdd5db107def9",
+    "sha256": "fb4610306bebdc4ddec6254566680a99baf0a9a4058fab7e665d251e536a4f5e",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BT/tty-sdio/include/hci.h",
+    "git_blob_sha1": "815fb9d9e007ae51219fd6e8f025027f7c2b5763",
+    "sha256": "d51e6808099a156549d60bb172d9b97ab9e9b372686b489111aa498f561fc4f7",
+    "verified": true
   }
 ]

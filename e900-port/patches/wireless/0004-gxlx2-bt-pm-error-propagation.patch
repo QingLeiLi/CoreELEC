@@ -1,0 +1,70 @@
+Subject: [PATCH] report failed GXLX2 HCI PM status and opt-in first-fault trace freeze
+
+Hardware log shows fd09 timeout followed by channel=3 ret=0.
+Error reporting and bounded observation only; not a missing-ACK recovery.
+
+--- a/BT/tty-sdio/hci.c
++++ b/BT/tty-sdio/hci.c
+@@ -54,7 +54,20 @@
+ static DEFINE_MUTEX(e900_hci_sync_lock);
+ static bool e900_hci_sync_fault;
+ module_param_named(e900_hci_sync_fault, e900_hci_sync_fault, bool, 0444);
+-
++/* Opt-in, single-fault trace preservation before later Wi-Fi dump traffic.
++ * Off by default: ordinary playback/PM never owns the global trace.
++ */
++static bool e900_hci_freeze_trace_on_fault;
++module_param_named(e900_hci_freeze_trace_on_fault,
++                   e900_hci_freeze_trace_on_fault, bool, 0644);
++
++
++int e900_hci_pm_status(void)
++{
++    if (!is_meson_gxlx2_cpu())
++        return 0;
++    return READ_ONCE(e900_hci_sync_fault) ? -EIO : 0;
++}
+ 
+ static int recv_kernel_event(const unsigned char* buf, int length, int pack_enum)
+ {
+@@ -319,6 +332,10 @@
+ e900_fault:
+     WRITE_ONCE(hci_cmd.opcode, 0);
+     e900_hci_sync_fault = true;
++    if (e900_hci_freeze_trace_on_fault) {
++        tracing_off();
++        pr_err("e900-bt: first HCI fault trace frozen opcode=%04x\n", opcode);
++    }
+     pr_err("e900-bt: sync opcode=%04x err=%d; quarantined until module reload\n",
+            opcode, ret);
+     mutex_unlock(&e900_hci_sync_lock);
+--- a/BT/tty-sdio/sdio.c
++++ b/BT/tty-sdio/sdio.c
+@@ -276,6 +276,16 @@
+         */
+     }
+ 
++
++    /* hci_set_* wrappers are void. A timed-out command must not turn into
++     * channel=3 end ret=0. Do not reset/retry the quarantined controller;
++     * simply expose the failure to the existing SDIO PM caller.
++     */
++    if (e900_hci_pm_status()) {
++        pr_err("e900-bt: PM channel=%d resume=%d failed HCI transaction\n",
++               channel, is_resume);
++        return -EIO;
++    }
+     return 0;
+ }
+ 
+--- a/BT/tty-sdio/include/hci.h
++++ b/BT/tty-sdio/include/hci.h
+@@ -150,6 +150,8 @@
+ int set_random_address(unsigned char *bd_addr);
+ void dump_woble_devices(void);
+ int hci_cmd_send_sync(unsigned short opcode, struct HC_BT_HDR *py, struct HC_BT_HDR *rsp);
++/* Reports a quarantined GXLX2 transaction; does not reset the controller. */
++int e900_hci_pm_status(void);
+ 
+ void hci_set_ap_sleep_mode(int is_shutdown, int is_resume);
+ void hci_cleanup_wakeup_list(void);

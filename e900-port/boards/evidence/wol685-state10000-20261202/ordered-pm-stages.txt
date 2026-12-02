@@ -1,0 +1,34 @@
+[  119.195297@2]- PM: suspend entry 2026-12-02 15:01:44.880838615 UTC
+[  119.427874@0]- e900-bt: sync send opcode=0406 bytes=8
+[  119.428003@0]- e900-bt: sync write opcode=0406 ret=8
+[  119.431773@3]- e900-bt: sync ack opcode=0406 status=18
+[  119.431836@3]- e900-bt: sync send opcode=fd0b bytes=8
+[  119.431851@3]- e900-bt: sync write opcode=fd0b ret=8
+[  119.434214@3]- e900-bt: sync ack opcode=fd0b status=0
+[  119.434264@3]- e900-bt: sync send opcode=2042 bytes=12
+[  119.434274@3]- e900-bt: sync write opcode=2042 ret=12
+[  119.436726@3]- e900-bt: sync ack opcode=2042 status=12
+[  119.436780@3]- e900-bt: sync send opcode=fd09 bytes=12
+[  119.436792@3]- e900-bt: sync write opcode=fd09 ret=12
+[  119.439205@3]- e900-bt: sync ack opcode=fd09 status=0
+[  119.439233@3]- e900-bt: sync send opcode=fd0d bytes=8
+[  119.439243@3]- e900-bt: sync write opcode=fd0d ret=8
+[  119.441710@3]- e900-bt: sync ack opcode=fd0d status=0
+[  120.326717@0]d gxbb_pm: e900-pm: suspend level=1 returned=0
+[  120.326717@0]d Suspended for 18.580 seconds
+[  120.431955@3]- [slp_mgr]e900-wcn: pm wake begin cached=0 active=0x0
+[  120.437975@2]- [slp_mgr]e900-wcn: pm awake status=0x6 read_ret=0
+[  120.437978@2]- sdiohal:e900-wcn: resume cp_wake ret=0 state=1
+[  120.439029@2]- sdiohal:e900-wcn: resume RX ready type=0 irq=47 flag=1
+[  120.439032@2]- sdiohal:e900-wcn: resume channel=0 begin
+[  120.439035@2]- sdiohal:e900-wcn: resume channel=0 end ret=0
+[  120.439037@2]- sdiohal:e900-wcn: resume channel=3 begin
+[  120.439131@2]- e900-bt: sync send opcode=fd09 bytes=12
+[  120.439162@2]- e900-bt: sync write opcode=fd09 ret=12
+[  122.439028@2]- e900-bt: sync opcode=fd09 err=-110; quarantined until module reload
+[  122.458665@2]- sdiohal:e900-wcn: resume channel=3 end ret=0
+[  122.464203@2]- sdiohal:e900-wcn: resume channel=8 begin
+[  125.670377@3]- WCN: mdbg_assert_interface:[CMD] WIFI_CMD_POWER_SAVE, [REASON] CMD_RSP_TIMEOUT_ERROR
+[  128.741291@2]- sdiohal:e900-wcn: resume channel=8 end ret=-1
+[  128.744229@0]- Restarting tasks ... 
+[  130.061052@3]- PM: suspend exit 2026-12-02 15:02:14.330130152 UTC

@@ -1,0 +1,19 @@
+{
+  "boot": "f4a0c57b-cee4-47e3-a752-5535510dce59",
+  "mode": "mem",
+  "request_epoch": 1796223704.835704,
+  "request_uptime": "119.13 428.25",
+  "firmware_timeout": "45",
+  "sysfs_write_returned": true,
+  "returned_epoch": 1796223734.3360798,
+  "returned_uptime": "148.63 465.84",
+  "stats": {
+    "cpu3": "entries: 154\noverrun: 0\ncommit overrun: 0\nbytes: 8804\noldest event ts:   119.431829\nnow ts:   130.293040\ndropped events: 0\nread events: 0\n",
+    "cpu2": "entries: 27\noverrun: 0\ncommit overrun: 0\nbytes: 1228\noldest event ts:   119.157625\nnow ts:   130.293737\ndropped events: 0\nread events: 0\n",
+    "cpu1": "entries: 123\noverrun: 0\ncommit overrun: 0\nbytes: 7148\noldest event ts:    97.690473\nnow ts:   130.294461\ndropped events: 0\nread events: 0\n",
+    "cpu0": "entries: 2005\noverrun: 0\ncommit overrun: 0\nbytes: 102584\noldest event ts:   119.404791\nnow ts:   130.295090\ndropped events: 0\nread events: 0\n"
+  },
+  "time_out_before_cleanup": "0",
+  "trace_restored": true,
+  "time_out_final": "0"
+}
