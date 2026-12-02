@@ -6,11 +6,11 @@
 
 - 68570169 / Actions46845869682成套Image/uInitrd/SYSTEM/板级DT，0059已ARM构建、真实MPT只读枚举17项通过。
 - 固化型号E900V21C-GXLX2-P291-1G/1GB/7818182656字节及固定底包摘要。正常打包无需私有eMMC备份。
-- raw boot＋干净公开ENV＋FAT/SYSTEM＋空ext4 storage完整候选v3生成，真实pack/check/unpack逐组件比对一致；零块显式FILL(0)，无DONT_CARE。
+- raw boot＋干净公开ENV＋FAT/SYSTEM＋空ext4 storage完整候选v4生成，真实pack/check/unpack逐组件比对一致；零块显式FILL(0)，无DONT_CARE。
 - 用户授权后仅boot/bootfiles/data共5196742656字节完整写入及读回；BL/MPT/ENV保持原样。
 - 1fc63a45实际eMMC内核、FAT/SYSTEM和ext4/storage首启，根盘/数据读写及Kodi/BT/ConnMan active有证据。
 
-当前仍由USB脚本触发内部读取；持久ENV尚未改，未证明脱USB独立引导。屏幕/播放未在新内部系统验收；Windows真正线刷、烧后MPT和救援仍未验。
+持久ENV已改（仅一个函数，其他每个变量不变），USB脚本缺席的软引导已通过；物理无USB冷启动仍未验证。屏幕/播放未在新内部系统验收；Windows真正线刷、烧后MPT和救援仍未验。
 
 ## 正确复现入口
 
@@ -29,7 +29,7 @@ prepare-aml-workspace.py只作为旧Android容器研究/输入暂存工具；不
 | bootfiles | 512MiB FAT，CE_E900BOOT，SYSTEM及配套文件/钩子 |
 | data | 4626317312字节新ext4，CE_E900DATA，root:root，不克隆用户/storage |
 | ENV（整机包） | 固定公开BL33默认项＋SD/USB/内部选择，不携带设备身份；待真实线刷验收 |
-| ENV（本开发机后续独立引导） | 只修改现有start_emmc_autoscript，保留其余每个现有值；私有记录不分发，尚待授权 |
+| ENV（本开发机后续独立引导） | 只修改现有start_emmc_autoscript，保留其余每个现有值；私有记录不分发，本机最小ENV已授权、写入和软件引导验证通过 |
 | recovery/logo/platform | 固定底包组件，保持明确来源 |
 | Android system、keys.conf、license | 不混入新包；不复制开发机MAC/密钥/账号 |
 
@@ -40,3 +40,5 @@ prepare-aml-workspace.py只作为旧Android容器研究/输入暂存工具；不
 持久ENV独立引导→无USB/SD启动、冷/热启动及救援→Windows无key导入/实际FILL sparse烧写→烧后MPT尺寸/内部启动→功能矩阵与另一同型板复现。逐项取得证据后才发布正式包，不把离线成功或USB触发首启替代线刷完成。
 
 [候选构造证据](../../../boards/evidence/aml-candidate-20261202/README.md) / [授权写入及内部首启](../../../boards/evidence/emmc-internal-install-20261202/README.md) / [分阶段写入与回退](../../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
+
+[ENV验收及当前USB内部优先桥接](../../../boards/evidence/emmc-env-phase2-20261202/README.md)：本机私有最小改动ENV不能作为公共记录分发，公共默认ENV的完整AML仍须线刷验收。

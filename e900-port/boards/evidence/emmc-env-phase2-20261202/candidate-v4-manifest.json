@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "status": "candidate-NOT-HARDWARE-VALIDATED",
+  "source": {
+    "commit": "68570169b9e64f224c8eddcce1330458ca454edd",
+    "run": "46845869682",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261202085953",
+    "usb_image_sha256": "86358fd41506b2d0ab3e9440cc25ef4ad3715c9f1cd7678cd99a0db5b9614e9e",
+    "provenance_sha256": "7f1b024fa8bc662eff0e1d9d21f3b43e44d4b770e00f5c6d9bcee9ecfea79d69",
+    "usb_metadata_sha256": "3d5166de244398e83c5717178a875d283b90bdf9f285f7c94e7541dcf1591dc1"
+  },
+  "hardware_validated": false,
+  "device_accessed": false,
+  "emmc_written": false,
+  "labels": {
+    "boot": "CE_E900BOOT",
+    "storage": "CE_E900DATA"
+  },
+  "layout": {
+    "entries": [
+      {
+        "role": "Image",
+        "partition": "boot",
+        "offset": 0,
+        "bytes": 29073416,
+        "read_bytes": 29073920,
+        "load_address": 285212672
+      },
+      {
+        "role": "uInitrd",
+        "partition": "boot",
+        "offset": 29077504,
+        "bytes": 3897666,
+        "read_bytes": 3897856,
+        "load_address": 352321536
+      },
+      {
+        "role": "board.dtb",
+        "partition": "boot",
+        "offset": 32976896,
+        "bytes": 56882,
+        "read_bytes": 57344,
+        "load_address": 402653184
+      }
+    ],
+    "boot_partition_bytes": 33554432,
+    "remaining_bytes": 520192,
+    "filesystems": {
+      "bootfiles": "proposed FAT containing SYSTEM; currently ext",
+      "data": "proposed clean ext4 storage; NOT initialized"
+    }
+  },
+  "bootloader_policy": "v4 WOL prefix + immutable base tail; matches current-device full component; final WOL acceptance pending",
+  "key_policy": "no keys.conf, license files, device environment or credentials included",
+  "ota_policy": "upstream update disabled for raw boot-slot installation",
+  "artifacts": [
+    {
+      "path": "components/meson1.dtb",
+      "bytes": 133120,
+      "sha256": "06b2e2981747cd0bc69978d17e902848a1cec0e6b860282a0ff26d7d948847b2"
+    },
+    {
+      "path": "components/logo.PARTITION",
+      "bytes": 11039328,
+      "sha256": "41eadd83117d6cf64c1ca932d2d012b2ea4359406074335360696699c418b747"
+    },
+    {
+      "path": "components/platform.conf",
+      "bytes": 201,
+      "sha256": "89202ec0a07edd091b8aba6589bb1d40471bfde875a35dfe5a5571cb447ea701"
+    },
+    {
+      "path": "components/env.PARTITION",
+      "bytes": 8388608,
+      "sha256": "62bf6650dc746c82604a32f6f51b3538140437bd802545c432623f86bd411ad3"
+    },
+    {
+      "path": "components/recovery.PARTITION",
+      "bytes": 11026432,
+      "sha256": "499278dabb8a8efbb4c94507cb264f4209160aab825071d50cf008625c5455f6"
+    },
+    {
+      "path": "components/boot.PARTITION",
+      "bytes": 33554432,
+      "sha256": "8c8fd473ce7802e76a3617f7effd40362f5fcbc81a1f1ae52073ddb1f38ee1a4"
+    },
+    {
+      "path": "components/DDR.USB",
+      "bytes": 49152,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    {
+      "path": "components/bootfiles.PARTITION",
+      "bytes": 208674048,
+      "sha256": "d0398a825f5b9825f2dbaacc3e21a0340f258aaf6e263750ba90306e30b1e9f5"
+    },
+    {
+      "path": "components/data.PARTITION",
+      "bytes": 13702056,
+      "sha256": "4cb1211e0e09f5544e9bb2b1c69ebba3c279971881ff938a8e74b4b0cbd102da"
+    },
+    {
+      "path": "components/bootloader.PARTITION",
+      "bytes": 2096640,
+      "sha256": "4baa3cba636fd7a901132d4f59e565b2a7c4db4742625a6242ab2b35bcef9788"
+    },
+    {
+      "path": "components/UBOOT.USB",
+      "bytes": 2047488,
+      "sha256": "b335e722bfb12adfcc775df2962a44b8cb66d9b1f75f49a701849e92b9027422"
+    },
+    {
+      "path": "components/image.cfg",
+      "bytes": 892,
+      "sha256": "b35bc9fa138a4286c8f9b56c82685fa19d08a032d925a4a1144421111f66ffa9"
+    }
+  ],
+  "init_script_sha256": "bee9857fbd28893d8205adaadee1fcf35ade2c579d0dad903fa3b5cb327e7af9",
+  "layout_contract_sha256": "4961e471c0d15d56714d04124aabe04bc412517f4bf9e7a4bec758b83611c620",
+  "wol_prefix_sha256": "74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708",
+  "packager_sources": {
+    "build-aml-image.py": "7a0cde2b91736d0bab17475d0f623b3b701fb7fc428b06c81b1a2fd24df0be47",
+    "android-sparse.py": "a6e3d2532323f1fa3c4a39b562ae4e033ad94bb5ced830751664f467363edc69",
+    "aml-inputs.py": "7d547b178334d34b1ae666d83a0b03e8172ce0adb6ac7574bd348fee2245576c",
+    "plan-emmc-boot.py": "9394fa7b7f127a4276d8d8b0dce925f60a663b2e4e1573ea2c576ca530b9dc56",
+    "make-emmc-probe-dtb.py": "e48e1006803e6dbaa3ae7e5660e7b1f02d8c6446143881d718e167b931b02903",
+    "prepare-usb-image.py": "bbf79b9f515f64307510040a83c16cbe400f86c35ba0a4118a39a985231eadb4",
+    "validate-board.py": "77c612611d17d5bd82fd5750c5f698c673ee7e9cbe9d908c2dc98f459e07f1c5"
+  },
+  "tools": {
+    "dtc": {
+      "path": "/private/tmp/e900-managed-dtc/dtc",
+      "sha256": "9e98795d49644dff547479320d2c5345685bb0febe31b8e761f607c0766b271e"
+    },
+    "mformat": {
+      "path": "../aml-burn-work/tools/mtools-source/src/mformat",
+      "sha256": "450c4573336c9d9bbe9bfe54870d6a7e81311d2b5692ab7f9ec421707a6b5fb6"
+    },
+    "mcopy": {
+      "path": "../aml-burn-work/tools/mtools-source/src/mcopy",
+      "sha256": "450c4573336c9d9bbe9bfe54870d6a7e81311d2b5692ab7f9ec421707a6b5fb6"
+    },
+    "mke2fs": {
+      "path": "/usr/local/bin/mke2fs",
+      "sha256": "65aa9e2922a29ed9c2a0ad41d07ed2ea286a8124519f2c88d1972755061a5c8c"
+    },
+    "packer": {
+      "path": "../aml-burn-work/tools/aml_image_v2_packer",
+      "sha256": "3666083d441eb1abcb1e4a6a2c7ba89c2b134984d99afc1f203222080476c2e4"
+    }
+  },
+  "dtb_derivation": {
+    "status": "OFFLINE-UNTESTED-REQUIRES-MATCHING-KERNEL-AND-BOOTARG",
+    "mode": "mpt-rw",
+    "bus_width": 4,
+    "required_kernel_patch": "0059-gxlx2-controlled-emmc-mpt.patch",
+    "required_bootarg": "e900_emmc_mpt=rw",
+    "source_sha256": "6b525f6bb73465ba61ced0fe41e31f83638e626f82c2742a019061609f9a7af7",
+    "output_sha256": "1f8a13eb9f471cb4fa4be0aa8d8a49c4d00b02899e0b2da3042914597d0bcd57",
+    "frequency": 50000000,
+    "deployed": false
+  },
+  "storage_features": {
+    "compat": 60,
+    "incompat": 578,
+    "ro_compat": 123
+  },
+  "bootfile_hashes": {
+    "SYSTEM": "b0385e85a44b9e8c7b3995125fb7190a8fb4a2c49bdc6442ee5f9b2e35958077",
+    "e900-Image": "eda3fb173fd125b6ac81159cef8671647875094ea7a9575bf29d254fac22e921",
+    "e900-uInitrd": "6e7c3c82135348623509cee4e9e5477a2c7b903440b7bb8d9cc9cb561328704d",
+    "dtb.img": "1f8a13eb9f471cb4fa4be0aa8d8a49c4d00b02899e0b2da3042914597d0bcd57",
+    "post-sysroot.sh": "c0c71251cde5164c9b47baca592f294b28d534d6bfef245c9b080b08cb0e3444"
+  },
+  "image": "E900V21C-INTERNAL-CANDIDATE-NOT-VERIFIED.img",
+  "image_sha256": "b88ae04561e550af35affffa72a05bd88243d25fc64624be6947271b5ff05386",
+  "pending": [
+    "Windows keyless import and correct sparse burning",
+    "Normal eMMC partition policy and writable storage",
+    "Long/nonzero-offset U-Boot reads and full internal boot",
+    "SD/USB rescue, updates and physical AML flash acceptance"
+  ]
+}

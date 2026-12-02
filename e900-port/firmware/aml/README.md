@@ -71,3 +71,9 @@ python3 install-internal-emmc.py --candidate /storage/e900-aml-candidate-v3 \
 实际写入还必须已有明确授权、单独启动685的MPT RW模式，并同时提供`--apply --ack ERASE-ANDROID-BOOT-BOOTFILES-DATA`和新的USB报告路径。缺任一条件拒绝写入；当前尚未执行。全部三目标以exclusive方式取得并核对容量之后才有第一次写；每分区完整写入（含零块）、fsync、清块缓存、逐字节读回，再进入下一分区。写前意图和各分区完成状态持久保存USB；任何错误停止，可能存在部分写入，不承诺自动回滚。
 
 主机测试仅操作临时普通文件，覆盖默认只读、缺ack/日志/RW、源摘要错误、坏sparse、短I/O、第二设备打不开时零写、读回错即停止、预填非零目标正确清零。不能替代真实RW保护/驱动ioctl/刷写和内部启动验收。[实际写入范围与回退](../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
+
+## 2026-12-02持久引导实机进度
+
+本机真实三分区写/读回及内部根系统首启已完成。随后最小ENV补丁仅改当前start_emmc_autoscript、其他环境值不变，USB引导文件缺席时软启动也通过；U盘保留的最终桥接入口再次软启成功。参见[ENV实证](../../boards/evidence/emmc-env-phase2-20261202/README.md)。
+
+v4候选已将尾空格修正重生成并完成容器往返；完整烧录包的公共默认ENV与本机私有最小ENV不是同一份记录，因此v4仍需实际线刷/无外置介质冷启/功能验收，不直接升级为正式已验证固件。

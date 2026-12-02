@@ -1,0 +1,26 @@
+{
+  "status": "NOT-AUTHORIZED-NOT-WRITTEN",
+  "partition": "env",
+  "device": "/dev/env",
+  "absolute_offset": 658505728,
+  "write_bytes": 65536,
+  "candidate_record_sha256": "30a2d46548d0222197f8e5e318dd509fe6ec85532e4ed2827609ca5871a3be6f",
+  "original_record_sha256": "2c561a2729501cd4ef8a48d30b7dcc62f7be9f2d8941242110c9164aab6be884",
+  "original_env_partition_sha256": "95d4f594fbf00fc981ec84da29b11aac104b0a599682baa32b6ac1a04ab70764",
+  "preserve": [
+    "bootloader",
+    "ENV tail after first 65536 bytes",
+    "MPT",
+    "USB297"
+  ],
+  "purpose": "SD/USB priority then raw eMMC boot, without requiring USB trigger script",
+  "gate": "phase1 true internal root passed and explicit additional authorization",
+  "bootargs_trailing_space_fix": true,
+  "first_internal_boot_passed": "1fc63a45-97be-4b53-b51a-d9322d23fddb",
+  "policy": "device-specific minimal change: only start_emmc_autoscript; preserve every other current environment value",
+  "changed_keys": [
+    "start_emmc_autoscript"
+  ],
+  "private_record_not_for_distribution": true,
+  "original_env_candidate_superseded": true
+}

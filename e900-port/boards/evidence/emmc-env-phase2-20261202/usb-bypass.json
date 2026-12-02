@@ -1,0 +1,1 @@
+{"boot_before": "1fc63a45-97be-4b53-b51a-d9322d23fddb", "USB_connected": true, "USB_known_boot_scripts_absent": true, "SD_absent": true, "bootloader_env_test": "new persistent start_emmc_autoscript, no USB trigger", "backup_suffix": ".e900-env-test"}

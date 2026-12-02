@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**持久ENV软启动通过，U盘可保持连接（2026-12-02最新）**：用户授权ENV首64KiB，只改start_emmc_autoscript，尾部/其他变量/BL/MPT不变。USB三入口缺席、无SD的39b6af0e软启直接进eMMC，证ENV不依赖USB脚本。随后为当前U盘设内部优先/加载返回时USB297桥接，原脚本备份保留；新493cb627再次内部根，最终Kodi/BT/ConnMan active，ENV持久20c564…。物理U盘始终连接，冷启/真正拔盘和屏幕未验。v4候选已离线生成并往返，未真正线刷。[全部实证/回退](evidence/emmc-env-phase2-20261202/README.md)。
+
 **三分区安装及内部根系统首启通过（2026-12-02最新）**：已获用户授权，5196742656字节全写/读回一致，BL/MPT/ENV摘要未变。新1fc63a45：raw boot内核→eMMC FAT/SYSTEM→eMMC ext4/storage均有实际挂载/读写证明，Kodi/BT/ConnMan active；未目视验屏幕。USB三入口已恢复297/FAT ro，无第三次重启；当前内部运行但引导触发来自USB，不算独立启动。下一仅修改ENV一个启动函数的64KiB记录（保留其他值）仍需授权；完整线刷待验。首启bootargs尾拼接已在构建器修正，未写ENV。[完整证据](evidence/emmc-internal-install-20261202/README.md)。
 
 **三分区覆盖已获授权、正在执行（2026-12-02最新）**：用户明确“授权”；USB685显式MPT RW新3a2d7060，原USB297三入口已恢复、flash ro，BL/MPT/ENV写前摘要已保存。首轮容量ioctl在零写时停下；按32位用户态ABI修复并实机只读通过，v2唯一服务现执行完整三分区写/读回。尚不计安装或内部启动成功，不含ENV授权。[执行记录](evidence/emmc-internal-install-20261202/README.md)。

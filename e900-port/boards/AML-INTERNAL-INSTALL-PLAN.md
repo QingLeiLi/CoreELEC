@@ -22,7 +22,7 @@ bootfiles/data将被替换，安卓应用、用户设置和数据会丢失；不
 
 第一阶段执行结果：三分区全写/读回＋真实内部根系统首启已通过，[1fc63a45证据](evidence/emmc-internal-install-20261202/README.md)。当前eMMC运行；USB入口已恢复297，持久ENV未写。
 
-## 第二阶段：独立启动
+## 第二阶段：持久引导（已授权并完成软件验证）
 
 第一阶段内部启动通过后，单独核对原ENV备份/CRC，写入当前ENV仅改start_emmc_autoscript后的首65536字节（其余每个变量值保持原样，私有记录不分发）（绝对658505728起），保留其余尾部和BL。必须明确授权范围，再验不依赖USB的内部引导；SD/USB仍优先救援。后续冷启动/画面观察需要用户方便时协作。
 
@@ -33,3 +33,5 @@ bootfiles/data将被替换，安卓应用、用户设置和数据会丢失；不
 最终AML还须Windows无key导入、真实sparse烧入、烧后MPT范围、独立开机及功能/救援验收。软件三分区安装只验证内部系统方案，不能替代完整AML线刷验收；没有通过前候选不得给新用户直接刷。
 
 可执行入口`e900-port/scripts/install-internal-emmc.py`已实现，默认只读预检。写入模式需已有授权＋显式MPT RW＋apply/ack＋USB持久报告；精确实现和只读命令见[构建说明](../firmware/aml/README.md)。脚本实现完成不代表获得写入许可。
+
+实际第二阶段结果：仅一个函数的64KiB记录已写/读回，39b6af0e无USB脚本软启通过；用户不能拔U，故当前U盘配置内部优先/加载返回时USB297桥接，493cb627再启通过。原USB脚本*.e900-env-test完整保留。物理无USB断电启动仍未验，详见[完整状态](evidence/emmc-env-phase2-20261202/README.md)。

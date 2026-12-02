@@ -1,0 +1,1 @@
+{"boot_before": "39b6af0e-1cd9-469a-b0ca-78d76accac77", "USB_script_policy": "call persistent internal boot; if loader returns use unchanged USB297 payloads", "script_sha256": "e6dd623bd1ea3341c861b075854255a97df593984ed16fd14cab234fa557e2ac", "original_scripts_preserved": true, "original_suffix": ".e900-env-test", "USB_fat_readonly": true, "ENV_written_by_this_step": false}
