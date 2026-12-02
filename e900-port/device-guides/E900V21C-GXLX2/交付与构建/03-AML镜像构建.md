@@ -1,97 +1,42 @@
-# AML烧录镜像：已实现的构建与最终集成路径
+# AML完整候选：当前构建结果与复现入口
 
-## 先区分两种成果
+2026-12-02。这里属于开发/发布维护流程，新用户仅取得已验源码＋完整AML＋简短线刷说明。完整AML尚未实际线刷验收，不把候选当正式发布。
 
-当前已有真实Android AML解包→重包→校验→再解包，10组件逐一相同；也有新WOL FIP单独重包。**两者都不等于CoreELEC完整AML。** CoreELEC内部Image/DTB/initrd/SYSTEM/storage启动路径、分区设计与首次初始化还未实机闭环。
+## 已完成
 
-## 当前构建输入：不再绑定 build295
+- 68570169 / Actions46845869682成套Image/uInitrd/SYSTEM/板级DT，0059已ARM构建、真实MPT只读枚举17项通过。
+- 固化型号E900V21C-GXLX2-P291-1G/1GB/7818182656字节及固定底包摘要。正常打包无需私有eMMC备份。
+- raw boot＋干净公开ENV＋FAT/SYSTEM＋空ext4 storage完整候选v3生成，真实pack/check/unpack逐组件比对一致；零块显式FILL(0)，无DONT_CARE。
+- 用户授权后仅boot/bootfiles/data共5196742656字节完整写入及读回；BL/MPT/ENV保持原样。
+- 1fc63a45实际eMMC内核、FAT/SYSTEM和ext4/storage首启，根盘/数据读写及Kodi/BT/ConnMan active有证据。
 
-开发构建端使用 scripts/aml-inputs.py 将已有来源记录与 USB 镜像元数据绑定为 AML 输入清单，再传给 prepare-aml-workspace.py。Image、uInitrd、SYSTEM、DTB 必须匹配同一次构建的 fat_readback 与来源记录；不能用运行时 DTB 覆盖冒充原始构建。清单记录 commit/run、四文件摘要与来源文件摘要。它是本地来源核对，不是签名认证或硬件验收。
+当前仍由USB脚本触发内部读取；持久ENV尚未改，未证明脱USB独立引导。屏幕/播放未在新内部系统验收；Windows真正线刷、烧后MPT和救援仍未验。
 
-以下以已保存 build297 为例，仅生成研究制作输入，不生成新用户线刷包：
+## 正确复现入口
 
-```sh
-python3 e900-port/scripts/aml-inputs.py \
-  --provenance ../trial-build297/provenance.json \
-  --usb-metadata ../trial-build297/CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261129122949-E900V21C-USB-TEST.img.gz.json \
-  --image ../trial-build297/e900-Image297 \
-  --initrd ../trial-build297/e900-uInitrd297 \
-  --system ../trial-build297/SYSTEM297 \
-  --dtb ../trial-build297/e900-dtb297 \
-  --output ../aml-burn-work/build297-inputs-20261202.json
+使用[AML维护者构建说明](../../../firmware/aml/README.md)。顺序是extract-aml-inputs.py从同一次成功USB产物取四文件，extract-aml-uboot.py从固定通用BL提取默认环境，再由build-aml-image.py生成完整组件及AML。
 
-python3 e900-port/scripts/prepare-aml-workspace.py \
-  --base ../firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img \
-  --packer ../aml-burn-work/tools/aml_image_v2_packer \
-  --payload-manifest ../aml-burn-work/build297-inputs-20261202.json \
-  --output ../aml-burn-work/prepared-build297-manifest-20261202
-```
+prepare-aml-workspace.py只作为旧Android容器研究/输入暂存工具；不能继续把其NOT-FLASHABLE输出当最新完整CE生成流程。不能给297旧内核配0059 MPT DT。
 
-输出须为新路径。后续新构建使用自己的同套文件和来源记录，不沿用示例297文件。provenance.json 的格式为 `{"commit":"完整40位提交","run":Actions运行号,"files":{"原文件名":{"bytes":文件大小,"sha256":"摘要"}}}`；该记录来自保存的构建来源，不是工具自动证明的源码身份。暂存输出保留 ce_source、input_manifest_sha256、NOT-FLASHABLE 与 final_burn_image=null。
+## 组件设计
 
-## 历史工具命令（仅兼容复现）
+| 条目 | 当前方案 |
+| --- | --- |
+| DDR.USB / UBOOT.USB | 固定已工作的Android底包，摘要钉住 |
+| bootloader | 保留匹配DDR/BL2/31/33；WOL前缀只能选确切审阅版本，最终支持级别仍需验收 |
+| meson1.dtb | 原13板多DT容器，目标gxlx2_p291_1g的14项声明尺寸已核对；不能以USB运行DT替代 |
+| boot | 32MiB raw Image/uInitrd/内部DT槽，store read按字节偏移到既有RAM后booti；容量余520192字节 |
+| bootfiles | 512MiB FAT，CE_E900BOOT，SYSTEM及配套文件/钩子 |
+| data | 4626317312字节新ext4，CE_E900DATA，root:root，不克隆用户/storage |
+| ENV（整机包） | 固定公开BL33默认项＋SD/USB/内部选择，不携带设备身份；待真实线刷验收 |
+| ENV（本开发机后续独立引导） | 只修改现有start_emmc_autoscript，保留其余每个现有值；私有记录不分发，尚待授权 |
+| recovery/logo/platform | 固定底包组件，保持明确来源 |
+| Android system、keys.conf、license | 不混入新包；不复制开发机MAC/密钥/账号 |
 
-从仓库根运行（需本地材料）：
+上游通用OTA已禁用，避免只更新FAT副本而遗漏raw boot。安全配套更新流程尚未交付，不能宣称自动OTA支持。
 
-```sh
-python3 e900-port/scripts/prepare-aml-workspace.py \
-  --base ../firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img \
-  --packer ../aml-burn-work/tools/aml_image_v2_packer \
-  --payloads ../trial-build295/payload \
-  --board-dtb ../trial-build295/e900-dtb295-50m-hs \
-  --output ../aml-burn-work/new-review-workspace
-```
+## 仍需验收
 
-这个命令是**历史build295准备流程**，不是最新版系统生成命令。仅 legacy --payloads 路径仍固定SYSTEM295/e900-Image295/e900-uInitrd295/e900-dtb295；新构建应使用上面的 --payload-manifest，不把297/新版本改名冒充295。当前输出ce-payloads-NOT-INTEGRATED和NOT-FLASHABLE，manifest.final_burn_image=null，这是正确的限制。
+持久ENV独立引导→无USB/SD启动、冷/热启动及救援→Windows无key导入/实际FILL sparse烧写→烧后MPT尺寸/内部启动→功能矩阵与另一同型板复现。逐项取得证据后才发布正式包，不把离线成功或USB触发首启替代线刷完成。
 
-## 底包组件映射
-
-| AML条目 | 原组件 | 最终处理 |
-| --- | --- | --- |
-| USB/DDR | DDR.USB，49152字节 | 保留该板已工作的DDR训练链；不套别板 |
-| USB/UBOOT | UBOOT.USB | USB烧录代理，需与板/底包匹配 |
-| PARTITION/bootloader | bootloader.PARTITION | 保留已验证BL2/BL31/BL33；WOL候选是否纳入须专项验收，不默认启用 |
-| dtb/meson1 | 原13板多DT容器 | 烧录时决定厂商分区/板匹配；不能直接用USB运行DTB覆盖 |
-| PARTITION/boot | Android boot容器 | 明确选择“CE boot image直接bootm”或“eMMC FAT bootfiles＋booti”；需实际env/支持命令证明 |
-| PARTITION/system | Android ext4 | 最终SYSTEM SquashFS不能未经启动参数适配直接替换；确定目标文件系统/读法 |
-| PARTITION/recovery | Android recovery | 初版保留可恢复入口，是否最终替换需单独测试 |
-| logo | 原开机图 | 可保留；与最终系统功能无直接关系 |
-| conf/keys、license | 原MAC等烧录配置 | 每机独立策略，不把开发机MAC/HDCP/账号复制给别机 |
-| conf/platform | 原平台配置 | 审查实际工具参数，不默认继承为CE配置 |
-| data/storage（新设计） | 需明确创建 | 只在目标数据区首次初始化；每机UUID/SSH钥独立 |
-
-## 当前内部加载候选（开发者）
-
-备份中实际BL33的命令表确认store/amlmmc命名分区读取与booti，无ext4load；优先沿用现有booti，通过命名原始boot槽读入Image/initrd/DTB，避免依赖ext文件加载或猜mmc分区号。bootfiles拟FAT承载SYSTEM文件，data拟独立ext4 storage，使用与外置介质不同的label。需要相应的新环境与更新器；这是设计，不是可刷成品。
-
-运行plan-emmc-boot.py可从MPT/env备份和匹配输入清单重新计算slot；build297仅余约508KiB，新构建必须重新检查。最小U-Boot只读对照已完成：4个分区的offset0/4KiB与备份逐字节一致；长读/非零offset及内部启动仍待测。[执行结果](../../../boards/evidence/emmc-named-read-20261202/README.md)。见[离线结论与精确容量/验证方式](../../../boards/evidence/emmc-offline-20261202/README.md)。
-
-## 正常访问源码进展（2026-12-02）
-
-0059已实现显式MPT RO/RW分支：读取/验证既有分区并枚举，跳过厂商key/DTB/调谐/DDR维护，默认USB DT不变。4位50MHz DT派生工具已补齐。仅主机验证完成，下一新decoder+image先做MPT RO实机；现build297不能配新MPT DT启动。见[源码契约与验证边界](../../../boards/CONTROLLED-EMMC-MPT-20261202.md)。此进展仍是开发研究，不改变新用户直接取得最终AML的交付路线。
-
-## 最终AML按此顺序落地
-
-1. 先验当前新image在USB上的功能，记录稳定release候选run/commit/sha。修完无线/蓝牙恢复、timer残留，给WOL明确支持级别。
-2. 2026-12-02已实读MPT（36MiB、17项）、CRC有效环境和前64MiB备份；完整盘/boot区域独立备份及写入回退仍需完成。见[实机证据](../../../boards/evidence/emmc-probe-20261202/README.md)。
-3. 只读访问已实测通过：8位切换失败后以4位49.8MHz读取，O_DIRECT复读一致；正式DT仍禁用eMMC。下一将稳定配置/分区暴露落实为可控的正式访问，0053提前返回不是可写storage实现。
-4. 实读env已有SD→USB→eMMC脚本顺序，但fatload mmc 1没有明确分区号；bootfiles当前为ext，不能当FAT入口。仍需决定并实测内部加载与SYSTEM/storage挂载，保留救援优先；不要从环境字符串直接判启动通过。
-5. 在单独内部安装候选上完成脱USB/SD冷启动、软重启、断电恢复和SD救援，之后固定分区表与首次初始化策略。
-6. 以新CE payload manifest制作每个分区镜像，组成最终image.cfg；可以保留原DDR/UBOOT/recovery，替换已验内部boot/system并新增明确storage镜像。
-7. AML工具执行以下**通用容器步骤**；只有第6步layout已完成才是最终CE包：
-
-```sh
-# FINAL_COMPONENTS与FINAL_CFG必须来自已验内部布局；目前不存在该成品目录。
-PACKER=/path/to/aml_image_v2_packer
-"$PACKER" -r FINAL_CFG FINAL_COMPONENTS CoreELEC-E900V21C-RELEASE.img
-"$PACKER" -c CoreELEC-E900V21C-RELEASE.img
-"$PACKER" -d CoreELEC-E900V21C-RELEASE.img READBACK_DIRECTORY
-```
-
-逐一比对解包组件SHA256、数量、VERIFY、分区边界和身份策略，再在测试机器实际线刷。工具-c只校验容器，不校验驱动/启动/硬件。不能用旧Android“擦除bootloader/flash”选项未经验证地套到新包。
-
-8. 最终才生成正式release manifest、摘要、物料表和刷机说明；在第二台匹配硬件上从纯安卓/未修改env状态复现。通过之后才能删掉“研究/候选”标记。
-
-## 本轮BL研究包的区别
-
-已写本机的WOL FIP候选只修改约716KiB启动区，不包含CoreELEC系统；新机器不自动刷它。参考[BL部署记录](../../../boards/WOL-DEPLOYMENT-REVIEW-20261201.md)。原包实际容器2096640字节，占eMMC用户区前2MiB中的512字节之后；不要将它当“偏移512后再写完整2MiB”。当前最终AML尚无可给新机执行的bootloader更新命令。
+[候选构造证据](../../../boards/evidence/aml-candidate-20261202/README.md) / [授权写入及内部首启](../../../boards/evidence/emmc-internal-install-20261202/README.md) / [分阶段写入与回退](../../../boards/AML-INTERNAL-INSTALL-PLAN.md)。

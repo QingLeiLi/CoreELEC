@@ -97,7 +97,10 @@ def environment(original, layout):
             'console=ttyS0,115200 console=tty0 no_console_suspend '
             'vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 '
             'hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM '
-            'BOOT_IMAGE=e900-Image e900_internal=1 e900_emmc_mpt=rw ssh panic=10 loglevel=7')
+            # This borrowed BL33 appends systemd.show_status without inserting
+            # a separator (observed on the first internal boot). Keep a final
+            # space as the already-working USB scripts do.
+            'BOOT_IMAGE=e900-Image e900_internal=1 e900_emmc_mpt=rw ssh panic=10 loglevel=7 ')
     commands = ['setenv e900_saved_bootargs "${bootargs}";']
     for entry in layout['entries']:
         commands.append('if store read boot 0x%x 0x%x 0x%x; then' %

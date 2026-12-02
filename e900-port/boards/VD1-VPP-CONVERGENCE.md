@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**三分区安装及内部根系统首启通过（2026-12-02最新）**：已获用户授权，5196742656字节全写/读回一致，BL/MPT/ENV摘要未变。新1fc63a45：raw boot内核→eMMC FAT/SYSTEM→eMMC ext4/storage均有实际挂载/读写证明，Kodi/BT/ConnMan active；未目视验屏幕。USB三入口已恢复297/FAT ro，无第三次重启；当前内部运行但引导触发来自USB，不算独立启动。下一仅修改ENV一个启动函数的64KiB记录（保留其他值）仍需授权；完整线刷待验。首启bootargs尾拼接已在构建器修正，未写ENV。[完整证据](evidence/emmc-internal-install-20261202/README.md)。
+
 **三分区覆盖已获授权、正在执行（2026-12-02最新）**：用户明确“授权”；USB685显式MPT RW新3a2d7060，原USB297三入口已恢复、flash ro，BL/MPT/ENV写前摘要已保存。首轮容量ioctl在零写时停下；按32位用户态ABI修复并实机只读通过，v2唯一服务现执行完整三分区写/读回。尚不计安装或内部启动成功，不含ENV授权。[执行记录](evidence/emmc-internal-install-20261202/README.md)。
 
 **安装器只读预检完成、候选v3（2026-12-02最新）**：685内核保持不变，离线FS零块改FILL(0)，不依赖DONT_CARE擦除语义；v3完整AML往返通过。默认只读安装器校验三组件/所有chunk、真实17分区和设备号、USB恢复系统及有线IPv4，在a56cdc03成功，块写0。主机临时文件验证apply边界/短IO/读回错停/零填充及持久日志；未在盒子运行apply、未重启、原297入口不动。三分区覆盖授权尚未回复，不能视goal自动继续为授权。[当前候选/预检证据](evidence/aml-candidate-20261202/README.md)。

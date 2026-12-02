@@ -23,3 +23,5 @@
 准确下一轮写入范围、数据丢失、独立启动门槛和回退见[分阶段方案](AML-INTERNAL-INSTALL-PLAN.md)。当前未取得该三分区写入授权，goal保持active。
 
 2026-12-02追加：候选v3改显式FILL(0)，打包/解包往返通过；默认只读安装器在当前a56cdc03预检成功（三组件/17分区/USB系统/有线IPv4）。主机写入函数仅用临时普通文件验证；真实apply从未运行。第一阶段三分区实际覆盖仍等明确回复，未改启动入口/未新增重启。
+
+2026-12-02用户授权第一阶段三分区覆盖。已全部写入并完整读回，BL/MPT/ENV不变；1fc63a45从eMMC内核、FAT/SYSTEM、ext4/storage首启成功，实际根盘与数据读写/服务已证。原USB入口恢复，仍未修改持久ENV，不算脱USB独立启动或AML线刷验收。下一ENV首64KiB仅改start_emmc_autoscript，保留其他值，另行授权。[实证](evidence/emmc-internal-install-20261202/README.md)。

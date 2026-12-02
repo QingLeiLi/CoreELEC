@@ -1,0 +1,164 @@
+{
+  "start": 1796214460.7671049,
+  "action": "apply",
+  "source": {
+    "commit": "68570169b9e64f224c8eddcce1330458ca454edd",
+    "run": "46845869682",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261202085953",
+    "usb_image_sha256": "86358fd41506b2d0ab3e9440cc25ef4ad3715c9f1cd7678cd99a0db5b9614e9e",
+    "provenance_sha256": "7f1b024fa8bc662eff0e1d9d21f3b43e44d4b770e00f5c6d9bcee9ecfea79d69",
+    "usb_metadata_sha256": "3d5166de244398e83c5717178a875d283b90bdf9f285f7c94e7541dcf1591dc1"
+  },
+  "emmc_written": false,
+  "success": false,
+  "completed": [],
+  "device": {
+    "boot": "3a2d7060-5607-432f-afe8-1006bd51ca32",
+    "mode": "rw",
+    "parent_ro": 0,
+    "partitions": [
+      {
+        "name": "bootloader",
+        "device": "/dev/bootloader",
+        "offset": 0,
+        "bytes": 4194304,
+        "devnum": "179:1"
+      },
+      {
+        "name": "reserved",
+        "device": "/dev/reserved",
+        "offset": 37748736,
+        "bytes": 67108864,
+        "devnum": "179:2"
+      },
+      {
+        "name": "cache",
+        "device": "/dev/cache",
+        "offset": 113246208,
+        "bytes": 536870912,
+        "devnum": "179:3"
+      },
+      {
+        "name": "env",
+        "device": "/dev/env",
+        "offset": 658505728,
+        "bytes": 8388608,
+        "devnum": "179:4"
+      },
+      {
+        "name": "logo",
+        "device": "/dev/logo",
+        "offset": 675282944,
+        "bytes": 33554432,
+        "devnum": "179:5"
+      },
+      {
+        "name": "recovery",
+        "device": "/dev/recovery",
+        "offset": 717225984,
+        "bytes": 33554432,
+        "devnum": "179:6"
+      },
+      {
+        "name": "rsv",
+        "device": "/dev/rsv",
+        "offset": 759169024,
+        "bytes": 8388608,
+        "devnum": "179:7"
+      },
+      {
+        "name": "tee",
+        "device": "/dev/tee",
+        "offset": 775946240,
+        "bytes": 8388608,
+        "devnum": "179:8"
+      },
+      {
+        "name": "crypt",
+        "device": "/dev/crypt",
+        "offset": 792723456,
+        "bytes": 33554432,
+        "devnum": "179:9"
+      },
+      {
+        "name": "misc",
+        "device": "/dev/misc",
+        "offset": 834666496,
+        "bytes": 33554432,
+        "devnum": "179:10"
+      },
+      {
+        "name": "instaboot",
+        "device": "/dev/instaboot",
+        "offset": 876609536,
+        "bytes": 536870912,
+        "devnum": "179:11"
+      },
+      {
+        "name": "boot",
+        "device": "/dev/boot",
+        "offset": 1421869056,
+        "bytes": 33554432,
+        "devnum": "179:12"
+      },
+      {
+        "name": "system",
+        "device": "/dev/system",
+        "offset": 1463812096,
+        "bytes": 1073741824,
+        "devnum": "179:13"
+      },
+      {
+        "name": "params",
+        "device": "/dev/params",
+        "offset": 2545942528,
+        "bytes": 67108864,
+        "devnum": "179:14"
+      },
+      {
+        "name": "bootfiles",
+        "device": "/dev/bootfiles",
+        "offset": 2621440000,
+        "bytes": 536870912,
+        "devnum": "179:15"
+      },
+      {
+        "name": "swdb",
+        "device": "/dev/swdb",
+        "offset": 3166699520,
+        "bytes": 16777216,
+        "devnum": "179:16"
+      },
+      {
+        "name": "data",
+        "device": "/dev/data",
+        "offset": 3191865344,
+        "bytes": 4626317312,
+        "devnum": "179:17"
+      }
+    ],
+    "wired_ipv4": "192.168.31.11",
+    "cmdline": "boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM685 BOOT_IMAGE=e900-Image685 gx_pm.e900_pm_timeout=30 e900_pm_trial=685rw e900_emmc_mpt=rw ssh panic=10 loglevel=7 systemd.show_status=auto",
+    "user_block_stat": [
+      "1260",
+      "0",
+      "82872",
+      "5280",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1968",
+      "5268"
+    ]
+  },
+  "planned_bytes": 5196742656,
+  "scope": [
+    "boot",
+    "bootfiles",
+    "data"
+  ],
+  "error": "OSError: [Errno 22] Invalid argument",
+  "end": 1796214468.430688
+}
