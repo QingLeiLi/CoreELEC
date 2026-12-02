@@ -1,0 +1,17 @@
+[
+  {
+    "path": "include/net/cfg80211.h",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/include/net/cfg80211.h",
+    "sha256": "a41c426f5558455c03cdad041f66d880e68df2644730d77c21a239fb2f91ddf6"
+  },
+  {
+    "path": "net/wireless/scan.c",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/net/wireless/scan.c",
+    "sha256": "709be7736a649856951f081d8222bd0812ba5200977ccb2e21541d54d137b8f2"
+  },
+  {
+    "path": "net/wireless/nl80211.c",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/net/wireless/nl80211.c",
+    "sha256": "93ac21b0921133707bec76392c07e0ba5025edb332579cae944d7a161b6126bf"
+  }
+]

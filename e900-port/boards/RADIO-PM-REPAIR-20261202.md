@@ -1,3 +1,41 @@
+# WOL、蓝牙、Wi-Fi：当前修复入口
+
+## 2026-12-02最新状态（覆盖后文旧297待构建说法）
+
+用户要求AML资料收尾后开始三项修复。AML v4导入包已整理，源码/摘要/工具/导入步骤已归档；Windows导入/实际烧录仍未验。盒子当前493cb627运行eMMC685/run46845869682，USB优先救援已恢复，不因无线调试改BL/ENV或内部安装布局。
+
+新模块实机标记已证：sprdbt_tty含0002有界等待/故障隔离，uwe5621_bsp_sdio含0003 PM通道诊断；0058/0059在685内核。不能再要求用户为这些已构建补丁重编。当前没有执行任何新PM挂起，也没有新resume证据，旧297的失败不能替代当前版本结果。
+
+### 当前基线
+
+- 有线管理.11正常；Supports Wake-on ug、Wake-on g，仅证明Linux已启用，深睡Magic/恢复仍待实际验证。
+- BT hci0 UP RUNNING，RX/TX errors均0、sync_fault=N，控制器powered；当前未配对遥控，也未验证新补丁的深睡恢复。
+- 内部ConnMan无Wi-Fi profile，USB旧系统有1份。因此无关联既有“干净安装无配置”因素，不能直接判驱动坏。不打印/公开密码/SSID，不默认把开发机profile写进交付镜像。
+- 一次connmanctl scan wifi长时间不返回。读取现场：wpa_supplicant D-Bus State=scanning/Scanning=true/BSSs=0，ConnMan无线service_count=0；内核iw cached scan dump最初30个BSS，后续基线4个（缓存动态变化，不作为同一瞬时结果）。说明射频/内核缓存有数据，但扫描完成链尚未闭环。
+- 只终止本轮pending扫描客户端PID9347，没有重启ConnMan/supplicant/驱动，没有追加扫描/重置/休眠。基线无POWER_SAVE超时、WCN ASSERT或BT fault。tracer nop/PM timeout0。
+
+[当前脱敏基线](evidence/radio-baseline-20261202/baseline.json)。脚本`e900-radio-baseline.py`有界只读，不触发扫描/配对/挂起；BSS缓存不证明扫描结束。
+
+### 白盒拓扑及下一轮计划
+
+固定无线源码c9621e32c743ed37bdb54a60f8aa8b329b4bb56f，内核50c8e8154c5aba3c7cd8438d04dd5fdd51733e41已取本地。确认cfg80211_scan_done实际签名是scan_info指针，与驱动编译分支一致，不把4.9/vendor ABI猜测列作根因。
+
+Wi-Fi观测顺序：
+
+1. `WIFI/cmdevt.c:sprdwl_event_scan_done`接收固件scan done事件及type。
+2. `WIFI/cfg80211.c:sprdwl_scan_done/sprdwl_scan_timeout`确认scan_vif/request及完成/超时分支；驱动启动扫描先登记request并设置timer，完成路径清request/vif。
+3. `net/wireless/scan.c:cfg80211_scan_done`入队→`__cfg80211_scan_done/___cfg80211_scan_done`工作完成。
+4. `nl80211_build_scan_msg/nl80211_send_scan_result`的实际完成通知→supplicant D-Bus Scanning=false和BSS列表。
+5. ConnMan展示service并在已配置的同一网络做关联/传输；恢复管理回程保持有线。
+
+下一实验预先记录基线、启用仅上述函数/事件的窄采集，再进行一次有界扫描或受控取消/重新请求。必须取得相同轮次的请求/事件/完成/用户态状态，不能用旧缓存排除固件、只看函数入口当成功，不能修改未知寄存器或用重启服务掩盖断点。窄采集无数据时先报告缺口，不先打猜测补丁。
+
+蓝牙白盒额外事实：旧hci.c的hci_set_*包装多为void、调用者未传播hci_cmd_send_sync结果，bt_tx_powerchange最终返回0。0002能终止无界等待但不证明ACK到达或controller恢复；该遗漏需以一次新resume的opcode/ACK/fault证明后限定修复，不能仅凭服务active宣称恢复成功。
+
+WOL/PM顺序：先修复或明确Wi-Fi基线；新0002/0003版本上准备一次有线管理+显式timer兜底+Magic/无包对照，采集pm wake cached/actual、IRQ恢复及channel3/8返回。需要用户可物理恢复时先询问并等明确回复；当前不做无人协助挂起。完成PM退出、BT射频/配对、Wi-Fi关联/传输、Magic触发和timer清零分别验收。
+
+## 历史补丁设计及旧版本证据（保留出处）
+
 # Wi-Fi、蓝牙与自动唤醒：修复范围与剩余验收
 
 用户要求三项都修。当前实机build297，BL已授权写入候选；本轮只读源码与主机测试，**没有新增实机挂起、重启或刷写**。不能把以下源码修复称为Wi-Fi/蓝牙硬件恢复已通过。
