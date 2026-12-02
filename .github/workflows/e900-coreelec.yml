@@ -239,6 +239,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-pm-state-once.py"
           python3 "$PORT_ROOT/tests/check-pm-timeout.py"
           python3 "$PORT_ROOT/tests/check-pm-radio-errors.py"
+          python3 "$PORT_ROOT/tests/check-wcn-irq-restore.py"
           python3 "$PORT_ROOT/tests/check-hdmi-resume-reset.py"
           python3 "$PORT_ROOT/tests/check-emmc-probe.py"
           python3 "$PORT_ROOT/tests/check-emmc-mpt.py"

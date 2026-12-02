@@ -2,7 +2,8 @@ Subject: [PATCH] reapply GXLX2 external WCN IRQ trigger before resume commands
 
 Registered GPIO IRQ type and actual edge/polarity can diverge after firmware
 PM. Restore through the IRQ chip API before unmasking, preserving IRQ depth.
-Candidate: normal-boot comparison and hardware validation remain pending.
+Normal boot EDGE_POL=0; failed resume=0x10001 with the same channel selected.
+ARM build and physical ACK recovery with this patch remain pending.
 
 --- a/BSP/sdio/sdiohal_main.c
 +++ b/BSP/sdio/sdiohal_main.c

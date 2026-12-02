@@ -56,4 +56,4 @@ int main(void){
   subprocess.run([shutil.which('clang') or 'cc','-std='+standard,'-Wall','-Wextra','-Werror',str(cfile),'-o',str(root/'test')],check=True)
   subprocess.run([str(root/'test')],check=True)
  print('PASS: real IRQ helper applies requested type only on GXLX2/external/valid IRQ; error propagation and unmask ordering checked')
- print('PENDING: ARM build, normal-vs-resumed trigger register comparison and physical ACK recovery')
+ print('PENDING: ARM build, physical ACK recovery and exact pre/post-resume register timing')

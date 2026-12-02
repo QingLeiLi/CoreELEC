@@ -1,0 +1,29 @@
+42370926-fbbc-4651-9785-0eb11f0e4551
+clock:		50000000 Hz
+actual clock:	49800000 Hz
+vdd:		21 (3.3 ~ 3.4 V)
+bus mode:	2 (push-pull)
+chip select:	0 (don't care)
+power mode:	2 (on)
+bus width:	2 (4 bits)
+timing spec:	1 (mmc high-speed)
+signal voltage:	0 (3.30 V)
+driver type:	0 (driver type B)
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    3.634896@3]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.634971@3]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.635137@3]- emmc: new high speed MMC card at address 0001
+[    3.639852@3]- emmc: clock 49800000, 4-bit-bus-width
+[    3.639852@3]- mmcblk0: emmc:0001 8GTF4R 7.28 GiB 
+[    3.640050@3]- mmcblk0boot0: emmc:0001 8GTF4R partition 1 4.00 MiB
+[    3.644291@3]- mmcblk0boot1: emmc:0001 8GTF4R partition 2 4.00 MiB
+[    5.548995@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[    5.549011@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    5.549015@0]h meson-mmc: emmc: cmd 18, arg 0x156088, operation is in [recovery] disk!
+[    5.549027@0]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:18
+[    5.549042@0]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[    5.549066@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+    3254      120   247874    13464      136      157     6640     1704        0     6144    15160
+/dev/bootfiles /flash vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0
+/dev/data /storage ext4 rw,noatime,data=ordered 0 0

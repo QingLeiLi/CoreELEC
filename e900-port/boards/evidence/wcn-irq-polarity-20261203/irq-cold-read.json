@@ -1,0 +1,17 @@
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "regs": {
+    "EDGE_POL": "0x0",
+    "PIN_03_SEL": "0x60",
+    "PIN_47_SEL": "0x0",
+    "FILTER_SEL": "0x0"
+  },
+  "hci_fault": "N",
+  "wifi_service_state": "ready",
+  "wired_service_state": "online",
+  "emmc_cold_errors": [
+    "5.548995 data crc",
+    "5.549042 rx_phase 0 -> 1",
+    "5.549066 CMD18 -84 retry"
+  ]
+}
