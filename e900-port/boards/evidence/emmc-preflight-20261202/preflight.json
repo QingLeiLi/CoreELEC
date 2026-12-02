@@ -1,0 +1,37 @@
+{
+  "boot": "cb7f1932-653c-44b1-b639-8ed286449bca",
+  "runtime": "build297",
+  "emmc_visible": false,
+  "emmc_status": "disabled",
+  "readonly_guard_symbols_present": true,
+  "probe_dtb_sha256": "f0e50ae2772d51e0a3fadf7f7bbdbc0d52384591b867c860f5d85800697c68b7",
+  "changes": [
+    [
+      "/emmc@d0074000",
+      "max-frequency"
+    ],
+    [
+      "/emmc@d0074000",
+      "status"
+    ],
+    [
+      "/emmc@d0074000/emmc",
+      "caps"
+    ],
+    [
+      "/emmc@d0074000/emmc",
+      "caps2"
+    ],
+    [
+      "/emmc@d0074000/emmc",
+      "f_max"
+    ],
+    [
+      "/emmc@d0074000/emmc",
+      "save_para"
+    ]
+  ],
+  "deployed": false,
+  "rebooted": false,
+  "emmc_written": false
+}

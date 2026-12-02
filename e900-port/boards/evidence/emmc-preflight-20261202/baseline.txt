@@ -1,0 +1,75 @@
+4.9.269
+cb7f1932-653c-44b1-b639-8ed286449bca
+boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM297 BOOT_IMAGE=e900-Image297 gx_pm.e900_pm_timeout=30 e900_pm_trial=297 ssh panic=10 loglevel=7 systemd.show_status=auto
+major minor  #blocks  name
+
+   7        0     170188 loop0
+   8        0   30412800 sda
+   8        1     524288 sda1
+   8        2   29884416 sda2
+devtmpfs /dev devtmpfs rw,relatime,size=494396k,nr_inodes=123599,mode=755 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+tmpfs /run tmpfs rw,nosuid,nodev,size=199724k,nr_inodes=819200,mode=755 0 0
+/dev/sda1 /flash vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0
+/dev/loop0 / squashfs ro,relatime 0 0
+/dev/sda2 /storage ext4 rw,noatime,data=ordered 0 0
+securityfs /sys/kernel/security securityfs rw,nosuid,nodev,noexec,relatime 0 0
+tmpfs /dev/shm tmpfs rw,nosuid,nodev 0 0
+devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000 0 0
+tmpfs /sys/fs/cgroup tmpfs ro,nosuid,nodev,noexec,size=4096k,nr_inodes=1024,mode=755 0 0
+cgroup2 /sys/fs/cgroup/unified cgroup2 rw,nosuid,nodev,noexec,relatime 0 0
+cgroup /sys/fs/cgroup/systemd cgroup rw,nosuid,nodev,noexec,relatime,xattr,name=systemd 0 0
+pstore /sys/fs/pstore pstore rw,nosuid,nodev,noexec,relatime 0 0
+bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime 0 0
+cgroup /sys/fs/cgroup/devices cgroup rw,nosuid,nodev,noexec,relatime,devices 0 0
+cgroup /sys/fs/cgroup/freezer cgroup rw,nosuid,nodev,noexec,relatime,freezer 0 0
+cgroup /sys/fs/cgroup/cpu,cpuacct cgroup rw,nosuid,nodev,noexec,relatime,cpu,cpuacct 0 0
+cgroup /sys/fs/cgroup/pids cgroup rw,nosuid,nodev,noexec,relatime,pids 0 0
+cgroup /sys/fs/cgroup/cpuset cgroup rw,nosuid,nodev,noexec,relatime,cpuset 0 0
+cgroup /sys/fs/cgroup/memory cgroup rw,nosuid,nodev,noexec,relatime,memory 0 0
+cgroup /sys/fs/cgroup/debug cgroup rw,nosuid,nodev,noexec,relatime,debug 0 0
+mqueue /dev/mqueue mqueue rw,nosuid,nodev,noexec,relatime 0 0
+tracefs /sys/kernel/tracing tracefs rw,nosuid,nodev,noexec,relatime 0 0
+debugfs /sys/kernel/debug debugfs rw,nosuid,nodev,noexec,relatime 0 0
+tmpfs /var tmpfs rw,relatime 0 0
+configfs /sys/kernel/config configfs rw,nosuid,nodev,noexec,relatime 0 0
+fusectl /sys/fs/fuse/connections fusectl rw,nosuid,nodev,noexec,relatime 0 0
+tmpfs /tmp tmpfs rw,nosuid,nodev,size=499308k,nr_inodes=1048576 0 0
+sunrpc /run/nfs/rpc_pipefs rpc_pipefs rw,relatime 0 0
+nfsd /proc/fs/nfsd nfsd rw,relatime 0 0
+tracefs /sys/kernel/debug/tracing tracefs rw,nosuid,nodev,noexec,relatime 0 0
+ffffff8009a9c5c0 t e900_emmc_probe_active
+ffffff800a443ccc t e900_emmc_probe_setup
+ffffff800a4c5f1a d __setup_str_e900_emmc_probe_setup
+ffffff800a4cdf10 d __setup_e900_emmc_probe_setup
+ffffff800b0d0158 b e900_emmc_probe_ro
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    0.000000@0]d amlogic_init_sdemmc: register amlogic sdemmc clk
+[    2.955144@3]- meson-mmc: mmc driver version: 3.02, 2017-05-15: New Emmc Host Controller
+[    2.962154@3]- meson-mmc: gpio_cd = 1c1
+[    3.002774@3]- meson-mmc: meson_mmc_probe() : success!
+[    3.042772@0]- meson-mmc: meson_mmc_probe() : success!
+[   13.262804@0]- meson-mmc: [sdio_notify] finish
+[   13.470835@3]- meson-mmc: [sdio_notify] finish
+[   13.472252@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   13.472259@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   13.472299@1]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:52
+[   13.473387@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   13.473393@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   13.473431@1]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:52
+[   13.478268@0]h meson-mmc: sdio: resp_timeout,vstat:0xa3ff2800,virqc:3fff
+[   13.478275@0]h meson-mmc: sdio: err: wait for irq service, bus_fsm:0x8
+[   13.478312@1]- meson-mmc: meson_mmc_irq_thread 2853 sdio: cmd:8
+[   13.505335@3]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   13.505454@3]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   13.507234@3]- meson-mmc: [sdio_reinit] finish
+[   13.852604@1]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   13.852731@1]- meson-aml-mmc d0070000.sdio: divider requested rate 50000000 != actual rate 49800000: ret=0
+[   13.852741@1]- meson-mmc: [sdio_reinit] finish
+[   13.852914@1]- meson-mmc: [sdio_set_max_regs] finish
+Filesystem                Size      Used Available Use% Mounted on
+/dev/sda1               511.7M    475.2M     36.5M  93% /flash
+/dev/sda2                27.9G      3.4G     24.4G  12% /storage
+active
+active
