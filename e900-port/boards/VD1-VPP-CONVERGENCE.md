@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**本地PHY预关闭一次成功，范围为挂起外送瞬态（2026-12-03）**：423同电视/8bit，用户确认正常参考后原生PHY0→legacy1/1s/0，用户确认菜单正常；无mem/刷二进制/存储变更。相比原8bit legacy失败，支持提前断PHY可避免一次锁黑。但PHY提前到整个handler组/AVMUTE之前，不能仅归因PLL；源码0061位置更晚、不等价，仍未实测，不能改默认on。当前菜单正常、临时8bit/manual sticky，未再试。下一源码时点对齐和单变量分阶段，不重复盲PM。[原始结果与边界](evidence/tv-phy-preoff-20261203/README.md)。
+
 **老电视8bit也复现黑屏；新PHY/PLL顺序隔离待构建（2026-12-03）**：用户重新要求电视兼容；423同端点1080p60/444只12→8bit，用户确认正常后单legacy周期仍黑，未mem。排除仅降色深足以修复；已请用户重启电视，当前临时8bit/manual sticky，未追加显示写入。源码early先扰PLL再关PHY，0061默认off仅GXLX2/direct/GXL按开关提前关PHY，64组合实际函数检查通过，已入decoder/CI，ARM/实机未验。不是此前已失败的跳过末尾reset。[原始证据/停点/判据](evidence/tv-8bit-20261203/README.md)。
 
 **eMMC错误处理/观测已落实，临时降频未复现（2026-12-03）**：0060加入decoder/CI，复位失败保留suspended/errno且不标runtime active；power-up复位前/成功后及首次错误调相前配置快照。实际函数GNU89/99各路径、60补丁顺序/installer/缓存通过，ARM/实机新代码未验。旧423稳定phase1下50/25MHz各O_DIRECT32MiB全一致无新CRC，仅吞吐21.2→11MiB/s，已恢复50MHz、不设默认降频；未新PM。下一新构建单轮边界日志定因，不把稳定态无错当修复。[实测与范围](evidence/emmc-timing-20261203/README.md)。

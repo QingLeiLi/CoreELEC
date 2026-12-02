@@ -1,0 +1,28 @@
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "trial": "sysfs PHY off before legacy group, not identical to 0061 AVMUTE-then-PHY order",
+  "before_config": "cur_VIC: 16\ncur_video_param->VIC=16\nVIC: 16 1920x1080p60hz\nColour depth: 8-bit\nColourspace: YUV444\nColour range: default\nEOTF: SDR\nYCC colour range: limited\nColourimetry: BT.709\nPLL clock: 0xc000027b, Vid clock div 0x000a739c\naudio config: on\naudio on/off: on\naudio source: SPDIF\naudio type: L-PCM\naudio channel num: 2 channels\naudio sample rate: 44.1kHz\naudio sample size: 16bit\n3D config: off\n",
+  "start": 1796235171.1024795,
+  "events": [
+    [
+      "phy_off_return",
+      1796235171.1141167
+    ],
+    [
+      "early_return",
+      1796235171.232869
+    ],
+    [
+      "late_return",
+      1796235172.4349487
+    ]
+  ],
+  "after": {
+    "config": "cur_VIC: 16\ncur_video_param->VIC=16\nVIC: 16 1920x1080p60hz\nColour depth: 8-bit\nColourspace: YUV444\nColour range: default\nEOTF: SDR\nYCC colour range: limited\nColourimetry: BT.709\nPLL clock: 0xc000027b, Vid clock div 0x000a739c\naudio config: on\naudio on/off: on\naudio source: SPDIF\naudio type: L-PCM\naudio channel num: 2 channels\naudio sample rate: 44.1kHz\naudio sample size: 16bit\n3D config: off\n",
+    "attr": "444,8bit, ",
+    "hpd_state": "1",
+    "avmute": "0",
+    "ready": "1\n"
+  },
+  "end": 1796235173.4379954
+}
