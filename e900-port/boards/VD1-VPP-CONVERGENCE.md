@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**无线IRQ实际触发位不一致，等冷恢复基线（2026-12-03）**：c5失败态固定DT区域只读EDGE_POL10001、pin通道0=60，实际下降沿而WCN请求HIGH；恢复源码仅enable_irq，无重设类型。当前主动dump会关IRQ，不能据hi/零增量宣称IRQ先前已开启。已准备未启用候选0005，通过注册IRQ API恢复原type；真实helper GNU89/99通过，未选入构建。软重启被Kodi停止/eMMC CMD18 CRC阻塞，仍同boot，已请求用户冷上电，等待后先取正常四寄存器对照，不强制重启/不再PM。[配置/源码/候选与边界](evidence/wcn-irq-polarity-20261203/README.md)。
+
 **路由保护已通过一轮真实WOL，有线无需手工救回（2026-12-03）**：软重启到c5fb748e，配置自动1/1、双网正常/BTfaultN起测；单mem、20.087秒Magic，固件returned0/睡18.982s。失链wlan0旧/24在前被标dead，未手动断无线，.11 ping3/3+实际SSH恢复。用户确认菜单/遥控正常；不据此验收WiFi或旧电视兼容。WCN仍fd09-110/POWER_SAVE超时，MMC6次CRC但无CMD18/EXT4失败；当前有线可操作、faultY、不再PM。7份RAM数据和清理回执实收。[完整验收与剩余](evidence/wol-ram-retry-20261203/README.md)。
 
 **两接口均已启用失链路由保护（2026-12-03）**：按用户指出补eth0，与wlan0均ignore_routes_with_linkdown=1；本机标准加载读回1/1、有线carrier1和SSH正常。源码镜像复制检查通过；有线断线→无线接管尚未实测，不沿用无线A/B/A作为对称验收。[验证边界](evidence/route-order-20261203/README.md)。

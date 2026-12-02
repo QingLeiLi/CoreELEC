@@ -1,0 +1,23 @@
+[
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/irqchip/irq-meson-gpio.c",
+    "sha256": "3da4bb3ab29a9622e86ce6ec59f3bb95b0abcc644eda83c599be43e15c5b9303",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/irqchip/irq-meson-gpio.c"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/wifi/wifi_dt.c",
+    "sha256": "87368ac90e2d0aa929c395bb6edbc355746ba27f5e8461a4c22f31718474fec0",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/wifi/wifi_dt.c"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/irqchip/irq-gic.c",
+    "sha256": "131c76bd6a9722035019891850b01c7b78113cddf7397026e06c7f67fd7871a3",
+    "url": "https://raw.githubusercontent.com/CoreELEC/linux-amlogic/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/irqchip/irq-gic.c"
+  }
+]

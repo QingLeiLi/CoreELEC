@@ -1,0 +1,69 @@
+Subject: [PATCH] reapply GXLX2 external WCN IRQ trigger before resume commands
+
+Registered GPIO IRQ type and actual edge/polarity can diverge after firmware
+PM. Restore through the IRQ chip API before unmasking, preserving IRQ depth.
+Candidate: normal-boot comparison and hardware validation remain pending.
+
+--- a/BSP/sdio/sdiohal_main.c
++++ b/BSP/sdio/sdiohal_main.c
+@@ -1677,6 +1677,27 @@
+ 	return 0;
+ }
+ 
++/* Firmware may change GPIO IRQ polarity while AP is suspended. The generic
++ * IRQ descriptor retains the requested type, but enable_irq() only unmasks
++ * the parent; it does not replay Meson's edge/polarity registers. Reapply the
++ * existing board-requested type before issuing the first BT/Wi-Fi command.
++ * This uses the registered IRQ API, not a fixed address or a new IRQ request.
++ */
++static int e900_restore_rx_irq_type(struct sdiohal_data_t *p_data)
++{
++	int ret;
++
++	if (!is_meson_gxlx2_cpu() ||
++	    p_data->irq_type != SDIOHAL_RX_EXTERNAL_IRQ ||
++	    p_data->irq_num <= 0)
++		return 0;
++
++	ret = irq_set_irq_type(p_data->irq_num, p_data->irq_trigger_type);
++	sdiohal_info("e900-wcn: restore RX IRQ type irq=%d type=0x%x ret=%d\n",
++		     p_data->irq_num, p_data->irq_trigger_type, ret);
++	return ret;
++}
++
+ static int sdiohal_resume(struct device *dev)
+ {
+ 	struct sdiohal_data_t *p_data = sdiohal_get_data();
+@@ -1685,6 +1706,7 @@
+ 	int chn;
+ 	int ret = 0;
+ 	int e900_cp_wake_error = 0;
++	int e900_irq_type_error = 0;
+ #ifdef CONFIG_WCN_RESUME_KEEPPWR_RESETSDIO
+ 	int init_state = 0;
+ #endif
+@@ -1819,8 +1841,11 @@
+ 		}
+ 		sdio_release_host(p_data->sdio_func[FUNC_1]);
+ 	} else if ((p_data->irq_type == SDIOHAL_RX_EXTERNAL_IRQ) &&
+-		(p_data->irq_num > 0))
++		(p_data->irq_num > 0)) {
++		e900_irq_type_error = e900_restore_rx_irq_type(p_data);
++		/* Balance suspend's disable even if type restoration failed. */
+ 		enable_irq(p_data->irq_num);
++	}
+ #endif
+ 
+ 	if (is_meson_gxlx2_cpu())
+@@ -1833,6 +1858,11 @@
+ 		sdiohal_err("e900-wcn: skip resume commands: CP wake failed=%d\n",
+ 			    e900_cp_wake_error);
+ 		return e900_cp_wake_error;
++	}
++	if (e900_irq_type_error < 0) {
++		sdiohal_err("e900-wcn: skip resume commands: IRQ type restore failed=%d\n",
++			    e900_irq_type_error);
++		return e900_irq_type_error;
+ 	}
+ 	for (chn = 0; chn < SDIO_CHANNEL_NUM; chn++) {
+ 		sdiohal_ops = chn_ops(chn);

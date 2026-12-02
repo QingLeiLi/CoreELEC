@@ -1,0 +1,12 @@
+cbus ranges 000000000000000000000000c11000000000000000100000
+{
+  "boot": "c5fb748e-5368-43fd-8df0-0a0a00976bda",
+  "method": "read-only fixed 16-byte DT GPIO IRQ region",
+  "base": "0xc1109880",
+  "regs": {
+    "EDGE_POL": "0x10001",
+    "PIN_03_SEL": "0x60",
+    "PIN_47_SEL": "0x0",
+    "FILTER_SEL": "0x7"
+  }
+}
