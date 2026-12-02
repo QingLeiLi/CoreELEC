@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**免编译WCN首故障冻结自测通过（2026-12-02）**：现有printk console条件traceoff支持BT quarantine报错触发，独立SELFTEST实测tracing_on1→0/count1→0，已清理并恢复原日志等级；console_suspend=N。13函数/SDIO IRQ可在原685模块上采集；未休眠、未换模块，不等于ACK修复或真实PM捕获。下一用户可冷恢复时仅一轮受控PM，核查TX→IRQ/RX最早缺口。[方法与原始记录](evidence/wcn-console-freeze-20261202/README.md)。
+
 **完整WOL日志已取回，最早错误为BT fd09 ACK缺失（2026-12-02最新）**：f4a0c57b真实睡18.580s/固件ret0、仅一次mem，CP硬件wake0/RXready后BTfd09write12→2s超时；旧callback却ret0，随后WiFiPOWER_SAVE也超时。PM/脚本完整返回，四CPUtrace0丢失。新e9b62abb恢复正常，未再PM。wireless0004修假成功并加默认off首HCI故障冻结trace；主机sender/真实callback/全补丁/缓存通过，尚待ARM模块和实机。下一观察实际TX→IRQ/RX→opcode，不回头猜CP/HDMI。[全链时序/源码边界](evidence/wol685-state10000-20261202/README.md)。
 
 **用户确认恢复黑屏/遥控无反应（2026-12-02最新）**：f4a0c57b新WOL轮功能恢复失败，双网IPv4及IPv6linklocal SSH均不可达；Mac netconsole已保存PM exit/Restarting tasks done/POWER_SAVE缺ACK。停止所有新挂起/发包，待用户冷恢复后第一项取该轮本地after/returned文件，不丢弃主机日志，不先归因显示或单独Wi-Fi。[现场补充](evidence/wol685-state10000-20261202/README.md)。

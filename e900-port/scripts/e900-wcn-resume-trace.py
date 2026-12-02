@@ -22,6 +22,8 @@ FUNCTIONS = [
 ]
 EVENTS = ['power/device_pm_callback_start', 'power/device_pm_callback_end',
           'power/suspend_resume', 'irq/irq_handler_entry', 'irq/irq_handler_exit']
+CONSOLE_EVENT = 'printk/console'
+CONSOLE_TRIGGER = 'traceoff:1 if msg ~ "*quarantined until module reload*"'
 
 
 def text(path):
@@ -75,6 +77,11 @@ def restore(state):
     if 'freeze_hci_before' in state:
         Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault').write_text(state['freeze_hci_before'])
     (TRACE/'tracing_on').write_text('0')
+    if state.get('console_trigger'):
+        trigger = TRACE/'events'/CONSOLE_EVENT/'trigger'
+        if noncomment(text(trigger)):
+            trigger.write_text('!'+CONSOLE_TRIGGER)
+        Path('/proc/sys/kernel/printk').write_text(state['printk_before'])
     (TRACE/'current_tracer').write_text('nop')
     for name in EVENTS:
         path = TRACE/'events'/name
@@ -96,6 +103,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--freeze-on-hci-fault', action='store_true',
                         help='Requires wireless0004; opt-in freeze before later dump traffic')
+    parser.add_argument('--freeze-on-console-fault', action='store_true',
+                        help='Existing printk trigger; freezes at BT quarantine log, not fault assignment')
     args = parser.parse_args()
     out = args.output
     if args.collect:
@@ -105,6 +114,8 @@ def main():
         if text('/proc/sys/kernel/random/boot_id') != state['boot']:
             raise RuntimeError('Different boot; trace is not from this attempt')
         (TRACE/'tracing_on').write_text('0')
+        if state.get('console_trigger'):
+            (out/'console-trigger.txt').write_text(text(TRACE/'events'/CONSOLE_EVENT/'trigger')+'\n')
         (out/'after.trace.gz').write_bytes(gzip.compress((TRACE/'trace').read_bytes(), mtime=0))
         stats = {str(p):p.read_text() for p in (TRACE/'per_cpu').glob('cpu*/stats')}
         (out/'stats.json').write_text(json.dumps(stats, indent=2)+'\n')
@@ -113,6 +124,18 @@ def main():
         print('Collected and restored; inspect overruns before drawing conclusions.')
         return
     state = preflight()
+    if args.freeze_on_console_fault:
+        if args.freeze_on_hci_fault:
+            raise RuntimeError('Select one first-fault freeze mechanism')
+        event = TRACE/'events'/CONSOLE_EVENT
+        if text(event/'enable') != '0' or text(event/'filter') != 'none' or noncomment(text(event/'trigger')):
+            raise RuntimeError('Console event already configured')
+        if 'char[] msg;' not in text(event/'format'):
+            raise RuntimeError('Unexpected console event format')
+        if text('/sys/module/printk/parameters/console_suspend') != 'N':
+            raise RuntimeError('Console suspends: fault delivery could be delayed until after resume')
+        state['console_trigger'] = True
+        state['printk_before'] = text('/proc/sys/kernel/printk')
     if args.freeze_on_hci_fault:
         parameter = Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault')
         if not parameter.exists():
@@ -142,6 +165,11 @@ def main():
             (path/'enable').write_text('1')
         if args.freeze_on_hci_fault:
             Path('/sys/module/sprdbt_tty/parameters/e900_hci_freeze_trace_on_fault').write_text('Y')
+        if args.freeze_on_console_fault:
+            printk = state['printk_before'].split()
+            printk[0] = str(max(4, int(printk[0])))  # pr_err must reach call_console_drivers.
+            Path('/proc/sys/kernel/printk').write_text(' '.join(printk))
+            (TRACE/'events'/CONSOLE_EVENT/'trigger').write_text(CONSOLE_TRIGGER)
         (TRACE/'tracing_on').write_text('1')
         (TRACE/'trace_marker').write_text('E900_WCN_TRACE_READY '+state['boot'])
     except Exception:
