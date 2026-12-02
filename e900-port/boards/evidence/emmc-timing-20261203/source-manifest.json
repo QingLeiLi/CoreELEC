@@ -28,5 +28,11 @@
     "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
     "path": "drivers/amlogic/mmc/aml_sd_emmc.c",
     "sha256": "b3f344d2500f3608ce4b0069846538460025cc604160928705c63d53937f56f2"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/mmc/core/debugfs.c",
+    "sha256": "62884da5710926f27ed3b0b5bbe5750ebf202fed1e21cc2d4dbd970fce1da60f"
   }
 ]

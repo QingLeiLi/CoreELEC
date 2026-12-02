@@ -1,0 +1,17 @@
+42370926-fbbc-4651-9785-0eb11f0e4551
+50000000
+clock:		50000000 Hz
+actual clock:	49800000 Hz
+vdd:		21 (3.3 ~ 3.4 V)
+bus mode:	2 (push-pull)
+chip select:	0 (don't care)
+power mode:	2 (on)
+bus width:	2 (4 bits)
+timing spec:	1 (mmc high-speed)
+signal voltage:	0 (3.30 V)
+driver type:	0 (driver type B)
+[    5.548995@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[    5.549066@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+active
+active
+N

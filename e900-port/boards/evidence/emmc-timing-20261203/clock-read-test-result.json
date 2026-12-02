@@ -1,0 +1,82 @@
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "method": "O_RDONLY|O_DIRECT, boot/recovery first 8MiB x2 per clock, no block writes",
+  "stages": [
+    {
+      "stage": "reference_50MHz",
+      "clock": "50000000",
+      "ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t2 (4 bits)\ntiming spec:\t1 (mmc high-speed)\nsignal voltage:\t0 (3.30 V)\ndriver type:\t0 (driver type B)\n",
+      "samples": [
+        {
+          "path": "/dev/boot",
+          "trial": 0,
+          "bytes": 8388608,
+          "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+          "seconds": 0.3774389180000526
+        },
+        {
+          "path": "/dev/boot",
+          "trial": 1,
+          "bytes": 8388608,
+          "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+          "seconds": 0.3761726699999599
+        },
+        {
+          "path": "/dev/recovery",
+          "trial": 0,
+          "bytes": 8388608,
+          "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+          "seconds": 0.3772017850001248
+        },
+        {
+          "path": "/dev/recovery",
+          "trial": 1,
+          "bytes": 8388608,
+          "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+          "seconds": 0.37740441800019653
+        }
+      ],
+      "new_crc": 0,
+      "new_cmd18_failure": 0
+    },
+    {
+      "stage": "temporary_25MHz",
+      "clock": "25000000",
+      "ios": "clock:\t\t25000000 Hz\nactual clock:\t24900000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t2 (4 bits)\ntiming spec:\t1 (mmc high-speed)\nsignal voltage:\t0 (3.30 V)\ndriver type:\t0 (driver type B)\n",
+      "samples": [
+        {
+          "path": "/dev/boot",
+          "trial": 0,
+          "bytes": 8388608,
+          "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+          "seconds": 0.7243807419999939
+        },
+        {
+          "path": "/dev/boot",
+          "trial": 1,
+          "bytes": 8388608,
+          "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+          "seconds": 0.7248501900000974
+        },
+        {
+          "path": "/dev/recovery",
+          "trial": 0,
+          "bytes": 8388608,
+          "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+          "seconds": 0.7264833679998901
+        },
+        {
+          "path": "/dev/recovery",
+          "trial": 1,
+          "bytes": 8388608,
+          "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+          "seconds": 0.7264171950000673
+        }
+      ],
+      "new_crc": 0,
+      "new_cmd18_failure": 0
+    }
+  ],
+  "restored_clock": "50000000",
+  "restored_ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t2 (4 bits)\ntiming spec:\t1 (mmc high-speed)\nsignal voltage:\t0 (3.30 V)\ndriver type:\t0 (driver type B)\n"
+}

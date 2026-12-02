@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**eMMC错误处理/观测已落实，临时降频未复现（2026-12-03）**：0060加入decoder/CI，复位失败保留suspended/errno且不标runtime active；power-up复位前/成功后及首次错误调相前配置快照。实际函数GNU89/99各路径、60补丁顺序/installer/缓存通过，ARM/实机新代码未验。旧423稳定phase1下50/25MHz各O_DIRECT32MiB全一致无新CRC，仅吞吐21.2→11MiB/s，已恢复50MHz、不设默认降频；未新PM。下一新构建单轮边界日志定因，不把稳定态无错当修复。[实测与范围](evidence/emmc-timing-20261203/README.md)。
+
 **eMMC只读收敛：冷启phase0错→1后读稳定，PM复位返回被忽略（2026-12-03）**：423当前寄存器RXphase1/4bit/49.8MHz；boot/recovery固定8MiB各O_DIRECT两遍、共32MiB摘要一致且无新增CRC。白盒卡resume确实经过hw_reset→mmc_init_card，并非整条漏初始化；但_mmc_resume忽略reset返回、失败也可报成功，尚无实际返回捕获，不能当CRC根因。未改频/相位/存储、无新PM。下一卡初始化边界配置/返回值观测＋25MHz单变量对照，暂不写死phase1。[证据及完整判据](evidence/emmc-timing-20261203/README.md)。
 
 **正常IRQ基线确认0→10001，修复已选入构建（2026-12-03）**：冷boot42370926正常无线/BTfaultN，GPIO同通道EDGE_POL0，故障c5=10001，触发模式不一致已对照。0005经IRQ API恢复原type已加入decoder/CI，真实helper+59条全补丁检查通过，ARM/实机未验，当前仍685。冷启也出现一次eMMC CMD18/-84、phase0→1后正常，不能仅归因resume，更不能直接判芯片坏。下一构建无线补丁、实机查ACK和IRQ恢复；存储相位另查。[基线及纠正](evidence/wcn-irq-polarity-20261203/README.md)。

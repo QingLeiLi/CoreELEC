@@ -1,0 +1,105 @@
+Subject: [PATCH] report GXLX2 eMMC resume reset failure and trace configuration
+
+Error reporting and bounded powered-state snapshots only; not a CRC fix.
+Do not clear suspended or mark runtime active after a failed card reset.
+Other families retain their previous policy.
+
+--- a/drivers/mmc/core/mmc.c
++++ b/drivers/mmc/core/mmc.c
+@@ -21,6 +21,10 @@
+ #include <linux/mmc/card.h>
+ #include <linux/mmc/mmc.h>
+ #include <linux/amlogic/sd.h>
++#ifdef CONFIG_AMLOGIC_MMC
++#include <linux/io.h>
++#include <linux/amlogic/cpu_version.h>
++#endif
+ 
+ #include "core.h"
+ #include "host.h"
+@@ -2103,6 +2106,33 @@
+  * This function tries to determine if the same card is still present
+  * and, if so, restore all state to it.
+  */
++#ifdef CONFIG_AMLOGIC_MMC
++/* Called under the host claim, after power_up or successful reset. Never
++ * probe MMIO after a failed reset: preserve errno and the suspended state.
++ * Read only legacy GXL controller configuration, not status/command registers.
++ */
++static void e900_emmc_resume_state(struct mmc_host *host, const char *stage)
++{
++	struct amlsd_platform *pdata;
++	struct amlsd_host *controller;
++
++	if (!is_meson_gxlx2_cpu())
++		return;
++	pdata = mmc_priv(host);
++	controller = pdata->host;
++	if (!controller || controller->ctrl_ver >= 3)
++		return;
++
++	pr_info("e900-emmc: %s ios=%u actual=%u width=%u timing=%u cached_clk=%08x cached_width=%d clock=%08x delay=%08x adjust=%08x cfg=%08x\n",
++		stage, host->ios.clock, host->actual_clock, host->ios.bus_width,
++		host->ios.timing, pdata->clkc, pdata->bus_width,
++		readl(controller->base + SD_EMMC_CLOCK),
++		readl(controller->base + SD_EMMC_DELAY),
++		readl(controller->base + SD_EMMC_ADJUST),
++		readl(controller->base + SD_EMMC_CFG));
++}
++#endif
++
+ static int _mmc_resume(struct mmc_host *host)
+ {
+ 	int err = 0;
+@@ -2117,7 +2147,17 @@
+ 
+ 	mmc_power_up(host, host->card->ocr);
+ #ifdef CONFIG_AMLOGIC_MMC
+-	mmc_hw_reset(host);
++	e900_emmc_resume_state(host, "powered-before-reset");
++	err = mmc_hw_reset(host);
++	if (is_meson_gxlx2_cpu()) {
++		pr_info("e900-emmc: resume reset ret=%d\n", err);
++		if (err)
++			goto out;
++		e900_emmc_resume_state(host, "reset-complete");
++	} else {
++		/* Preserve other Amlogic families' existing return policy. */
++		err = 0;
++	}
+ #else
+ 	err = mmc_init_card(host, host->card->ocr, host->card);
+ #endif
+@@ -2159,8 +2199,10 @@
+ 
+ 	if (!(host->caps & MMC_CAP_RUNTIME_RESUME)) {
+ 		err = _mmc_resume(host);
+-		pm_runtime_set_active(&host->card->dev);
+-		pm_runtime_mark_last_busy(&host->card->dev);
++		if (!is_meson_gxlx2_cpu() || !err) {
++			pm_runtime_set_active(&host->card->dev);
++			pm_runtime_mark_last_busy(&host->card->dev);
++		}
+ 	}
+ #endif
+ 	pm_runtime_enable(&host->card->dev);
+--- a/drivers/amlogic/mmc/aml_sd_emmc.c
++++ b/drivers/amlogic/mmc/aml_sd_emmc.c
+@@ -2813,6 +2813,17 @@
+ 				|| aml_card_type_non_sdio(pdata))
+ 			&& (host->is_tunning == 0)) {
+ 
++			/* Capture before the retry path changes RX phase/delay.
++			 * One snapshot per failed request, not per retry. */
++			if (is_meson_gxlx2_cpu() && aml_card_type_mmc(pdata))
++				pr_err("e900-emmc: first-error cmd=%u arg=%08x status=%u ios=%u actual=%u cached_clk=%08x cached_width=%d clock=%08x delay=%08x adjust=%08x cfg=%08x\n",
++					mrq->cmd->opcode, mrq->cmd->arg, status,
++					host->mmc->ios.clock, host->mmc->actual_clock,
++					pdata->clkc, pdata->bus_width,
++					readl(host->base + SD_EMMC_CLOCK),
++					readl(host->base + SD_EMMC_DELAY),
++					readl(host->base + SD_EMMC_ADJUST),
++					readl(host->base + SD_EMMC_CFG));
+ 			pr_err("%s() %d: set 1st retry!\n",
+ 				__func__, __LINE__);
+ 			host->error_flag |= (1<<0);

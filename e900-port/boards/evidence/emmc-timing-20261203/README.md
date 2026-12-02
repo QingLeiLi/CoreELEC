@@ -28,3 +28,15 @@ O_RDONLY|O_DIRECT分别读取/dev/boot、/dev/recovery前8MiB各两次，总32Mi
 4. 返回值传播缺陷可独立修复，限定目标为不伪报恢复成功；须保留失败态/errno并做实际C测试，不能把“报错更准”当读写可用。
 
 当前仅收敛线索并准备观测/单变量判据；没有新增存储补丁、未修改已工作的内部引导/DT/BL/ENV、未再次触发CRC实验。无线IRQ修复是另一条已选入构建的变更，不用它替代eMMC验收。
+
+## 后续落实：错误传播/边界快照已入源码，稳定态临时降频完成
+
+Linux0060已加入decoder installer/CI：GXLX2卡resume检查mmc_hw_reset实际errno，失败保持suspended、不误标runtime active，pm_runtime_enable清理仍执行；其它Amlogic家族原返回政策保留。复位前已power_up的legacy controller、复位成功后各读一次CLOCK/DELAY/ADJUST/CFG、软件ios与cached clock/width；失败后不盲读寄存器。另在现有首次错误设置重试前，仅GXLX2 eMMC记录同一组配置及命令/参数/status；不在每次重试或正常请求打印，不新增任意地址接口。snapshot反映配置而非有效数据，不以日志存在代替ARM或硬件验收。
+
+check-emmc-resume.py对实际补丁后的_mmc_resume/mmc_resume/配置函数做GNU89/99、CONFIG_AMLOGIC_MMC开关、GXLX2/其它家族、成功/失败、已挂起/未挂起、runtime延迟resume与controller版本矩阵。验证失败状态保留/errno、锁配对、runtime标记、仅powered有效legacy对象快照，首次错误在调相前；全60补丁顺序/installer与缓存逻辑通过。显式补linux/io.h后重测通过。ARM与实际新代码尚未编译部署；0060是错误处理与观测，不是已修CRC。
+
+标准debugfs clock实现已核对：范围f_min..f_max检查，mmc_claim_host→mmc_set_clock→release，走正常set_ios；故无需直接写CLOCK硬件。实际同boot通过该入口50→25→50MHz，未换phase/宽度/镜像/其它变量，无新睡眠/重启。50MHz目标实际49.8MHz、25MHz实际24.9MHz；每档boot/recovery前8MiB各读两遍、每档32MiB，总64MiB O_DIRECT，跨档/重复SHA256均一致、各档新增CRC/CMD18为0。50档约21.2MiB/s，25档约11.0MiB/s；仅下降频率会近似损失一半顺序吞吐。
+
+重要限制：两档均从已稳定RXphase1开始，故未重现phase0启动错误或PM恶化，**不能从两档无错证明25MHz修复**；本轮无理由把降频永久设为默认。已恢复clock50000000/actual49800000，Kodi/sshd active，BTfaultN，本bootCRC仍只原启动一条。未持久改DT/引导/频率，读取范围固定、没有块写；系统自身后台写入不属于本试验数据写入。
+
+下一需要新decoder+image（0060触及内核；已并入无线0005），在可恢复前置下仅一轮PM取首错配置/复位返回及无线ACK。若新日志证明参数丢失，按明确字段/阶段修；若参数一致但CRC仍在，再以正常首启与PM故障的实际读窗口对照推进。禁止把本次稳定态读测当成PM已修，或继续无观测地反复挂起。

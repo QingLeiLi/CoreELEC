@@ -766,5 +766,13 @@
     "git_blob_sha1": "815fb9d9e007ae51219fd6e8f025027f7c2b5763",
     "sha256": "d51e6808099a156549d60bb172d9b97ab9e9b372686b489111aa498f561fc4f7",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/mmc/core/mmc.c",
+    "git_blob_sha1": "6ab51f377e4cec7db0031bae433c8592bbf299ce",
+    "sha256": "671b0cc703be50e427c848323ac1aee8b0e41f9923bc83c3320b56e5a685ebbd",
+    "verified": true
   }
 ]
