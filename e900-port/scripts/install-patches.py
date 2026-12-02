@@ -472,6 +472,10 @@ def image_overlay_files(profile):
         raise RuntimeError("Boot recovery requires an audit for the new source pins")
     prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
     files = {
+        # build.sh starts from pinned upstream, not this repository's projects/.
+        # Explicitly export the backup-derived keymap and its selection rule.
+        "etc/rc_maps.cfg": (PORT / "config/e900-rc_maps.cfg").read_bytes(),
+        "usr/lib/udev/rc_keymaps/e900v21c.toml": (PORT / "config/e900v21c.toml").read_bytes(),
         "usr/lib/modules-load.d/e900-unisoc.conf": (PORT / "config/e900-unisoc.conf").read_bytes(),
         "usr/lib/e900-boot/e900-wol.sh": (PORT / "scripts/e900-wol.sh").read_bytes(),
         "usr/lib/systemd/system/e900-wol.service": (PORT / "config/e900-wol.service").read_bytes(),

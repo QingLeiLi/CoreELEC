@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   dest=checkout/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(REF/rel,dest)
  with mock.patch.dict(os.environ,{'E900_SOURCE_TRACE':'0','E900_VDIN_CAPTURE':'0','E900_INCREMENTAL_REUSE':'1'}),mock.patch.object(installer.subprocess,'check_output',return_value=installer.PINS['coreelec']):
   installer.install(checkout,'decoder')
-  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==10
+  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==12
   # Run the pinned CE functions, rather than reimplementing their copy behavior.
   functions=(REF/'config/functions').read_text();a=functions.index('enable_service() {');b=functions.index('### MULTI-THREADED',a)
   image=(REF/'scripts/image').read_text();a=image.index('# Copy DEVICE related files');b=image.index('# Replace placeholders',a)
@@ -37,6 +37,13 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
    assert not list(target.iterdir())
    program = 'cp() { if [ "$1" = "-PR" ] && [ "$2" = "--remove-destination" ]; then shift 2; command cp -PR "$@"; else command cp "$@"; fi; }\n' + program
   subprocess.run(['bash','-e','-c',program,'test',str(target),str(checkout/'projects')],check=True)
+  # A file in the development projects/ tree is insufficient: verify the
+  # pinned build checkout and real final-image copy both carry/select it.
+  keymap=(target/'usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
+  assert keymap==(PORT.parent/'projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
+  assert '0xb3d2 = "KEY_DOWN"' in keymap and '0xb3ce = "KEY_OK"' in keymap
+  rules=[line.split() for line in (target/'etc/rc_maps.cfg').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
+  assert [r for r in rules if r[:2]==['meson-ir','rc-empty']]==[['meson-ir','rc-empty','e900v21c.toml']]
   unit=(target/'usr/lib/systemd/system/e900-osd-rdma-image.service').read_text()
   assert 'Before=kodi.service' in unit and 'After=graphical.target' in unit
   assert 'ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-osd-rdma-boot.py' in unit
@@ -71,5 +78,5 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   except RuntimeError as e:assert 'Locally edited image overlay' in str(e)
   else:raise AssertionError('Overwrote a local overlay edit')
  assert not installer.image_overlay_files('identify')
-print('PASS: actual CE image copy installs helper, contract and Kodi dependency; overlay-only edits retain kernel/toolchain and reject local edits')
+print('PASS: actual CE image copy installs original IR map/selection, helper and Kodi dependency; overlay-only edits retain kernel/toolchain and reject local edits')
 print('PENDING: full source image build and physical boot on that new image')

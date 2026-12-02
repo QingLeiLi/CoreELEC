@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**原厂遥控已恢复，独立构建漏拷已修（2026-12-03）**：源码/685原有备份37键B3，但SYSTEM缺文件且仍选通用B2表。真实两帧b3d2→临时Down→LIRC KEY_DOWN→加载原厂全表，用户确认都正常。补decoder image overlay复制键表+选表规则；真实CE镜像复制/工具链保留检查通过，新SYSTEM待构建。eth0真实目的自身MAC的Echo Reply已证2/2，首轮3包丢失未解释；同网段ARP混用不再当作有线不拿IP。[根因/证据/修复](evidence/network-ir-20261203/README.md)。
+
 **冷恢复已上线，真实首故障trace取回（2026-12-03）**：新cd3a32ee通过Wi-Fi .102登录，Kodi/BT/ConnMan active、eth0 carrier1、无本boot存储错误，tracer nop/timer0。旧e9冻结trace已保存，四CPU0丢失：恢复HCI→enqueue→TX worker→sdio_pt_write均执行，其后到冻结无IRQ47/RXread/dispatch/BT callback；不能证明物理写返回/CP接收。MMC错误晚于BT超时，分开查；当前仍黑屏，未新PM。[完整补充与原始trace](evidence/wcn-wol-console-20261203/README.md)。
 
 **单轮无Magic PM恢复：eMMC CRC错误（2026-12-03）**：e9同boot、timer45、仅一次mem；发送器等标记15秒超时，后续43.2秒检查拒绝补发，包数0，WOL未验。恢复fd09先可见缺ACK，其后eMMC CMD18/-84反复、connmand读/storage inode IO失败；仍收到PM exit。netconsole含丢printk，本机13函数trace未取到，不作已闭环声明。停止后续挂起，待用户冷恢复先取本机文件和确认存储。[完整远程证据/执行失误](evidence/wcn-wol-console-20261203/README.md)。
