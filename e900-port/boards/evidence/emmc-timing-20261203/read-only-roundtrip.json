@@ -1,0 +1,38 @@
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "started_uptime": "335.04 1278.56",
+  "method": "O_RDONLY|O_DIRECT, fixed first 8MiB of boot/recovery twice; no writes",
+  "samples": [
+    {
+      "path": "/dev/boot",
+      "trial": 0,
+      "bytes": 8388608,
+      "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+      "seconds": 0.3788569189999862
+    },
+    {
+      "path": "/dev/boot",
+      "trial": 1,
+      "bytes": 8388608,
+      "sha256": "a901d41ebc224872df66c6abc346c8adf11618e37a1f27cb7d927ba96123df36",
+      "seconds": 0.37664440600002536
+    },
+    {
+      "path": "/dev/recovery",
+      "trial": 0,
+      "bytes": 8388608,
+      "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+      "seconds": 0.3779405459999907
+    },
+    {
+      "path": "/dev/recovery",
+      "trial": 1,
+      "bytes": 8388608,
+      "sha256": "8d641853d71487a36797c1ac4859d2f9d3582507051360b28285870130e199b5",
+      "seconds": 0.3782078049999882
+    }
+  ],
+  "crc_before": 1,
+  "crc_after": 1,
+  "new_crc": 0
+}

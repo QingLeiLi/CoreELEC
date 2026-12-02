@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**eMMC只读收敛：冷启phase0错→1后读稳定，PM复位返回被忽略（2026-12-03）**：423当前寄存器RXphase1/4bit/49.8MHz；boot/recovery固定8MiB各O_DIRECT两遍、共32MiB摘要一致且无新增CRC。白盒卡resume确实经过hw_reset→mmc_init_card，并非整条漏初始化；但_mmc_resume忽略reset返回、失败也可报成功，尚无实际返回捕获，不能当CRC根因。未改频/相位/存储、无新PM。下一卡初始化边界配置/返回值观测＋25MHz单变量对照，暂不写死phase1。[证据及完整判据](evidence/emmc-timing-20261203/README.md)。
+
 **正常IRQ基线确认0→10001，修复已选入构建（2026-12-03）**：冷boot42370926正常无线/BTfaultN，GPIO同通道EDGE_POL0，故障c5=10001，触发模式不一致已对照。0005经IRQ API恢复原type已加入decoder/CI，真实helper+59条全补丁检查通过，ARM/实机未验，当前仍685。冷启也出现一次eMMC CMD18/-84、phase0→1后正常，不能仅归因resume，更不能直接判芯片坏。下一构建无线补丁、实机查ACK和IRQ恢复；存储相位另查。[基线及纠正](evidence/wcn-irq-polarity-20261203/README.md)。
 
 **无线IRQ实际触发位不一致，等冷恢复基线（2026-12-03）**：c5失败态固定DT区域只读EDGE_POL10001、pin通道0=60，实际下降沿而WCN请求HIGH；恢复源码仅enable_irq，无重设类型。当前主动dump会关IRQ，不能据hi/零增量宣称IRQ先前已开启。已准备未启用候选0005，通过注册IRQ API恢复原type；真实helper GNU89/99通过，未选入构建。软重启被Kodi停止/eMMC CMD18 CRC阻塞，仍同boot，已请求用户冷上电，等待后先取正常四寄存器对照，不强制重启/不再PM。[配置/源码/候选与边界](evidence/wcn-irq-polarity-20261203/README.md)。

@@ -1,0 +1,22 @@
+DT True
+reg 00000000d00740000000000000002000
+compatible b'amlogic, meson-mmc-gxl\x00'
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "regs": {
+    "CLOCK": "0x1001254",
+    "DELAY": "0x0",
+    "ADJUST": "0x0",
+    "CFG": "0x804891"
+  },
+  "clock_fields": {
+    "div": 20,
+    "src": 1,
+    "core_phase": 2,
+    "tx_phase": 0,
+    "rx_phase": 1,
+    "tx_delay": 0,
+    "rx_delay": 0
+  },
+  "cfg_bus_width": 1
+}

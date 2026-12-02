@@ -1,0 +1,32 @@
+[
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/mmc/core/mmc.c",
+    "sha256": "671b0cc703be50e427c848323ac1aee8b0e41f9923bc83c3320b56e5a685ebbd"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/mmc/core/core.c",
+    "sha256": "59d1a3303c7acbcfb173761e8d2410ee6cd8cf6f1e1317831312427b51b32dc6"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/mmc/amlsd.c",
+    "sha256": "d31c7ab247caf38e24d8295653b06ed189f41df50f9a9ee6e7e3eaf066c70d02"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/amlogic/sd.h",
+    "sha256": "cb2cb7f0336fb619aea6b35cb82377c4045ee9111d48f28aa71f108dcb217bfc"
+  },
+  {
+    "repository": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/mmc/aml_sd_emmc.c",
+    "sha256": "b3f344d2500f3608ce4b0069846538460025cc604160928705c63d53937f56f2"
+  }
+]
