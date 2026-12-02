@@ -1,0 +1,6 @@
+{
+  "boot": "Android boot image",
+  "system": "ext filesystem (superblock magic)",
+  "bootfiles": "ext filesystem (superblock magic)",
+  "data": "ext filesystem (superblock magic)"
+}

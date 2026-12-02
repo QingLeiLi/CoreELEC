@@ -1,0 +1,130 @@
+{
+  "offset": 37748736,
+  "version": "01.00.00",
+  "partitions": [
+    {
+      "name": "bootloader",
+      "offset": 0,
+      "size": 4194304,
+      "flags": 0,
+      "end": 4194304
+    },
+    {
+      "name": "reserved",
+      "offset": 37748736,
+      "size": 67108864,
+      "flags": 0,
+      "end": 104857600
+    },
+    {
+      "name": "cache",
+      "offset": 113246208,
+      "size": 536870912,
+      "flags": 2,
+      "end": 650117120
+    },
+    {
+      "name": "env",
+      "offset": 658505728,
+      "size": 8388608,
+      "flags": 0,
+      "end": 666894336
+    },
+    {
+      "name": "logo",
+      "offset": 675282944,
+      "size": 33554432,
+      "flags": 1,
+      "end": 708837376
+    },
+    {
+      "name": "recovery",
+      "offset": 717225984,
+      "size": 33554432,
+      "flags": 1,
+      "end": 750780416
+    },
+    {
+      "name": "rsv",
+      "offset": 759169024,
+      "size": 8388608,
+      "flags": 1,
+      "end": 767557632
+    },
+    {
+      "name": "tee",
+      "offset": 775946240,
+      "size": 8388608,
+      "flags": 1,
+      "end": 784334848
+    },
+    {
+      "name": "crypt",
+      "offset": 792723456,
+      "size": 33554432,
+      "flags": 1,
+      "end": 826277888
+    },
+    {
+      "name": "misc",
+      "offset": 834666496,
+      "size": 33554432,
+      "flags": 1,
+      "end": 868220928
+    },
+    {
+      "name": "instaboot",
+      "offset": 876609536,
+      "size": 536870912,
+      "flags": 1,
+      "end": 1413480448
+    },
+    {
+      "name": "boot",
+      "offset": 1421869056,
+      "size": 33554432,
+      "flags": 1,
+      "end": 1455423488
+    },
+    {
+      "name": "system",
+      "offset": 1463812096,
+      "size": 1073741824,
+      "flags": 1,
+      "end": 2537553920
+    },
+    {
+      "name": "params",
+      "offset": 2545942528,
+      "size": 67108864,
+      "flags": 2,
+      "end": 2613051392
+    },
+    {
+      "name": "bootfiles",
+      "offset": 2621440000,
+      "size": 536870912,
+      "flags": 2,
+      "end": 3158310912
+    },
+    {
+      "name": "swdb",
+      "offset": 3166699520,
+      "size": 16777216,
+      "flags": 2,
+      "end": 3183476736
+    },
+    {
+      "name": "data",
+      "offset": 3191865344,
+      "size": 4626317312,
+      "flags": 4,
+      "end": 7818182656
+    }
+  ],
+  "checksum": {
+    "stored": 1780900963,
+    "all_entries": 2616695615,
+    "driver_first_entry_repeated": 1780900963
+  }
+}

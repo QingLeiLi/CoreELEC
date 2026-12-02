@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**eMMC只读实机通过，发现8位回退（2026-12-02最新）**：用户授权后一次重启，新abc29c5f识别7.28GiB/raw ro1，0053跳过厂商init；8位CMD8失败回退4位49.8MHz。64MiB O_DIRECT复读一致，BL前4MiB未变；实盘MPT17项与CRC有效env已取回。env有SD→USB→eMMC候选，但bootfiles实际ext、mmc1分区寻址未验。原USB三入口已恢复/flash ro，未二次重启，当前仍探测DT，下一次重启回正常DT。用户盘写统计0；无eMMC写入，未验屏幕。下一正式4位访问/分区暴露与内部加载设计，不再把“看不见eMMC”列未做。[证据与限制](evidence/emmc-probe-20261202/README.md)。
+
 **eMMC实机预检完成，待可恢复探测启动（2026-12-02）**：当前cb7f1932 USB297无eMMC设备，DT disabled；运行内核含0053 guard符号。已从当前state10000 DT生成并逐属性核对6处eMMC变更，50MHz/禁HS200及save_para，文件只在tmp/本机。未部署/重启/写eMMC。下一一次RO探测软重启，已询问用户异常时物理恢复可用性，回复前不操作启动入口。[证据与停止/恢复判据](evidence/emmc-preflight-20261202/README.md)。
 
 **AML制作输入接口已通（2026-12-02）**：新增aml-inputs.py，绑定同run来源与USB四文件摘要；prepare-aml-workspace新增payload-manifest，保留旧命令但拒绝混用。build297真实2.6.6容器往返10组件相同、四CE文件暂存通过；只为验证制作接口，不含最新PM修复。主机拒绝混run/改DT/缺角色检查通过，已入workflow。无实机操作；final_burn_image仍null，下一内部eMMC启动与分区集成。[原始证据](evidence/aml-inputs-20261202/README.md)。

@@ -1,0 +1,10 @@
+{
+  "boot_before": "cb7f1932-653c-44b1-b639-8ed286449bca",
+  "original_sha256": "18a1bf7081a238fb0ed1893f30548bf556bf76f86ba940e14bd4b66994da7e53",
+  "probe_script_sha256": "44a287a6294c629d3603dc8d1a86d22d58b3437e4cc4f9639aca4699f1ebc333",
+  "probe_dtb_sha256": "f0e50ae2772d51e0a3fadf7f7bbdbc0d52384591b867c860f5d85800697c68b7",
+  "deployed": true,
+  "reboot_requested": false,
+  "emmc_written": false,
+  "backup": "/storage/e900-emmc-probe-20261202/previous"
+}

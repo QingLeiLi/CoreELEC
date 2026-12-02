@@ -63,9 +63,9 @@ python3 e900-port/scripts/prepare-aml-workspace.py \
 ## 最终AML按此顺序落地
 
 1. 先验当前新image在USB上的功能，记录稳定release候选run/commit/sha。修完无线/蓝牙恢复、timer残留，给WOL明确支持级别。
-2. 读取本机MPT实际offset、完整env、eMMC与boot区域原始备份，确认vendor分区别名是否真对应指定物理区。已取回前4MiB只能证明启动固件身份，不是完整MPT/env/data备份。
-3. 验证CE内核正常访问eMMC；目前正式DT禁用eMMC，0053只读探测不是内部安装实现，更不能把只读探测开关用于可写storage。
-4. 决定并实测内部加载方案：U-Boot如何读Image/initrd/DTB；内核如何挂载SYSTEM、如何定位可写storage；保留外置SD/USB救援优先。不要提前给未经验证的saveenv或mmc偏移。
+2. 2026-12-02已实读MPT（36MiB、17项）、CRC有效环境和前64MiB备份；完整盘/boot区域独立备份及写入回退仍需完成。见[实机证据](../../../boards/evidence/emmc-probe-20261202/README.md)。
+3. 只读访问已实测通过：8位切换失败后以4位49.8MHz读取，O_DIRECT复读一致；正式DT仍禁用eMMC。下一将稳定配置/分区暴露落实为可控的正式访问，0053提前返回不是可写storage实现。
+4. 实读env已有SD→USB→eMMC脚本顺序，但fatload mmc 1没有明确分区号；bootfiles当前为ext，不能当FAT入口。仍需决定并实测内部加载与SYSTEM/storage挂载，保留救援优先；不要从环境字符串直接判启动通过。
 5. 在单独内部安装候选上完成脱USB/SD冷启动、软重启、断电恢复和SD救援，之后固定分区表与首次初始化策略。
 6. 以新CE payload manifest制作每个分区镜像，组成最终image.cfg；可以保留原DDR/UBOOT/recovery，替换已验内部boot/system并新增明确storage镜像。
 7. AML工具执行以下**通用容器步骤**；只有第6步layout已完成才是最终CE包：

@@ -1,0 +1,63 @@
+abc29c5f-6c1e-4217-8cac-7eca6fee4695
+boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM297 BOOT_IMAGE=e900-Image297 gx_pm.e900_pm_timeout=30 e900_pm_trial=297 e900_emmc_probe_ro=1 ssh panic=10 loglevel=7 systemd.show_status=auto
+[    0.000000@0]d Kernel command line: boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM297 BOOT_IMAGE=e900-Image297 gx_pm.e900_pm_timeout=30 e900_pm_trial=297 e900_emmc_probe_ro=1 ssh panic=10 loglevel=7 systemd.show_status=auto
+[    3.095225@1]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.099418@1]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    3.108918@1]- meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    3.128391@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    3.134877@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    3.152291@2]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[    3.157488@1]- meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    3.207483@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    3.213973@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.042584@2]- meson-mmc: emmc: retry, rx_phase 1 -> 2
+[    4.042731@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.042734@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.042758@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.042764@2]- meson-mmc: emmc: retry, rx_phase 2 -> 3
+[    4.042811@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.042814@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.042825@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.042829@2]- meson-mmc: emmc: retry, rx_phase 3 -> 0
+[    4.042868@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.042870@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.042879@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.042883@2]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[    4.042934@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.042936@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.042945@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.042949@2]- meson-mmc: emmc: retry, rx_phase 1 -> 2
+[    4.042986@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.042988@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.042997@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.043001@2]- meson-mmc: emmc: retry, rx_phase 2 -> 3
+[    4.043039@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.043041@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.043049@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.043053@2]- meson-mmc: emmc: retry, rx_phase 3 -> 0
+[    4.043092@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.043094@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.043102@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.043106@2]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[    4.043143@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.043145@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.043153@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.043158@2]- meson-mmc: emmc: retry, rx_phase 1 -> 2
+[    4.043196@0]h meson-mmc: emmc: warning... data crc, vstat:0xa1ff20f0, virqc:3fff
+[    4.043198@0]h meson-mmc: emmc: err: wait for irq service, bus_fsm:0x8
+[    4.043206@2]- meson-mmc: meson_mmc_irq_thread 2853 emmc: cmd:8
+[    4.043222@1]- meson-mmc: emmc: switch to bus width 8 failed
+[    4.043330@1]- meson-aml-mmc d0074000.emmc: divider requested rate 50000000 != actual rate 49800000: ret=0
+[    4.043498@1]- emmc: new high speed MMC card at address 0001
+[    4.044229@1]- emmc: clock 49800000, 4-bit-bus-width
+[    4.044230@1]- mmcblk0: emmc:0001 8GTF4R 7.28 GiB 
+[    4.044431@1]- mmcblk0boot0: emmc:0001 8GTF4R partition 1 4.00 MiB
+[    4.048671@1]- mmcblk0boot1: emmc:0001 8GTF4R partition 2 4.00 MiB
+[    4.050288@1]- meson-mmc: e900-emmc-probe: read-only raw disk; vendor init skipped
+/sys/block/mmcblk0/ro 1
+/sys/block/mmcblk0boot0/ro 0
+/sys/block/mmcblk0boot1/ro 0
+/sys/block/mmcblk0/size 15269888
+/sys/block/mmcblk0/queue/logical_block_size 512
+/sys/class/mmc_host/emmc/emmc:0001/name 8GTF4R
+/sys/class/mmc_host/emmc/emmc:0001/type MMC

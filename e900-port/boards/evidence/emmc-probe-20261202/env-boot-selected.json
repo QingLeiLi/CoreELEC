@@ -1,0 +1,27 @@
+{
+  "partition_offset": 658505728,
+  "crc_layout": [
+    [
+      0,
+      65536,
+      4
+    ]
+  ],
+  "variables": {
+    "bootcmd": "run start_autoscript; run storeboot",
+    "preboot": "run factory_reset_poweroff_protect;run init_display;run upgrade_check;run storeargs;run switch_bootmode;run irremote_update",
+    "storeboot": "if imgread kernel boot ${loadaddr}; then bootm ${loadaddr}; fi;run update;",
+    "update": "run usb_burning; run sdc_burning; if mmcinfo; then run recovery_from_sdcard;fi;if usb start 0; then run recovery_from_udisk;fi;run recovery_from_flash;",
+    "recovery_from_sdcard": "if fatload mmc 0 ${loadaddr} aml_autoscript; then autoscr ${loadaddr}; fi;if fatload mmc 0 ${loadaddr} recovery.img; then if fatload mmc 0 ${dtb_mem_addr} dtb.img; then echo sd dtb.img loaded; fi;bootm ${loadaddr};fi;",
+    "recovery_from_udisk": "if fatload usb 0 ${loadaddr} aml_autoscript; then autoscr ${loadaddr}; fi;if fatload usb 0 ${loadaddr} recovery.img; then if fatload usb 0 ${dtb_mem_addr} dtb.img; then echo udisk dtb.img loaded; fi;bootm ${loadaddr};fi;",
+    "start_autoscript": "if mmcinfo; then run start_mmc_autoscript; fi; if usb start; then run start_usb_autoscript; fi; run start_emmc_autoscript",
+    "start_mmc_autoscript": "if fatload mmc 0 1020000 s905_autoscript; then autoscr 1020000; fi;",
+    "bootdelay": "1",
+    "switch_bootmode": "get_rebootmode;echo rebootmode=${reboot_mode};if test ${reboot_mode} = factory_reset; then run recovery_from_flash;else if test ${reboot_mode} = update; then run update;else if test ${reboot_mode} = cold_boot; then run try_auto_burn; fi;fi;fi;",
+    "start_emmc_autoscript": "if fatload mmc 1 1020000 emmc_autoscript; then autoscr 1020000; fi;",
+    "start_usb_autoscript": "for usbdev in 0 1 2 3; do if fatload usb ${usbdev} 1020000 s905_autoscript; then autoscr 1020000; fi; done",
+    "loadaddr": "1080000",
+    "dtb_mem_addr": "0x1000000"
+  },
+  "total_variable_count": 103
+}
