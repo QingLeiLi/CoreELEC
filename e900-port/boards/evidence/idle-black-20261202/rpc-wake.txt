@@ -1,0 +1,3 @@
+Input.Left {"id":1,"jsonrpc":"2.0","result":"OK"}{"jsonrpc":"2.0","method":"GUI.OnScreensaverDeactivated","params":{"data":{"shuttingdown":false},"sender":"xbmc"}}
+XBMC.GetInfoBooleans {"id":1,"jsonrpc":"2.0","result":{"System.DPMSActive":false,"System.ScreenSaverActive":false}}
+GUI.GetProperties {"id":1,"jsonrpc":"2.0","result":{"currentcontrol":{"label":"Next"},"currentwindow":{"id":13001,"label":"Immediate HDD spindown"}}}

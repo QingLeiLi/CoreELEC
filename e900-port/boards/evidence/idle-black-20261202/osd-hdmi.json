@@ -1,0 +1,26 @@
+{
+  "boot": "e9b62abb-c88c-49ea-a047-bf2d0aa3eb15",
+  "registers": {
+    "1106": "34e10000",
+    "1107": "34e1006f",
+    "1110": "014001e0",
+    "1a10": "05300001",
+    "1a2d": "00d70000",
+    "1a1b": "00408504",
+    "1a1c": "077f0000",
+    "1a1d": "04370000",
+    "1a1e": "077f0000",
+    "1a13": "04370000",
+    "1a2b": "02820c81",
+    "1d21": "00000780",
+    "1d26": "100010b0"
+  },
+  "hpd_state": "1",
+  "avmute": "0",
+  "attr": ",",
+  "config": "cur_VIC: 16\ncur_video_param->VIC=16\nVIC: 16 1920x1080p60hz\nColour depth: 12-bit\nColourspace: YUV444\nColour range: default\nEOTF: SDR\nYCC colour range: limited\nColourimetry: BT.709\nPLL clock: 0xc00002b9, Vid clock div 0x000a78f0\naudio config: on\naudio on/off: on\naudio source: SPDIF\naudio type: L-PCM\naudio channel num: 2 channels\naudio sample rate: 44.1kHz\naudio sample size: 16bit\n3D config: off\n",
+  "hdcp_mode": "off",
+  "hdcp_ver": "14\n\n",
+  "phy": "",
+  "hdmi_hdr_status": "SDR"
+}
