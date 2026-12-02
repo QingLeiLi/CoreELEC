@@ -1,3 +1,5 @@
+> 2026-12-03：已实机复现失链wlan0直连路由抢走有线回包（A/B/A，唯一MAC不变），增加仅wlan0 ignore_routes_with_linkdown=1保护，本机已生效并进入镜像overlay。这保护有线管理，不修复WCN命令缺ACK；新设置后的真实WOL尚待验收。见[原始对照](evidence/route-order-20261203/README.md)。
+
 # WOL、蓝牙、Wi-Fi：当前修复入口
 
 ## 当前最新：CP醒后首个BT命令未回ACK，已补假成功与首错冻结

@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   dest=checkout/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(REF/rel,dest)
  with mock.patch.dict(os.environ,{'E900_SOURCE_TRACE':'0','E900_VDIN_CAPTURE':'0','E900_INCREMENTAL_REUSE':'1'}),mock.patch.object(installer.subprocess,'check_output',return_value=installer.PINS['coreelec']):
   installer.install(checkout,'decoder')
-  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==12
+  state=json.loads((checkout/'.e900-profile.json').read_text());assert len(state['image_files'])==13
   # Run the pinned CE functions, rather than reimplementing their copy behavior.
   functions=(REF/'config/functions').read_text();a=functions.index('enable_service() {');b=functions.index('### MULTI-THREADED',a)
   image=(REF/'scripts/image').read_text();a=image.index('# Copy DEVICE related files');b=image.index('# Replace placeholders',a)
@@ -44,6 +44,8 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert '0xb3d2 = "KEY_DOWN"' in keymap and '0xb3ce = "KEY_OK"' in keymap
   rules=[line.split() for line in (target/'etc/rc_maps.cfg').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
   assert [r for r in rules if r[:2]==['meson-ir','rc-empty']]==[['meson-ir','rc-empty','e900v21c.toml']]
+  routing=[line.strip() for line in (target/'usr/lib/sysctl.d/90-e900-linkdown-routes.conf').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
+  assert routing==['net.ipv4.conf.wlan0.ignore_routes_with_linkdown = 1']
   unit=(target/'usr/lib/systemd/system/e900-osd-rdma-image.service').read_text()
   assert 'Before=kodi.service' in unit and 'After=graphical.target' in unit
   assert 'ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-osd-rdma-boot.py' in unit

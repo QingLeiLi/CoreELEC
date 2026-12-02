@@ -1,0 +1,32 @@
+PING 192.168.31.11 (192.168.31.11): 56 data bytes
+64 bytes from 192.168.31.11: icmp_seq=0 ttl=64 time=1.771 ms
+64 bytes from 192.168.31.11: icmp_seq=1 ttl=64 time=2.375 ms
+64 bytes from 192.168.31.11: icmp_seq=2 ttl=64 time=2.020 ms
+64 bytes from 192.168.31.11: icmp_seq=3 ttl=64 time=1.966 ms
+64 bytes from 192.168.31.11: icmp_seq=4 ttl=64 time=2.127 ms
+64 bytes from 192.168.31.11: icmp_seq=5 ttl=64 time=2.063 ms
+64 bytes from 192.168.31.11: icmp_seq=6 ttl=64 time=2.417 ms
+64 bytes from 192.168.31.11: icmp_seq=7 ttl=64 time=2.010 ms
+64 bytes from 192.168.31.11: icmp_seq=8 ttl=64 time=2.269 ms
+64 bytes from 192.168.31.11: icmp_seq=9 ttl=64 time=2.207 ms
+64 bytes from 192.168.31.11: icmp_seq=10 ttl=64 time=1.977 ms
+64 bytes from 192.168.31.11: icmp_seq=11 ttl=64 time=2.114 ms
+64 bytes from 192.168.31.11: icmp_seq=12 ttl=64 time=2.078 ms
+64 bytes from 192.168.31.11: icmp_seq=13 ttl=64 time=2.097 ms
+64 bytes from 192.168.31.11: icmp_seq=14 ttl=64 time=2.291 ms
+64 bytes from 192.168.31.11: icmp_seq=15 ttl=64 time=2.077 ms
+64 bytes from 192.168.31.11: icmp_seq=16 ttl=64 time=2.217 ms
+64 bytes from 192.168.31.11: icmp_seq=17 ttl=64 time=2.247 ms
+64 bytes from 192.168.31.11: icmp_seq=18 ttl=64 time=2.060 ms
+64 bytes from 192.168.31.11: icmp_seq=19 ttl=64 time=2.079 ms
+64 bytes from 192.168.31.11: icmp_seq=20 ttl=64 time=2.079 ms
+64 bytes from 192.168.31.11: icmp_seq=21 ttl=64 time=2.842 ms
+64 bytes from 192.168.31.11: icmp_seq=22 ttl=64 time=2.038 ms
+64 bytes from 192.168.31.11: icmp_seq=23 ttl=64 time=1.985 ms
+64 bytes from 192.168.31.11: icmp_seq=24 ttl=64 time=2.009 ms
+64 bytes from 192.168.31.11: icmp_seq=25 ttl=64 time=2.063 ms
+64 bytes from 192.168.31.11: icmp_seq=26 ttl=64 time=2.015 ms
+
+--- 192.168.31.11 ping statistics ---
+27 packets transmitted, 27 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.771/2.129/2.842/0.193 ms

@@ -1,0 +1,1832 @@
+[
+  {
+    "stage": "baseline_eth_only",
+    "epoch": 1796231441.7112346,
+    "uptime": "3763.17 14594.99",
+    "routes": "default via 192.168.31.1 dev eth0 \n192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 \n192.168.31.1 dev eth0 scope link \n",
+    "lookup": "192.168.31.36 from 192.168.31.11 dev eth0 \n",
+    "addresses": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\n       valid_lft forever preferred_lft forever\n",
+    "packets": [
+      {
+        "epoch": 1796231442.361841,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53529,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231442.3620906,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53529
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231442.3629808,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231442.3631775,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231442.3646023,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53529,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231442.3948278,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53529
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231442.3968077,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53529,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231442.3972855,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53529,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231442.3992198,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53529
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231442.4011157,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53529,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231443.3623736,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53530,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231443.3626142,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53530
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231443.3642197,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53530,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231443.3674254,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231443.3676453,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231443.3943975,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53530
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231443.3966873,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53530,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231443.397236,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53530,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231443.3991916,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53530
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231443.401065,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53530,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231444.3570437,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53533,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231444.3572495,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53533
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231444.3594227,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53533,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231444.370796,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231444.3709664,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231444.3888624,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53533
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231444.3908997,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53533,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231444.3912318,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53533,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231444.3914623,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53533
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231444.392409,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53533
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231444.3944044,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53533,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231445.3613608,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53536,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231445.3615649,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53536
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231445.3632433,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53536,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231445.3757143,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231445.3758867,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231445.3935096,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53536
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231445.3954375,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53536,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231445.3958967,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53536,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231445.3977964,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53536
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231445.399666,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53536,
+          22
+        ],
+        "flags": 16
+      }
+    ]
+  },
+  {
+    "stage": "stale_wlan_eth_route_first",
+    "epoch": 1796231445.8151977,
+    "uptime": "3767.27 14610.76",
+    "routes": "default via 192.168.31.1 dev eth0 \n192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 \n192.168.31.0/24 dev wlan0 scope link  src 192.168.31.102 \n192.168.31.1 dev eth0 scope link \n",
+    "lookup": "192.168.31.36 from 192.168.31.11 dev eth0 \n",
+    "addresses": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\n       valid_lft forever preferred_lft forever\n3: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.102/24 scope global wlan0\n       valid_lft forever preferred_lft forever\n",
+    "packets": [
+      {
+        "epoch": 1796231446.3593724,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53537,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231446.3595707,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53537
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231446.3713405,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53537,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231446.380567,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231446.3807256,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231446.3913422,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53537
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231446.3945694,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53537,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231446.3947577,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53537,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231446.3953688,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53537
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231446.3961067,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53537
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231446.3979616,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53537,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231447.3618069,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53538,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231447.3620136,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53538
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231447.3753836,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53538,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231447.3841233,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231447.3842816,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231447.3935456,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53538
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231447.3955894,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53538,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231447.3957863,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53538,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231447.3974955,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53538
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231447.3992107,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53538,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231448.3609798,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53541,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231448.3611813,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53541
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231448.362949,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53541,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231448.3847835,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231448.3849416,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231448.3928142,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53541
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231448.3947291,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53541,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231448.3948789,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53541,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231448.3953521,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53541
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231448.3967657,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53541
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231448.3986652,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53541,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231449.3606913,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53544,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231449.3608947,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53544
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231449.3625574,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53544,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231449.3881555,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231449.388505,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231449.392907,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53544
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231449.3948138,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53544,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231449.3949714,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53544,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231449.3953032,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53544
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231449.396803,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53544
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231449.3987248,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53544,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231450.361586,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53547,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231450.3617883,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53547
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231450.3634324,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53547,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231450.3931487,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53547
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231450.3933923,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231450.3935032,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231450.3953662,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53547,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231450.395569,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53547,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231450.3956716,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53547
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231450.397499,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53547
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231450.3994484,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53547,
+          22
+        ],
+        "flags": 16
+      }
+    ]
+  },
+  {
+    "stage": "restored_eth_only",
+    "epoch": 1796231450.9192774,
+    "uptime": "3772.37 14630.35",
+    "routes": "default via 192.168.31.1 dev eth0 \n192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 \n192.168.31.1 dev eth0 scope link \n",
+    "lookup": "192.168.31.36 from 192.168.31.11 dev eth0 \n",
+    "addresses": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\n       valid_lft forever preferred_lft forever\n",
+    "packets": [
+      {
+        "epoch": 1796231451.3616009,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53550,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231451.3617988,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53550
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231451.3638163,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53550,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231451.3934753,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53550
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231451.3953037,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53550,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231451.395515,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53550,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231451.3967445,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53550
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231451.3980942,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231451.3982418,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231451.3985898,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53550,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231452.3618984,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53551,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231452.3620944,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53551
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231452.3754041,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53551,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231452.393995,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53551
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231452.3958764,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53551,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231452.396089,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53551,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231452.3972695,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53551
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231452.399155,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53551,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231452.4002192,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231452.400341,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231453.3610907,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53552,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231453.3612914,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53552
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231453.3753874,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53552,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231453.3932972,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53552
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231453.3953154,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53552,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231453.3955388,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53552,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231453.3957152,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53552
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231453.3967128,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53552
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231453.3987808,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53552,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231453.4031167,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231453.403275,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      },
+      {
+        "epoch": 1796231454.361591,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53555,
+          22
+        ],
+        "flags": 2
+      },
+      {
+        "epoch": 1796231454.3617876,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53555
+        ],
+        "flags": 18
+      },
+      {
+        "epoch": 1796231454.375384,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53555,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231454.393726,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53555
+        ],
+        "flags": 24
+      },
+      {
+        "epoch": 1796231454.3957534,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53555,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231454.395966,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53555,
+          22
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231454.39725,
+        "direction": "out",
+        "proto": 6,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "ports": [
+          22,
+          53555
+        ],
+        "flags": 17
+      },
+      {
+        "epoch": 1796231454.3995497,
+        "direction": "in",
+        "proto": 6,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "ports": [
+          53555,
+          22
+        ],
+        "flags": 16
+      },
+      {
+        "epoch": 1796231454.408159,
+        "direction": "in",
+        "proto": 1,
+        "src": "192.168.31.36",
+        "dst": "192.168.31.11",
+        "source_mac": "88:66:5a:40:f7:46",
+        "dest_mac": "02:c9:28:d4:bc:8f",
+        "icmp_type": 8
+      },
+      {
+        "epoch": 1796231454.4083192,
+        "direction": "out",
+        "proto": 1,
+        "src": "192.168.31.11",
+        "dst": "192.168.31.36",
+        "source_mac": "02:c9:28:d4:bc:8f",
+        "dest_mac": "88:66:5a:40:f7:46",
+        "icmp_type": 0
+      }
+    ]
+  }
+]

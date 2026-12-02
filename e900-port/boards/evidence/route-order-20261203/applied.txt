@@ -1,0 +1,22 @@
+cd3a32ee-bef8-4a71-a72e-cbd4f54117ec
+1
+# A failed WCN resume may retain wlan0's IPv4 subnet route without carrier.
+# Ignore that route so it cannot steal wired LAN replies. The stock udev
+# 99-systemd.rules reapplies this per-interface setting when wlan0 appears.
+# This does not repair the WCN firmware/SDIO resume or remove saved networks.
+net.ipv4.conf.wlan0.ignore_routes_with_linkdown = 1
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000
+    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 192.168.31.1 dev eth0 
+192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 
+192.168.31.1 dev eth0 scope link 
+192.168.31.36 dev eth0  src 192.168.31.11 
+active
+active
+active
+0
+nop
