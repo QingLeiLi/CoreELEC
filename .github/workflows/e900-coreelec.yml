@@ -239,6 +239,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-pm-radio-errors.py"
           python3 "$PORT_ROOT/tests/check-hdmi-resume-reset.py"
           python3 "$PORT_ROOT/tests/check-emmc-probe.py"
+          python3 "$PORT_ROOT/tests/check-emmc-mpt.py"
           python3 "$PORT_ROOT/tests/check-aml-inputs.py"
           python3 "$PORT_ROOT/tests/check-emmc-boot-plan.py"
           python3 "$PORT_ROOT/tests/check-osd-boot-recovery.py"

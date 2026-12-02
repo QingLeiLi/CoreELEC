@@ -1,0 +1,26 @@
+{
+  "status": "source-host-checked-not-deployed",
+  "patch": "0059-gxlx2-controlled-emmc-mpt.patch",
+  "host_c_standards": [
+    "gnu89",
+    "gnu99"
+  ],
+  "warnings": [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wdeclaration-after-statement"
+  ],
+  "mode_family_card_raw_matrix_combinations": 24,
+  "real_mpt_vector_entries": 17,
+  "pinned_sequential_patch_application": "passed",
+  "decoder_installer": "passed",
+  "dtc_variants": [
+    "raw-ro/8bit",
+    "mpt-ro/4bit",
+    "mpt-rw/4bit"
+  ],
+  "full_arm_build": "pending",
+  "device_accessed": false,
+  "emmc_written": false
+}

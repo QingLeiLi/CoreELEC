@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**受控eMMC MPT源码完成，待ARM（2026-12-02最新）**：0059新增显式e900_emmc_mpt=ro/rw，校验原MPT并枚举，跳过key/DTB/tuning/DDR维护；raw RO仍优先，错误不落旧分支。实际C GNU89/99、真实17表/模式与故障路径、完整补丁顺序和decoder安装通过；DT工具可派生4位50MHz且无DDR。未访问设备、未部署。现297不含0059，禁止直接配MPT DT；下一decoder+image后先MPT RO实测，不写盘。[契约/验证/部署门槛](CONTROLLED-EMMC-MPT-20261202.md)。
+
 **U-Boot命名读四处通过（2026-12-02最新）**：一次最小启动，新e027c22f/trial6940172d1bce，store read reserved/boot/system/bootfiles各4KiB与备份cmp.b完整match，经cmdline取回；仅证明offset0/4KiB路径，长读/非零offset和内部启动仍未验。原USB三入口已恢复、flash ro、当前正常eMMC-disabled DT；无eMMC写命令/无第二次重启。Kodi等待disp_cap超时后active/BT active，未验屏幕。下一受控枚举与内部镜像/环境实现，暂不需要换BL。[执行证据](evidence/emmc-named-read-20261202/README.md)。
 
 **备份离线收敛内部加载方案（2026-12-02最新）**：本轮无设备访问。实际BL33命令表有store/amlmmc named read及booti，无ext4load/fatwrite；优先named read→booti。新增backup-only planner校验MPT/env与slot容量，297的32MiB槽只余约508KiB，当前DT仍不能作内部正式DT。8位数据组完整，核心是在切8位后EXT_CSD复读失败再退4位，不认定硬件不支持。已准备16KiB命令读回对照胶囊，结果经kernel cmdline带回，未部署/重启。下一只需验证备份不能证明的U-Boot真实读路径，再实现正常枚举/内部挂载。[完整依据](evidence/emmc-offline-20261202/README.md)。

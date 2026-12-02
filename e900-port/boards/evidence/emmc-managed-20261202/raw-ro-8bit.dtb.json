@@ -1,0 +1,11 @@
+{
+  "status": "OFFLINE-UNTESTED-NOT-A-STANDALONE-READONLY-GUARD",
+  "mode": "raw-ro",
+  "bus_width": 8,
+  "required_kernel_patch": "0053-gxlx2-emmc-readonly-probe.patch",
+  "required_bootarg": "e900_emmc_probe_ro=1",
+  "source_sha256": "5b595d4daaf85017ab5e221d1698d1f9585f27b65969e06eb8465eb12a05aa4d",
+  "output_sha256": "99ada73ce0720c727417ad66554e2e062efa46d731448863d5d95080a6f2538e",
+  "frequency": 50000000,
+  "deployed": false
+}

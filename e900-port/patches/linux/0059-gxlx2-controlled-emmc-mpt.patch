@@ -1,0 +1,175 @@
+Subject: [PATCH] mmc: opt-in validated GXLX2 MPT access without vendor maintenance
+
+Raw RO probe wins. Explicit ro/rw modes default off; no automatic flash writes.
+
+--- a/drivers/amlogic/mmc/emmc_partitions.c
++++ b/drivers/amlogic/mmc/emmc_partitions.c
+@@ -61,6 +61,12 @@
+  * This is software write prevention, not permanent hardware write protection.
+  */
+ static bool e900_emmc_probe_ro;
++/* Explicit boot-time opt-in; not a mutable runtime unlock interface. */
++enum e900_emmc_mpt_mode {
++	E900_EMMC_MPT_OFF, E900_EMMC_MPT_RO, E900_EMMC_MPT_RW
++};
++static enum e900_emmc_mpt_mode e900_emmc_mpt_mode;
++static bool e900_emmc_mpt_ready;
+ static int is_card_emmc(struct mmc_card *card);
+ 
+ static int __init e900_emmc_probe_setup(char *value)
+@@ -75,6 +81,27 @@
+ static bool e900_emmc_probe_active(struct mmc_card *card)
+ {
+ 	return e900_emmc_probe_ro &&
++		get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX2 &&
++		is_card_emmc(card);
++}
++
++static int __init e900_emmc_mpt_setup(char *value)
++{
++	if (value && !strcmp(value, "ro"))
++		e900_emmc_mpt_mode = E900_EMMC_MPT_RO;
++	else if (value && !strcmp(value, "rw"))
++		e900_emmc_mpt_mode = E900_EMMC_MPT_RW;
++	else {
++		e900_emmc_mpt_mode = E900_EMMC_MPT_OFF;
++		return 0;
++	}
++	return 1;
++}
++__setup("e900_emmc_mpt=", e900_emmc_mpt_setup);
++
++static bool e900_emmc_mpt_active(struct mmc_card *card)
++{
++	return e900_emmc_mpt_mode != E900_EMMC_MPT_OFF &&
+ 		get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX2 &&
+ 		is_card_emmc(card);
+ }
+@@ -756,7 +783,9 @@
+ 	struct mmc_data data = {0};
+ 	int ret;
+ 
+-	if (write && e900_emmc_probe_active(card))
++	if (write && (e900_emmc_probe_active(card) ||
++		(e900_emmc_mpt_active(card) &&
++		 (!e900_emmc_mpt_ready || e900_emmc_mpt_mode == E900_EMMC_MPT_RO))))
+ 		return -EROFS;
+ 
+ 	cur_part_number = card->ext_csd.part_config
+@@ -1396,6 +1425,106 @@
+ 	return 0;
+ }
+ 
++/* The on-disk vendor checksum covers the first entry repeatedly. Retain
++ * its compatibility, but validate every entry before changing aliases or
++ * admitting writable block access. Sizes/overlap use sectors to avoid overflow.
++ */
++static int e900_emmc_mpt_validate(struct mmc_partitions_fmt *table, u64 capacity)
++{
++	static const char version[12] = "01.00.00";
++	int i, j;
++
++	if (memcmp(table->version, version, sizeof(version)) ||
++		table->part_num <= 0 || table->part_num > MAX_MMC_PART_NUM)
++		return -EINVAL;
++	for (i = 0; i < table->part_num; i++) {
++		struct partitions *part = &table->partitions[i];
++		u64 start = part->offset >> 9, count = part->size >> 9;
++		size_t k, length = strnlen(part->name, MAX_PART_NAME_LEN);
++
++		if (!length || length == MAX_PART_NAME_LEN ||
++			!strcmp(part->name, ".") || !strcmp(part->name, "..") ||
++			((part->offset | part->size) & 511) || !count ||
++			start >= capacity || count > capacity - start)
++			return -EINVAL;
++		for (k = 0; k < length; k++) {
++			char c = part->name[k];
++
++			if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
++				(c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.'))
++				return -EINVAL;
++		}
++		for (j = 0; j < i; j++) {
++			struct partitions *other = &table->partitions[j];
++			u64 other_start = other->offset >> 9;
++			u64 other_count = other->size >> 9;
++
++			if (!strcmp(part->name, other->name) ||
++				(start < other_start + other_count && other_start < start + count))
++				return -EINVAL;
++		}
++	}
++	return 0;
++}
++
++static void e900_emmc_drop_parts(struct gendisk *disk)
++{
++	struct disk_part_iter iterator;
++	struct hd_struct *part;
++
++	disk_part_iter_init(&iterator, disk, DISK_PITER_INCL_EMPTY);
++	while ((part = disk_part_iter_next(&iterator)))
++		delete_partition(disk, part->partno);
++	disk_part_iter_exit(&iterator);
++}
++
++/* Deliberately separate from the legacy path: read existing MPT, validate,
++ * expose aliases, then return WITHOUT key/DTB/tuning/DDR maintenance or class
++ * interfaces for vendor metadata. No partition table is created or rewritten.
++ * All errors leave the raw disk read-only; never fall through to legacy init.
++ */
++static int e900_emmc_mpt_open(struct mmc_card *card, struct gendisk *disk)
++{
++	struct mmc_partitions_fmt *table;
++	int ret;
++
++	set_disk_ro(disk, 1);
++	e900_emmc_mpt_ready = false;
++	if (pt_fmt)
++		return -EBUSY;
++	table = kzalloc(sizeof(*table), GFP_KERNEL);
++	if (!table)
++		return -ENOMEM;
++	mmc_claim_host(card->host);
++	ret = mmc_read_partition_tbl(card, table);
++	mmc_release_host(card->host);
++	if (!ret)
++		ret = e900_emmc_mpt_validate(table, get_capacity(disk));
++	if (ret) {
++		pr_err("e900-emmc-mpt: rejected table ret=%d; disk stays read-only\n", ret);
++		kfree(table);
++		return ret;
++	}
++	/* Aliases are removed only after the full replacement table is valid. */
++	e900_emmc_drop_parts(disk);
++	if (e900_emmc_mpt_mode == E900_EMMC_MPT_RW)
++		set_disk_ro(disk, 0);
++	pt_fmt = table;
++	ret = add_emmc_partition(disk, table);
++	if (ret) {
++		e900_emmc_drop_parts(disk);
++		set_disk_ro(disk, 1);
++		pt_fmt = NULL;
++		kfree(table);
++		pr_err("e900-emmc-mpt: enumeration failed ret=%d; disk stays read-only\n", ret);
++		return ret;
++	}
++	e900_emmc_mpt_ready = true;
++	pr_info("e900-emmc-mpt: existing MPT partitions=%d mode=%s; vendor maintenance skipped\n",
++		table->part_num, e900_emmc_mpt_mode == E900_EMMC_MPT_RW ? "rw" : "ro");
++	return 0;
++}
++
+ extern int mpt_found;
+ 
+ int aml_emmc_partition_ops(struct mmc_card *card, struct gendisk *disk)
+@@ -1424,6 +1553,9 @@
+ 		pr_info("e900-emmc-probe: read-only raw disk; vendor init skipped\n");
+ 		return 0;
+ 	}
++	/* Raw RO probe above takes precedence over a simultaneous MPT opt-in. */
++	if (e900_emmc_mpt_active(card))
++		return e900_emmc_mpt_open(card, disk);
+ 
+ 	buffer = kmalloc(512, GFP_KERNEL);
+ 	if (!buffer)

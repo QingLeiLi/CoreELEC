@@ -66,6 +66,10 @@ python3 e900-port/scripts/prepare-aml-workspace.py \
 
 运行plan-emmc-boot.py可从MPT/env备份和匹配输入清单重新计算slot；build297仅余约508KiB，新构建必须重新检查。最小U-Boot只读对照已完成：4个分区的offset0/4KiB与备份逐字节一致；长读/非零offset及内部启动仍待测。[执行结果](../../../boards/evidence/emmc-named-read-20261202/README.md)。见[离线结论与精确容量/验证方式](../../../boards/evidence/emmc-offline-20261202/README.md)。
 
+## 正常访问源码进展（2026-12-02）
+
+0059已实现显式MPT RO/RW分支：读取/验证既有分区并枚举，跳过厂商key/DTB/调谐/DDR维护，默认USB DT不变。4位50MHz DT派生工具已补齐。仅主机验证完成，下一新decoder+image先做MPT RO实机；现build297不能配新MPT DT启动。见[源码契约与验证边界](../../../boards/CONTROLLED-EMMC-MPT-20261202.md)。此进展仍是开发研究，不改变新用户直接取得最终AML的交付路线。
+
 ## 最终AML按此顺序落地
 
 1. 先验当前新image在USB上的功能，记录稳定release候选run/commit/sha。修完无线/蓝牙恢复、timer残留，给WOL明确支持级别。

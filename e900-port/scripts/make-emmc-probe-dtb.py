@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate an OFFLINE eMMC probe DTB. Requires Linux0053 and boot parameter.
+"""Generate an OFFLINE eMMC raw or controlled-MPT DTB with explicit boot mode.
 
-The DTB alone does NOT make eMMC read-only. Never select it with the old kernel.
+The DTB alone does NOT select ro/rw. Never use a controlled-MPT variant without
+Linux0059 and its explicit boot argument. This does not deploy or install.
 """
 import argparse
 import hashlib
@@ -17,24 +18,58 @@ board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(board)
 
 
-def prepare(source, output, dtc):
+def properties(bus_width):
+    if bus_width not in (4, 8):
+        raise ValueError('eMMC width must be 4 or 8')
+    controller = '/emmc@d0074000'
+    slot = controller+'/emmc'
+    caps = [f'MMC_CAP_{bus_width}_BIT_DATA', 'MMC_CAP_MMC_HIGHSPEED',
+            'MMC_CAP_NONREMOVABLE', 'MMC_CAP_HW_RESET']
+    # Keep both the generic parent and vendor child consistent. The vendor
+    # parser currently uses the child caps, but neither should advertise DDR.
+    changes = {controller: {'status': b'okay\0',
+                           'max-frequency': (50000000).to_bytes(4, 'big'),
+                           'bus-width': bus_width.to_bytes(4, 'big'),
+                           'mmc-ddr-1_8v': None, 'mmc-hs200-1_8v': None},
+               slot: {'f_max': (50000000).to_bytes(4, 'big'),
+                      'save_para': bytes(4), 'caps2': None,
+                      'caps': b'\0'.join(c.encode() for c in caps)+b'\0'}}
+    override = '''/ { emmc@d0074000 {
+ status = "okay"; max-frequency = <50000000>;
+ bus-width = <''' + str(bus_width) + '''>;
+ /delete-property/ mmc-ddr-1_8v;
+ /delete-property/ mmc-hs200-1_8v;
+ emmc { f_max = <50000000>; save_para = <0>;
+ /delete-property/ caps2;
+ caps = ''' + ', '.join(json.dumps(c) for c in caps) + '; }; }; };\n'
+    return changes, override
+
+
+def expected_nodes(before, changes):
+    expected = {path: dict(props) for path, props in before.items()}
+    for path, props in changes.items():
+        for name, value in props.items():
+            if value is None:
+                expected[path].pop(name, None)
+            else:
+                expected[path][name] = value
+    return expected
+
+
+def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
+    if mode not in ('raw-ro', 'mpt-ro', 'mpt-rw'):
+        raise ValueError('Unknown eMMC access mode')
+    bus_width = bus_width if bus_width is not None else (8 if mode == 'raw-ro' else 4)
     source, output = Path(source).resolve(), Path(output).resolve()
     if output.exists() or source == output:
         raise ValueError('Output must be new; preserve the tested DTB')
     before = board.read_fdt(source.read_bytes())
     controller = '/emmc@d0074000'
-    slot = controller+'/emmc'
     if before['/'].get('amlogic-dt-id') != b'gxlx2_p291_1g\0':
         raise ValueError('Not the target GXLX2 P291 1GB board')
     if before[controller]['status'] != b'disabled\0':
         raise ValueError('Expected the unchanged eMMC-disabled baseline')
-    caps = ['MMC_CAP_8_BIT_DATA', 'MMC_CAP_MMC_HIGHSPEED',
-            'MMC_CAP_NONREMOVABLE', 'MMC_CAP_HW_RESET']
-    override = '''/ { emmc@d0074000 {
- status = "okay"; max-frequency = <50000000>;
- emmc { f_max = <50000000>; save_para = <0>;
- /delete-property/ caps2;
- caps = ''' + ', '.join(json.dumps(c) for c in caps) + '; }; }; };\n'
+    changes, override = properties(bus_width)
     with tempfile.TemporaryDirectory(prefix='e900-emmc-dtb-') as tmp:
         text, dtb = Path(tmp)/'probe.dts', Path(tmp)/'probe.dtb'
         subprocess.run([dtc, '-q', '-I', 'dtb', '-O', 'dts', '-o', str(text), str(source)], check=True)
@@ -42,19 +77,16 @@ def prepare(source, output, dtc):
             stream.write(override)
         subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(dtb), str(text)], check=True)
         data = dtb.read_bytes()
-        expected = {path: dict(props) for path, props in before.items()}
-        expected[controller]['status'] = b'okay\0'
-        expected[controller]['max-frequency'] = (50000000).to_bytes(4, 'big')
-        expected[slot]['f_max'] = (50000000).to_bytes(4, 'big')
-        expected[slot]['save_para'] = bytes(4)
-        expected[slot].pop('caps2', None)
-        expected[slot]['caps'] = b'\0'.join(c.encode() for c in caps)+b'\0'
+        expected = expected_nodes(before, changes)
         if board.read_fdt(data) != expected:
             raise ValueError('Unexpected DT changes outside eMMC probe properties')
         output.write_bytes(data)
-    record = {'status': 'OFFLINE-UNTESTED-NOT-A-STANDALONE-READONLY-GUARD',
-              'required_kernel_patch': '0053-gxlx2-emmc-readonly-probe.patch',
-              'required_bootarg': 'e900_emmc_probe_ro=1',
+    record = {'status': 'OFFLINE-UNTESTED-REQUIRES-MATCHING-KERNEL-AND-BOOTARG',
+              'mode': mode, 'bus_width': bus_width,
+              'required_kernel_patch': ('0053-gxlx2-emmc-readonly-probe.patch' if mode == 'raw-ro'
+                                        else '0059-gxlx2-controlled-emmc-mpt.patch'),
+              'required_bootarg': ('e900_emmc_probe_ro=1' if mode == 'raw-ro'
+                                   else 'e900_emmc_mpt='+mode[4:]),
               'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'output_sha256': hashlib.sha256(data).hexdigest(),
               'frequency': 50000000, 'deployed': False}
@@ -67,5 +99,8 @@ if __name__ == '__main__':
     p.add_argument('source')
     p.add_argument('output')
     p.add_argument('--dtc', required=True)
+    p.add_argument('--mode', choices=['raw-ro', 'mpt-ro', 'mpt-rw'], default='raw-ro')
+    p.add_argument('--bus-width', type=int, choices=[4, 8],
+                   help='Default 8 for historical raw probe, 4 for controlled MPT')
     args = p.parse_args()
-    prepare(args.source, args.output, args.dtc)
+    prepare(args.source, args.output, args.dtc, args.bus_width, args.mode)
