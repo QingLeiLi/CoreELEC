@@ -15,3 +15,13 @@
 ## 结论和下一步
 
 0059的真实只读枚举/分区挂载已通过，不再列为待构建。RW/内部root/持久引导和Windows实际烧录仍未验证。下一步应是准备准确三分区写入和回退，明确授权后分阶段验内部启动；不再重复MPT读取或为离线打包要求新内核构建。
+
+## 后续仅U-Boot长读验证
+
+第二次已授权软重启后新boot a56cdc03，cmdline中e900_named_bulk=pass及e900_named_offset=pass：
+
+- 现有Android boot内容按offset0/29073920字节读出；
+- 同一分区offset29077504/3897856字节读出；
+- Linux事先RO取上述范围参考，USB fatload至0x22000000，U-Boot store read至0x20000000后cmp.b完整比较。使用的长度/偏移与候选三个slot中Image/uInitrd完全相同；内核和ramdisk仍从USB685启动，不执行Android参考内容。
+
+两项都通过，证明真实当前BL支持所需长读/非零偏移，不能代替内部root启动。eMMC用户区块写仍0，Kodi/BT active，有线.11上线。三USB入口再次恢复sha18a1…、flash ro，FAT参考文件已清理（/storage保留），未第三次重启。目前仍运行USB685/MPT RO；下次为原297正常DT。当前下一步为[分阶段内部安装方案](../../AML-INTERNAL-INSTALL-PLAN.md)，需明确授权三分区覆盖。

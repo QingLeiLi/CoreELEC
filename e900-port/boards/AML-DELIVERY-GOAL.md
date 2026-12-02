@@ -4,9 +4,9 @@
 
 ## 当前事实与进度
 
-- 已验证：当前BL的命名读取4分区各4KiB，与备份cmp一致。
+- 已验证：当前BL的命名读取4分区各4KiB，与备份cmp一致；候选所需29MiB长读及29MiB偏移处3.9MiB读取也实机完整cmp一致。
 - 已验证：旧297/0053内核可raw只读访问MPT；用RO loop可挂载system/bootfiles，零块写。无需为这些验证重编内核。
-- 当前设备：8dc2390a，USB685/MPT RO，Wi-Fi .102；原三USB入口已恢复，下次重启回297正常DT。无新eMMC系统写入。
+- 当前设备：a56cdc03，USB685/MPT RO，有线 .11；原三USB入口已恢复，下次重启回297正常DT。无新eMMC系统写入。
 - 正式可控枚举0059已由用户构建68570169，Actions46845869682成功；不是继续验证旧系统读取的前提。
 - 已完成：固定型号契约＋685成套payload生成raw boot、干净ENV、FAT/SYSTEM、空ext4 storage和277MiB AML候选；实际容器往返与USB文件镜像RO挂载通过。普通生成无需私有备份。正式MPT只读枚举和直接分区挂载已通过，17范围/RO一致、块写0；未写eMMC。[实机证据](evidence/emmc-mpt685-ro-20261202/README.md)。[构建方法](../firmware/aml/README.md)，[实证](evidence/aml-candidate-20261202/README.md)。
 
@@ -19,3 +19,5 @@
 5. 最后内部独立启动、软/冷重启、救援及实际AML线刷验收。只有这些完成才标goal完成。
 
 当前没有触发新云构建或推送远端；如确需这些，按仓库授权规则处理，不以goal存在代替未取得的外部发布/烧写许可。最新实验顺序仍以VD1-VPP-CONVERGENCE.md开头为入口。
+
+准确下一轮写入范围、数据丢失、独立启动门槛和回退见[分阶段方案](AML-INTERNAL-INSTALL-PLAN.md)。当前未取得该三分区写入授权，goal保持active。

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "PROPOSED-NO-WRITES-AUTHORIZED",
+  "source": {
+    "commit": "68570169b9e64f224c8eddcce1330458ca454edd",
+    "run": "46845869682",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261202085953",
+    "usb_image_sha256": "86358fd41506b2d0ab3e9440cc25ef4ad3715c9f1cd7678cd99a0db5b9614e9e",
+    "provenance_sha256": "7f1b024fa8bc662eff0e1d9d21f3b43e44d4b770e00f5c6d9bcee9ecfea79d69",
+    "usb_metadata_sha256": "3d5166de244398e83c5717178a875d283b90bdf9f285f7c94e7541dcf1591dc1"
+  },
+  "candidate_sha256": "c2e342fc785f633ed8ae2884435e439a4e09dc48b984ec7fd898c79996cd1cbf",
+  "phase1": [
+    {
+      "partition": "boot",
+      "device": "/dev/boot",
+      "offset": 1421869056,
+      "bytes": 33554432,
+      "component": "components/boot.PARTITION",
+      "component_sha256": "8c8fd473ce7802e76a3617f7effd40362f5fcbc81a1f1ae52073ddb1f38ee1a4",
+      "encoding": "raw"
+    },
+    {
+      "partition": "bootfiles",
+      "device": "/dev/bootfiles",
+      "offset": 2621440000,
+      "bytes": 536870912,
+      "component": "components/bootfiles.PARTITION",
+      "component_sha256": "0df24e1eb3d9c64c01e745cedc889c6e51bf3ef06c5c54e119a76a8ebed46d56",
+      "encoding": "android-sparse"
+    },
+    {
+      "partition": "data",
+      "device": "/dev/data",
+      "offset": 3191865344,
+      "bytes": 4626317312,
+      "component": "components/data.PARTITION",
+      "component_sha256": "d2d2faed6d47b4f4affbb4c4f7de4ef8b7430c441c4f66a136057e647e289f04",
+      "encoding": "android-sparse"
+    }
+  ],
+  "phase2": [
+    {
+      "partition": "env",
+      "offset": 658505728,
+      "bytes": 65536,
+      "meaning": "enable SD/USB/internal selection; preserve current BL and rest of env partition",
+      "separate_gate": "phase1 internal boot passed; exact backup and readback required"
+    }
+  ],
+  "unchanged_in_phase1": [
+    "bootloader",
+    "reserved/MPT",
+    "env",
+    "system",
+    "recovery",
+    "all other partitions"
+  ],
+  "data_loss": "Android bootfiles and data are replaced; Android applications/settings are erased. USB system/storage remain intact.",
+  "rollback": "Known-working Android USB-burning image and HDMI shorting adapter/Windows; USB297 original entry remains available. No automatic recovery claim.",
+  "verification": [
+    "USB685 explicit MPT RW only after approval",
+    "write/readback only three named user partitions",
+    "USB-triggered U-Boot raw reads boot internal CoreELEC labels",
+    "verify internal /flash and /storage devices + services, no USB root",
+    "only then write explicit env record with separate acceptance",
+    "SD/USB rescue and actual Windows AML burn remain pending"
+  ]
+}

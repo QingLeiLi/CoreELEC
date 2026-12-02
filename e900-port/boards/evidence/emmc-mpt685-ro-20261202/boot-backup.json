@@ -1,0 +1,10 @@
+{
+  "partition": "boot",
+  "offset": 1421869056,
+  "bytes": 33554432,
+  "sha256": "39745c580d2d9f1b82a1d5dcfc86ae5d97ff380e40e794ba53b8b75286cf37f6",
+  "compressed_sha256": "82d588537e15f643e76bff0e2255f5dfd9d42a48af2d16c1171d2cd4847184f6",
+  "local_private_backup": "emmc-mpt685-ro-20261202/boot-before-install.bin.gz",
+  "full_android_userdata_backup": false,
+  "emmc_written": false
+}
