@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-02",
+  "user_reply": "\u6388\u6743",
+  "scope": [
+    "boot",
+    "bootfiles",
+    "data"
+  ],
+  "bootloader_env_authorized": false,
+  "usb_reboot_and_internal_boot_test": true
+}

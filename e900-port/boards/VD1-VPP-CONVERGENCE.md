@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**三分区覆盖已获授权、正在执行（2026-12-02最新）**：用户明确“授权”；USB685显式MPT RW新3a2d7060，原USB297三入口已恢复、flash ro，BL/MPT/ENV写前摘要已保存。首轮容量ioctl在零写时停下；按32位用户态ABI修复并实机只读通过，v2唯一服务现执行完整三分区写/读回。尚不计安装或内部启动成功，不含ENV授权。[执行记录](evidence/emmc-internal-install-20261202/README.md)。
+
 **安装器只读预检完成、候选v3（2026-12-02最新）**：685内核保持不变，离线FS零块改FILL(0)，不依赖DONT_CARE擦除语义；v3完整AML往返通过。默认只读安装器校验三组件/所有chunk、真实17分区和设备号、USB恢复系统及有线IPv4，在a56cdc03成功，块写0。主机临时文件验证apply边界/短IO/读回错停/零填充及持久日志；未在盒子运行apply、未重启、原297入口不动。三分区覆盖授权尚未回复，不能视goal自动继续为授权。[当前候选/预检证据](evidence/aml-candidate-20261202/README.md)。
 
 **所需U-Boot长读/偏移通过（2026-12-02最新）**：新a56cdc03，29,073,920字节offset0及3,897,856字节offset29,077,504均与RO参考完整cmp.b一致；结果经cmdline带回。USB685/MPT RO运行，Kodi/BT active，有线.11恢复，用户区块写0；入口已还原297/flash ro、FAT参考清理。下一按[准确范围及回退方案](AML-INTERNAL-INSTALL-PLAN.md)取得三分区写入授权；未安装，不把读成功当内部启动。[实证](evidence/emmc-mpt685-ro-20261202/README.md)。

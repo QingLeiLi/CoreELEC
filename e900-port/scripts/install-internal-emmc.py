@@ -26,6 +26,16 @@ BLOCK, STEP = 4096, 1024*1024
 RAW, FILL, SKIP = 0xcac1, 0xcac2, 0xcac3
 
 
+def blkgetsize64_request(pointer_bytes=None):
+    # Linux defines BLKGETSIZE64 with sizeof(size_t), although its returned
+    # payload is ALWAYS u64. CoreELEC-ng has a 32-bit Python on an ARM64 kernel;
+    # its compat ioctl therefore needs 0x80041272, not the host's 0x80081272.
+    size = struct.calcsize('P') if pointer_bytes is None else pointer_bytes
+    if size not in (4, 8):
+        raise ValueError('Unsupported userspace ABI')
+    return 0x80001272 | (size << 16)
+
+
 def digest(stream):
     stream.seek(0)
     result = hashlib.sha256()
@@ -263,7 +273,7 @@ def install(args):
                 st = os.fstat(fd)
                 if (not stat.S_ISBLK(st.st_mode) or '%d:%d' % (os.major(st.st_rdev), os.minor(st.st_rdev)) != row['devnum']):
                     raise ValueError('Target replaced during open')
-                if struct.unpack('<Q', fcntl.ioctl(fd, 0x80081272, bytes(8)))[0] != target['bytes']:
+                if struct.unpack('<Q', fcntl.ioctl(fd, blkgetsize64_request(), bytes(8)))[0] != target['bytes']:
                     raise ValueError('Opened target length differs')
             for target, fd in zip(targets, fds):
                 current = os.fstat(target['stream'].fileno())

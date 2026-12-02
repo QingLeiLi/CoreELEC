@@ -40,6 +40,10 @@ def rejected(call):
         return
     raise AssertionError('Unsafe input accepted')
 
+assert writer.blkgetsize64_request(4)==0x80041272
+assert writer.blkgetsize64_request(8)==0x80081272
+rejected(lambda:writer.blkgetsize64_request(16))
+
 with tempfile.TemporaryDirectory(prefix='e900-internal-installer-') as directory:
     root = Path(directory)
     candidate = root/'candidate';(candidate/'components').mkdir(parents=True)
@@ -81,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='e900-internal-installer-') as directory
         return actual_fstat(fd)
     def ioctl(fd, command, arg=None):
         assert fd in fds
-        if command == 0x80081272:
+        if command == writer.blkgetsize64_request():
             return struct.pack('<Q',len(images[fds[fd]]))
         assert command == 0x1261
         events.append(('flush',fds[fd]))
