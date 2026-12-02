@@ -1,0 +1,77 @@
+Subject: [DIAGNOSTIC] isolate GXLX2 PHY-off before PLL reset on suspend
+
+Default remains unchanged. Only the opt-in board-scoped ordering changes.
+Legacy TV also fails at 8bit; root cause and hardware outcome remain pending.
+
+--- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c
++++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c
+@@ -2945,6 +2945,45 @@
+ 		pr_info(HW "e900-resume: final reset end\n");
+ }
+ 
++/* Diagnostic receiver-compatibility isolation; default behavior unchanged. */
++static bool gxlx2_suspend_phy_first;
++module_param(gxlx2_suspend_phy_first, bool, 0644);
++MODULE_PARM_DESC(gxlx2_suspend_phy_first,
++	"Disable GXLX2 HDMI PHY before PLL reset during early suspend (diagnostic)");
++
++static void e900_hdmi_suspend_link(struct hdmitx_dev *hdev)
++{
++	unsigned int pll_cntl = P_HHI_HDMI_PLL_CNTL;
++
++	bool phy_first = is_meson_gxlx2_cpu() && hdev->gxlx2_direct_hdmi &&
++		hdev->chip_type == MESON_CPU_ID_GXL &&
++		READ_ONCE(gxlx2_suspend_phy_first);
++
++	/* Quiesce PHY before disturbing PLL, only in this opt-in trial.
++	 * This is not evidence that every receiver requires the new order. */
++	if (phy_first) {
++		pr_info(HW "e900-hdmi-compat: suspend PHY off before PLL\n");
++		hdmi_phy_suspend();
++	}
++	/* RESET set as 1, delay 50us, Enable set as 0 */
++	/* G12A reset/enable bit position is different */
++	if (hdev->chip_type >= MESON_CPU_ID_SC2)
++		pll_cntl = P_ANACTRL_HDMIPLL_CTRL0;
++	if (hdev->chip_type >= MESON_CPU_ID_G12A) {
++		hd_set_reg_bits(pll_cntl, 1, 29, 1);
++		udelay(50);
++		hd_set_reg_bits(pll_cntl, 0, 28, 1);
++	} else {
++		hd_set_reg_bits(pll_cntl, 1, 28, 1);
++		udelay(50);
++		hd_set_reg_bits(pll_cntl, 0, 30, 1);
++	}
++	if (!phy_first)
++		hdmi_phy_suspend();
++	if (phy_first)
++		pr_info(HW "e900-hdmi-compat: suspend PLL off complete\n");
++}
++
+ static int hdmitx_cntl(struct hdmitx_dev *hdev, unsigned int cmd,
+ 	unsigned int argv)
+ {
+@@ -2952,22 +2991,7 @@
+ 		return 0;
+ 	} else if (cmd == HDMITX_EARLY_SUSPEND_RESUME_CNTL) {
+ 		if (argv == HDMITX_EARLY_SUSPEND) {
+-			unsigned int pll_cntl = P_HHI_HDMI_PLL_CNTL;
+-
+-			/* RESET set as 1, delay 50us, Enable set as 0 */
+-			/* G12A reset/enable bit position is different */
+-			if (hdev->chip_type >= MESON_CPU_ID_SC2)
+-				pll_cntl = P_ANACTRL_HDMIPLL_CTRL0;
+-			if (hdev->chip_type >= MESON_CPU_ID_G12A) {
+-				hd_set_reg_bits(pll_cntl, 1, 29, 1);
+-				udelay(50);
+-				hd_set_reg_bits(pll_cntl, 0, 28, 1);
+-			} else {
+-				hd_set_reg_bits(pll_cntl, 1, 28, 1);
+-				udelay(50);
+-				hd_set_reg_bits(pll_cntl, 0, 30, 1);
+-			}
+-			hdmi_phy_suspend();
++			e900_hdmi_suspend_link(hdev);
+ 		}
+ 		if (argv == HDMITX_LATE_RESUME) {
+ 			/* No need below, will be set at set_disp_mode_auto() */

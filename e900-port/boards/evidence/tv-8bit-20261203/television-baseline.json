@@ -1,0 +1,13 @@
+{
+  "boot": "42370926-fbbc-4651-9785-0eb11f0e4551",
+  "uptime": "1443.25 5623.02",
+  "config": "cur_VIC: 16\ncur_video_param->VIC=16\nVIC: 16 1920x1080p60hz\nColour depth: 12-bit\nColourspace: YUV444\nColour range: default\nEOTF: SDR\nYCC colour range: limited\nColourimetry: BT.709\nPLL clock: 0xc00002b9, Vid clock div 0x000a78f0\naudio config: on\naudio on/off: on\naudio source: SPDIF\naudio type: L-PCM\naudio channel num: 2 channels\naudio sample rate: 44.1kHz\naudio sample size: 16bit\n3D config: off\n",
+  "attr": ",",
+  "edid": "Rx Manufacturer Name: KOA\nRx Product Code: 0030\nRx Serial Number: 00000002\nRx Product Name: TV_MONITOR\nManufacture Week: 1\nManufacture Year: 2013\nPhyscial size(mm): 1150 x 650\nEDID Version: 1.3\nEDID block number: 0x1\nblk0 chksum: 0x28\nSource Physical Address[a.b.c.d]: 1.0.0.0\nnative Mode f2, VIC (native 16):\nColorDeepSupport b8\n1 3 4 5 7 16 18 19 20 22 31 32 34 \nAudio {format, channel, freq, cce}\n{1, 1, 7, 7}\n{2, 1, 17, 50}\nSpeaker Allocation: 1\nVendor: 0xc03 ( HDMI device)\nMaxTMDSClock1 225 MHz\nvLatency:  Invalid/Unknown\naLatency:  Invalid/Unknown\ni_vLatency:  Invalid/Unknown\ni_aLatency:  Invalid/Unknown\nSCDC: 0\nRR_Cap: 0\nLTE_340M_Scramble: 0\n  DeepColor\ncheckvalue: 0x28c10000\n",
+  "rawedid": "00ffffffffffff002de130000200000001170103807341780acf74a75546982410494b210800818095009040a9c0a940b30061407140023a801871382d40582c4500c48e2100001e7f2156aa51001b30468f3300f81b1100001e000000fc0054565f4d4f4e49544f520a2020000000fd00324b0e5b12000a202020202020012802032ef24d010384050710129314161f2022260907071117508301000070030c001000b82d20a0060141000000008c0ad08a20e02d10103e9600c48e21000018023a801871382d40582c4500c48e2100001e011d00bc52d01e20b8285540c48e2100001e011d80d0721c1620102c2580c48e2100009e000000000000000000c1\n",
+  "disp_cap": "480i60hz\n576i50hz\n480p60hz\n576p50hz\n720p60hz\n1080i60hz\n1080p60hz*\n720p50hz\n1080i50hz\n1080p30hz\n1080p50hz\n1080p24hz\n640x480p60hz\n800x600p60hz\n1024x768p60hz\n1280x1024p60hz\n1400x1050p60hz\n1440x900p60hz\n1600x900p60hz\n1600x1200p60hz\n1680x1050p60hz\n",
+  "dc_cap": "444,12bit\n444,10bit\n444,8bit\n422,12bit\n422,10bit\n422,8bit\nrgb,12bit\nrgb,10bit\nrgb,8bit\n",
+  "hpd_state": "1",
+  "avmute": "0",
+  "hdmi_hdr_status": "SDR"
+}

@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**老电视8bit也复现黑屏；新PHY/PLL顺序隔离待构建（2026-12-03）**：用户重新要求电视兼容；423同端点1080p60/444只12→8bit，用户确认正常后单legacy周期仍黑，未mem。排除仅降色深足以修复；已请用户重启电视，当前临时8bit/manual sticky，未追加显示写入。源码early先扰PLL再关PHY，0061默认off仅GXLX2/direct/GXL按开关提前关PHY，64组合实际函数检查通过，已入decoder/CI，ARM/实机未验。不是此前已失败的跳过末尾reset。[原始证据/停点/判据](evidence/tv-8bit-20261203/README.md)。
+
 **eMMC错误处理/观测已落实，临时降频未复现（2026-12-03）**：0060加入decoder/CI，复位失败保留suspended/errno且不标runtime active；power-up复位前/成功后及首次错误调相前配置快照。实际函数GNU89/99各路径、60补丁顺序/installer/缓存通过，ARM/实机新代码未验。旧423稳定phase1下50/25MHz各O_DIRECT32MiB全一致无新CRC，仅吞吐21.2→11MiB/s，已恢复50MHz、不设默认降频；未新PM。下一新构建单轮边界日志定因，不把稳定态无错当修复。[实测与范围](evidence/emmc-timing-20261203/README.md)。
 
 **eMMC只读收敛：冷启phase0错→1后读稳定，PM复位返回被忽略（2026-12-03）**：423当前寄存器RXphase1/4bit/49.8MHz；boot/recovery固定8MiB各O_DIRECT两遍、共32MiB摘要一致且无新增CRC。白盒卡resume确实经过hw_reset→mmc_init_card，并非整条漏初始化；但_mmc_resume忽略reset返回、失败也可报成功，尚无实际返回捕获，不能当CRC根因。未改频/相位/存储、无新PM。下一卡初始化边界配置/返回值观测＋25MHz单变量对照，暂不写死phase1。[证据及完整判据](evidence/emmc-timing-20261203/README.md)。
