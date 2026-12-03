@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙首次ReportMap完整读取、HID已创建（2026-12-04）**：修正SITM16的2d626d临时模块+gap禁用+54guard，新配对加密成功，MTU响应23；ReportMap169字节按22字节分8段读完，ATT138，出现联通BLE语音遥控器/event4、Connected=yes。按键监听已启动，等待用户遮IR按上下左右；普通定向重连、去掉非必要隔离、源码正式实现均待验，不能宣布完全修好。[首过证据/边界](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙GAP绕过推进至Report Map；修正MTU试验待用户（2026-12-04）**：gap禁用后ATT53→121，末尾Read0x002a/ReportMap无响应仍reason08，无HID；MTU28且已收ATT≤23。socket MTU23被旧内核EINVAL拒绝已回退；首版包补丁TX12错配（真实SITM16），本轮不算有效双向MTU试验。已用实际SITM代码确认封装并修正，50+14 ARM64测试，通过后加载2d626d...临时模块；gap/guard保持，其余socket不动，采集/电源/扫描ready后请用户配对。[结果、无效边界、源码和回退](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙实际54/0覆盖仍超时；GAP隔离待用户（2026-12-04）**：新配对/加密成功，remote8/99后一次覆盖命令及实际Update54/0均成功，仍reason08，无HID。两次末尾均CCCD写成功→Read DeviceName0x0003无响应。白盒确认gap插件发起该请求、ATT串行阻挡后续；不能据最后请求直接判根因。仅/run临时--noplugin=gap已运行，HOG保留，同guard/一次配对已提前就绪，等用户进入配对模式。[证据、判据、回退](evidence/bt-disconnect-binary-20261203/README.md)。

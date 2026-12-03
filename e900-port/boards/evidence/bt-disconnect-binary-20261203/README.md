@@ -92,3 +92,11 @@ MTU交换为TX517/RX28，所有已收到ATT最大23字节；两个停点均涉�
 仅重载蓝牙模块，当前attach单位`e900-bt-mtu23fixed-attach`；重载本身清CP/连接状态，是跨模块试验的混杂因素。运行时gap drop-in保留，socket23配置已退出。新私有备份/记录`/storage/.cache/e900-bt-evidence/pair-mtu23-fixed-1796314628`，原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796314629`。已等观察器/guard/配对ready，Powered/Discovering=yes后才请用户配对；本轮待结果。
 
 回退MTU：停止当前临时attach和bluez，等TTY ref0，重载之前/run/e900-bt-binary/patched.ko（仅0008）或SYSTEM原模块，再attach/bluez/poweron。删除/run gap drop-in则恢复GAP；整机重启会同时恢复原SYSTEM模块及默认GAP。新配对不能自动被旧私有备份覆盖。
+
+## 修正MTU实验首次通过Report Map与HID创建（2026-12-04）
+
+用户进入配对模式后，同2d626d临时模块/GAP禁用/一次54guard：LE成功、加密status0、实际Update54/0完成。Report Map handle0x002a第一次ReadResponse22字节，后续ReadBlob offset22/44/66/88/110/132/154，最后15字节，共169字节描述符；ATT138次，btmon drops0、无残缺L2CAP。出现真实输入节点`联通BLE语音遥控器`/event4，Connected=yes。此前同GAP/guard但无有效TX限制时Report Map无响应，本轮有效收敛到MTU交换/响应大小相关，尚无空口独立测量，不把CP分片实现错误当已证实。
+
+btmon TX517在驱动改写前，RX23在改写后；不能把TX517误认为这轮TX未命中。实际完整分段和新HID是新的结果证据，54+gap+模块重载等联合条件仍保留，后续需要逐个撤掉非必要隔离。所有临时修改重启即恢复，不是源码已完成长期修复。
+
+修正版首次窗口没有用户配对、events空，已停止归为未覆盖；第二次仅延长观察/一次Pair等待，未再次remove目标，私有capture1796314804。ARM32 input_event ABI实测long4；event4只读监听已提前启动，已请用户遮IR后上下左右验证，真实按键与菜单移动仍待回复。普通按键定向重连尚未验收。

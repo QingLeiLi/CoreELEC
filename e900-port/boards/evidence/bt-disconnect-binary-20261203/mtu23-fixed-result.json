@@ -1,0 +1,31 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796314804",
+  "private_state": "/storage/.cache/e900-bt-evidence/pair-mtu23-fixed-1796314628",
+  "module_sha256": "2d626dc52ac638f39970708d87e935d46f5b34c538fc3709030583ba8272918a",
+  "gap_disabled": true,
+  "actual_update54_0": true,
+  "encryption_status": 0,
+  "mtu_monitor_tx": 517,
+  "mtu_monitor_rx": 23,
+  "monitor_tx_before_wire_patch": true,
+  "att_count": 138,
+  "report_map_handle": 42,
+  "report_map_segment_lengths": [
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    15
+  ],
+  "report_map_total_bytes": 169,
+  "hid_name": "\u8054\u901aBLE\u8bed\u97f3\u9065\u63a7\u5668",
+  "hid_event": "event4",
+  "connected": true,
+  "drops": 0,
+  "physical_keys": "pending",
+  "directed_reconnect": "pending",
+  "boundary": "First HID creation in combined temporary isolation; need remove unnecessary interventions and implement clean source MTU policy. No claim universal radio fix."
+}
