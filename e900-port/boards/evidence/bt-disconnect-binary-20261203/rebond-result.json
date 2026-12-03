@@ -1,0 +1,60 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313015",
+  "private_backup": "/storage/.cache/e900-bt-evidence/repair-pairing-1796313014",
+  "pair_attempts": 1,
+  "pair_cli_exit": 0,
+  "pair_success": true,
+  "bonded": true,
+  "connected_at_end": false,
+  "hid_input_present": false,
+  "events": [
+    {
+      "kind": "le_complete",
+      "status": 0,
+      "interval": 54,
+      "latency": 0,
+      "at": 65.932136
+    },
+    {
+      "kind": "parameter_update",
+      "status": 0,
+      "interval": 8,
+      "latency": 99,
+      "at": 73.154565
+    },
+    {
+      "kind": "encryption",
+      "status": 0,
+      "at": 73.288885
+    },
+    {
+      "kind": "disconnect",
+      "reason": 8,
+      "at": 80.839104
+    },
+    {
+      "kind": "subsequent_connection_failure",
+      "status": 2,
+      "at": 87.867121
+    }
+  ],
+  "att_count": 53,
+  "last_att": [
+    {
+      "direction": "host_to_peer",
+      "opcode": "0x12",
+      "at": 73.846098
+    },
+    {
+      "direction": "peer_to_host",
+      "opcode": "0x13",
+      "at": 75.828856
+    },
+    {
+      "direction": "host_to_peer",
+      "opcode": "0x0a",
+      "at": 75.829246
+    }
+  ],
+  "interpretation": "Rebond succeeds and encryption works; after update to8/99, unanswered ATT request precedes reason08. Temporal association only; live54/0 control pending."
+}

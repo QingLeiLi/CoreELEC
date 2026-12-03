@@ -33,3 +33,9 @@ BlueZ Connected=no，无HID；脚本fresh-MGMT恢复原8/8/99/500成功。本次
 0x06在固定内核hci.h定义为PIN_OR_KEY_MISSING。盒子内对比Start Encryption与LongTermKey的Key/EDiv/Rand三个字段全部一致；只导出比较布尔值，不导出密钥。该结果排除本轮host取错/发送不同于缓存的这三个字段，但不能仅由status断定哪端丢了bond或CP内部行为。与8/0相比改善是一轮有效对照，不宣布所有连接已稳定。
 
 用户另报告通常按键灯闪一下、当前亮约2秒，作为现象保留，不用灯效替代协议结果。用户确认方便重配后，已私有备份目标目录两文件和GATT缓存并逐字一致；仅移除目标旧配对，开启独立观察器和一次有界NoInputNoOutput配对等待。设备`/storage/.cache/e900-bt-evidence/repair-pairing-1796313014`保存私有备份/日志；当前已提示用户进入此前成功的配对模式。其他设备、Wi-Fi与模块不变。结果待验，不将旧密钥备份自动覆盖回新配对。
+
+## 一次重配成功，加密已恢复，服务发现仍超时
+
+用户进入配对模式后，CLI唯一一次pair返回0/Pairing successful，Paired/Bonded=yes；不再有此次0x06错误。65.932136以54/0连接，73.154565遥控器请求参数更新完成8/99，73.288885加密status0。共53次ATT操作码记录，最后Write Request73.846098→Response75.828856，Read Request75.829246未见响应，80.839104 reason08断开，未生成HID。新bond保留，旧私有备份未覆盖回去。
+
+这复现了“新配对成功、更新8/99后服务发现断链”的历史现象；时间相关不等于证明latency是根因。下一同临时模块与新bond，以54/0开始；遥控器若更新8/99，脚本仅一次请求恢复54/0，必须有Update Complete实际值、加密和HID证据才判结果。新目录`/storage/.cache/e900-bt-evidence/interval54-latency0-1796313184`。已准备采集并请用户普通按键，不再清bond/重配或重载模块。
