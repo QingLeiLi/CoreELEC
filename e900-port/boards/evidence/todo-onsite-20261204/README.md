@@ -37,3 +37,9 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 盒子内对比最近一次成功配对SMP分发：遥控器发来的LTK/EDiv/Rand精确匹配host LongTermKey；host发出的则匹配Peripheral/SlaveLongTermKey。只导出布尔比较，密钥未导出。排除host缓存明显拿错这组分发字段，但没有空口证据证明peer长期保存和实际LL加密行为。缓存已自动恢复8/8/99/500，新bond保留。
 
 下一不再变参数，提前扩大独立ftrace到hci_conn_timeout/hci_disconnect/hci_le_start_enc/l2cap_chan_timeout/smp_timeout及既有abort链。实际可用函数已查验，观察器启动耗时超过短轮询（不是无采集硬测），待ready存在才启动同初连54/0 trial。原包/trace目录1796316917，用户按键前已请求就绪；待确定是谁触发host断开。若未进入加密，本轮不覆盖目标，不据此作timeout根因结论。
+
+## 同初连54/0再次尝试：旧bond加密和ATT恢复成功
+
+本轮interval54-latency0-1796316947：LE成功12491.535538，hci_le_start_enc在12491.997973来自smp_ltk_encrypt；随后Encryption Change status0、MTU响应23，ATT26，remote更新8/99成功。没有重新Pair/清key，没有后续参数覆盖；缓存自动恢复8/8/99/500，检查时Connected=yes。**证明旧bond可以复用，不支持“遥控器一定丢了key”或“8/99一定不能维持”的绝对结论。**当前请用户确认菜单功能，尚未将此写成重复通过的重连修复。
+
+扩展trace确有l2cap_chan_timeout12489.683179和hci_conn_timeout12489.683240，但都早于成功连接12491.535538；不能拿它们解释本轮成功连接被断开，也不能倒用作上一轮主动断开的直接证据。此次原故障未复现，错误路径调用原因仍待捕获。已保存trace，当前不主动断开成功连接。

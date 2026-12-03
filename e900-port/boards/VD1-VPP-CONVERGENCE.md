@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**旧bond重连单轮加密/ATT成功，待菜单确认（2026-12-04）**：同54/0初连、无live覆盖，新trace轮status0加密、MTU23、ATT26，remote8/99后连接在，缓存已回原值。证明key可复用，但故障未重现，timeout回调早于成功连接不能冒指根因。保留成功连接，请用户确认方向键；重复重连/原主机abort源仍未闭环。[本轮证据](evidence/todo-onsite-20261204/README.md)。
+
 **重连54/0已到加密等待，补主机断开调用（2026-12-04）**：保留bond时LE/Features成功、Start Encryption接受，无完成事件，2.555秒后host Disconnect、最终0x22；无提前MGMT Disconnect，不能硬套历史key-missing。SMP分发LTK/EDiv/Rand与缓存精确匹配。下一同参数独立trace已补hci_conn_timeout/L2CAP/SMP/加密/断开，ready后请用户普通按键，查明确切调用源。[证据和未验边界](evidence/todo-onsite-20261204/README.md)。
 
 **蓝牙原配对重连失败已实测（2026-12-04）**：保留bond，原8/99手动断开后一次DBus请求引发6次HCI尝试；type0/1均收到，多数2秒取消，一次status0后1.221ms即3e，未到加密/MTU，用户无响应/灯2秒。下一只缓存初连54/0，不改后续更新、不清bond，采集ready等用户普通按键；自然待机与本次手动断开分开。[对照和判据](evidence/todo-onsite-20261204/README.md)。

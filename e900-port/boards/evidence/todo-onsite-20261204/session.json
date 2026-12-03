@@ -15,6 +15,11 @@
       "item": "paired remote reconnection at original8/99",
       "result": "failed before encryption/ATT",
       "evidence": "reconnect-original-params.json"
+    },
+    {
+      "item": "same-bond initial54/0 retrial with extended trace",
+      "result": "encryption and ATT restored; peer8/99 connected",
+      "evidence": "reconnect-initial54-traced-result.json"
     }
   ],
   "pending": [
@@ -39,7 +44,7 @@
   "deferred_by_user": [
     "individual button testing: physical labor, not blocker"
   ],
-  "next_blocker": "paired reconnect with initial54/0 only; user wake pending",
+  "next_blocker": "user check of restored Kodi input; reconnect repeatability and prior host abort unresolved",
   "source_mtu_integration": {
     "selected_in_decoder": true,
     "host_tests": "passed",

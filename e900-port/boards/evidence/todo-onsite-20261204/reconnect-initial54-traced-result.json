@@ -1,0 +1,36 @@
+{
+  "private_trial": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796316947",
+  "private_trace": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796316917",
+  "pairing_preserved": true,
+  "initial_params": [
+    54,
+    54,
+    0,
+    500
+  ],
+  "live_override": false,
+  "encryption_status": 0,
+  "att_packets": 26,
+  "mtu_monitor_rx": 23,
+  "peer_update_interval": 8,
+  "peer_update_latency": 99,
+  "connected_at_check": true,
+  "original_params_restored": true,
+  "user_functional_check": "pending",
+  "trace": [
+    {
+      "t": 12489.683179,
+      "function": "l2cap_chan_timeout"
+    },
+    {
+      "t": 12489.68324,
+      "function": "hci_conn_timeout"
+    },
+    {
+      "t": 12491.997973,
+      "function": "hci_le_start_enc",
+      "caller": "smp_ltk_encrypt.isra.0"
+    }
+  ],
+  "boundary": "Two timeout callbacks precede successful connection at12491.535538; not a cause of disconnect on this success. Prior failure not reproduced; bond reuse proven, repeatability/root cause still open."
+}
