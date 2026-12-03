@@ -1,0 +1,14 @@
+{
+  "boot": "5d710320-4f74-47bc-80e5-2904df1b1b95",
+  "target": "0C:F3:DE:B4:9C:1F",
+  "target_advertisements": 0,
+  "hci_create_connection_commands": 0,
+  "ATT_packets": 0,
+  "function_observed": "hci_connect_le_scan <-l2cap_chan_connect",
+  "timed_window": [
+    820.722182,
+    832.818288
+  ],
+  "verdict": "No fresh target advertisement; no physical link attempt. Does not reproduce the earlier 2-second cancellation.",
+  "pairing_changed": false
+}

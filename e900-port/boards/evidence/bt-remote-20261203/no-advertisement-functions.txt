@@ -1,0 +1,14 @@
+# tracer: function
+#
+# entries-in-buffer/entries-written: 3/3   #P:4
+#
+#                              _-----=> irqs-off
+#                             / _----=> need-resched
+#                            | / _---=> hardirq/softirq
+#                            || / _--=> preempt-depth
+#                            ||| /     delay
+#           TASK-PID   CPU#  ||||    TIMESTAMP  FUNCTION
+#              | |       |   ||||       |         |
+         python3-5198  [002] ...1   820.722182: tracing_mark_write: E900_USER_READY_CONNECT_BEGIN
+      bluetoothd-3538  [003] ...1   820.745004: hci_connect_le_scan <-l2cap_chan_connect
+         python3-5198  [002] ...1   832.818288: tracing_mark_write: E900_CONNECT_COMMAND_END
