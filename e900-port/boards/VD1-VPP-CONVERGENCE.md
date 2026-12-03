@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**新固件可独立验证项已核对（2026-12-03 15:45后）**：同84d46e6f，eth0真实DHCP ACK .11/43200、接口绑定ping3/3及router HTTP200；DHCP hostname为MiWiFi-RB06-srv但系统CoreELEC，列表未验。无线scan3.668s/前后通信、BT发现/单节点errors0、hwdb真实查询、NTP同步及上海时区通过。原生IR选表实际退出64（旧SSH转录/CR），源码已清理、主机真实copy及设备无用户键表加载37项通过，当前保留用户兜底、永久SYSTEM待下次image。**eMMC首32MiB直接读新CRC/CMD18各4，phase循环0→1→2→3→0；正确摘要不算稳定，已停读**。新首错配置已抓；外网DNS盒子与Mac均无响应，不归因有线驱动。无HDMI/SD/物理遥控，未播放或PM。[测试、错误、边界及下一项](evidence/todo-verification-20261203/README.md)，[更新TODO](TODO.md)。
+
 **新image已配套部署并软启动（2026-12-03 15:26后）**：run47032240374/f718b9d7b0，boot84d46e6f，真实eMMC新内核/SYSTEM；保留配置与旧组，只调整ENV内initrd读长，BL/MPT/data不动。Kodi active/Home，中文11.0.105 enabled，新BT计数372/372/372、errors0/multi0，PSCI10000、Wi-Fi2/2；有线carrier1但绑定ping0/2待查。无HDMI HPD0，未播放/配对/PM；软件GUI87.733s含无显示器等待61.46s，不是画面验收。下一等用户接HDMI并明确方便再确认菜单/SDR及遥控。[来源、部署、回退和待验](evidence/firmware-47032240374-20261203/README.md)。覆盖下文早先“新补丁未部署”的运行状态，历史结论保留。
 
 **中文+hwdb组合hook测试补齐（2026-12-03）**：CI临时树只复制旧hwdb helper导致新language脚本缺失，生产overlay无此遗漏。现测试统一从真实installer overlay布置全部资源，在macOS/Linux均先运行完整hook两次，外部hwdb生成器用限定替身；真实helper/中文唯一登记通过。Linux原生systemd/libsystemd验收仍保留，待云端；仅测试文档变化，不清构建缓存。[记录](CHINESE-UI-20261203.md#组合镜像钩子测试环境修正)。

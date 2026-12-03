@@ -1,0 +1,2 @@
+{"arp_probes": 3, "responses": [{"sender_mac": "48:7e:48:12:8e:eb", "own_interface": true}], "external_conflict_observed": false}
+{"boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7", "crc": 4, "cmd18_retries": 4, "kodi": "active"}

@@ -1,0 +1,84 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "commands": [
+    {
+      "command": [
+        "ping",
+        "-I",
+        "wlan0",
+        "-c",
+        "2",
+        "-W",
+        "2",
+        "192.168.31.1"
+      ],
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1): 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.690 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=4.552 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 1.690/3.121/4.552 ms\n",
+      "seconds": 1.009208688000058
+    },
+    {
+      "command": [
+        "connmanctl",
+        "scan",
+        "wifi"
+      ],
+      "rc": 0,
+      "output": "Scan completed for wifi\n",
+      "seconds": 3.6683313450000696
+    },
+    {
+      "command": [
+        "ping",
+        "-I",
+        "wlan0",
+        "-c",
+        "2",
+        "-W",
+        "2",
+        "192.168.31.1"
+      ],
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1): 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.925 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=4.542 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 1.925/3.233/4.542 ms\n",
+      "seconds": 1.0092128049999474
+    },
+    {
+      "command": [
+        "bluetoothctl",
+        "--timeout",
+        "5",
+        "scan",
+        "on"
+      ],
+      "rc": 0,
+      "output": "Discovery started\n[\u001b[0;93mCHG\u001b[0m] Controller 48:7E:48:12:8E:EC Discovering: yes",
+      "seconds": 5.04449630900001
+    },
+    {
+      "command": [
+        "bluetoothctl",
+        "show"
+      ],
+      "rc": 0,
+      "output": "Controller 48:7E:48:12:8E:EC (public)\n\tManufacturer: 0x01ec (492)\n\tVersion: 0x09 (9)\n\tName: CoreELEC\n\tAlias: CoreELEC\n\tClass: 0x000c0000 (786432)\n\tPowered: yes\n\tPowerState: on\n\tDiscoverable: no\n\tDiscoverableTimeout: 0x000000b4 (180)\n\tPairable: yes\n\tUUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)\n\tUUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)\n\tUUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)\n\tUUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)\n\tUUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)\n\tUUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)\n\tUUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)\n\tUUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)\n\tModalias: usb:v1D6Bp0246d054B\n\tDiscovering: no\n\tRoles: central\n\tRoles: peripheral\nAdvertising Features:\n\tActiveInstances: 0x00 (0)\n\tSupportedInstances: 0x05 (5)\n\tSupportedIncludes: appearance\n\tSupportedIncludes: local-name\n",
+      "seconds": 0.06041690700010349
+    },
+    {
+      "command": [
+        "ping",
+        "-I",
+        "eth0",
+        "-c",
+        "2",
+        "-W",
+        "2",
+        "192.168.31.1"
+      ],
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1): 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.015 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=0.970 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.970/0.992/1.015 ms\n",
+      "seconds": 1.0053653749999967
+    }
+  ],
+  "transport_before": "batches=7337 multi=0 nodes=7337 submitted=7337 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0\n\n",
+  "transport_after": "batches=7411 multi=0 nodes=7411 submitted=7411 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0\n\n",
+  "fault": "N\n"
+}

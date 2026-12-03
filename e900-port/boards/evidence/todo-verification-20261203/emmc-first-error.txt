@@ -1,0 +1,43 @@
+[    4.003010@1]- meson-mmc: e900-emmc-mpt: existing MPT partitions=17 mode=rw; vendor maintenance skipped
+[  760.443037@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[  760.443110@2]- meson-mmc: e900-emmc: first-error cmd=18 arg=002a7100 status=4 ios=50000000 actual=49800000 cached_clk=01000254 cached_width=1 clock=01000254 delay=00000000 adjust=00000000 cfg=00804891
+[  760.443118@2]- meson-mmc: emmc: retry, rx_phase 0 -> 1
+[  760.443157@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+[  760.501429@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[  760.501479@2]- meson-mmc: e900-emmc: first-error cmd=18 arg=002a7a00 status=4 ios=50000000 actual=49800000 cached_clk=01001254 cached_width=1 clock=01001254 delay=00000000 adjust=00000000 cfg=00804891
+[  760.501487@2]- meson-mmc: emmc: retry, rx_phase 1 -> 2
+[  760.501515@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+[  760.632378@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[  760.632440@2]- meson-mmc: e900-emmc: first-error cmd=18 arg=002a9000 status=4 ios=50000000 actual=49800000 cached_clk=01002254 cached_width=1 clock=01002254 delay=00000000 adjust=00000000 cfg=00804891
+[  760.632447@2]- meson-mmc: emmc: retry, rx_phase 2 -> 3
+[  760.632482@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+[  760.907627@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff
+[  760.907678@2]- meson-mmc: e900-emmc: first-error cmd=18 arg=002abe00 status=4 ios=50000000 actual=49800000 cached_clk=01003254 cached_width=1 clock=01003254 delay=00000000 adjust=00000000 cfg=00804891
+[  760.907685@2]- meson-mmc: emmc: retry, rx_phase 3 -> 0
+[  760.907715@3]- meson-mmc: emmc: req failed (CMD18): -84, retrying...
+-r--r--r--    1 root     root      12298648 Dec  3 06:19 /usr/lib/udev/hwdb.bin
+
+/usr/lib/udev/hwdb.d/:
+total 8265
+-rw-r--r--    1 root     root       2659372 Feb 27  2024 20-OUI.hwdb
+-rw-r--r--    1 root     root        155058 Feb 27  2024 20-acpi-vendor.hwdb
+-rw-r--r--    1 root     root        140340 Feb 27  2024 20-bluetooth-vendor-product.hwdb
+N
+Controller 48:7E:48:12:8E:EC (public)
+	Manufacturer: 0x01ec (492)
+	Version: 0x09 (9)
+	Name: CoreELEC
+	Alias: CoreELEC
+	Class: 0x000c0000 (786432)
+	Powered: yes
+	PowerState: on
+	Discoverable: no
+	DiscoverableTimeout: 0x000000b4 (180)
+	Pairable: yes
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)
+clock
+emmc:0001
+ios

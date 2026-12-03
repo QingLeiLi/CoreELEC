@@ -1,0 +1,51 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "samples": [
+    {
+      "device": "/dev/boot",
+      "trial": 0,
+      "bytes": 33554432,
+      "sha256": "5ff508e115fbd4594034cc30739142d2a7e9e6c493c8b5ea61977d327e777eec",
+      "seconds": 1.529490303999978
+    }
+  ],
+  "boot_errors": {
+    "data crc": 0,
+    "req failed (cmd18)": 0,
+    "i/o error": 0,
+    "timeout waiting for hardware interrupt": 0,
+    "rx_phase": 0
+  },
+  "error": "{'data crc': 4, 'req failed (cmd18)': 4, 'i/o error': 0, 'timeout waiting for hardware interrupt': 0, 'rx_phase': 4}",
+  "after_errors": {
+    "data crc": 4,
+    "req failed (cmd18)": 4,
+    "i/o error": 0,
+    "timeout waiting for hardware interrupt": 0,
+    "rx_phase": 4
+  },
+  "clock": {
+    "rc": 0,
+    "output": "50000000\nclock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t2 (4 bits)\ntiming spec:\t1 (mmc high-speed)\nsignal voltage:\t0 (3.30 V)\ndriver type:\t0 (driver type B)\n"
+  },
+  "ntp": {
+    "rc": 0,
+    "output": "method return time=1796283451.873542 sender=:1.5 -> destination=:1.21 serial=200 reply_serial=2\n   array [\n      dict entry(\n         string \"Time\"\n         variant             uint64 1796283451\n      )\n      dict entry(\n         string \"TimeUpdates\"\n         variant             string \"auto\"\n      )\n      dict entry(\n         string \"Timezone\"\n         variant             string \"UTC\"\n      )\n      dict entry(\n         string \"TimezoneUpdates\"\n         variant             string \"auto\"\n      )\n      dict entry(\n         string \"Timeservers\"\n         variant             array [\n            ]\n      )\n      dict entry(\n         string \"TimeserverSynced\"\n         variant             boolean true\n      )\n   ]\n"
+  },
+  "sd": {
+    "rc": 1,
+    "output": "major minor  #blocks  name\n\n   7        0     170376 loop0\n 179        0    7634944 mmcblk0\n 179        1       4096 mmcblk0p1\n 179        2      65536 mmcblk0p2\n 179        3     524288 mmcblk0p3\n 179        4       8192 mmcblk0p4\n 179        5      32768 mmcblk0p5\n 179        6      32768 mmcblk0p6\n 179        7       8192 mmcblk0p7\n 179        8       8192 mmcblk0p8\n 179        9      32768 mmcblk0p9\n 179       10      32768 mmcblk0p10\n 179       11     524288 mmcblk0p11\n 179       12      32768 mmcblk0p12\n 179       13    1048576 mmcblk0p13\n 179       14      65536 mmcblk0p14\n 179       15     524288 mmcblk0p15\n 179       16      16384 mmcblk0p16\n 179       17    4517888 mmcblk0p17\n 179       64       4096 mmcblk0boot1\n 179       66       4095 mmcblk0boot1p2\n 179       32       4096 mmcblk0boot0\n 179       33       4095 mmcblk0boot0p1\n"
+  },
+  "hwdb": {
+    "rc": 1,
+    "output": "{\n  \"schema\": 1,\n  \"tool\": \"systemd 249 (249.11-0ubuntu3.23)\",\n  \"sha256\": \"51ae49f7ff51b4548d04d40aee8dbdbba5b1ff131cead83248f07acfbb179d7a\",\n  \"rules\": [\n    {\n      \"path\": \"20-OUI.hwdb\",\n      \"sha256\": \"4e2bd58ce14d8edf1b92402b211783fe785f72e9296fd461fc7feb044b9e8d33\"\n    },\n    {\n      \"path\": \"20-acpi-vendor.hwdb\",\n      \"sha256\": \"b6a5896d32c488a873838c4129f7b2248c11256d874c90694d56dfe2a8a82dd7\"\n    },\n    {\n      \"path\": \"20-bluetooth-vendor-product.hwdb\",\n      \"sha256\": \"6a6ad8bd08e79a995f11459f6191d922126b4cc2452ca685c2c874b7839caae6\"\n    },\n    {\n      \"path\": \"20-dmi-id.hwdb\",\n      \"sha256\": \"ed3eafc07cdb14de7ff1a548b019f37afe10cacb74fe65c43cbb660a96c046fa\"\n    },\n    {\n      \"path\": \"20-net-ifname.hwdb\",\n      \"sha256\": \"24f4e463cd34f63b92679b5276190fa854aebd5730b1def5222cf7269c4c5c43\"\n    },\n    {\n      \"path\": \"20-pci-classes.hwdb\",\n      \"sha256\": \"f56b790e1d668977277a0d92c59fbf7fa9ca8a2408981e550b0706a4143c0cf8\"\n    },\n    {\n      \"path\": \"20-pci-vendor-model.hwdb\",\n      \"sha256\": \"73e35e09fa37395e6e4b2d70a81f3354ffda5f14df84568a3ff6657529cd1cb8\"\n    },\n    {\n      \"path\": \"20-sdio-classes.hwdb\",\n      \"sha256\": \"acd02dcf5b5abfb44a46deabe5b0c038da1e7e4172a85f4f60d2d3b887adfbce\"\n    },\n    {\n      \"path\": \"20-sdio-vendor-model.hwdb\",\n      \"sha256\": \"9eb89fc7a64772697cf84fb588197c057c3a8bb4ed2be7552b5a9dc48de2774a\"\n    },\n    {\n      \"path\": \"20-usb-classes.hwdb\",\n      \"sha256\": \"f09efef95fbf7693da263f4aa71e5d9140697534f0f5ffc1124608ffa38e90ea\"\n    },\n    {\n      \"path\": \"20-usb-vendor-model.hwdb\",\n      \"sha256\": \"70a4d9363e6170dceb100156c24411f795586242907a6a06b3791b35b0f0b77a\"\n    },\n    {\n      \"path\": \"20-vmbus-class.hwdb\",\n      \"sha256\": \"08e7bdd8e85d9cbaa0cb8c44bda9bad6a784f316eb64fbd839d02588ae68c925\"\n    },\n    {\n      \"path\": \"60-autosuspend-chromiumos.hwdb\",\n      \"sha256\": \"c430f4a374ccca3eb2f7d26184fd7a2aee114bfb9ffeb5de288c52f05ea50bfe\"\n    },\n    {\n      \"path\": \"60-autosuspend-fingerprint-reader.hwdb\",\n      \"sha256\": \"90a0d8faac471ee303fd367812a14f9f87ffe1430a80ef4128e17074989b69d2\"\n    },\n    {\n      \"path\": \"60-autosuspend.hwdb\",\n      \"sha256\": \"36749b2442d96483442e0e9bcca071c991398062391d2b673a7c328ee7ad3169\"\n    },\n    {\n      \"path\": \"60-evdev.hwdb\",\n      \"sha256\": \"6bf92cc6bd3bde3a57188d97ed1874565cd93b5660dc9fe8d55276c7b41df936\"\n    },\n    {\n      \"path\": \"60-input-id.hwdb\",\n      \"sha256\": \"479c6c94f85f818513fa693cfeaf9bee9e9419fc75fbe9eb203147a64a4b9382\"\n    },\n    {\n      \"path\": \"60-keyboard.hwdb\",\n      \"sha256\": \"fda93229dd8f484903595006a11ddc2137947b5cbfdaedba24ed3b60650b7c2a\"\n    },\n    {\n      \"path\": \"60-seat.hwdb\",\n      \"sha256\": \"631ad48aa053be33314bef2d079042cbe1f7976134534c89593b5ad1a61ff660\"\n    },\n    {\n      \"path\": \"60-sensor.hwdb\",\n      \"sha256\": \"98cf7744ca185e92d39562ee7bbbcecd9b6266b0687b4fb636b63328142be034\"\n    },\n    {\n      \"path\": \"70-analyzers.hwdb\",\n      \"sha256\": \"77e4fb24168f78a7635acbe870cdb158c3bd4608544c3533ba835d5fbbe987f0\"\n    },\n    {\n      \"path\": \"70-av-production.hwdb\",\n      \"sha256\": \"4ab289a044a0692e652fa0f057558b901c816e68165cd4b120967063374c1cbf\"\n    },\n    {\n      \"path\": \"70-cameras.hwdb\",\n      \"sha256\": \"965023ad2987fd8d1798d988d8733864329aee570bb5a0f82c1b666547e2fba9\"\n    },\n    {\n      \"path\": \"70-joystick.hwdb\",\n      \"sha256\": \"544d4c0243a14c7abad17f34b693b3eba778600c81a44e1ae37cfa3765c373f6\"\n    },\n    {\n      \"path\": \"70-local-keyboard.hwdb\",\n      \"sha256\": \"e568279c9778be9dd2823c5a4600691304d4402615b7df1db96381d6588239ed\"\n    },\n    {\n      \"path\": \"70-mouse.hwdb\",\n      \"sha256\": \"1b4a8e28d090b171135443d0d593543027b585f6a1795a03e1f493843f17ad40\"\n    },\n    {\n      \"path\": \"70-pda.hwdb\",\n      \"sha256\": \"e63bdbcaab2ee101a5007e6428ce9cdcd67cd27ec7c4c120789869d8ea45b1c4\"\n    },\n    {\n      \"path\": \"70-pointingstick.hwdb\",\n      \"sha256\": \"2f896f73c4eeacd0380e674b2edc924245a9aa7cced17b67a8be85003343c674\"\n    },\n    {\n      \"path\": \"70-sound-card.hwdb\",\n      \"sha256\": \"a79dae6d81fe5eb08e2bbe126a352dea63c650b06ae6aa12c29b73101a62dfff\"\n    },\n    {\n      \"path\": \"70-touchpad.hwdb\",\n      \"sha256\": \"a3a1896cdedcff005502c136f608fe368ada36e161666b3b36f190f4349764ad\"\n    },\n    {\n      \"path\": \"80-ieee1394-unit-function.hwdb\",\n      \"sha256\": \"6595425acf18568fb4ef4fe999da791f2416e66589c524962e33689b1a9c18a6\"\n    },\n    {\n      \"path\": \"99-buzztv-bt-400-rf.hwdb\",\n      \"sha256\": \"3dcd26bbd6fe7c8142e1ef569cf52f49377f9844ff416386db1f6b6b1f705125\"\n    }\n  ]\n}\n-r--r--r--    1 root     root      12298648 Dec  3 06:19 /usr/lib/udev/hwdb.bin\n"
+  },
+  "radio": {
+    "rc": 0,
+    "output": "batches=6560 multi=0 nodes=6560 submitted=6560 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0\n\nN\n"
+  },
+  "memory": {
+    "rc": 0,
+    "output": " 07:37:31 up 12 min,  load average: 0.18, 0.10, 0.08\nMemTotal:         998616 kB\nMemFree:          475220 kB\nMemAvailable:     751620 kB\n"
+  }
+}

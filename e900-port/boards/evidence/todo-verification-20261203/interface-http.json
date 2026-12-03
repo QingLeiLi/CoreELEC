@@ -1,0 +1,20 @@
+[
+  {
+    "interface": "eth0",
+    "url": "http://192.168.31.1/",
+    "rc": 0,
+    "output": "200 local=192.168.31.11 remote=192.168.31.1"
+  },
+  {
+    "interface": "eth0",
+    "url": "https://example.com/",
+    "rc": 28,
+    "output": "000 local= remote=curl: (28) Resolving timed out after 3000 milliseconds\n"
+  },
+  {
+    "interface": "wlan0",
+    "url": "https://example.com/",
+    "rc": 28,
+    "output": "000 local= remote=curl: (28) Resolving timed out after 3000 milliseconds\n"
+  }
+]

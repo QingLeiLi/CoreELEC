@@ -43,7 +43,11 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   keymap=(target/'usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
   assert keymap==(PORT.parent/'projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
   assert '0xb3d2 = "KEY_DOWN"' in keymap and '0xb3ce = "KEY_OK"' in keymap
+  rule_bytes=(target/'etc/rc_maps.cfg').read_bytes()
+  assert b'\r' not in rule_bytes, 'rc_maps must use LF: CR-only fragments can become invalid records'
   rules=[line.split() for line in (target/'etc/rc_maps.cfg').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
+  assert all(len(r)==3 for r in rules), 'Reject terminal transcripts and malformed rc_maps records'
+  assert all(r[0] != 'spawn' and not any('password:' in x for x in r) for r in rules)
   assert [r for r in rules if r[:2]==['meson-ir','rc-empty']]==[['meson-ir','rc-empty','e900v21c.toml']]
   routing=[line.strip() for line in (target/'usr/lib/sysctl.d/90-e900-linkdown-routes.conf').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
   assert routing==['net.ipv4.conf.eth0.ignore_routes_with_linkdown = 1',

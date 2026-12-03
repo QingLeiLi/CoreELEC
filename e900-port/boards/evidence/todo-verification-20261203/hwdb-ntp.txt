@@ -1,0 +1,37 @@
+{
+  "hwdb_digest_matches_manifest": true,
+  "query": {
+    "rc": 0,
+    "output": "ID_VENDOR_FROM_DATABASE=Logitech, Inc.\nID_MODEL_FROM_DATABASE=Unifying Receiver\n"
+  }
+}
+lrwxrwxrwx    1 root     root            18 Dec  3 04:07 /etc/localtime -> /var/run/localtime
+Thu Dec  3 07:39:44 UTC 2026
+method return time=1796283584.839722 sender=:1.5 -> destination=:1.27 serial=225 reply_serial=2
+   array [
+      dict entry(
+         string "Time"
+         variant             uint64 1796283584
+      )
+      dict entry(
+         string "TimeUpdates"
+         variant             string "auto"
+      )
+      dict entry(
+         string "Timezone"
+         variant             string "UTC"
+      )
+      dict entry(
+         string "TimezoneUpdates"
+         variant             string "auto"
+      )
+      dict entry(
+         string "Timeservers"
+         variant             array [
+            ]
+      )
+      dict entry(
+         string "TimeserverSynced"
+         variant             boolean true
+      )
+   ]

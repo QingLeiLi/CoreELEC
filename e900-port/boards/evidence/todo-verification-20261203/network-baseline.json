@@ -1,0 +1,203 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "packets": [
+    {
+      "t": 559.27730189,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.11",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 559.27822689,
+      "if": "eth0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "02:c9:28:d4:bc:8f",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.11",
+      "icmp_type": 0
+    },
+    {
+      "t": 560.277482557,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.11",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 560.278301307,
+      "if": "eth0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "02:c9:28:d4:bc:8f",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.11",
+      "icmp_type": 0
+    },
+    {
+      "t": 560.282897682,
+      "if": "wlan0",
+      "direction": "out",
+      "src_mac": "48:7e:48:12:8e:eb",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.102",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 560.289483348,
+      "if": "wlan0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "48:7e:48:12:8e:eb",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.102",
+      "icmp_type": 0
+    },
+    {
+      "t": 561.283124557,
+      "if": "wlan0",
+      "direction": "out",
+      "src_mac": "48:7e:48:12:8e:eb",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.102",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 561.287694932,
+      "if": "wlan0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "48:7e:48:12:8e:eb",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.102",
+      "icmp_type": 0
+    },
+    {
+      "t": 561.298711224,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.11",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 561.299527474,
+      "if": "eth0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "02:c9:28:d4:bc:8f",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.11",
+      "icmp_type": 0
+    },
+    {
+      "t": 562.298882266,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.11",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 562.299926308,
+      "if": "eth0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "02:c9:28:d4:bc:8f",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.11",
+      "icmp_type": 0
+    },
+    {
+      "t": 562.311042891,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.102",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 562.375218766,
+      "if": "wlan0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "48:7e:48:12:8e:eb",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.102",
+      "icmp_type": 0
+    },
+    {
+      "t": 563.311221642,
+      "if": "eth0",
+      "direction": "out",
+      "src_mac": "02:c9:28:d4:bc:8f",
+      "dst_mac": "44:f7:70:cd:c6:e5",
+      "proto": "icmp",
+      "src": "192.168.31.102",
+      "dst": "192.168.31.1",
+      "icmp_type": 8
+    },
+    {
+      "t": 563.399675058,
+      "if": "wlan0",
+      "direction": "in",
+      "src_mac": "44:f7:70:cd:c6:e5",
+      "dst_mac": "48:7e:48:12:8e:eb",
+      "proto": "icmp",
+      "src": "192.168.31.1",
+      "dst": "192.168.31.102",
+      "icmp_type": 0
+    }
+  ],
+  "tests": [
+    {
+      "bind": "eth0",
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1): 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.084 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=1.003 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 1.003/1.043/1.084 ms\n"
+    },
+    {
+      "bind": "wlan0",
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1): 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=7.175 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=4.461 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 4.461/5.818/7.175 ms\n"
+    },
+    {
+      "bind": "192.168.31.11",
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1) from 192.168.31.11: 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=1.212 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=1.005 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 1.005/1.108/1.212 ms\n"
+    },
+    {
+      "bind": "192.168.31.102",
+      "rc": 0,
+      "output": "PING 192.168.31.1 (192.168.31.1) from 192.168.31.102: 56 data bytes\n64 bytes from 192.168.31.1: seq=0 ttl=64 time=64.660 ms\n64 bytes from 192.168.31.1: seq=1 ttl=64 time=87.939 ms\n\n--- 192.168.31.1 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 64.660/76.299/87.939 ms\n"
+    }
+  ]
+}

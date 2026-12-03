@@ -1,0 +1,42 @@
+{
+  "/etc/rc_maps.cfg": {
+    "exists": true,
+    "sha256": "ea90b754cf92bd88dcce391a36c23ca73439bcdbcaffb5190a707edf6ba6af2b"
+  },
+  "/usr/lib/udev/rc_keymaps/e900v21c.toml": {
+    "exists": true,
+    "sha256": "13fdbf28e2e41b003368b9a0447def8af4af60327b209bdd80829285744aaf99"
+  },
+  "/storage/.config/rc_maps.cfg": {
+    "exists": true,
+    "sha256": "5408be1815a6864d57aeada8de4761208adc9047372a800f9506dfae7a82e80d"
+  },
+  "/storage/.config/rc_keymaps/e900v21c.toml": {
+    "exists": true,
+    "sha256": "13fdbf28e2e41b003368b9a0447def8af4af60327b209bdd80829285744aaf99"
+  },
+  "/usr/lib/sysctl.d/90-e900-linkdown-routes.conf": {
+    "exists": true,
+    "sha256": "5d85bf07aa1e90f8823ce196edd555550457fa4fce607bf89c0d25088f6da441"
+  },
+  "/storage/.config/sysctl.d/90-e900-linkdown-routes.conf": {
+    "exists": true,
+    "sha256": "5d85bf07aa1e90f8823ce196edd555550457fa4fce607bf89c0d25088f6da441"
+  },
+  "ir_current": {
+    "rc": 0,
+    "output": "Enabled kernel protocols: lirc nec \nscancode 0xb380 = KEY_VOLUMEUP (0x73)\nscancode 0xb381 = KEY_VOLUMEDOWN (0x72)\nscancode 0xb382 = KEY_MENU (0x8b)\nscancode 0xb383 = KEY_YELLOW (0x190)\nscancode 0xb385 = KEY_CHANNELUP (0x192)\nscancode 0xb386 = KEY_CHANNELDOWN (0x193)\nscancode 0xb387 = KEY_0 (0x0b)\nscancode 0xb38a = KEY_7 (0x08)\nscancode 0xb38b = KEY_8 (0x09)\nscancode 0xb38c = KEY_PAGEDOWN (0x6d)\nscancode 0xb38d = KEY_SETUP (0x8d)\nscancode 0xb38e = KEY_4 (0x05)\nscancode 0xb38f = KEY_5 (0x06)\nscancode 0xb391 = KEY_GREEN (0x18f)\nscancode 0xb392 = KEY_1 (0x02)\nscancode 0xb393 = KEY_2 (0x03)\nscancode 0xb395 = KEY_PLAYPAUSE (0xa4)\nscancode 0xb398 = KEY_AUDIO (0x188)\nscancode 0xb399 = KEY_LEFT (0x69)\nscancode 0xb39b = KEY_FAVORITES (0x16c)\nscancode 0xb39c = KEY_MUTE (0x71)\nscancode 0xb39d = KEY_REWIND (0xa8)\nscancode 0xb39e = KEY_FASTFORWARD (0xd0)\nscancode 0xb3c1 = KEY_RIGHT (0x6a)\nscancode 0xb3c3 = KEY_BLUE (0x191)\nscancode 0xb3c4 = KEY_9 (0x0a)\nscancode 0xb3c5 = KEY_BACK (0x9e)\nscancode 0xb3c8 = KEY_6 (0x07)\nscancode 0xb3ca = KEY_UP (0x67)\nscancode 0xb3cc = KEY_3 (0x04)\nscancode 0xb3cd = KEY_RED (0x18e)\nscancode 0xb3ce = KEY_OK (0x160)\nscancode 0xb3d0 = KEY_NUMERIC_POUND (0x20b)\nscancode 0xb3d2 = KEY_DOWN (0x6c)\nscancode 0xb3da = KEY_NUMERIC_STAR (0x20a)\nscancode 0xb3dc = KEY_POWER (0x74)\nscancode 0xb3dd = KEY_PAGEUP (0x68)\n"
+  },
+  "hwdb": {
+    "rc": 0,
+    "output": "ActiveState=inactive\nConditionResult=no\n"
+  },
+  "time": {
+    "rc": 0,
+    "output": "Thu Dec  3 07:34:32 UTC 2026\n"
+  },
+  "bad_native_load": {
+    "rc": 64,
+    "output": "Invalid parameter on line 17 of /etc/rc_maps.cfg; Failed to read config file"
+  }
+}
