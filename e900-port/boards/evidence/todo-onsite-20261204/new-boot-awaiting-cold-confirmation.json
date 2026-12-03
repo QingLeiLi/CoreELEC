@@ -6,7 +6,7 @@
   "temporary_bt_module_saved": true,
   "shutdown_command": "systemd-run --on-active=2s /usr/bin/systemctl poweroff",
   "new_boot_observed": true,
-  "physical_power_cycle_confirmation": "pending user",
+  "physical_power_cycle_confirmation": "user confirmed none; prior new boot is not cold boot",
   "emmc": {
     "controller": 3,
     "chip": "2a",
@@ -18,5 +18,9 @@
     "failed_units": 0
   },
   "temporary_bt_module_still_loaded": false,
-  "boundary": "Do not mark cold boot passed until user confirms physical power cycle; do not assume automatic reboot without that answer."
+  "boundary": "Do not mark cold boot passed until user confirms physical power cycle; do not assume automatic reboot without that answer.",
+  "poweroff_pstore_final_line": "[13217.711243@0]- reboot: Power down",
+  "poweroff_return_to_running": "observed; underlying cause pending",
+  "next_action": "normal systemctl halt; both SSH banners timed out; user instructed physical power cut10s then on",
+  "cold_boot_passed": false
 }

@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**前次并非冷启，真实断电步骤已准备（2026-12-04）**：用户确认没断电；pstore最终Power down，但系统又启动，下层原因另记TODO不猜BL/唤醒具体源。正常halt后已确认两SSH协议超时，提示断电10秒再上电，保留网线HDMI/不插外卡；等用户“已上电”和菜单反馈，再做新boot eMMC验收。[事实](evidence/todo-onsite-20261204/README.md)。
+
 **当前boot已变cc247f4f，待物理冷启确认（2026-12-04）**：TF已实际移除，原/临时BT模块已保存后sync调度poweroff。新SSH核对从eMMC启动，DDR8bit49.8MHz、MPT17、failed0；已问用户是否断电上电，未答前不算冷启或自动重启。当前run临时BT补丁已失效，之后按新boot基准验证。[状态](evidence/todo-onsite-20261204/new-boot-awaiting-cold-confirmation.json)。
 
 **TF识别/读写通过（2026-12-04）**：用户实插约2GB旧救援卡，4bit/49.8MHz，双分区挂载；2×16MiB O_DIRECT摘要一致、1MiB临时文件fsync/direct回读一致并删除，无本轮IO错误。只勾存储支持；卡为295，救援启动/优先级未验、无线UHS未混算。[实测](evidence/todo-onsite-20261204/tf-validation.json)。

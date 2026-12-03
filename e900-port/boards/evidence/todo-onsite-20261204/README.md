@@ -65,3 +65,7 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 用户回复yiqu，按已取TF处理，实际mmcblk1消失且无救援挂载。先保存原sprdbt和2d626d临时模块到/storage/.cache/e900-runtime-baseline-20261204并核对SHA，保存旧boot/挂载/错误基准、sync后调度正常poweroff。没有安装开机自动模块替换，不写BL/ENV。
 
 随后SSH状态不一致，重建有线会话后发现新boot cc247f4f，运行约1分钟；旧run模块/临时服务消失。已询问用户是否确实断电上电，**尚未获得回答，不勾冷启动、也不直接认定自动重启**。新boot明确从eMMC运行，V3/controller3/chip2a、DDR8bit49.8MHz，原MPT17分区、failed units0；完整CRC计数和短读对照待物理确认后继续。TF未插回，当前无线/蓝牙已恢复SYSTEM原模块，不能用旧临时MTU的按键验收冒充新boot已可用。
+
+用户明确“没有”断电：前boot转cc247f4f不是人工冷启，本项未通过。pstore原日志已留设备私有poweroff-previous-console.private，最后明确`reboot: Power down`；因此Linux确已执行关机分支、之后又回到运行，但仅凭pstore不能认定BL/唤醒源/watchdog具体是哪一个。该关机返回问题另记TODO，不再重复poweroff来假冒冷启。
+
+改以正常systemctl halt安排停机（不走poweroff固件请求），待两接口SSH协议响应均超时后，已提示用户断电10秒再上电、网线/HDMI保留、TF/U盘不插。当前等待“已上电”及菜单反馈；下一核对新boot、eMMC DDR8/49.8、CRC/IO和短读，不能在用户反馈前勾选。
