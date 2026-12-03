@@ -164,3 +164,7 @@ cat /sys/module/sprdbt_tty/parameters/e900_bt_transport_stats
 `check-bt-rx-batch.py`已经加入CI，提取实际补丁代码，用GNU89/99、Wall/Wextra/Werror覆盖1/2/3包顺序、整批仅回收一次、接收方缺失、坏节点不阻断后续、回调短写、总线回收失败、TTY短写和TX失败计数。全部源码补丁按顺序应用及installer检查通过；BT PM回调检查、无线缓存失效检查通过。无线补丁变化只使uwe5631-aml失效，保留兼容内核和工具链；构建仍可使用现有image流程。
 
 **待验**：完整ARM模块编译、新模块部署、实机RX批次与断链的关联、遥控器输入。没有推送、触发Actions、改盒子或宣称修复蓝牙。既有抓包无法恢复SDIO回调的num值，这个缺口只能靠新计数补上。
+
+## 最新：失败PM断开留下过滤标志（本地修复，实机待验）
+
+[同boot事实、真实函数复现、0008补丁和下一轮判据](evidence/bt-disconnect-filter-20261203/README.md)。本条覆盖旧的“继续54/0”建议：先补过滤前后证据，不在幻影Connected状态下重复调参数。已确认代码缺陷，未确认它解释当前RF链路失败；新模块尚未部署。

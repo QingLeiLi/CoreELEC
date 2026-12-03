@@ -6,6 +6,9 @@
 
 ## 当前状态与下一项
 
+**蓝牙断开过滤生命周期缺陷已复现并本地修复（2026-12-03）**：同boot PM内部0406失败status0x12，却令旧驱动dis_flag=0x64；新LE成功不清flag，可吞复用handle16的真实断开。实际函数GNU89/99修改前重现、修改后通过；0008限制失败命令/新连接生命周期，并补过滤前日志。现有btmon在过滤后，不能证明实机确实吞了包或修复即可建链。盒子未改，原8/8/99/500及bond保留。下一ARM新模块→原参数基线→同窗过滤前/后证据→ATT/HID验收；不盲改间隔。[事实、补丁及判据](evidence/bt-disconnect-filter-20261203/README.md)。
+
+
 **BLE latency0收到成功事件但链路未通，纠正20秒判据（2026-12-03）**：用户按键后LE Complete status0/handle16，4.4ms后Read Remote Used Features status0x02、主机Disconnect又0x12；ServicesResolved=false/无HID。不能把旧工具connected_20s或BlueZ true当稳定连接。原MGMT回退报ENOMEM但抓包有Success，后fresh socket单次恢复原8/8/99/500确认成功，不清bond/不复位；工具已改fresh回退与描述性事件标签。下一核对handle/命令/控制器状态，不盲改映射；再按键先等用户。[去密钥数据](evidence/bt-latency0-61df-20261203/README.md)。
 
 **61df蓝牙遥控收到广播，建链超时已抓实（2026-12-03）**：用户按键后目标-32dBm；保留bond与8/99参数。btmon控制器接受Create，约2秒Cancel/Complete0x02；独立trace实际le_conn_timeout→abort。无HID节点，尚未到映射阶段；新模块multi0/transport错误0，不等于批次实测通过。私有抓包保留、不清bond。下一latency0新模块对照，再视结果54/0；需新按键先等回复。[本轮](evidence/bt-remote-61df-20261203/README.md)。

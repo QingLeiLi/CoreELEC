@@ -236,6 +236,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-wireless.py"
           python3 "$PORT_ROOT/tests/check-wireless-major.py"
           python3 "$PORT_ROOT/tests/check-hci-wait.py"
+          python3 "$PORT_ROOT/tests/check-bt-disconnect-filter.py"
           python3 "$PORT_ROOT/tests/check-bt-pm-status.py"
           python3 "$PORT_ROOT/tests/check-bt-rx-batch.py"
           python3 "$PORT_ROOT/tests/check-chinese-ui.py"

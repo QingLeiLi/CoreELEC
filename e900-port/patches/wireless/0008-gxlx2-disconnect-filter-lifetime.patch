@@ -1,0 +1,57 @@
+Subject: [PATCH] bound GXLX2 PM disconnect suppression to a valid link lifetime
+
+A failed internal Disconnect currently arms the vendor RX filter. A later
+successful LE connection can reuse its handle, hiding a real disconnect
+from the host. Reject failed-command ownership and retire the token on
+a new successful connection. Keep other CPUs and accepted PM suppression.
+Observe disconnect events before filtering; no synthetic connection success.
+
+--- a/BT/tty-sdio/hci.c
++++ b/BT/tty-sdio/hci.c
+@@ -97,7 +97,13 @@
+ 
+     if (hci_cmd.opcode == opcode) {
+         if (0x0406 == opcode) {
+-            dis_flag = 0x64;
++            /* A rejected PM disconnect cannot own a future event. Keep the
++             * vendor suppression for an accepted command, not its failure.
++             */
++            dis_flag = (!is_meson_gxlx2_cpu() || !status) ? 0x64 : 0;
++            if (is_meson_gxlx2_cpu())
++                pr_info("e900-bt: PM disconnect status=%u suppress=%u\n",
++                        status, dis_flag);
+         }
+ 
+         BT_DEBUG("%s hci_cmd.opcode %04X match, need up sem\n", __func__, opcode);
+@@ -183,6 +189,14 @@
+                 break;
+ 
+             case 0x05:
++                /* Observe before the vendor filter: btmon only sees events
++                 * passed to upper_cb. No addresses or key material are logged.
++                 */
++                if (is_meson_gxlx2_cpu())
++                    pr_info("e900-bt: disconnect RX status=%u handle=%02x%02x reason=%u suppress=%u match=%u\n",
++                            rxmsg[3], rxmsg[5], rxmsg[4], rxmsg[6], dis_flag,
++                            rxmsg[4] == resume_rxmsg[4] &&
++                            rxmsg[5] == resume_rxmsg[5]);
+                 // res = *(rxmsg+6);
+                 if ((dis_flag == 0x64) && (*(rxmsg + 4) == resume_rxmsg[4]) && (*(rxmsg + 5) == resume_rxmsg[5])) {
+                     dis_flag = 0;
+@@ -207,6 +221,16 @@
+ 
+                 if (Connection_Complete == sub_code || LE_Enhanced_Connection_Complete == sub_code) {
+ 
++                    /* Connection handles are reused. A new successful link
++                     * must not inherit an old PM disconnect suppression token.
++                     * Failed connection events do not start a new lifetime.
++                     */
++                    if (is_meson_gxlx2_cpu()) {
++                        pr_info("e900-bt: LE complete status=%u handle=%02x%02x previous_suppress=%u\n",
++                                rxmsg[4], rxmsg[6], rxmsg[5], dis_flag);
++                        if (!rxmsg[4])
++                            dis_flag = 0;
++                    }
+                     resume_rxmsg[4] = *(rxmsg + 5);
+                     resume_rxmsg[5] = *(rxmsg + 6);
+                     if ( *(rxmsg+4) == 0x00 )   //status 

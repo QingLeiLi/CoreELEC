@@ -1,0 +1,33 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "total": 4724,
+  "drops": 0,
+  "disconnect_complete_count": 0,
+  "records": [
+    {
+      "monitor_opcode": 3,
+      "data_hex": "3e13010010000000[peer-address-redacted]08000000f40100",
+      "timestamp": 63964566942552666
+    },
+    {
+      "monitor_opcode": 2,
+      "data_hex": "1620021000",
+      "timestamp": 63964566942553009
+    },
+    {
+      "monitor_opcode": 3,
+      "data_hex": "0f0402011620",
+      "timestamp": 63964566942557072
+    },
+    {
+      "monitor_opcode": 2,
+      "data_hex": "060403100013",
+      "timestamp": 63964566942557176
+    },
+    {
+      "monitor_opcode": 3,
+      "data_hex": "0f0412010604",
+      "timestamp": 63964566942558933
+    }
+  ]
+}
