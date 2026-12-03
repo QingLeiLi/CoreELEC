@@ -1,6 +1,8 @@
 # 联通BLE语音遥控器：连接失败进展
 
-目标0C:F3:DE:B4:9C:1F，HID service1812，Appearance03c1。BlueZ5.75，当前4.9.269/685。未改配对、未休眠、未重启服务/控制器。
+目标0C:F3:DE:B4:9C:1F，HID service1812，Appearance03c1。BlueZ5.75，当前4.9.269/685。后文按时间记录配对重建及临时参数试验；最新一轮仅离线白盒，未再操作盒子。
+
+**最新停点**：用户暂不方便，暂停全部需要按键的试验。已完成下文白盒复核：本地合成HID错误、参数缓存链、RX批量丢包可复现缺陷，以及最后读请求的控制器完成事件。interval54试验仍未执行；未部署修复、未宣称遥控器可用。
 
 ## 已观察事实
 
@@ -74,3 +76,65 @@
 先前成功首连为interval54(67.5ms)/latency0，当前失败首连为interval8(10ms)/latency0，提供更直接的连接间隔候选。下一保持同boot、WiFi、latency0、timeout500和bond不变，只将目标interval min/max8→54；若对端改回8/99，最多一次标准HCI请求回54/0。与上一latency0对照只差interval，不同时切WiFi；必须实际看到54/0完成、无断链、HID节点再判结果。脚本新增--interval-units54已准备/复制，未执行。协议包验证只差目标min/max两个字段，其他设备/latency/timeout相同。
 
 补充只读管理状态：.11为eth0地址但到Mac .36的当前回程走wlan0/src.102；未来若做WiFi关闭对照，应先验证/固定有线管理并设回退，不能直接关WiFi导致取证失联。本轮未改路由或WiFi。WCN报告chipid0x56630001、固件MARLIN3E_20A_W22.47.2/uwe5623_marlin3E_ott；尚无证据说它与板子不匹配，不盲换固件。
+
+## 用户离开后的离线白盒复核
+
+本轮只读本地源码和已有私有抓包，无新连接、射频扫描、参数写入或服务重启。
+
+### 固定源码及复现方法
+
+- 内核：CoreELEC/linux-amlogic `50c8e8154c5aba3c7cd8438d04dd5fdd51733e41`。
+- 驱动：CoreELEC/uwe5631-aml `c9621e32c743ed37bdb54a60f8aa8b329b4bb56f`，完整源码与既有审计fixture摘要相符。当前仓库无线补丁没有改下面的RX回调/分发及SITM路径。
+- BlueZ：官方5.75 tar.xz，SHA256 `988cb3c4551f6e3a667708a578f5ca9f93fc896508f98f08709be4f8ab033c2f`，与CE package定义一致。
+- 本地完整UWE/BlueZ源码位于仓库外 `../coreelec-audit/bluetooth-whitebox-20261203/`，原始配对抓包只保存在私有目录，不纳入git。
+
+[离线复现脚本](evidence/bt-remote-20261203/reproduce-whitebox.py)从所提供源码提取实际函数，使用桩模拟内核分配/回收和GAttrib回调；不是重写待测逻辑。运行：
+
+```sh
+python3 e900-port/boards/evidence/bt-remote-20261203/reproduce-whitebox.py \
+  ../coreelec-audit/bluetooth-whitebox-20261203/uwe5631-aml-c9621e32c743ed37bdb54a60f8aa8b329b4bb56f \
+  ../coreelec-audit/bluetooth-whitebox-20261203/bluez-5.75
+```
+
+Clang C99 / Wall / Wextra / Werror通过，复现以下两项行为。它不替代ARM或实机因果验证。
+
+### 1. HID错误可由断链在本地生成
+
+BlueZ `src/shared/att.c:disconnect_cb`清理pending request及排队请求时调用`disc_att_send_op`，后者以`BT_ATT_OP_ERROR_RSP, NULL, 0`调用结果回调。`attrib/gattrib.c:attrib_callback_result`遇到该空错误响应会生成`BT_ATT_ERROR_UNLIKELY(0x0e)`，最终HOG读取回调打印Unlikely error。
+
+实际原函数离线复现：断链清理产生本地0x0e；对照合法远端ATT错误0x05仍返回0x05。**因此旧日志不是远端发送0x0e的证据，不应据它修改HID报告或键位映射。** 当前完整配对抓包里也未见线上0x0e。这里只证明日志产生机制，不能倒推所有历史错误都一定是这一来源。
+
+### 2. RX批量接收存在可复现丢包，不能被pool_size=1排除
+
+调用链：`BSP/sdio/sdiohal_rx.c`的普通DMA/ADMA解析器 → `sdiohal_data_list_assignment`按通道累加`node_num` → `BSP/sdio/sdiohal_common.c:sdiohal_rx_list_dispatch`把完整链表及数量交给`pop_link` → `BT/tty-sdio/sdio.c:marlin_sdio_rx_cb`。
+
+蓝牙回调只解析并上传`head`，然后`sprdwcn_bus_push_list(chn, head, tail, num)`回收整批。原函数复现：输入1/2/3节点，分别回收1/2/3节点，上层每次仅收到首节点，后续节点未交付。
+
+`BT_RX_POOL_SIZE=1`并非反证：`BSP/wcn_bus.c:bus_chn_init`将其用于每通道`buf_pool_init`，但SDIO RX节点来自`sdiohal_get_rx_mbuf_node`使用的全局`p_data->list_rx_buf`；普通DMA同样逐包分配再按通道累计，没有按该pool_size截断。故不能假定实际回调永远num=1。
+
+**边界**：已证明源码在num>1时丢后续节点，尚未观测这次失败窗口实际num>1，更未证明它导致reason08。控制器的空口监督超时也不能仅凭主机漏读一个ATT响应解释；还须捕获控制过程/对端行为的关联。下一次应记录批次数量、逐节点交付计数、TTY短写及发送错误，与HCI同boot同窗口对齐。不得直接将该缺陷宣布为根因。
+
+### 3. 最后读请求有控制器完成事件，非只有主机TX意图
+
+对已有完整私有抓包重新做ACL credit核算，见[去密钥摘要](evidence/bt-remote-20261203/last-read-controller-completion.json)。最后Read Device Name之前handle16 outstanding=0；发出后9.597ms收到Number Of Completed Packets(handle16,1)，outstanding回0；5009.797ms后reason08断链，未见该ATT请求响应。7499条记录未截断，capture drop字段为0，但这不证明SDIO/TTY从未丢包。
+
+时间以私有文件第一条记录为零，与先前btmon打印时间零点不同；用同文件内时间差关联，不能把两种相对时间直接拼接。控制器完成只证明host-controller信用已归还，**不能宣称空口ACK或遥控器应用层收到了请求**。不过它比仅见host ACL TX更强，降低了“最后读请求卡在主机发送队列”的可能性。
+
+### 4. 新参数为何留到下一次重连
+
+内核`l2cap_core.c:l2cap_conn_param_update_req`接受请求后调用`hci_conn.c:hci_le_conn_update`。该函数先改内核设备参数缓存，再发送HCI更新命令；返回值用于store_hint，不是控制器成功确认。随后`mgmt_new_conn_param`发布参数，BlueZ `src/adapter.c:new_conn_param`在store_hint成立时写入设备info。下次启动`load_conn_params`导入，`hci_connect_le`优先选这份参数。
+
+因此遥控器提出的10ms/99/5s进入后续连接，首次无该缓存时的67.5ms/0与其不同。捕获的更新确实成功，参数也满足基本约束；缓存先写不能单独认定上游逻辑错误。`hci_le_conn_update_complete_evt`主要更新当前连接，不会自动把后来直接HCI试验的值持久化回BlueZ。
+
+### 5. TX错误处理缺口单列，不贸然改返回值
+
+`tty.c:mtty_write_plus` → `sitm_write` → `parse_frame` → `sdio_data_transmit` → `marlin_sdio_write`。底层可能返回ENOMEM/EBUSY，但`parse_frame`忽略frame_complete返回值并清回BRAND_NEW，`sitm_write`仍返回已消费字节数。这是可静态确认的错误处理缺口，当前未捕获对应底层报错，不当作此次根因。
+
+不能简单将错误向TTY返回负值：该固定4.9内核`drivers/bluetooth/hci_ldisc.c:hci_uart_write_work`直接用write返回值执行`skb_pull`，源码自身留有未处理负值的REVISIT。若修复，需成套定义保留待发帧、正数字节消费、重试及write_wakeup，不能仅冒泡errno。RX向TTY短写同样只日志、未恢复，列作待观测错误边界，不因存在就归因。
+
+### 下一轮顺序与停止条件
+
+1. 用户继续方便前，不发起连接。当前已配对、断开，无输入节点；interval54候选仍未执行，缓存已恢复，未部署永久策略。
+2. 优先补RX实际批次/交付和TX失败的计数证据，避免仅HCI层漏掉SDIO→TTY之间的损失。不要开启会输出原始配对载荷的全量VERDUMP当普通日志。
+3. 保留已准备的interval8/0 → 54/0单变量对照；如执行，须提前准备同窗采集和自动回退，再请用户唤醒，不同时关WiFi或清bond。观察建立失败还是加密后断链、实际参数完成、HID节点和按键；未见广播/未到目标阶段就停止，不重复算有效样本。
+4. 只有实际批次证据命中后才把RX丢包与本故障关联；若所有批次为1，该源码缺陷仍成立但本轮不支持它解释断链。若54/0稳定，再单独恢复remote请求参数，定位建立阶段与后续更新阶段，不直接把两者合并验收。

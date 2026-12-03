@@ -1,0 +1,36 @@
+{
+  "source_capture_sha256": "0bbd2e8d03c410496f79565e6c27ca87c74d321328a3bc352b2234befc396fb3",
+  "format": 2001,
+  "clock": "seconds relative to first record (different zero from btmon printed timeline)",
+  "record_count": 7499,
+  "truncated_records": 0,
+  "maximum_drop_field": 0,
+  "events": [
+    {
+      "kind": "read_device_name",
+      "timestamp": 635.338797,
+      "handle": 16,
+      "attribute": 3
+    },
+    {
+      "kind": "completed",
+      "timestamp": 635.348394,
+      "handle": 16,
+      "packets": 1
+    },
+    {
+      "kind": "disconnect",
+      "timestamp": 640.348594,
+      "handle": 16,
+      "reason": 8
+    }
+  ],
+  "completion_after_read_ms": 9.597,
+  "disconnect_after_read_ms": 5009.797,
+  "interpretation": "Controller reported one completed ACL packet after Read Device Name; this is buffer-credit evidence, not proof of over-air acknowledgement or remote application response. No ATT response observed before reason 0x08 disconnect.",
+  "acl_credit_accounting": {
+    "outstanding_before_last_read": 0,
+    "outstanding_after_completion": 0,
+    "outstanding_at_disconnect": 0
+  }
+}
