@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙四方向输入首次实测通过（2026-12-04）**：用户确认菜单响应；同抓包handle0x002c的8条HID通知精确对应UP/释放/DOWN/释放/LEFT/释放/RIGHT/释放，连接仍在。event4监听没写出记录，不冒称evdev已抓。组合临时MTU+gap禁用+54guard下通过，不代表定向重连/休眠/持久化已修。已结束采集，保留连接；下一逐项撤非必要隔离并以正规ATT源码实现替代驱动改包。[输入证据与未验边界](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙首次ReportMap完整读取、HID已创建（2026-12-04）**：修正SITM16的2d626d临时模块+gap禁用+54guard，新配对加密成功，MTU响应23；ReportMap169字节按22字节分8段读完，ATT138，出现联通BLE语音遥控器/event4、Connected=yes。按键监听已启动，等待用户遮IR按上下左右；普通定向重连、去掉非必要隔离、源码正式实现均待验，不能宣布完全修好。[首过证据/边界](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙GAP绕过推进至Report Map；修正MTU试验待用户（2026-12-04）**：gap禁用后ATT53→121，末尾Read0x002a/ReportMap无响应仍reason08，无HID；MTU28且已收ATT≤23。socket MTU23被旧内核EINVAL拒绝已回退；首版包补丁TX12错配（真实SITM16），本轮不算有效双向MTU试验。已用实际SITM代码确认封装并修正，50+14 ARM64测试，通过后加载2d626d...临时模块；gap/guard保持，其余socket不动，采集/电源/扫描ready后请用户配对。[结果、无效边界、源码和回退](evidence/bt-disconnect-binary-20261203/README.md)。

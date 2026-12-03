@@ -21,11 +21,29 @@
     15
   ],
   "report_map_total_bytes": 169,
-  "hid_name": "\u8054\u901aBLE\u8bed\u97f3\u9065\u63a7\u5668",
+  "hid_name": "联通BLE语音遥控器",
   "hid_event": "event4",
   "connected": true,
   "drops": 0,
-  "physical_keys": "pending",
+  "physical_keys": "user confirms menu moves; btmon exact UP/release/DOWN/release/LEFT/release/RIGHT/release",
   "directed_reconnect": "pending",
-  "boundary": "First HID creation in combined temporary isolation; need remove unnecessary interventions and implement clean source MTU policy. No claim universal radio fix."
+  "boundary": "First HID creation in combined temporary isolation; need remove unnecessary interventions and implement clean source MTU policy. No claim universal radio fix.",
+  "hid_notifications": {
+    "handle": 44,
+    "count": 8,
+    "value_length": 8,
+    "sequence": [
+      "UP",
+      "release",
+      "DOWN",
+      "release",
+      "LEFT",
+      "release",
+      "RIGHT",
+      "release"
+    ],
+    "first_t": 183.450577,
+    "last_t": 186.960529
+  },
+  "event4_listener": "No records before stop; do not claim evdev capture. HID notification and user menu response independently observed."
 }
