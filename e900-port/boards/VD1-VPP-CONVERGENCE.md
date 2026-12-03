@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**BLE latency0收到成功事件但链路未通，纠正20秒判据（2026-12-03）**：用户按键后LE Complete status0/handle16，4.4ms后Read Remote Used Features status0x02、主机Disconnect又0x12；ServicesResolved=false/无HID。不能把旧工具connected_20s或BlueZ true当稳定连接。原MGMT回退报ENOMEM但抓包有Success，后fresh socket单次恢复原8/8/99/500确认成功，不清bond/不复位；工具已改fresh回退与描述性事件标签。下一核对handle/命令/控制器状态，不盲改映射；再按键先等用户。[去密钥数据](evidence/bt-latency0-61df-20261203/README.md)。
+
 **61df蓝牙遥控收到广播，建链超时已抓实（2026-12-03）**：用户按键后目标-32dBm；保留bond与8/99参数。btmon控制器接受Create，约2秒Cancel/Complete0x02；独立trace实际le_conn_timeout→abort。无HID节点，尚未到映射阶段；新模块multi0/transport错误0，不等于批次实测通过。私有抓包保留、不清bond。下一latency0新模块对照，再视结果54/0；需新按键先等回复。[本轮](evidence/bt-remote-61df-20261203/README.md)。
 
 **V3/8bit DDR休眠恢复单轮通过（2026-12-03）**：用户要求测试。ab350b4b仅一次mem，真实深睡18.965秒，原因10/ETH_PHY提前于45秒timer唤醒；eMMC reset ret0，恢复50MHz/actual49.8、8bit DDR52/1.8V和相同寄存器。CRC/IO前后0；恢复后2×32MiB O_DIRECT约64MiB/s、摘要正确，1MiB fsync/direct回读正确。双网网关各2/2、BTfaultN、Kodi/BT/ConnMan active，timer0/tracernop。恢复UDP有ENETUNREACH，但同bootSSH取回完整trace/kmsg、0丢失。不再调时序；剩余断电冷启/长期观察，HPD0不作画面验收，非WoWLAN通过。[完整证据](evidence/emmc-v3-resume-20261203/README.md)。

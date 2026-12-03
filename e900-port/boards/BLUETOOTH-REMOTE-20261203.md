@@ -8,6 +8,10 @@
 
 用户本轮唤醒遥控器，ab350b4b/61df保留原bond及8/99参数。收到目标广播-32dBm，但未建链/HID；btmon Create→约2秒Cancel→Complete0x02，独立trace实际捕获le_conn_timeout→abort链。观察窗multi0/transport错误0；不是HID映射问题的证据阶段。原始抓包只留私有目录，未清bond/改参数。下一新模块latency0参考，再按结果决定54/0；需要用户再次按键时先等回复。[去密钥原始摘要](evidence/bt-remote-61df-20261203/README.md)。
 
+## 61df latency0实际结果（后续最新）
+
+用户再次按键：只改99→0后收到LE Complete成功/handle16，但4.4ms后Read Remote Used Features返回0x02，随后Disconnect返回0x12。ServicesResolved=false、无HID；旧工具的connected_20s/BlueZ Connected=true判据过强，已纠正并改名。MGMT回退旧socket报ENOMEM而原包有Success；后用新socket重载原8/8/99/500得到成功确认，bond保留。下一先核对控制器handle/命令不一致，不盲目进入HID或54试验。[完整摘要/工具修正](evidence/bt-latency0-61df-20261203/README.md)。
+
 ## 已观察事实
 
 旧boot423用户配对后记录Paired/Bonded/Trusted均yes；曾Connected=yes，日志PNP/HID信息和report读取收到“Unlikely error”，未见遥控器输入节点。之后断连。不能因Paired=yes就宣布按键可用，也不能因这些旧日志把后续所有失败归为HID。

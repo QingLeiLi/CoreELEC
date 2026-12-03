@@ -1,0 +1,70 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "variable": "target latency99->0",
+  "interval_units": 8,
+  "events": [
+    {
+      "kind": "cached_latency_zero",
+      "at": 6401.229103241
+    },
+    {
+      "kind": "connection",
+      "status": 0,
+      "handle": 16,
+      "address": "0C:F3:DE:B4:9C:1F",
+      "interval": 8,
+      "latency": 0,
+      "timeout": 500,
+      "at": 6443.712317344
+    }
+  ],
+  "started": 6401.023821247,
+  "transport_before": {
+    "at": 6401.023837955,
+    "raw": "batches=42535 multi=0 nodes=42535 submitted=42535 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0"
+  },
+  "ended": "connected_20s",
+  "restore_error": "[Errno 12] Cannot allocate memory",
+  "transport_after": {
+    "at": 6463.820506052,
+    "raw": "batches=43622 multi=0 nodes=43622 submitted=43622 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0"
+  },
+  "ended_at": 6463.821328843,
+  "private_raw_directory": "/storage/.cache/e900-bt-evidence/latency-zero-1796310899",
+  "raw_capture_exported": false,
+  "raw_trial_label_is_not_link_success": true,
+  "services_resolved": false,
+  "HID_input_created": false,
+  "original_cached_parameters_restored_after_trial_via_fresh_socket": true,
+  "controller_sequence": [
+    {
+      "at": 43.552666,
+      "event": "LE Connection Complete",
+      "status": 0,
+      "handle": 16,
+      "interval": 8,
+      "latency": 0
+    },
+    {
+      "at": 43.557072,
+      "event": "LE Read Remote Used Features command status",
+      "status": 2
+    },
+    {
+      "at": 43.557176,
+      "event": "Host HCI Disconnect",
+      "handle": 16,
+      "reason": 19
+    },
+    {
+      "at": 43.558933,
+      "event": "HCI Disconnect command status",
+      "status": 18
+    },
+    {
+      "at": 63.656692,
+      "event": "MGMT Load Connection Parameters complete",
+      "status": 0
+    }
+  ]
+}

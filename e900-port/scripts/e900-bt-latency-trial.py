@@ -129,7 +129,7 @@ def run(interval_units=8):
                         if hci.send(command)!=len(command):raise OSError('Short HCI send')
                         note({'kind':'request_live_latency_zero','handle':handle,'interval_units':interval_units})
             if connected_at is not None and time.monotonic()-connected_at>=20:
-                result['ended']='connected_20s';break
+                result['ended']='connection_event_without_disconnect_20s';break
         result.setdefault('ended','window_expired')
     except Exception as exc:result['error']=str(exc)
     finally:
@@ -139,8 +139,18 @@ def run(interval_units=8):
                 try:p.wait(timeout=3)
                 except subprocess.TimeoutExpired:p.kill();p.wait()
         if applied:
-            try:load(mgmt,original);result['cached_parameters_restored']=True
+            # The original control socket can have a full receive queue after
+            # a scan. MGMT applies the change before queuing its completion;
+            # reply delivery can then fail, so a send errno is not proof the
+            # change was rejected. Use a fresh private socket, never resend.
+            restore_mgmt = None
+            try:
+                restore_mgmt=channel(65535,3)
+                load(restore_mgmt,original)
+                result['cached_parameters_restored']=True
             except Exception as exc:result['restore_error']=str(exc)
+            finally:
+                if restore_mgmt is not None:restore_mgmt.close()
         for p in processes[:1]:
             if p.poll() is None:
                 p.terminate()
