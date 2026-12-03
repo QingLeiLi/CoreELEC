@@ -25,3 +25,11 @@
 BlueZ Connected=no，无HID；脚本fresh-MGMT恢复原8/8/99/500成功。本次已看到被正常传递的断开，与此前缺该事件的观察不同；但模块重载清了旧状态，不能仅据此证明旧事件必被过滤或新补丁修复了无线链路。没有宣称遥控器已可用。
 
 用户报告灯长亮。该现象仅作用户反馈，不作建链/按键证明。随后准备同模块54/0（67.5ms）与8/0对照，保留bond/timeout500和Wi-Fi，自动恢复原缓存。私有目录`/storage/.cache/e900-bt-evidence/interval54-latency0-1796312781`。若无目标广播则不算有效样本；通过需加密/ATT/HID与实际按键。
+
+## 54/0实测：进入认证，但缓存密钥被拒
+
+用户按键：5次目标广播；80.101265成功LE interval54/latency0，Features status0；81.788568发LE Start Encryption且命令接受，84.690484 Encryption Change status0x06，随后host Disconnect，85.366272断开reason0x22。首次失败已推进至加密，未有HID。缓存8/8/99/500自动恢复，transport错误增量0。
+
+0x06在固定内核hci.h定义为PIN_OR_KEY_MISSING。盒子内对比Start Encryption与LongTermKey的Key/EDiv/Rand三个字段全部一致；只导出比较布尔值，不导出密钥。该结果排除本轮host取错/发送不同于缓存的这三个字段，但不能仅由status断定哪端丢了bond或CP内部行为。与8/0相比改善是一轮有效对照，不宣布所有连接已稳定。
+
+用户另报告通常按键灯闪一下、当前亮约2秒，作为现象保留，不用灯效替代协议结果。用户确认方便重配后，已私有备份目标目录两文件和GATT缓存并逐字一致；仅移除目标旧配对，开启独立观察器和一次有界NoInputNoOutput配对等待。设备`/storage/.cache/e900-bt-evidence/repair-pairing-1796313014`保存私有备份/日志；当前已提示用户进入此前成功的配对模式。其他设备、Wi-Fi与模块不变。结果待验，不将旧密钥备份自动覆盖回新配对。

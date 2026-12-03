@@ -1,0 +1,58 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796312781",
+  "parameters": [
+    54,
+    54,
+    0,
+    500
+  ],
+  "target_advertisements": 5,
+  "drops": 0,
+  "events": [
+    {
+      "kind": "le_complete",
+      "status": 0,
+      "interval": 54,
+      "latency": 0,
+      "at": 80.101265
+    },
+    {
+      "kind": "features_command_status",
+      "status": 0,
+      "at": 80.102942
+    },
+    {
+      "kind": "start_encryption",
+      "at": 81.788568
+    },
+    {
+      "kind": "encryption_command_status",
+      "status": 0,
+      "at": 81.791198
+    },
+    {
+      "kind": "encryption_change",
+      "status": 6,
+      "at": 84.690484
+    },
+    {
+      "kind": "host_disconnect",
+      "at": 84.690585
+    },
+    {
+      "kind": "disconnect_complete",
+      "reason": 34,
+      "at": 85.366272
+    }
+  ],
+  "original_parameters_restored": true,
+  "connected": false,
+  "hid_input_present": false,
+  "transport_errors_delta": 0,
+  "host_start_encryption_matches_cached_LongTermKey": {
+    "key": true,
+    "ediv": true,
+    "rand": true
+  },
+  "boundary": "Controller encryption reports PIN/key missing; cannot infer which side lost bond solely from this status. No keys exported."
+}
