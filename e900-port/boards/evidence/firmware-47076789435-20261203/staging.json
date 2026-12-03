@@ -1,0 +1,25 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "run": "47076789435",
+  "commit": "61df00bf99f3488002c5b55c23ebbb82a3c2aa74",
+  "epoch": 1796300071.1276593,
+  "staged_files": {
+    "emmc-raw-ro.dtb.json": 617,
+    "dtb.img": 56982,
+    "emmc-raw-ro.dtb": 57004,
+    "SYSTEM": 174465024,
+    "e900-uInitrd": 3898159,
+    "e900-Image": 29073416
+  },
+  "new_kernel_booted": false,
+  "flash_modified": false,
+  "boot_env_modified": false,
+  "bl_modified": false,
+  "external_disks": [
+    "mmcblk0boot0",
+    "mmcblk0boot1",
+    "mmcblk0"
+  ],
+  "emmc_target_clock": "25000000",
+  "storage_free_bytes": 3748773888
+}

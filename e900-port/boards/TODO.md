@@ -24,6 +24,8 @@
 - [ ] **WoWLAN配套构建及硬件验收**：ARM无线模块→off基准→可恢复时配对实验BL和CP opt-in→实际过滤返回/CP输出→单次mem无线Magic/reason5→无包不自动醒/恢复通信；当前不能宣布修复。无人值守不写新BL，旧系统保持在线。
 - [x] **免完整构建临时验证可行性**：SSH只读确认现有4.9.269内核含`meson_mmc_clk_init_v3`、`meson_mmc_set_ios_v3`、`meson_mmc_irq_thread_v3`及`mmc_data_gxlx`。当前仅eMMC块设备，/flash与/storage均在内部盘，尚无USB/SD救援介质；未修改配置或重启。
 - [ ] **优先临时验证原厂组合，等待插回救援U盘**：先核对现有GXLX match与新GXLX2描述的可达驱动分支差异，准备独立临时DTB使用现有GXLX V3绑定、50MHz/8-bit DDR；保留原启动入口，从外置系统启动、只读启用eMMC并核实真实模式，再做固定区域读取/CRC对照。不能在线解绑承载根盘的控制器。临时DTB尚未制作或部署；旧内核不含0063新增日志，需沿用已有日志/安全读取。临时通过也不替代新GXLX2绑定、日志及完整镜像的正式验收。
+- [x] **云构建47076789435/61df产物已准备**：真实Image含V3驱动、构建DTB板检查通过，配套约198MiB暂存/storage/e900-validation-47076789435/new，生成外置只读probe DTB/脚本。此版不含后续WoWLAN0007；未改flash/ENV/BL、未新内核启动。[状态](evidence/firmware-47076789435-20261203/README.md)。
+- [ ] **本版实机启动验证等待救援U盘**：当前只有eMMC，已询问用户插回USB；先外置系统＋新V3只读探测内部盘，再按CRC/真实协商结果推进，当前不能写成已部署/通过。
 - [ ] **新原厂组合镜像验收**：decoder+image配套构建→可回退介质只读确认V3/实际8bit DDR/50MHz→无新CRC后写回、内部冷启动与PM。若通过即停止该线调参；25MHz候选验收取消。当前旧eMMC/临时25MHz未改，恢复误差时先保存V3首错证据，不直接归因老化。
 - [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
 - [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。

@@ -1,0 +1,32 @@
+{
+  "run": "47076789435",
+  "commit": "61df00bf99f3488002c5b55c23ebbb82a3c2aa74",
+  "kernel_v3_driver_present": true,
+  "wowlan_0007_included": false,
+  "files": {
+    "emmc-raw-ro.dtb.json": {
+      "bytes": 617,
+      "sha256": "2387d71914766c01ef842162a524de13b9ac98bc81df1c576f37b7e82fa7dc97"
+    },
+    "dtb.img": {
+      "bytes": 56982,
+      "sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985"
+    },
+    "emmc-raw-ro.dtb": {
+      "bytes": 57004,
+      "sha256": "9683041efa114c2a37b37e82427384465c677a7fd84f0ced3cb730aa45f762f4"
+    },
+    "SYSTEM": {
+      "bytes": 174465024,
+      "sha256": "d9b94f639ed34b25617a60ec77fc3877e9f9850d553efd165da2e3491f8d7e6a"
+    },
+    "e900-uInitrd": {
+      "bytes": 3898159,
+      "sha256": "16a582ce4cf8c350642bb68129f3fbc2ababc784cd1e5e89b27b52149018852d"
+    },
+    "e900-Image": {
+      "bytes": 29073416,
+      "sha256": "3ca4149304e420950b70e945417c27670b5f8cd9606b51a5d20bf3c9bd84bd62"
+    }
+  }
+}

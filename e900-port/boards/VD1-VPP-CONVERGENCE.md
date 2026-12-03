@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**云构建61df已下载暂存，待救援U盘（2026-12-03）**：用户要求验证已完成云构建。最新成功47076789435/61df，真实V3内核/板DTB检查通过，配套198MiB已暂存/storage，外置只读probe DTB/脚本已准备。此版不含后续WoWLAN适配。当前仅eMMC、旧84d46e6f内核/临时25；未改flash/BL/ENV、未重启。已询问插回USB，等回复后外置启动只读验证内部V3/8-bit DDR/50MHz，不无恢复入口直接换根盘布局。[产物与状态](evidence/firmware-47076789435-20261203/README.md)。
+
 **WoWLAN本地加强验证发现并修复清理遗漏（2026-12-03）**：原厂只保存/恢复PIN_03_SEL，新候选未还原channel1触发/滤波。现arm保存EDGE_POL/FILTER到独占c9f0数据，cleanup仅恢复新增channel1字段，代码/状态不重叠、载荷仍0x2600。非零初态同模拟机9轮、unmask事件竞态、双事件优先/无事件fallback、有线hash回归、真实sender/receiver/task及封装回读通过。未连接/修改盒子；本机无ARM交叉工具链/Docker，不将本地模拟当真WoWLAN已通过。[实现/测试](WOWLAN-ADAPTATION-20261203.md#本地加强测试与清理缺陷修复)。
 
 **WoWLAN两端适配候选完成，尚未部署（2026-12-03）**：用户要求开始适配。wireless0007本板+CPU限定的默认off CP host-wake及过滤errno；实验BL独立flag添加GPIO86→mux96/X7、IRQ9/slot2、reason5与清理。真实Thumb source/GPIO配置/向量先装后使能/先mask后publish/poll原epilogue/向量恢复及原有线回归通过；真实loader/task初始化覆盖c600..ca00、封装回读保留BL2/BL31/BL33。当前未ARM构建/物理wake/部署，不再PM，不无人值守写BL。下一配套模块构建与可恢复条件下端到端验证。[完整实现及验收](WOWLAN-ADAPTATION-20261203.md)。
