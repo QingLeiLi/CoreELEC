@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙临时latency0已分离真实断链（2026-12-03）**：同临时模块，成功LE后1.378ms收到Disconnect Complete reason0x3e，早于features status0x02；BlueZ正确回未连接、无HID，原参数自动恢复。未知句柄是断链后结果，不能把它当最早故障。补丁/重载消除了幻影态但无线未修；已准备同模块54/0单变量对照。[时序和边界](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙临时二进制已加载，等待按键（2026-12-03）**：用户要求先试二进制。只重载sprdbt_tty，.text两处分支+64字节尾部，14组真实ARM64仿真通过；原模块留存，SYSTEM/BL/启动配置未改。控制器on、bond和8/8/99/500保留；用户重新按键后原8/99仍由内核2秒Cancel/Complete0x02，无HID，未经过成功LE后的过滤路径。已准备同模块latency0对照并再次请用户按键；重载清旧状态是混杂因素。[补丁/回退/边界](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙断开过滤生命周期缺陷已复现并本地修复（2026-12-03）**：同boot PM内部0406失败status0x12，却令旧驱动dis_flag=0x64；新LE成功不清flag，可吞复用handle16的真实断开。实际函数GNU89/99修改前重现、修改后通过；0008限制失败命令/新连接生命周期，并补过滤前日志。现有btmon在过滤后，不能证明实机确实吞了包或修复即可建链。盒子未改，原8/8/99/500及bond保留。下一ARM新模块→原参数基线→同窗过滤前/后证据→ATT/HID验收；不盲改间隔。[事实、补丁及判据](evidence/bt-disconnect-filter-20261203/README.md)。
