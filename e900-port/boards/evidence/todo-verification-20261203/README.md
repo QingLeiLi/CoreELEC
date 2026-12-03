@@ -13,6 +13,24 @@
 - 收尾三个标准ARP探测未观察到其他MAC抢占.11；这只是本次有限窗口，不等于排除所有间歇冲突。Kodi仍active，CRC/CMD18总数维持4/4，没有继续压力读。
 - 外网验收未通过：connman.net HTTP被reset；example.com的有线/无线curl均DNS超时。直接向router/223.5.5.5发UDP DNS均无应答，盒子抓包见eth0发出查询无回复；同LAN Mac相同两目标也超时。不能归为盒子独有/有线驱动缺陷；本轮没改DNS。见dns-packets/dns-mac-reference。
 
+## 补充：双网跨接口ARP代答已对照并落地
+
+收尾探测确实收到本机Wi-Fi MAC替有线.11回应，而非外部MAC冲突。随后保持本boot/IP/MAC/连接，唯一预声明策略变量为eth0/wlan0的arp_ignore：
+
+| 阶段 | wlan0替.11回答 | eth0替.102回答 |
+| --- | --- | --- |
+| A，原值均0，各2个探测 | 1次 | 2次 |
+| B，两接口均1 | 0 | 0 |
+| A，还原均0 | 0 | 2次 |
+
+.11方向恢复A时本窗口没再收到回复，**不把它描述为该方向完整复现**；.102方向有完整A/B/A，另一个方向初始正例已存在。内核4.9文档明确mode1只回答入接口自身地址，与观察一致：[Linux原始文档](https://raw.githubusercontent.com/torvalds/linux/v4.9/Documentation/networking/ip-sysctl.txt)。
+
+已在原维护的90-e900-linkdown-routes.conf增加两接口arp_ignore=1，不改all/default、不改ARP announce/filter/路由/地址/MAC。实际SYSTEM镜像复制/overlay缓存保护检查通过；运行机先备份/storage用户配置，再标准systemd-sysctl限定prefix加载，读回1/1，并仅在地址所属接口广播本机原有IP/MAC。文件已持久化、源码也已同步；新源码镜像本身尚未重组/重启验收。
+
+最终正反控制全部有效：从eth0询问.11不再获得无线代答，从wlan0询问.102不再获得有线代答；从eth0询问.102收到正确无线MAC2次，从wlan0询问.11收到正确有线MAC2次。普通正确ARP未被禁用，两个接口绑定ping均2/2，SSH无线管理持续在线。证据arp-ab/applied/final-controls.json。
+
+这项直接修复已观测的跨卡代答行为，可以避免该行为导致IP/MAC归属混乱；**没有访问路由器UI，不能据此宣布UI列表异常已验证修复，也不能反推它就是前轮0/2的唯一原因**。DHCP名称问题与DNS无应答仍独立保留。运行持久配置旧版位于/storage/e900-network-verify-20261203/before-sysctl.conf。
+
 ## 原生IR：实际缺陷及修复
 
 新SYSTEM `/etc/rc_maps.cfg`沿用了旧SSH终端转录，包括spawn/password提示与CRLF。设备真实`ir-keytable -a /etc/rc_maps.cfg`退出64、line17非法；已有干净用户覆盖遮住了该问题。键表本身正确，源文件和用户副本字节一致。

@@ -1,0 +1,44 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "original": {
+    "eth0": "1",
+    "wlan0": "1"
+  },
+  "stages": [
+    {
+      "name": "persisted_policy_negative_and_positive_controls",
+      "knobs": {
+        "eth0": "1",
+        "wlan0": "1"
+      },
+      "probes": [
+        {
+          "origin": "eth0",
+          "target": "192.168.31.11",
+          "responses": []
+        },
+        {
+          "origin": "wlan0",
+          "target": "192.168.31.102",
+          "responses": []
+        },
+        {
+          "origin": "eth0",
+          "target": "192.168.31.102",
+          "responses": [
+            "48:7e:48:12:8e:eb",
+            "48:7e:48:12:8e:eb"
+          ]
+        },
+        {
+          "origin": "wlan0",
+          "target": "192.168.31.11",
+          "responses": [
+            "02:c9:28:d4:bc:8f",
+            "02:c9:28:d4:bc:8f"
+          ]
+        }
+      ]
+    }
+  ]
+}

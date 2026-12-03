@@ -1,0 +1,78 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "original": {
+    "eth0": "0",
+    "wlan0": "0"
+  },
+  "stages": [
+    {
+      "name": "A_default",
+      "knobs": {
+        "eth0": "0",
+        "wlan0": "0"
+      },
+      "probes": [
+        {
+          "origin": "eth0",
+          "target": "192.168.31.11",
+          "responses": [
+            "48:7e:48:12:8e:eb"
+          ]
+        },
+        {
+          "origin": "wlan0",
+          "target": "192.168.31.102",
+          "responses": [
+            "02:c9:28:d4:bc:8f",
+            "02:c9:28:d4:bc:8f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B_ignore_nonlocal_interface",
+      "knobs": {
+        "eth0": "1",
+        "wlan0": "1"
+      },
+      "probes": [
+        {
+          "origin": "eth0",
+          "target": "192.168.31.11",
+          "responses": []
+        },
+        {
+          "origin": "wlan0",
+          "target": "192.168.31.102",
+          "responses": []
+        }
+      ]
+    },
+    {
+      "name": "A_restored",
+      "knobs": {
+        "eth0": "0",
+        "wlan0": "0"
+      },
+      "probes": [
+        {
+          "origin": "eth0",
+          "target": "192.168.31.11",
+          "responses": []
+        },
+        {
+          "origin": "wlan0",
+          "target": "192.168.31.102",
+          "responses": [
+            "02:c9:28:d4:bc:8f",
+            "02:c9:28:d4:bc:8f"
+          ]
+        }
+      ]
+    }
+  ],
+  "restored": {
+    "eth0": "0",
+    "wlan0": "0"
+  }
+}

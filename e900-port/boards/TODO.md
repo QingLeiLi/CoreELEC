@@ -8,6 +8,7 @@
 
 - [x] 新image软启动、Kodi active/Home；中文11.0.105 enabled，PSCI实际10000；镜像已部署，不能沿用下文“未构建”。
 - [x] 有线DHCP抓包：router192.168.31.1向02:c9:28:d4:bc:8f ACK `.11`/43200秒；接口绑定ping3/3、路由器HTTP200。前次ping0/2原因未捕获，不宣布永久修复。列表显示待用户核对：DHCP名称为MiWiFi-RB06-srv，与系统名CoreELEC不同，优先按MAC查询。
+- [x] 双网ARP代答：实机发现Wi-Fi替.11、eth0替.102回答。arp_ignore=1对照抑制，.102方向A/B/A复现；最终正确网卡应答正控均2/2、跨卡代答均0，双网ping均2/2。运行持久化与源码已同步；新image重启/路由器UI尚未验，不扩大为所有联网异常已修。
 - [x] 无线普通联网/扫描：3.668秒scan完成，前后wlan0绑定网关2/2。短暂有线重连期间Wi-Fi管理保持。
 - [x] 蓝牙基础发现开启/自动结束，单节点收发计数增长、错误0/fault N；未清bond或修改连接参数。
 - [x] hwdb实际bin匹配构建manifest，真实systemd-hwdb查询通过、启动跳过重建。

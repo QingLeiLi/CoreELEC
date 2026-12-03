@@ -51,7 +51,9 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert [r for r in rules if r[:2]==['meson-ir','rc-empty']]==[['meson-ir','rc-empty','e900v21c.toml']]
   routing=[line.strip() for line in (target/'usr/lib/sysctl.d/90-e900-linkdown-routes.conf').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
   assert routing==['net.ipv4.conf.eth0.ignore_routes_with_linkdown = 1',
-                  'net.ipv4.conf.wlan0.ignore_routes_with_linkdown = 1']
+                  'net.ipv4.conf.wlan0.ignore_routes_with_linkdown = 1',
+                  'net.ipv4.conf.eth0.arp_ignore = 1',
+                  'net.ipv4.conf.wlan0.arp_ignore = 1']
   unit=(target/'usr/lib/systemd/system/e900-osd-rdma-image.service').read_text()
   assert 'Before=kodi.service' in unit and 'After=graphical.target' in unit
   assert 'ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-osd-rdma-boot.py' in unit
