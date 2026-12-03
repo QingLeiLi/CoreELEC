@@ -35,11 +35,12 @@ BLOCKS = [
 # Separate explicit experiment: extend a second block only when requested.
 # c800..ca00 lies below real task-stack initialization's lowest cd80 write.
 WOWLAN_BLOCKS = [
-    ('bl301', 0x1000c800, 0x1000c880, 'bl301-wowlan-sources.S'),
+    ('bl301', 0x1000c800, 0x1000c840, 'bl301-wowlan-sources.S'),
+    ('bl301', 0x1000c840, 0x1000c880, 'bl30-wowlan-restore-gpio.S'),
     ('bl301', 0x1000c880, 0x1000c900, 'bl30-wowlan-arm.S'),
     ('bl301', 0x1000c900, 0x1000c940, 'bl301-wowlan-poll.S'),
     ('bl301', 0x1000c940, 0x1000c980, 'bl30-wowlan-irq9.S'),
-    ('bl301', 0x1000c980, 0x1000ca00, 'bl30-wowlan-disarm.S'),
+    ('bl301', 0x1000c980, 0x1000c9f0, 'bl30-wowlan-disarm.S'),
 ]
 
 
@@ -137,6 +138,7 @@ def prepare(inputs, output, wowlan=False):
     manifest = dict(status='OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH',
                     hardware_irq23_validated=False, hardware_execution_validated=False,
                     wowlan_experimental=bool(wowlan), hardware_wifi_irq9_validated=False,
+                    wowlan_gpio_saved_state=('c9f0..ca00 (EDGE_POL/FILTER)' if wowlan else None),
                     bl30_tail_execution_required=False,
                     layout=('BL301 extension c600..ca00' if wowlan else 'BL301 extension c600..c800') + '; BL30 original length/vector/END retained',
                     extension_receiver_and_task_init_test='check-scp-receiver.py (run separately)',

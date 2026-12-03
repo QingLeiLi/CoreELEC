@@ -9,6 +9,7 @@ tst.w r3, #0x20
 beq done
 movs r0, #9
 bl #0x10000684
+bl #0x1000c840
 ldr r3, =0xe000e280
 mov.w r2, #0x200
 str r2, [r3]

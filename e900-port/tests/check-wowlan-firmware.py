@@ -58,6 +58,38 @@ with tempfile.TemporaryDirectory(prefix='e900-wowlan-fw-') as tmp:
    assert u32(u,0x1000d388)==0xffffffff
    assert any(a==0xe000e180 and v==(1<<9) for a,_,v in w)
    assert any(a==0xe000e280 and v==(1<<9) for a,_,v in w)
+ # Dirty initial registers and repeated cycles: real setup/cleanup must
+ # restore added channel1 fields while retaining original vendor policy.
+ u,c,w=machine(patched);u.mem_map(0xc1109000,0x1000);u.mem_map(0xc8100000,0x1000)
+ seeds=[(0xa55a55a5,0x12345678,0x76543210),(0xffffffff,0xffffffff,0xffffffff),(0,0,0)]
+ for edge,pins,filt in seeds:
+  for cycle in range(3):
+   u.mem_write(0xc1109880,struct.pack('<4I',edge,pins,0xaced1234,filt))
+   u.mem_write(0x1000d388,struct.pack('<I',9)) # stale event from previous trial
+   u.reg_write(UC_ARM_REG_R0,0x1000e000);u.reg_write(UC_ARM_REG_R1,1);run(u,0x1000c800)
+   u.reg_write(UC_ARM_REG_R0,0x1000e000);run(u,0x1000c880)
+   assert u32(u,0x1000d388)==0xffffffff
+   assert u32(u,0xc1109884)==0x606b
+   run(u,0x1000c980)
+   assert u32(u,0xc1109884)==pins
+   assert u32(u,0xc1109880)&0x20002==edge&0x20002
+   assert u32(u,0xc110988c)&0xf0==filt&0xf0
+   assert u32(u,0xc1109888)==0xaced1234
+   assert u32(u,0x10000064)==0x100037b5
+ # A fresh IRQ posted at the unmask instruction must survive the remainder
+ # of arm; do not clear it as if it were a stale event after original setup.
+ u,c,w=machine(patched);u.mem_map(0xc1109000,0x1000);u.mem_map(0xc8100000,0x1000)
+ u.reg_write(UC_ARM_REG_R0,0x1000e000);u.reg_write(UC_ARM_REG_R1,1);run(u,0x1000c800)
+ from unicorn import UC_HOOK_MEM_WRITE
+ fresh=[]
+ def arrival(u,access,address,size,value,user):
+  if address==0xe000e100 and value==(1<<9):
+   assert u32(u,0x10000064)==0x1000c941
+   fresh.append(True);u.mem_write(0x1000d388,struct.pack('<I',9))
+ h=u.hook_add(UC_HOOK_MEM_WRITE,arrival)
+ u.reg_write(UC_ARM_REG_R0,0x1000e000);run(u,0x1000c880)
+ assert len(fresh)==1 and u32(u,0x1000d388)==9
+ u.hook_del(h)
  # IRQ handler ABI: execute real NVIC helper and real shared-slot publisher.
  u,c,w=machine(patched);stub(u,0x10000810,c)
  def irq_exit(u,pc,size,user):
@@ -83,5 +115,30 @@ with tempfile.TemporaryDirectory(prefix='e900-wowlan-fw-') as tmp:
     run(u,0x1000b830);assert u.reg_read(UC_ARM_REG_R0)==5;preserved(u)
    else:
     assert c==[0x1000c740] and u32(u,0x1000d388)==value;preserved(u)
+ # Enter the real chained polls: Wi-Fi wins if both events exist. ETH
+ # is consumed by existing code when Wi-Fi is absent/unarmed. No event must
+ # replay the original vendor loop with its displaced registers intact.
+ for armed in [False,True]:
+  for wifi in [False,True]:
+   for eth in [False,True]:
+    u,c,w=machine(patched)
+    u.mem_write(0x10007050,struct.pack('<I',0x3d4|(0x20 if armed else 0)))
+    u.mem_write(0x1000d388,struct.pack('<I',9 if wifi else 0xffffffff))
+    u.mem_write(0x1000d3a8,struct.pack('<I',23 if eth else 0xffffffff))
+    u.mem_write(0x1000d398,struct.pack('<I',45))
+    def chained_boundary(u,pc,size,user):
+     if pc in [0x1000b830,0x1000b72a]:c.append(pc);u.emu_stop()
+    u.hook_add(UC_HOOK_CODE,chained_boundary)
+    u.emu_start(0x1000c901,0,count=10000)
+    if armed and wifi:
+     assert c==[0x1000b830] and u.reg_read(UC_ARM_REG_R6)==5
+     assert u32(u,0x1000d388)==0xffffffff
+     assert u32(u,0x1000d3a8)==(23 if eth else 0xffffffff)
+    elif eth:
+     assert c==[0x1000b830] and u.reg_read(UC_ARM_REG_R6)==10
+     assert u32(u,0x1000d3a8)==0xffffffff
+    else:
+     assert c==[0x1000b72a] and u.reg_read(UC_ARM_REG_R2)==45
+print('PASS: dirty-state repeated cycles restore added GPIO fields/mux/vector; stale slots cleared, fresh unmask event retained; simultaneous Wi-Fi/ETH precedence and no-event fallback exercised')
 print('PASS: opt-in real GPIO setup maps X7 to IRQ9 high, installs vector before unmask, masks before publish, returns reason5 once and restores handler; wired baseline passes')
 print('PENDING: physical CP wake output, M3 IRQ route, firmware authentication and sleep/resume; no deployment')

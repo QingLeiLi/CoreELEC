@@ -1,4 +1,5 @@
 PASS: emitted Thumb source response, IRQ publish/masking, arm/disarm, vendor poll fallback and exact-input rejection
 PENDING: actual GXLX2 M3 routing, execution/authentication and hardware sleep/resume; NOT FOR FLASH
+PASS: dirty-state repeated cycles restore added GPIO fields/mux/vector; stale slots cleared, fresh unmask event retained; simultaneous Wi-Fi/ETH precedence and no-event fallback exercised
 PASS: opt-in real GPIO setup maps X7 to IRQ9 high, installs vector before unmask, masks before publish, returns reason5 once and restores handler; wired baseline passes
 PENDING: physical CP wake output, M3 IRQ route, firmware authentication and sleep/resume; no deployment

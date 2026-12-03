@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WoWLAN本地加强验证发现并修复清理遗漏（2026-12-03）**：原厂只保存/恢复PIN_03_SEL，新候选未还原channel1触发/滤波。现arm保存EDGE_POL/FILTER到独占c9f0数据，cleanup仅恢复新增channel1字段，代码/状态不重叠、载荷仍0x2600。非零初态同模拟机9轮、unmask事件竞态、双事件优先/无事件fallback、有线hash回归、真实sender/receiver/task及封装回读通过。未连接/修改盒子；本机无ARM交叉工具链/Docker，不将本地模拟当真WoWLAN已通过。[实现/测试](WOWLAN-ADAPTATION-20261203.md#本地加强测试与清理缺陷修复)。
+
 **WoWLAN两端适配候选完成，尚未部署（2026-12-03）**：用户要求开始适配。wireless0007本板+CPU限定的默认off CP host-wake及过滤errno；实验BL独立flag添加GPIO86→mux96/X7、IRQ9/slot2、reason5与清理。真实Thumb source/GPIO配置/向量先装后使能/先mask后publish/poll原epilogue/向量恢复及原有线回归通过；真实loader/task初始化覆盖c600..ca00、封装回读保留BL2/BL31/BL33。当前未ARM构建/物理wake/部署，不再PM，不无人值守写BL。下一配套模块构建与可恢复条件下端到端验证。[完整实现及验收](WOWLAN-ADAPTATION-20261203.md)。
 
 **WoWLAN真实单轮未通过，timer恢复；无线恢复已成功（2026-12-03）**：用户授权无人值守先试。84d46e6f仅一次mem，20秒发无线MAC5包，实际睡49.538秒、exit_reg reason7=timer，非无线唤醒。0005 IRQ重放实际ret0，BT ACK/通道0/3/8均成功，Wi-Fi重新关联/网关3/3、BTfaultN。eMMC新增两CRC，恢复把旧DT50重放，已恢复临时25；timer0/tracernop。恢复UDP未达，但同bootSSH取回trace/dmesg/四CPU0丢失。离线真实BL301 callback无Wi-Fi source，非AO GPIO97；真实BL30配置97→mux0x6b，86才→Wi-Fi0x60。下一修CP host-wake输出＋BL GPIO/IRQ/slot/poll闭环，先离线验证，不重复睡或无人值守写BL。[原始证据/修复顺序](evidence/wowlan-recheck-20261203/README.md)。

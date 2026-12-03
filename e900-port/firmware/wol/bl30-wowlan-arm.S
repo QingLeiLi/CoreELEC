@@ -7,6 +7,14 @@ mov r4, r0
 ldr r3, [r4, #4]
 tst.w r3, #0x20
 beq original
+/* Original GPIO setup does not restore edge/filter; retain channel1 state. */
+ldr r3, =0xc1109880
+ldr r2, [r3]
+ldr r3, =0x1000c9f0
+str r2, [r3]
+ldr r2, =0xc110988c
+ldr r2, [r2]
+str r2, [r3, #4]
 movs r0, #9
 bl #0x10000684
 ldr r3, =0x1000d388

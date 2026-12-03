@@ -20,6 +20,7 @@
 - [x] **WoWLAN重新核查配置层**：同84d46e6f Wi-Fi通信/HCI正常，iw magic-packet由disabled开启并读回，临时设置已保留；WCN启动配置仍0x8c7931，Wi-Fi host-wake bit15=0。未休眠/发包/重启，不算无线唤醒通过。
 - [x] **WoWLAN单轮重验已完成，未通过**：用户明确授权无人值守先试。仅一次mem/无线MAC5包，真实睡49.538秒，固定exit_reg原因7=timer；无无线包唤醒。恢复IRQ type重放成功、BT ACK完整/Wi-Fi网关3/3，端到端恢复本轮通过。eMMC新增2次CRC，PM将临时25重置50，已恢复25；timer0/tracernop。UDP恢复日志未送达，但同boot SSH取回完整trace/dmesg，0丢失。[实测与新白盒](evidence/wowlan-recheck-20261203/README.md)。
 - [x] **WoWLAN两端离线候选已实现**：wireless0007仅本板/GXLX2 opt-in CP host-wake默认off，过滤命令errno可观测；实验BL追加GPIOX7/IRQ9/slot2，真实reason5原厂退出，清pending/恢复vector。真实Thumb GPIO/IRQ/poll/cleanup、原有线回归、receiver全0x2600/task保留与封装回读通过；未部署。[源码/产物/限制](WOWLAN-ADAPTATION-20261203.md)。
+- [x] **WoWLAN本地加强测试/清理修复**：发现并修复新channel1的触发类型/滤波未还原，独占状态区c9f0..ca00保存、只恢复bits1/17与filter4..7。非零初态同机9轮、unmask新事件保留、Wi-Fi/ETH同时事件及无事件fallback、BL31真实sender/receiver/task区域/封装回读通过；默认wired载荷hash不变。未连接/修改盒子，本机无ARM工具链/Docker，物理验证仍待。[详情](WOWLAN-ADAPTATION-20261203.md#本地加强测试与清理缺陷修复)。
 - [ ] **WoWLAN配套构建及硬件验收**：ARM无线模块→off基准→可恢复时配对实验BL和CP opt-in→实际过滤返回/CP输出→单次mem无线Magic/reason5→无包不自动醒/恢复通信；当前不能宣布修复。无人值守不写新BL，旧系统保持在线。
 - [x] **免完整构建临时验证可行性**：SSH只读确认现有4.9.269内核含`meson_mmc_clk_init_v3`、`meson_mmc_set_ios_v3`、`meson_mmc_irq_thread_v3`及`mmc_data_gxlx`。当前仅eMMC块设备，/flash与/storage均在内部盘，尚无USB/SD救援介质；未修改配置或重启。
 - [ ] **优先临时验证原厂组合，等待插回救援U盘**：先核对现有GXLX match与新GXLX2描述的可达驱动分支差异，准备独立临时DTB使用现有GXLX V3绑定、50MHz/8-bit DDR；保留原启动入口，从外置系统启动、只读启用eMMC并核实真实模式，再做固定区域读取/CRC对照。不能在线解绑承载根盘的控制器。临时DTB尚未制作或部署；旧内核不含0063新增日志，需沿用已有日志/安全读取。临时通过也不替代新GXLX2绑定、日志及完整镜像的正式验收。

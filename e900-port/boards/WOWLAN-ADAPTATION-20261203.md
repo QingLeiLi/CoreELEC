@@ -31,7 +31,7 @@ options uwe5621_bsp_sdio e900_wowlan_host_wake=1
 | GPIO配置 | 执行原厂真实配置函数，不新增裸GPIO寄存器写 | 原GPIO0选择器0x6b保留；独立channel1选择0x60，high level；无需猜GPIO97属于Wi-Fi |
 | IRQ9 | 原调度ABI记账→屏蔽level IRQ→原publisher写slot2=9→原调度退出 | slot2=0x1000d388；避免Linux尚未ack时电平风暴；不改wired IRQ23/slot10 |
 | poll | 仅source bit5 armed且slot2=9时消费一次，经真实原厂epilogue返回 | reason5=WIFI_WAKEUP，与source bit5/IRQ9/slot2分别记录；无事件走原有线poll/原厂循环 |
-| cleanup | 原厂描述清理＋有线清理均执行；清IRQ9 pending/slot、恢复精确原向量并DSB/ISB | vector原值0x100037b5；timer/IR/BT/有线唤醒胜出也清理无线现场 |
+| cleanup | 原厂描述清理＋有线清理均执行；恢复新增channel1的EDGE_POL/FILTER字段，清IRQ9 pending/slot、恢复精确原向量并DSB/ISB | vector原值0x100037b5；timer/IR/BT/有线唤醒胜出也清理无线现场 |
 
 新增人可读汇编位于 `firmware/wol/*wowlan*.S`。扩展从c600..c800增至c600..ca00，BL301由0x2400增至0x2600字节；没有借用BL30尾部/END。真实receiver复制和真实九任务初始化测试覆盖整个候选，最低task栈写cd80，未覆盖代码区。不能将这项静态初始化证明扩大成运行栈高水位保证。
 
@@ -45,7 +45,7 @@ options uwe5621_bsp_sdio e900_wowlan_host_wake=1
 - `pack-wol-offline.py`：新BL30/BL301加解密及FIP提取回读相同，BL2/BL31/BL33与基线逐字节一致。**不代表设备认证、运行或物理IRQ已通过**。
 - 全补丁顺序、installer与缓存复用检查；Linux/无线变更分别清理对应包，工具链保留。
 
-[候选来源/输出hash](evidence/wowlan-adaptation-20261203/candidate-manifest.json)、[真实receiver结果](evidence/wowlan-adaptation-20261203/receiver.json)、[封装回读](evidence/wowlan-adaptation-20261203/pack-verification.json)。私有载荷不提交Git，已生成的研究件暂存`/tmp/e900-wowlan-candidate`和`/tmp/e900-wowlan-packed`，需要时从源码重现。
+[候选来源/输出hash](evidence/wowlan-adaptation-20261203/candidate-manifest.json)、[真实receiver结果](evidence/wowlan-adaptation-20261203/receiver.json)、[封装回读](evidence/wowlan-adaptation-20261203/pack-verification.json)。私有载荷不提交Git，已生成的研究件暂存`/tmp/e900-wowlan-local-v3`和`/tmp/e900-wowlan-local-v3-packed`，需要时从源码重现。
 
 ## 下一验收门槛
 
@@ -56,3 +56,13 @@ options uwe5621_bsp_sdio e900_wowlan_host_wake=1
 5. 若仅定时器醒，先查CP pin输出/IRQ9发布与poll入口，不能直接继续换GPIO/时钟。若醒后无线失效，沿当前TX/IRQ/RX/ACK观测；若存储CRC恶化，停止PM，先恢复存储。
 
 局限：Magic包是否被AP转发及被CP接收、CP物理输出、SoC深睡GPIO供电/路由、中断处理器SRAM现场和运行栈均待硬件验证。当前只给出可复现候选，不能承诺新构建一定完成WoWLAN。
+
+## 本地加强测试与清理缺陷修复
+
+用户要求“先本地测试”后，加入非零寄存器初态、同一模拟机连续3轮×3种初态、IRQ刚unmask到达事件、Wi-Fi/ETH同时pending以及无事件真实fallback对照。实测发现原厂BL30只保存/还原PIN_03_SEL，不保存EDGE_POL/FILTER；上一候选也未覆盖新增channel1，可能遗留其触发类型/滤波配置。不能把零初态第一次cleanup通过当全部现场正确。
+
+现arm在c9f0..ca00独占数据区保存入睡前EDGE_POL/FILTER；cleanup调用c840辅助函数只RMW恢复channel1的EDGE_POL bits1/17和FILTER bits4..7，不改其它通道；原厂仍负责整个PIN_03_SEL还原。代码区域与数据区不重叠，完整扩展仍到ca00，没有增大载荷。新增同机9轮和竞态/组合矩阵通过，默认有线载荷仍逐字节保持原hash。
+
+BL31实际sender也跑过0x2600等边界，[报告](evidence/wowlan-adaptation-20261203/loader.json)；修正后的真实receiver/task初始化与加解密/FIP回读重新通过，来源hash/报告已更新。本轮没有连接或修改盒子。
+
+本机未安装ARM交叉工具链，也没有可用Docker命令；宿主回调C测试和固件Thumb模拟可以本地运行，ARM无线模块构建仍需现有云端流程。**本地模拟通过不等于盒子临时唤醒通过**；物理CP输出、M3路由和匹配模块仍待实机验收。
