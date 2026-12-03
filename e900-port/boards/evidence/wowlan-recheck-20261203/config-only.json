@@ -1,0 +1,25 @@
+{
+  "phase": "configuration-only",
+  "suspend_performed": false,
+  "epoch": 1796291380.2745032,
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "wowlan_before": {
+    "ret": 0,
+    "out": "WoWLAN is disabled.\n",
+    "err": ""
+  },
+  "enable": {
+    "ret": 0,
+    "out": "",
+    "err": ""
+  },
+  "wowlan_after": {
+    "ret": 0,
+    "out": "WoWLAN is enabled:\n * wake up on magic packet\n",
+    "err": ""
+  },
+  "power_states": "freeze mem",
+  "hci_fault": "N",
+  "log": "[   14.471797@2]- WCN: marlin_send_sdio_config_to_cp sdio_config:0x8c7931 (enable config)",
+  "note": "iw configuration acceptance alone does not prove firmware wake filter, CP wake output, BL30 route, deep sleep or resume. Kept magic-packet enabled for the pending authorized trial."
+}

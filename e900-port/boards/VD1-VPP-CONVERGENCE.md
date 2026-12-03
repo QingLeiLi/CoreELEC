@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**用户转入WoWLAN重新验证（2026-12-03）**：同84d46e6f无线通信/HCI正常，iw magic-packet开启并读回，启动CP config仍8c7931/Wi-Fi host-wake0。配置层通过，未休眠/发包；已询问当次异常是否能断电恢复，等待回复后才执行单次有线独立采集＋无线MAC Magic＋timer兜底。失败分wake入口与恢复链，不把有线WOL当无线通过，不叠加PM或盲开宏；eMMC临时验证仍待救援U盘。[当前计划和原始结果](evidence/wowlan-recheck-20261203/README.md)。
+
 **优先免完整构建临时验证，待救援U盘（2026-12-03）**：实机只读确认旧内核已有V3 init/set_ios/IRQ及GXLX match data，可以研究用临时DTB验证V3/50MHz/8-bit DDR；先核对GXLX与专用GXLX2分支差异。当前只有内部eMMC、无USB/SD，不能热切根盘控制器；等待用户插回救援U盘后准备外置启动/只读试验。尚未制作临时DTB、未部署或重启；该路线不含0063新日志，也不替代正式构建验收。[待办](TODO.md)、[验收计划](EMMC-FACTORY-ALIGNMENT-20261203.md)。
 
 **eMMC下一版按原厂组合直接验证（2026-12-03）**：用户明确要求V3+50MHz+8-bit DDR一起对齐，不再先做4-bit SDR。专用GXLX2 match/板级唯一参数、内部与AML转换保留DDR、V3恢复及首错快照已实现；主机真实初始化函数得到原厂CLOCK0x1000033c，派生DT检查通过。完整ARM构建和硬件尚待验证，当前eMMC旧内核/临时25MHz未动。下一配套构建→救援介质只读验证→稳定后读写/冷启/PM；通过就停止，失败按首错分离，不能同时排除两个因素。[实现与验收](EMMC-FACTORY-ALIGNMENT-20261203.md)。
