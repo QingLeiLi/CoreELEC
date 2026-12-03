@@ -11,3 +11,9 @@
 重要边界：模块重载也清除了旧的dis_flag和旧内核连接，不能把新连接成功单独归功于两处补丁。原8/99若仍在成功LE前超时，不会检验断开过滤链；需分开记录，再用同模块latency0对照，不能混成已修遥控器。当前缺kprobe_events接口，二进制版没有源码0008的过滤前printk，不能冒称已补齐该观测。
 
 回退：停止临时扫描/观察器与bluetooth、独立e900-bt-binary-attach；等TTY ref0，卸载sprdbt_tty，insmod原SYSTEM模块，重启独立attach/bluez并解除蓝牙softblock。设备软重启同样会恢复原SYSTEM模块；该临时补丁没有开机持久化。
+
+## 原参数实测结果
+
+用户重新按键，本轮原8/8/99/500收到3次目标广播，Create被接受；2.028秒后host Cancel，LE Complete status2。独立trace同窗timeout→abort；Connected=no，无BLE HID，transport错误增量0。见baseline-result.json。**二进制补丁没有解决原参数建链超时，且本轮尚未经过成功连接后的过滤路径。**
+
+下一已准备同模块latency0对照，私有目录`/storage/.cache/e900-bt-evidence/latency-zero-1796312642`，脚本自动fresh-MGMT恢复8/8/99/500；已请用户再次唤醒，结果待验。没有复位模块/清bond/同时改interval。旧无补丁latency0有成功后features0x02，新补丁比较同协议序列；仍需保留模块重载的混杂边界。

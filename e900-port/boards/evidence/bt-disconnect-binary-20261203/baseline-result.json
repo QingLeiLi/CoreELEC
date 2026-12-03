@@ -1,0 +1,63 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "patched_module_sha256": "c267a0122a6cd3e850cb844c36bc5fd34653897bcf3ea2f805aa09ea1b6830bf",
+  "parameters": [
+    8,
+    8,
+    99,
+    500
+  ],
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796312543",
+  "target_advertisements": 3,
+  "drops": 0,
+  "events": [
+    {
+      "kind": "create",
+      "at": 20.664781
+    },
+    {
+      "kind": "create_command_status",
+      "status": 0,
+      "at": 20.667142
+    },
+    {
+      "kind": "host_cancel",
+      "at": 22.692546
+    },
+    {
+      "kind": "le_complete",
+      "status": 2,
+      "handle": 16,
+      "at": 22.695791
+    }
+  ],
+  "trace": [
+    "hci_connect_le <- process_adv_report",
+    "le_conn_timeout",
+    "hci_abort_conn",
+    "__hci_abort_conn"
+  ],
+  "connected": false,
+  "hid_input_present": false,
+  "transport_before": {
+    "batches": 3030,
+    "multi": 0,
+    "nodes": 3030,
+    "submitted": 3030,
+    "rx_errors": 0,
+    "tty_short": 0,
+    "recycle_errors": 0,
+    "tx_errors": 0
+  },
+  "transport_after": {
+    "batches": 3743,
+    "multi": 0,
+    "nodes": 3743,
+    "submitted": 3743,
+    "rx_errors": 0,
+    "tty_short": 0,
+    "recycle_errors": 0,
+    "tx_errors": 0
+  },
+  "interpretation": "Original parameters still fail before successful connection; does not exercise suppression fix."
+}
