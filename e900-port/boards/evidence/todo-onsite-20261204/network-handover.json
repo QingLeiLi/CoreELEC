@@ -1,0 +1,28 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "device_time": "2026-12-04T01:00:59+08:00",
+  "before": {
+    "default_interface": "eth0",
+    "source": "192.168.31.11",
+    "wifi_ssh_ready": true
+  },
+  "unplugged": {
+    "eth0_carrier": 0,
+    "wlan0_carrier": 1,
+    "default_interface": "wlan0",
+    "source": "192.168.31.102",
+    "stale_eth0_routes_present": false,
+    "gateway_ping_sent": 3,
+    "gateway_ping_received": 3,
+    "wifi_ssh_commands_pass": true,
+    "new_wifi_tcp22_pass": true
+  },
+  "sysctl": {
+    "eth0_ignore_routes_with_linkdown": 1,
+    "wlan0_ignore_routes_with_linkdown": 1,
+    "eth0_arp_ignore": 1,
+    "wlan0_arp_ignore": 1
+  },
+  "reinsertion": "waiting for user",
+  "limits": "LAN route/SSH only; no GFW-sensitive external service reachability claim"
+}
