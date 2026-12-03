@@ -1,0 +1,34 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796315709",
+  "reports": [
+    {
+      "t": 16.441855,
+      "handle": 44,
+      "value": "0000f30000000000"
+    },
+    {
+      "t": 16.651842,
+      "handle": 44,
+      "value": "0000000000000000"
+    },
+    {
+      "t": 18.98185,
+      "handle": 44,
+      "value": "0000f30000000000"
+    },
+    {
+      "t": 19.221846,
+      "handle": 44,
+      "value": "0000000000000000"
+    }
+  ],
+  "scan": "0x700f3",
+  "queried_linux_code": 128,
+  "queried_linux_name": "KEY_STOP",
+  "temporary_new_code": 158,
+  "temporary_new_name": "KEY_BACK",
+  "readback_verified": true,
+  "scope": "event4: 联通BLE语音遥控器 bus0005 vendor0416 product0300",
+  "physical_return": "pending",
+  "persistent_rule": "not installed"
+}
