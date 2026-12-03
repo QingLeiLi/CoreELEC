@@ -1,0 +1,54 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796313184",
+  "parameters": [
+    54,
+    54,
+    0,
+    500
+  ],
+  "target_advertisements": 2,
+  "advertisement_type": 1,
+  "advertisement_address_type": 0,
+  "rssi": [
+    -32,
+    -33
+  ],
+  "events": [
+    {
+      "kind": "create",
+      "at": 58.930714
+    },
+    {
+      "kind": "create_status",
+      "status": 0,
+      "at": 58.932875
+    },
+    {
+      "kind": "host_cancel",
+      "at": 60.95906
+    },
+    {
+      "kind": "le_complete",
+      "status": 2,
+      "at": 60.962937
+    }
+  ],
+  "att_count": 0,
+  "live_override_sent": false,
+  "original_parameters_restored": true,
+  "connected": false,
+  "hid_input_present": false,
+  "successful_connection_comparison": {
+    "advertisement_type": 0,
+    "scan_interval": 96,
+    "scan_window": 96,
+    "filter_policy": 0,
+    "peer_address_type": 0,
+    "own_address_type": 0,
+    "target_matches": true
+  },
+  "controller_public_address_matches_bluez": true,
+  "smp_host_identity_address_in_capture": false,
+  "directed_target_address_observable": false,
+  "interpretation": "Directed reconnect fails before parameter override. Undirected successful events differ in mode; not a controlled proof of mode causality."
+}

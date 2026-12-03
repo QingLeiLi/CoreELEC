@@ -39,3 +39,19 @@ BlueZ Connected=no，无HID；脚本fresh-MGMT恢复原8/8/99/500成功。本次
 用户进入配对模式后，CLI唯一一次pair返回0/Pairing successful，Paired/Bonded=yes；不再有此次0x06错误。65.932136以54/0连接，73.154565遥控器请求参数更新完成8/99，73.288885加密status0。共53次ATT操作码记录，最后Write Request73.846098→Response75.828856，Read Request75.829246未见响应，80.839104 reason08断开，未生成HID。新bond保留，旧私有备份未覆盖回去。
 
 这复现了“新配对成功、更新8/99后服务发现断链”的历史现象；时间相关不等于证明latency是根因。下一同临时模块与新bond，以54/0开始；遥控器若更新8/99，脚本仅一次请求恢复54/0，必须有Update Complete实际值、加密和HID证据才判结果。新目录`/storage/.cache/e900-bt-evidence/interval54-latency0-1796313184`。已准备采集并请用户普通按键，不再清bond/重配或重载模块。
+
+## 新bond的54/0普通按键重连：定向广播阶段仍失败
+
+用户普通按键：2次ADV_DIRECT_IND（type1），RSSI -32/-33，54/0 Create被接受，2.028秒后host Cancel/Complete0x02；ATT0、实时覆盖未触发，无HID。已主动终止剩余窗口，finally恢复原缓存参数成功。
+
+与成功配对以及此前成功连接但旧key失败的两轮比较：后两者均收到ADV_IND（type0）。建链地址类型都public，目标地址一致、own type0；scan_interval/window96、filter_policy0一致。成功首次配对范围40..56/latency0/to42，失败重连固定54/0/to500；因此并非所有变量完全一致的广播模式因果试验。HCI Read BD_ADDR确认与BlueZ公开地址一致。配对抓包没有host的Identity Address Information，只有peer侧；未抓到Enhanced Directed Advertising Report。
+
+[Bluetooth SIG链路层规范](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v6.3/out/en/low-energy-controller/link-layer-specification.html)定义ADV_DIRECT_IND含TargetA。当前普通HCI报告没有TargetA，不能从“收到广播”推出定向目标确实是本机，也不能据此宣布CP固件不支持。后续若专查此项，需要能看TargetA的空口/额外控制器观测；先不盲改蓝牙MAC或privacy配置。
+
+## 下一预声明实验：新配对时提前执行一次实时54/0覆盖
+
+目标：将“配对/加密成功后ATT超时”与“普通按键定向重连失败”分开。上轮实时覆盖没有机会触发，不重复将其计为覆盖失败。
+
+保持当前模块、Wi-Fi、地址和NINO能力；备份当前目标bond/GATT后，仅重建该目标以取得可连接的配对窗口。live-guard.py先于Pair运行，监听目标handle；收到对端参数更新成功后，若非54/0，仅发送一次LE Connection Update(54/0)，保持事件给出的timeout；记录命令status和实际Update Complete，不重试、不写MGMT缓存。是否修复必须有加密、ServicesResolved、HID及输入证据；25秒无断开仅描述事件，不作验收。若只发命令未完成、不连接或先掉链则本实验未覆盖目标阶段，不能宣称排除。
+
+设备私有备份/记录：`/storage/.cache/e900-bt-evidence/pair-live54-1796313490`；原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313491`。三个进程已核对active，已提示用户进入配对模式。脚本仅语法检查，ARM/HCI真实更新与HID结果待验。该观察器不自动回写实时参数，正常断开/重启即结束临时连接策略；不能冒称永久实现。

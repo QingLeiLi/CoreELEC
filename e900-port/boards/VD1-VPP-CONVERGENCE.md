@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙已分离定向重连失败，提前覆盖实验待用户（2026-12-03）**：新bond54/0普通按键仍2秒取消，广播type1；两次可连接窗口均type0。地址类型/扫描/过滤一致，实际TargetA不可见，不能直接判CP或地址错。下一只为ATT服务发现：先备份重建目标，再由预启动guard监听并仅一次覆盖对端8/99为54/0，需实际Update Complete/加密/HID，不靠命令发送或25秒标签。已就绪并请用户进入配对模式。[对照、限制与计划](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙重配/加密成功，HID前超时（2026-12-03）**：一次pair返回成功，新bond保留；实际54/0连接→对端更新8/99→加密status0→53次ATT交互，末次Read未响应约5秒后reason08，无HID。不能将参数更新的时间关联直接写成因果。已准备同模块新bond的54/0及一次实时覆盖对照，等待普通按键；不再清配对。[时间线](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙54/0已进入加密，等待重配（2026-12-03）**：同临时模块实际67.5ms/0，Features成功；Encryption Change0x06先于host断开，无HID。HCI发出的LTK/EDiv/Rand与本地缓存均一致，未导出密钥；不能仅凭状态判哪端丢bond。原参数已恢复。用户确认方便重配，已备份并逐字核对目标两文件/GATT，仅移除该目标，提前抓包和一次有界配对等待，已提示进入配对模式。[完整对照](evidence/bt-disconnect-binary-20261203/README.md)。
