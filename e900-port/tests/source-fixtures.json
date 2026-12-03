@@ -830,5 +830,117 @@
     "git_blob_sha1": "fa1787870b5c26b958671037e2aa91a26ae56ff9",
     "sha256": "d5793e0bc5ccfda3ec3ecb5087249187af54bde976d1147b1e9aabcb90817130",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "arch/arm64/boot/dts/amlogic/meson_drm.dtsi",
+    "git_blob_sha1": "7dbea6fb0b7c91f44f6708e37cadd1c377d3c1e7",
+    "sha256": "94618518905cdfebfe51bab29bfd206b4f9a22d8f1bde6c161682b564814b83e",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "arch/arm64/boot/dts/amlogic/mesongxl_p212-panel.dtsi",
+    "git_blob_sha1": "db3b99499ffc7dfbd88165e448b173f62c776d0b",
+    "sha256": "6958a973fb249d85d6984e7d3323add73c0313c9ffeb3a9260c18d4043a2c142",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/interrupt-controller/arm-gic.h",
+    "git_blob_sha1": "d4110d5caa3efde4e0b44402ed8d4d8a00aed6cc",
+    "sha256": "eb746b91b1c8a357c0b3aa449795ba290b2ee5364bbae6e13dea4e00de7eac73",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/reset/amlogic,gxl-reset.h",
+    "git_blob_sha1": "6812dc9ecad9ffe0878dc8d18b635deed26732a5",
+    "sha256": "5c64dedc6306554a91e0f3c46452b350d52fe1748b724d7743a12505ac52a3f4",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/iio/adc/amlogic-saradc.h",
+    "git_blob_sha1": "5d3769ca452ca4937c0c9f82ca94f44bd4f1baa9",
+    "sha256": "49d29ba3b35d609796fd5233f8b534eb152e7a1452e1ebc7a2627c0f91dfed61",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/gpio/gxl.h",
+    "git_blob_sha1": "92a4d3ff4bdaa19dd429508c21c14e219b768658",
+    "sha256": "ba5555633d571624a0704124a070e6a3a60a7e0862f6eabd167a131826f04f70",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/gpio/gpio.h",
+    "git_blob_sha1": "be78a8962c93c52865ebfe80cc2110e33b0606a6",
+    "sha256": "3a15836ebceee1a5250a6e2bbb62dd2c11c7bba7bec597b89a7ecb2fbc090ebf",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/input/input.h",
+    "git_blob_sha1": "a21413324a3f7bbb55a0f2e002d10f7b2211a7e5",
+    "sha256": "a1d5c450f89242e33f1074364c92f3d8344bf81785669219c03ab413b4c31e00",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/input/meson_rc.h",
+    "git_blob_sha1": "1f8ea87c16bf2c2ad5a2a3c391eb18025d2ca735",
+    "sha256": "b29c275a7db15734fd7c7c3d889b38a2aba3c47e737028d97023395864de39e4",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/pwm/pwm.h",
+    "git_blob_sha1": "96f49e82253ed25d06e405aa6000fc61c2bff84c",
+    "sha256": "3137679931aaad44045bcdd6ff6c88d776eb822281c02ea30ae8774e4c495e44",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/pwm/meson.h",
+    "git_blob_sha1": "1dd71512b2cf9730497895fdc3b0248d99ba3bae",
+    "sha256": "0953df4f23fca47d49340a83086577940b650f0f416d9232f8cc93538200b49d",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "arch/arm64/boot/dts/amlogic/mesongxbb-gpu-mali450.dtsi",
+    "git_blob_sha1": "e95b35b2adb72da0f1ea5cc57030765a74d3ab07",
+    "sha256": "10cdcf167b135c425db04b83ae9f9e94ed48de664e2d25f88fd81f9e1ce68899",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/input/linux-event-codes.h",
+    "git_blob_sha1": "b584868e1b26bf68a090eec7a8ea52ba4299526b",
+    "sha256": "6d8e4f3dc9abc154079b2e73fa9bbc30535abba5e3d78c1dfaf74364a8c9fb1e",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/dt-bindings/interrupt-controller/irq.h",
+    "git_blob_sha1": "33a1003c55aa2e10c8af8236fb8049e4c398412b",
+    "sha256": "dd596b1a607b3ef68a85a0741fdf3c63e9a9266e6f8fbd61a739e0f155aa5baa",
+    "verified": true
   }
 ]

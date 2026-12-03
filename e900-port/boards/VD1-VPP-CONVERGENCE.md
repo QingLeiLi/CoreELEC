@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**真实DTB校验已前置长编译（2026-12-03）**：Actions在fixture获取后独立host预处理/dtc编译本轮实际板DTS，并调用原validate全部检查，无需ARM工具链；默认和VDIN/source_trace均通过，注入20000反例实际编译后正确拒绝，本机单轮约1秒。最终ARM DTB校验保留，不能预判模块链接或硬件通过。[机制](BOARD-SOURCE-POLICY.md#长编译前的真实dtb预检)。
+
 **板级来源统一，修复PSCI构建漏同步（2026-12-03）**：validate-board拒绝实际DTB继承20000；维护DTS已有10000但0003旧副本遗漏。现安装器/profile摘要/缓存键均从唯一boards DTS动态render，旧副本DTS不再参与构建输入；保留最终校验。故意过期副本和单改DTS回归、全补丁最终DTS逐字一致、缓存检查通过。ARM DTB及实机仍待新commit构建；未操作盒子。[规则](BOARD-SOURCE-POLICY.md)。
 
 **文件整理交接快照（2026-12-03 10:24）**：只读核对5d710320、真实eMMC685、Kodi/BT/ConnMan active，HPD0，遥控paired/未连接；未触发测试或写盘。已集中记录全部功能、源码/部署差异、AML/救援门槛、文件位置和保留分类，纠正旧TODO仍指423/USB的混淆。用户要求尽快收尾，后续先文件整理。[完整交接入口](../device-guides/E900V21C-GXLX2/00-当前状态与整理索引-20261203.md)。

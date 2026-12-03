@@ -29,4 +29,12 @@ boards/gxlx2_p291_1g_e900v21c.dts（唯一手写板文件）
 - CLI生成器另对固定上游Makefile SHA及实际应用结果校验。
 - 原有最终DTB检查保留，ARM构建后的实际二进制仍须通过。主机检查不替代DTB实编或PM实测。
 
+## 长编译前的真实DTB预检
+
+`check-board-preflight.py`在Actions拉取固定源码fixture后立即作为独立步骤执行，先于整个主机测试组和`Compile selected target`。固定版本的19个DTS/include依赖全部按Git对象和SHA256取得；重新创建临时树，应用本轮实际选定板级补丁（含可选VDIN/source_trace），主机编译器预处理，再用dtc真正编译DTB，最后调用同一个`validate-board.validate`执行全部板级属性检查。
+
+本机已测试普通模式与VDIN/source_trace同时开启，均通过；单轮约1秒，不需要ARM工具链。反例将有效板级override改回`0x20000`，重新编译真实DTB，确认以原BL31断言失败。主机DTB产物不是最终ARM构建产物，不能拿其哈希代替发布DTB。
+
+Actions增加host `device-tree-compiler`，未改编译器依赖脚本或工具链兼容键。源码取得仍需网络/缓存；不承诺整个任务从启动到检查只需1秒。完整ARM模块符号、链接及硬件问题仍只能由后续构建/实机发现；预检不虚称能覆盖所有编译错误。
+
 这次生成补丁只新增此前漏掉的PSCI override。兼容缓存仍复用；内核板补丁变化需要重新构建linux及相关模块安装状态。不要重跑旧commit的Actions期待获得修复，须从包含本次提交的新源码启动构建。未改盒子或触发新休眠。
