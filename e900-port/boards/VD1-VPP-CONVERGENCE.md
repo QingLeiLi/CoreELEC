@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**61df蓝牙遥控收到广播，建链超时已抓实（2026-12-03）**：用户按键后目标-32dBm；保留bond与8/99参数。btmon控制器接受Create，约2秒Cancel/Complete0x02；独立trace实际le_conn_timeout→abort。无HID节点，尚未到映射阶段；新模块multi0/transport错误0，不等于批次实测通过。私有抓包保留、不清bond。下一latency0新模块对照，再视结果54/0；需新按键先等回复。[本轮](evidence/bt-remote-61df-20261203/README.md)。
+
 **V3/8bit DDR休眠恢复单轮通过（2026-12-03）**：用户要求测试。ab350b4b仅一次mem，真实深睡18.965秒，原因10/ETH_PHY提前于45秒timer唤醒；eMMC reset ret0，恢复50MHz/actual49.8、8bit DDR52/1.8V和相同寄存器。CRC/IO前后0；恢复后2×32MiB O_DIRECT约64MiB/s、摘要正确，1MiB fsync/direct回读正确。双网网关各2/2、BTfaultN、Kodi/BT/ConnMan active，timer0/tracernop。恢复UDP有ENETUNREACH，但同bootSSH取回完整trace/kmsg、0丢失。不再调时序；剩余断电冷启/长期观察，HPD0不作画面验收，非WoWLAN通过。[完整证据](evidence/emmc-v3-resume-20261203/README.md)。
 
 **原厂V3/8-bit DDR/50MHz已实机软启短测通过（2026-12-03）**：用户明确不等救援USB、允许失败回家恢复，执行47076789435/61df内部配套升级并软重启；新ab350b4b，controller3/chip2a/init_clock1000033c，实际49.8MHz/8bit DDR52/1.8V。两次32MiB O_DIRECT摘要与实际raw boot组相同，65.99/66.15MiB/s；1MiB文件fsync/direct回读一致，CRC/IO全0。Kodi/BT/ConnMan active，双网网关2/2、BTfaultN。BL/MPT/ENV未写、USB优先不变，回退组保留。当前保留原厂组合不再盲调；断电冷启/长稳/PM未验、HPD0不作画面结论；本版无WoWLAN0007。此条覆盖下文等待USB/旧f718运行状态。[完整数据与回退](evidence/firmware-47076789435-20261203/README.md#已实际部署软重启并验证)。

@@ -4,6 +4,10 @@
 
 **最新停点**：用户暂不方便，暂停全部需要按键的试验。已完成下文白盒复核：本地合成HID错误、参数缓存链、RX批量丢包可复现缺陷，以及最后读请求的控制器完成事件。interval54试验仍未执行；未部署修复、未宣称遥控器可用。
 
+## 61df新模块实机基线（覆盖上文旧停点）
+
+用户本轮唤醒遥控器，ab350b4b/61df保留原bond及8/99参数。收到目标广播-32dBm，但未建链/HID；btmon Create→约2秒Cancel→Complete0x02，独立trace实际捕获le_conn_timeout→abort链。观察窗multi0/transport错误0；不是HID映射问题的证据阶段。原始抓包只留私有目录，未清bond/改参数。下一新模块latency0参考，再按结果决定54/0；需要用户再次按键时先等回复。[去密钥原始摘要](evidence/bt-remote-61df-20261203/README.md)。
+
 ## 已观察事实
 
 旧boot423用户配对后记录Paired/Bonded/Trusted均yes；曾Connected=yes，日志PNP/HID信息和report读取收到“Unlikely error”，未见遥控器输入节点。之后断连。不能因Paired=yes就宣布按键可用，也不能因这些旧日志把后续所有失败归为HID。
