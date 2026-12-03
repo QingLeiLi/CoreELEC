@@ -37,3 +37,12 @@
 用户再次报告进入配对，观察器即时重建到私有目录5d710320…-1796258611。1420.923s hci_connect_le_scan来自l2cap_chan_connect，15秒窗口仍目标广播0、HCI Create Connection0、ATT0。为避免只等未证实的后台扫描，追加一次主动LE discovery：SetDiscoveryFilter success/Discovery started，15秒内实际接收316条Advertising Report；仍没有目标地址、Keyboard/HID/Limited Discoverable候选。只能确认扫描接收链确实工作，不能由邻近设备广播证明本遥控器发射/建链正常。
 
 下一步等待用户确认实际组合键；同名缓存只作候选，不等于当前手持遥控器身份已确认。没有清配对/改连接参数/延长内核超时。应在已验证主动扫描就绪时做手持遥控器动作→新广播的对应，然后才测试建链；不得继续把仅hci_connect_le_scan入口当2秒取消复现。
+
+
+## GUI窗口完整抓包与重新配对验证准备
+
+用户指出确认码有时限，先前无广播窗口不能否定其配对操作。改为提前启动15分钟私有btmon记录，用户通过原GUI agent操作，目录ui-pair-1796258972。该窗口实际抓到目标26处、六次Connection Complete均status0x02，ATT0、认证事件0；当前Paired/Bonded/Trusted=yes但Connected=no、没有输入节点。说明该窗口在重试已有配对连接，不能由GUI“连接”选项宣布输入可用，也不能据此否定更早曾出现确认码。
+
+为区分旧配对状态与新认证流程，已执行一次范围明确的状态重建准备：断言目标名称一致且Connected=no、抓包仍active；将该遥控器的目录及GATT cache备份到同会话private-pairing-backup，逐字节检查info备份与源一致；随后只remove 0C:F3:DE:B4:9C:1F，CLI确认removed。未重启蓝牙/盒子、未改其他设备。已开启120秒主动LE discovery，等待用户重新进入配对并在GUI选Pair/处理确认码；尚未由agent发起新pair。
+
+这同时清理旧bond/缓存/连接状态，不是单个密钥或单个连接参数的因果隔离；即使成功也只能先判重建配对链有效。私有备份含密钥不入git；异常时保留备份/抓包，不自动还原数据库或反复清配对。
