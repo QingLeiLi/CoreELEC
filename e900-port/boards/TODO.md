@@ -26,7 +26,8 @@
 - [ ] **优先临时验证原厂组合，等待插回救援U盘**：先核对现有GXLX match与新GXLX2描述的可达驱动分支差异，准备独立临时DTB使用现有GXLX V3绑定、50MHz/8-bit DDR；保留原启动入口，从外置系统启动、只读启用eMMC并核实真实模式，再做固定区域读取/CRC对照。不能在线解绑承载根盘的控制器。临时DTB尚未制作或部署；旧内核不含0063新增日志，需沿用已有日志/安全读取。临时通过也不替代新GXLX2绑定、日志及完整镜像的正式验收。
 - [x] **云构建47076789435/61df产物已准备**：真实Image含V3驱动、构建DTB板检查通过，配套约198MiB暂存/storage/e900-validation-47076789435/new，生成外置只读probe DTB/脚本。此版不含后续WoWLAN0007；未改flash/ENV/BL、未新内核启动。[状态](evidence/firmware-47076789435-20261203/README.md)。
 - [x] **47076789435内部软启及V3短测通过**：用户明确授权不等USB直接升级/重启。新ab350b4b，controller3/chip2a，实际8bit DDR52/1.8V/49.8MHz；两次32MiB O_DIRECT摘要正确约66MiB/s，1MiB fsync/direct回读正确，CRC/IO全0。Kodi/BT/ConnMan active，双接口网关2/2，BTfaultN。BL/MPT/ENV不写、USB优先不变。当前原厂组合保留，不继续调相位。[实测与回退](evidence/firmware-47076789435-20261203/README.md#已实际部署软重启并验证)。
-- [ ] **原厂组合后续验收**：断电冷启动、长稳与受控休眠恢复；当前仅软重启短测，不宣布已永久修复。HPD0，画面/遥控/播放仍待用户现场。此版不含新WoWLAN0007。
+- [x] **V3/DDR真实休眠恢复通过一轮**：ab350b4b仅一次mem，实际睡18.965秒、reason10有线PHY唤醒，reset ret0且恢复8bit DDR52/1.8V/49.8MHz；CRC/IO全0。恢复后2×32MiB直接读摘要正确约64MiB/s，1MiB fsync/direct回读正确；双网网关各2/2、BTfaultN、服务active、timer0/tracernop。恢复UDP曾ENETUNREACH，但同bootSSH完整取证、trace0丢失。[实测](evidence/emmc-v3-resume-20261203/README.md)。
+- [ ] **原厂组合剩余验收**：断电冷启动和长期观察；不再为已通过软启/单轮恢复盲调参数。HPD0，画面/遥控/播放仍待用户现场。此版不含新WoWLAN0007。
 - [x] **新原厂组合镜像首轮验收**：47076789435已实际内部启动和短读写通过，替代原“等待构建/部署”；后续冷启动/PM见上项。旧f718/临时25MHz已不是当前系统。
 - [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
 - [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。

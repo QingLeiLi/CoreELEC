@@ -38,3 +38,7 @@
 ## 首轮实机结果（覆盖上文尚未部署状态）
 
 47076789435/61df在用户明确授权后内部配套升级、软启动至ab350b4b：真实V3、8bit DDR52/1.8V/49.8MHz，两次32MiB O_DIRECT约66MiB/s及1MiB文件fsync/direct回读通过，CRC/IO全0；回退备份及USB优先保留，BL/ENV未写。当前保留这组配置，不继续调相位；冷启动/长稳/PM仍待。[原始结果](evidence/firmware-47076789435-20261203/README.md#已实际部署软重启并验证)。
+
+## 实际休眠恢复已通过一轮
+
+同ab350b4b，实际睡18.965秒、原因10有线唤醒；reset ret0，恢复8bit DDR52/1.8V/49.8MHz与相同配置，CRC/IO均0。恢复后2×32MiB约64MiB/s摘要一致及1MiB文件fsync/direct回读通过；双网/蓝牙服务正常。停止调参，剩余断电冷启动/长期观察。[证据](evidence/emmc-v3-resume-20261203/README.md)。

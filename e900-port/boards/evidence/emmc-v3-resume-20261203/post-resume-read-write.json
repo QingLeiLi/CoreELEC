@@ -1,0 +1,53 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t3 (8 bits)\ntiming spec:\t8 (mmc DDR52)\nsignal voltage:\t1 (1.80 V)\ndriver type:\t0 (driver type B)\n",
+  "before_counts": {
+    "data crc": 0,
+    "req failed": 0,
+    "EXT4-fs error": 0,
+    "I/O error": 0
+  },
+  "registers_before": {
+    "clock": "0x1000024a",
+    "delay1": "0x0",
+    "delay2": "0x0",
+    "adjust": "0x0",
+    "cfg": "0x804896"
+  },
+  "reads": [
+    {
+      "bytes": 33554432,
+      "seconds": 0.5017336559999421,
+      "MiB_s": 63.778858797552324,
+      "sha256": "e81a0e44b41882f204c9a9571565af91d5850c06bbba1bb3fd0c0de63fce3de2"
+    },
+    {
+      "bytes": 33554432,
+      "seconds": 0.5004094180000038,
+      "MiB_s": 63.94763737240404,
+      "sha256": "e81a0e44b41882f204c9a9571565af91d5850c06bbba1bb3fd0c0de63fce3de2"
+    }
+  ],
+  "block_writes": false,
+  "suspend_performed": false,
+  "file_write": {
+    "bytes": 1048576,
+    "fsync_direct_read_match": true,
+    "seconds": 0.047125413999992816
+  },
+  "success": true,
+  "final_counts": {
+    "data crc": 0,
+    "req failed": 0,
+    "EXT4-fs error": 0,
+    "I/O error": 0
+  },
+  "registers_after": {
+    "clock": "0x1000024a",
+    "delay1": "0x0",
+    "delay2": "0x0",
+    "adjust": "0x0",
+    "cfg": "0x804896"
+  },
+  "file_removed": true
+}

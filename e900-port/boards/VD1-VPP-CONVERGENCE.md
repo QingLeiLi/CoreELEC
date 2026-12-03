@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**V3/8bit DDR休眠恢复单轮通过（2026-12-03）**：用户要求测试。ab350b4b仅一次mem，真实深睡18.965秒，原因10/ETH_PHY提前于45秒timer唤醒；eMMC reset ret0，恢复50MHz/actual49.8、8bit DDR52/1.8V和相同寄存器。CRC/IO前后0；恢复后2×32MiB O_DIRECT约64MiB/s、摘要正确，1MiB fsync/direct回读正确。双网网关各2/2、BTfaultN、Kodi/BT/ConnMan active，timer0/tracernop。恢复UDP有ENETUNREACH，但同bootSSH取回完整trace/kmsg、0丢失。不再调时序；剩余断电冷启/长期观察，HPD0不作画面验收，非WoWLAN通过。[完整证据](evidence/emmc-v3-resume-20261203/README.md)。
+
 **原厂V3/8-bit DDR/50MHz已实机软启短测通过（2026-12-03）**：用户明确不等救援USB、允许失败回家恢复，执行47076789435/61df内部配套升级并软重启；新ab350b4b，controller3/chip2a/init_clock1000033c，实际49.8MHz/8bit DDR52/1.8V。两次32MiB O_DIRECT摘要与实际raw boot组相同，65.99/66.15MiB/s；1MiB文件fsync/direct回读一致，CRC/IO全0。Kodi/BT/ConnMan active，双网网关2/2、BTfaultN。BL/MPT/ENV未写、USB优先不变，回退组保留。当前保留原厂组合不再盲调；断电冷启/长稳/PM未验、HPD0不作画面结论；本版无WoWLAN0007。此条覆盖下文等待USB/旧f718运行状态。[完整数据与回退](evidence/firmware-47076789435-20261203/README.md#已实际部署软重启并验证)。
 
 **云构建61df已下载暂存，待救援U盘（2026-12-03）**：用户要求验证已完成云构建。最新成功47076789435/61df，真实V3内核/板DTB检查通过，配套198MiB已暂存/storage，外置只读probe DTB/脚本已准备。此版不含后续WoWLAN适配。当前仅eMMC、旧84d46e6f内核/临时25；未改flash/BL/ENV、未重启。已询问插回USB，等回复后外置启动只读验证内部V3/8-bit DDR/50MHz，不无恢复入口直接换根盘布局。[产物与状态](evidence/firmware-47076789435-20261203/README.md)。

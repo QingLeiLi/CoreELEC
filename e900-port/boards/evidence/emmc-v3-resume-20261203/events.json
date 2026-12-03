@@ -1,0 +1,77 @@
+[
+  {
+    "token": "v3pm20261203a",
+    "event": "READY",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3481846,
+    "locked": true,
+    "received_epoch": 1796304986.2156959
+  },
+  {
+    "token": "v3pm20261203a",
+    "event": "READY",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3481846,
+    "locked": true,
+    "received_epoch": 1796304986.2160609
+  },
+  {
+    "token": "v3pm20261203a",
+    "event": "READY",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3481846,
+    "locked": true,
+    "received_epoch": 1796304986.216219
+  },
+  {
+    "token": "v3pm20261203a",
+    "event": "REQUEST",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3546884,
+    "received_epoch": 1796304986.223039
+  },
+  {
+    "token": "v3pm20261203a",
+    "event": "REQUEST",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3546884,
+    "received_epoch": 1796304986.223278
+  },
+  {
+    "token": "v3pm20261203a",
+    "event": "REQUEST",
+    "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+    "epoch": 1796304986.3546884,
+    "received_epoch": 1796304986.2233422
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796305006.306221,
+    "mac": "02:c9:28:d4:bc:8f",
+    "bytes": 102
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796305006.709281,
+    "mac": "02:c9:28:d4:bc:8f",
+    "bytes": 102
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796305007.111915,
+    "mac": "02:c9:28:d4:bc:8f",
+    "bytes": 102
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796305007.514561,
+    "mac": "02:c9:28:d4:bc:8f",
+    "bytes": 102
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796305007.915784,
+    "mac": "02:c9:28:d4:bc:8f",
+    "bytes": 102
+  }
+]

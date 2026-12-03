@@ -1,0 +1,30 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "run": "47076789435",
+  "commit": "61df00bf99f3488002c5b55c23ebbb82a3c2aa74",
+  "mem_requests": 1,
+  "actual_sleep_seconds": 18.965,
+  "wake_reason": 10,
+  "wake_reason_name": "ETH_PHY",
+  "resume_reset_return": 0,
+  "target_hz": 50000000,
+  "actual_hz": 49800000,
+  "bus_bits": 8,
+  "timing": "DDR52",
+  "signal_voltage": "1.80V",
+  "CRC_before": 0,
+  "CRC_after_resume_and_io": 0,
+  "IO_errors": 0,
+  "post_resume_read_MiB_s": [
+    63.778858797552324,
+    63.94763737240404
+  ],
+  "file_fsync_direct_read_match": true,
+  "ethernet_and_wifi_gateway_ping": "2/2 each",
+  "hci_fault": "N",
+  "tracer_restored": "nop",
+  "firmware_timeout_restored": 0,
+  "display_tested": false,
+  "cold_power_cycle_tested": false,
+  "log_recovery": "same-boot SSH from tmpfs; resumed UDP sends reported ENETUNREACH"
+}
