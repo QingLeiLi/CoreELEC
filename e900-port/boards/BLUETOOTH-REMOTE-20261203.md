@@ -46,3 +46,20 @@
 为区分旧配对状态与新认证流程，已执行一次范围明确的状态重建准备：断言目标名称一致且Connected=no、抓包仍active；将该遥控器的目录及GATT cache备份到同会话private-pairing-backup，逐字节检查info备份与源一致；随后只remove 0C:F3:DE:B4:9C:1F，CLI确认removed。未重启蓝牙/盒子、未改其他设备。已开启120秒主动LE discovery，等待用户重新进入配对并在GUI选Pair/处理确认码；尚未由agent发起新pair。
 
 这同时清理旧bond/缓存/连接状态，不是单个密钥或单个连接参数的因果隔离；即使成功也只能先判重建配对链有效。私有备份含密钥不入git；异常时保留备份/抓包，不自动还原数据库或反复清配对。
+
+
+## 新配对/加密已证，随后链路超时：首个完整对照
+
+用户反馈本轮没有确认码，与实测一致：同boot完整窗口627.297s LE连接成功，初始67.5ms/latency0/timeout420ms；633.844s SMP Response声明NoInputNoOutput、Legacy Bonding；634.589s AES-CCM enabled成功。因此这轮不需要用户输入数字；先前数字键说明不适用本次实际协商。此后Paired/Bonded/Trusted=yes但最终Connected=no、无BLE输入节点，不能写成按键验收成功。
+
+633.846s遥控器主动L2CAP请求interval8/8、latency99、timeout500，host接受；634.452s更新成功成为10ms/99/5s。GATT发现继续推进，HID1812与Report Map等特征已发现，途中ATT0x0a是查询结束响应；本轮未出现线上ATT0x0e，不能把历史日志Unlikely error直接当作本轮远端拒绝。635.135s Service Changed订阅写，636.140s响应；随后Read Device Name(0003)未见响应，641.150s以HCI reason08/Connection Timeout断链，间隔约5.01秒。随后的10ms/99缓存重连再次2秒取消。**已缩小到配对成功后的链路稳定性，不是没进入配对或密钥已证失败。**
+
+[去密钥时间线](evidence/bt-remote-20261203/pair-success-disconnect-summary.json)已入仓库。原始完整btsnoop可能含密钥，仅在盒子私有目录与仓库外../bluetooth-private-captures（目录700/文件600）保留，不提交。高latency与断链有时序关系但未证因果；该参数组合本身符合基本约束，不能直接称遥控器参数非法。
+
+### 下一单变量试验（已准备，尚未执行）
+
+脚本e900-bt-latency-trial.py默认只提示，不操作；--execute才执行。校验板型、controller与目标、paired但未连接、缓存精确(8,8,99,500)。用标准MGMT Load Connection Parameters保留已存LE记录，只将目标latency99→0，其余interval/timeout不改；已知此内核命令还清理disabled transient参数，不是修改配对密钥。现机只读预检已确认仅1条存储LE参数、数据包只差第19字节，标准控制接口支持0035。
+
+同时使用标准HCI事件socket跟踪此目标的实际handle；若对端再请求99，最多一次HCI LE Connection Update只改latency0，其余沿用事件实际interval/timeout。必须实际看到Update Complete成功latency0，不能拿命令已发当硬件生效。60秒有界，连接保持20秒或断链就结束；finally恢复原缓存参数，配对/密钥/控制器电源不动，成功连接的实时latency可能仍为0，结果须明确记录。输出私有result/capture，不能把这次实验当永久修复。
+
+现机Python没有AF_BLUETOOTH地址解析，libbluetooth也不可用；用数值AF31创建标准socket、libc bind标准sockaddr_hci，已实测只读MGMT查询及HCI事件filter可用。主机包编码/事件解码/非法handle拒绝检查通过。脚本已复制/run，**未执行参数修改或新连接**。下一用户方便时先启动观察/对照，再让其按方向键唤醒并连接；已配对后无需为了本试验反复重新配对。判据：实际latency0、同pid/handle无5秒断链、HID输入节点生成，随后单独测试按键。未收到广播或未应用参数则无效，停止而非猜下一模块。

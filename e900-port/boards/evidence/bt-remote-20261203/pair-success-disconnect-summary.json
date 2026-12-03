@@ -1,0 +1,64 @@
+{
+  "boot": "5d710320-4f74-47bc-80e5-2904df1b1b95",
+  "session": "ui-pair-1796258972",
+  "target": "0C:F3:DE:B4:9C:1F",
+  "events": [
+    {
+      "time": 627.29744,
+      "text": "> HCI Event: LE Meta Event (0x3e) plen 19               #3170 [hci0] 627.297440\n      LE Connection Complete (0x01)\n        Status: Success (0x00)\n        Handle: 16\n        Role: Central (0x00)\n        Peer address type: Public (0x00)\n        Peer address: 0C:F3:DE:B4:9C:1F (OUI 0C-F3-DE)\n        Connection interval: 67.50 msec (0x0036)\n        Connection latency: 0 (0x0000)\n        Supervision timeout: 420 msec (0x002a)\n        Central clock accuracy: 0x00"
+    },
+    {
+      "time": 627.432302,
+      "text": "< ACL Data TX: Handle 16 flags 0x00 dlen 11             #3174 [hci0] 627.432302\n      SMP: Pairing Request (0x01) len 6\n        IO capability: KeyboardDisplay (0x04)\n        OOB data: Authentication data not present (0x00)\n        Authentication requirement: Bonding, MITM, SC, No Keypresses (0x0d)\n        Max encryption key size: 16\n        Initiator key distribution: EncKey Sign LinkKey (0x0d)\n        Responder key distribution: EncKey IdKey Sign LinkKey (0x0f)"
+    },
+    {
+      "time": 633.844506,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 11             #3180 [hci0] 633.844506\n      SMP: Pairing Response (0x02) len 6\n        IO capability: NoInputNoOutput (0x03)\n        OOB data: Authentication data not present (0x00)\n        Authentication requirement: Bonding, No MITM, Legacy, No Keypresses (0x01)\n        Max encryption key size: 16\n        Initiator key distribution: EncKey (0x01)\n        Responder key distribution: EncKey IdKey (0x03)"
+    },
+    {
+      "time": 633.846393,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 16             #3184 [hci0] 633.846393\n      LE L2CAP: Connection Parameter Update Request (0x12) ident 160 len 8\n        Min interval: 8\n        Max interval: 8\n        Peripheral latency: 99\n        Timeout multiplier: 500"
+    },
+    {
+      "time": 633.846476,
+      "text": "< ACL Data TX: Handle 16 flags 0x00 dlen 10             #3185 [hci0] 633.846476\n      LE L2CAP: Connection Parameter Update Response (0x13) ident 160 len 2\n        Result: Connection Parameters accepted (0x0000)"
+    },
+    {
+      "time": 634.249583,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 9              #3193 [hci0] 634.249583\n      ATT: Error Response (0x01) len 4\n        Read By Type Request (0x08)\n        Handle: 0x0001\n        Error: Attribute Not Found (0x0a)"
+    },
+    {
+      "time": 634.452649,
+      "text": "> HCI Event: LE Meta Event (0x3e) plen 10               #3199 [hci0] 634.452649\n      LE Connection Update Complete (0x03)\n        Status: Success (0x00)\n        Handle: 16 Address: 0C:F3:DE:B4:9C:1F (OUI 0C-F3-DE)\n        Connection interval: 10.00 msec (0x0008)\n        Connection latency: 99 (0x0063)\n        Supervision timeout: 5000 msec (0x01f4)"
+    },
+    {
+      "time": 634.589518,
+      "text": "> HCI Event: Encryption Change (0x08) plen 4            #3203 [hci0] 634.589518\n        Status: Success (0x00)\n        Handle: 16 Address: 0C:F3:DE:B4:9C:1F (OUI 0C-F3-DE)\n        Encryption: Enabled with AES-CCM (0x01)"
+    },
+    {
+      "time": 634.659545,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 9              #3209 [hci0] 634.659545\n      ATT: Error Response (0x01) len 4\n        Read By Group Type Request (0x10)\n        Handle: 0x004f\n        Error: Attribute Not Found (0x0a)"
+    },
+    {
+      "time": 634.699691,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 9              #3213 [hci0] 634.699691\n      ATT: Error Response (0x01) len 4\n        Read By Group Type Request (0x10)\n        Handle: 0x0001\n        Error: Attribute Not Found (0x0a)"
+    },
+    {
+      "time": 634.759546,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 9              #3223 [hci0] 634.759546\n      ATT: Error Response (0x01) len 4\n        Read By Type Request (0x08)\n        Handle: 0x0023\n        Error: Attribute Not Found (0x0a)"
+    },
+    {
+      "time": 634.959551,
+      "text": "> ACL Data RX: Handle 16 flags 0x02 dlen 9              #3252 [hci0] 634.959551\n      ATT: Error Response (0x01) len 4\n        Read By Type Request (0x08)\n        Handle: 0x004d\n        Error: Attribute Not Found (0x0a)"
+    },
+    {
+      "time": 636.139958,
+      "text": "< ACL Data TX: Handle 16 flags 0x00 dlen 7              #3280 [hci0] 636.139958\n      ATT: Read Request (0x0a) len 2\n        Handle: 0x0003 Type: Device Name (0x2a00)"
+    },
+    {
+      "time": 641.149755,
+      "text": "> HCI Event: Disconnect Complete (0x05) plen 4          #3306 [hci0] 641.149755\n        Status: Success (0x00)\n        Handle: 16 Address: 0C:F3:DE:B4:9C:1F (OUI 0C-F3-DE)\n        Reason: Connection Timeout (0x08)"
+    }
+  ],
+  "interpretation": "Pairing/encryption succeeded; GATT enumeration progresses, normal 0x0a termination responses. Last Device Name read has no response; link disconnect 0x08 after 5s. Cached/peer-requested latency99 is a candidate, not proven root cause."
+}
