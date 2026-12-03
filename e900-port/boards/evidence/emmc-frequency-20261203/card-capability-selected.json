@@ -1,0 +1,12 @@
+{
+  "HS_TIMING": 1,
+  "POWER_CLASS": 0,
+  "EXT_CSD_REV": 8,
+  "DEVICE_TYPE": 87,
+  "DRIVER_STRENGTH": 31,
+  "STROBE_SUPPORT": 1,
+  "PRE_EOL_INFO": 1,
+  "DEVICE_LIFE_A": 1,
+  "DEVICE_LIFE_B": 1,
+  "interpretation_limits": "BUS_WIDTH raw byte is not used as card/host mode mismatch evidence. Selected capability/status fields do not prove electrical integrity."
+}

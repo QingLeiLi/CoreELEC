@@ -1,0 +1,32 @@
+pin 26 (BOOT_0): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 27 (BOOT_1): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 28 (BOOT_2): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 29 (BOOT_3): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 30 (BOOT_4): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 31 (BOOT_5): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 32 (BOOT_6): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 33 (BOOT_7): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_nand_d07
+pin 34 (BOOT_8): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_clk
+pin 35 (BOOT_9): (MUX UNCLAIMED) periphs-banks:436
+pin 36 (BOOT_10): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_cmd
+pin 37 (BOOT_11): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+pin 38 (BOOT_12): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+pin 39 (BOOT_13): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+pin 40 (BOOT_14): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+pin 41 (BOOT_15): d0074000.emmc (GPIO UNCLAIMED) function emmc group emmc_ds
+pin 26 (BOOT_0): input bias pull up, input enabled
+pin 27 (BOOT_1): input bias pull up, input enabled
+pin 28 (BOOT_2): input bias pull up, input enabled
+pin 29 (BOOT_3): input bias pull up, input enabled
+pin 30 (BOOT_4): input bias pull up, input enabled
+pin 31 (BOOT_5): input bias pull up, input enabled
+pin 32 (BOOT_6): input bias pull up, input enabled
+pin 33 (BOOT_7): input bias pull up, input enabled
+pin 34 (BOOT_8): input bias pull up, input enabled
+pin 35 (BOOT_9): input bias pull up, pin output (1 level)
+pin 36 (BOOT_10): input bias pull up, input enabled
+pin 37 (BOOT_11): input bias pull up, input enabled
+pin 38 (BOOT_12): input bias pull up, input enabled
+pin 39 (BOOT_13): input bias pull up, input enabled
+pin 40 (BOOT_14): input bias pull up, input enabled
+pin 41 (BOOT_15): input bias pull down, input enabled

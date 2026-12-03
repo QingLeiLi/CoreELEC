@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**eMMC根因未明，限速候选暂不收尾构建（2026-12-03）**：用户质疑降速及启动性能。追加只读核对DAT2/BOOT2归EMMC、各数据线pull一致、NAND disabled、卡HS/52MHz能力及功率选择，未发现可直接修的pinmux/代码失配。50/25相关性仅说明余量问题，不解释成因；f9c是保守候选、当前临时25不代表最终方案。下一受控逐线采样窗口观测，不能直接并发改延迟MMIO；接HDMI后另取启动时序，旧87.733s含无HDMI等待61.46s，不能泛化。先不催用户为限速再构建。[复核与下一边界](evidence/emmc-frequency-20261203/README.md#用户质疑降频后的根因复核与构建建议更新)。
+
 **eMMC 50/25/50对照与统一板级限速（2026-12-03）**：同84d46e6f，32MiB×4在50/25/25/50MHz新CRC=1/0/0/2，摘要全同；B与返回A均RX1起点，CLOCK仅divider变。另25MHz/RX3读32MiB和1MiB文件fsync/direct回读无新增错，当前临时25MHz/actual24.9，Kodi/网络/BT正常；未写BL/ENV/DTB或块设备。rxd_err=04七次均DAT2，缓存/实际配置一致，电气/采样根因未明。采用本板25MHz保守缓解，顺序读21→11MiB/s；唯一DTS宏同时驱动parent/vendor，内部/AML转换读编译cap而非强盖50，漏同步真实DTB提前拒绝。主机全补丁/源/cache/AML组件及真实DTC派生检查通过；新25MHz冷启RX0/PM与ARM image待构建验收，旧归档兼容仍显式50。下一合并原生IR/ARP后新commit decoder+image，保留缓存，不继续盲调相位。[实验、源码链路、回退/限制](evidence/emmc-frequency-20261203/README.md)。
 
 **DNS整体故障判断已更正（2026-12-03）**：前轮仅example.com UDP超时却外推整个DNS异常。新矩阵盒子其他10域名/双网/双服务器40次NOERROR，系统getaddrinfo四项通过，Kodi镜像TLS/HTTP302。example.com UDP仍失败，但盒子两接口经223.5.5.5 TCP都成功；Mac同现象。TMDB有DNS响应但盒子/Mac HTTPS失败，不能把有应答当业务可用或据变化IP直接断言污染。配置未改，无需为测试域名改固件；具体链路丢弃点未定位。[原始矩阵、业务对照及结论边界](evidence/dns-scope-20261203/README.md)。此条覆盖下文旧的DNS整体失败表述。

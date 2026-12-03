@@ -15,6 +15,7 @@
 - [x] 自动时间同步TimeserverSynced=true/TimeUpdates=auto；Kodi正式入口持久化上海时区。
 - [x] 原生IR缺陷复现：旧SYSTEM选表含SSH转录/CR，真实ir-keytable退出64；清理后从SYSTEM键表加载37项，逐项匹配，用户副本已恢复。源码/镜像复制检查已修；运行SYSTEM尚需下次image重组，本机保留原覆盖兜底。
 - [x] **eMMC频率相关CRC已有效对照**：同boot50/25/25/50MHz各读32MiB，新CRC为1/0/0/2；B和返回A都从RX1开始，仅分频变化。额外25MHz/RX3读32MiB+1MiB文件fsync/O_DIRECT回读通过，错误不增。当前运行临时25MHz；板级唯一宏及全部内部/AML派生已改25MHz，预编DTB/父子漏同步负例、源码顺序/缓存检查通过。[证据与代价](evidence/emmc-frequency-20261203/README.md)。
+- [ ] **eMMC根因/原速修复优先**：用户不接受降频作为最终方案；f9c2321a74暂列限速候选，暂缓据此构建收尾。只读确认DAT2归EMMC且上拉一致/NAND禁用，卡宣告支持52MHz，未找到能解释CRC的代码或pinmux错误。下一是受控逐线采样窗口/原频率验证，禁止直接并发改MMIO或凭降频宣布根修；现机临时25MHz保留。
 - [ ] **eMMC新25MHz镜像验收**：下次构建新提交decoder+image，配套内部DTB25/25与ios实际24.9MHz；冷启动RX0、休眠恢复、长稳及第二机仍未验。旧存储DTB仍50MHz，当前临时降频不能当新引导已验；电气/采样根因尚未解释，不将降频缓解当物理根修。
 - [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
 - [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。
