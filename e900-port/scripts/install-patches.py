@@ -78,7 +78,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0002-gxlx2-hci-bounded-wait.patch",
                                          "wireless/0003-gxlx2-wcn-wake-error-state.patch",
                                          "wireless/0004-gxlx2-bt-pm-error-propagation.patch",
-                                         "wireless/0005-gxlx2-wcn-resume-irq-trigger.patch"]
+                                         "wireless/0005-gxlx2-wcn-resume-irq-trigger.patch",
+                                         "wireless/0006-bt-rx-batch-delivery.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")

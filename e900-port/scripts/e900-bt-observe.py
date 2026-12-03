@@ -11,7 +11,15 @@ out=Path('/storage/.cache/e900-bt-evidence')/(boot+'-'+str(int(time.time())))
 out.mkdir(parents=True)
 instance=Path('/sys/kernel/debug/tracing/instances/e900_bt_pair')
 mon=None;stop=False;created=False;published=False
-summary={'boot':boot,'start_uptime':Path('/proc/uptime').read_text(),'pairing_changed':False,'observer_initiates_connections':False}
+def transport_snapshot():
+ # Counter fields are individually atomic, not a transactional snapshot.
+ # Missing on older modules; that is unavailable evidence, never zero loss.
+ path=Path('/sys/module/sprdbt_tty/parameters/e900_bt_transport_stats')
+ row={'at':time.monotonic()}
+ try:row['raw']=path.read_text().strip()
+ except OSError as exc:row['unavailable']=str(exc)
+ return row
+summary={'boot':boot,'start_uptime':Path('/proc/uptime').read_text(),'pairing_changed':False,'observer_initiates_connections':False,'transport_before':transport_snapshot()}
 def end(signum,frame):
  global stop
  stop=True
@@ -42,5 +50,6 @@ finally:
   (instance/'current_tracer').write_text('nop')
   instance.rmdir()
  summary['end_uptime']=Path('/proc/uptime').read_text()
+ summary['transport_after']=transport_snapshot()
  (out/'observer.json').write_text(json.dumps(summary,indent=2))
  if published:Path('/run/e900-bt-observer-ready').unlink(missing_ok=True)

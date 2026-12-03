@@ -138,3 +138,21 @@ BlueZ `src/shared/att.c:disconnect_cb`清理pending request及排队请求时调
 2. 优先补RX实际批次/交付和TX失败的计数证据，避免仅HCI层漏掉SDIO→TTY之间的损失。不要开启会输出原始配对载荷的全量VERDUMP当普通日志。
 3. 保留已准备的interval8/0 → 54/0单变量对照；如执行，须提前准备同窗采集和自动回退，再请用户唤醒，不同时关WiFi或清bond。观察建立失败还是加密后断链、实际参数完成、HID节点和按键；未见广播/未到目标阶段就停止，不重复算有效样本。
 4. 只有实际批次证据命中后才把RX丢包与本故障关联；若所有批次为1，该源码缺陷仍成立但本轮不支持它解释断链。若54/0稳定，再单独恢复remote请求参数，定位建立阶段与后续更新阶段，不直接把两者合并验收。
+
+## 后续本地落地：RX批量修复与计数，尚未部署
+
+`wireless/0006-bt-rx-batch-delivery.patch`已加入decoder安装列表：按链表原顺序提交每个节点，最后一次性归还原始整批。接收方尚未注册时也回收合法链表，避免原来的提前返回遗留整批。检查空buffer/无效payload长度，坏节点计错后仍处理后续节点。没有修改连接间隔、latency、bond、HCI过滤或发送重试。
+
+新增只读接口（新模块才有）：
+
+```sh
+cat /sys/module/sprdbt_tty/parameters/e900_bt_transport_stats
+```
+
+字段为`batches / multi / nodes / submitted / rx_errors / tty_short / recycle_errors / tx_errors`。`submitted`只表示recv返回完整长度，不能替代TTY或无线交付；TTY短写、底层TX短写/错误单独计数。计数一直递增至32位回绕/模块卸载，字段各自原子读，整体不是事务快照；用同boot同模块的静止前后差值，不能跨重载相减。计数不输出载荷/密钥，不产生逐包日志。已有TTY错误日志仍保留。TX仅计数，不冒泡负值到TTY、不增重试。
+
+观察器和参数试验脚本均保存带monotonic时间的`transport_before/after`；旧模块缺接口写`unavailable`，不能当0错误。为了避免把模块修复与interval改动混为一个变量，**新模块部署后先保持原参数建立新基线**；若连接恢复，先验HID节点及按键，不执行54；若仍断，再按同一新模块重做latency0参考、随后才考虑54。旧模块结果保留作历史，不直接冒充新模块单变量对照。
+
+`check-bt-rx-batch.py`已经加入CI，提取实际补丁代码，用GNU89/99、Wall/Wextra/Werror覆盖1/2/3包顺序、整批仅回收一次、接收方缺失、坏节点不阻断后续、回调短写、总线回收失败、TTY短写和TX失败计数。全部源码补丁按顺序应用及installer检查通过；BT PM回调检查、无线缓存失效检查通过。无线补丁变化只使uwe5631-aml失效，保留兼容内核和工具链；构建仍可使用现有image流程。
+
+**待验**：完整ARM模块编译、新模块部署、实机RX批次与断链的关联、遥控器输入。没有推送、触发Actions、改盒子或宣称修复蓝牙。既有抓包无法恢复SDIO回调的num值，这个缺口只能靠新计数补上。

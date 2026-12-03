@@ -1,0 +1,161 @@
+Subject: [PATCH] deliver every BT SDIO RX node and expose transport counters
+
+Source-proven batch loss fix; no claim about BLE timeout root cause.
+Counters do not dump pairing payloads, alter link parameters or add retries.
+
+--- a/BT/tty-sdio/sdio.c
++++ b/BT/tty-sdio/sdio.c
+@@ -71,24 +71,94 @@
+     return 0;
+ }
+ 
++/* Counts only, no packet contents or keys. Monotonic modulo 2^32;
++ * compare before/after snapshots in the same module lifetime.
++ */
++static atomic_t e900_bt_rx_batches = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_multi = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_nodes = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_submitted = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_errors = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_tty_short = ATOMIC_INIT(0);
++static atomic_t e900_bt_rx_recycle_errors = ATOMIC_INIT(0);
++static atomic_t e900_bt_tx_errors = ATOMIC_INIT(0);
++
++void e900_bt_note_tty_short(void)
++{
++    atomic_inc(&e900_bt_rx_tty_short);
++}
++
++void e900_bt_note_tx_result(int expected, int actual)
++{
++    if (actual != expected)
++        atomic_inc(&e900_bt_tx_errors);
++}
++
++static int e900_bt_transport_stats_get(char *buf, const struct kernel_param *kp)
++{
++    (void)kp;
++    return scnprintf(buf, PAGE_SIZE,
++        "batches=%u multi=%u nodes=%u submitted=%u rx_errors=%u "
++        "tty_short=%u recycle_errors=%u tx_errors=%u\n",
++        (unsigned int)atomic_read(&e900_bt_rx_batches),
++        (unsigned int)atomic_read(&e900_bt_rx_multi),
++        (unsigned int)atomic_read(&e900_bt_rx_nodes),
++        (unsigned int)atomic_read(&e900_bt_rx_submitted),
++        (unsigned int)atomic_read(&e900_bt_rx_errors),
++        (unsigned int)atomic_read(&e900_bt_rx_tty_short),
++        (unsigned int)atomic_read(&e900_bt_rx_recycle_errors),
++        (unsigned int)atomic_read(&e900_bt_tx_errors));
++}
++
++static const struct kernel_param_ops e900_bt_transport_stats_ops = {
++    .get = e900_bt_transport_stats_get,
++};
++module_param_cb(e900_bt_transport_stats, &e900_bt_transport_stats_ops, NULL, 0444);
++
+ static int marlin_sdio_rx_cb(int chn, struct mbuf_t* head, struct mbuf_t* tail, int num)
+ {
+-    int block_size;
+-
+-    block_size = ((head->buf[2] & 0x7F) << 9) + (head->buf[1] << 1) + (head->buf[0] >> 7);
+-    BT_VER("%s +++\n", __func__);
+-
+-    if (bt_data_if_cb == NULL) {
+-        return -1;
+-    }
+-
+-    BT_VERDUMP((unsigned char*)head->buf + BT_SDIO_HEAD_LEN, block_size);
+-
+-    bt_data_if_cb->recv((unsigned char*)head->buf + BT_SDIO_HEAD_LEN, block_size);
+-    sprdwcn_bus_push_list(chn, head, tail, num);
+-    BT_VER("%s ---\n", __func__);
+-
+-    return 0;
++    struct mbuf_t *pos = head;
++    int block_size, i, ret;
++
++    if (!head || !tail || num <= 0)
++        return -EINVAL;
++
++    atomic_inc(&e900_bt_rx_batches);
++    if (num > 1)
++        atomic_inc(&e900_bt_rx_multi);
++
++    /* The SDIO RX dispatcher accumulates nodes per channel independently
++     * of BT_RX_POOL_SIZE. Forward EVERY node before returning the original
++     * list once. Returning after the first recv silently drops the rest.
++     */
++    for (i = 0; i < num && pos; i++, pos = pos->next) {
++        atomic_inc(&e900_bt_rx_nodes);
++        if (!pos->buf || !bt_data_if_cb || !bt_data_if_cb->recv) {
++            atomic_inc(&e900_bt_rx_errors);
++            continue;
++        }
++        block_size = ((pos->buf[2] & 0x7F) << 9) +
++                     (pos->buf[1] << 1) + (pos->buf[0] >> 7);
++        if (block_size <= 0 || block_size > pos->len) {
++            atomic_inc(&e900_bt_rx_errors);
++            continue;
++        }
++        ret = bt_data_if_cb->recv(pos->buf + BT_SDIO_HEAD_LEN, block_size);
++        if (ret == block_size)
++            atomic_inc(&e900_bt_rx_submitted);
++        else
++            atomic_inc(&e900_bt_rx_errors);
++    }
++    if (i != num)
++        atomic_inc(&e900_bt_rx_errors);
++
++    /* submitted means accepted by recv, NOT delivered over the air or even
++     * fully inserted into the TTY. tty_short records that separate boundary.
++     */
++    ret = sprdwcn_bus_push_list(chn, head, tail, num);
++    if (ret)
++        atomic_inc(&e900_bt_rx_recycle_errors);
++    return ret;
+ }
+ 
+ int marlin_sdio_write(const unsigned char* buf, int count)
+--- a/BT/tty-sdio/tty.c
++++ b/BT/tty-sdio/tty.c
+@@ -161,6 +161,7 @@
+     int ret = tty_insert_flip_string(mtty_dev->port, buf, count);
+ 
+     if (ret != count) {
++        e900_bt_note_tty_short();
+         pr_err("%s err ret %d count %d !!!!!!!!!!!\n", __func__, ret, count);
+     }
+ 
+@@ -173,6 +174,7 @@
+     int ret = tty_insert_flip_string(mtty_dev->port, buf, count);
+     pr_err("test_%s\n", __func__); //
+     if (ret != count) {
++        e900_bt_note_tty_short();
+         pr_err("%s err ret %d count %d !!!!!!!!!!!\n", __func__, ret, count);
+     }
+ 
+@@ -190,7 +192,13 @@
+ 
+ static int sdio_data_transmit(uint8_t* data, size_t count)
+ {
+-    return bt_data_interface->write(data, count);
++    int ret = bt_data_interface->write(data, count);
++
++    /* Observe the existing SITM callback failure; do not return a negative
++     * TTY write count or change retry semantics in this RX-only fix.
++     */
++    e900_bt_note_tx_result(count, ret);
++    return ret;
+ }
+ 
+ static int mtty_write_plus(struct tty_struct* tty,
+--- a/BT/tty-sdio/include/sdio.h
++++ b/BT/tty-sdio/include/sdio.h
+@@ -29,4 +29,7 @@
+ struct bt_data_interface_t *get_marlin_sdio_interface(void);
+ int set_need_indicate_cp2_woble(int set);
+ 
++void e900_bt_note_tty_short(void);
++void e900_bt_note_tx_result(int expected, int actual);
++
+ #endif

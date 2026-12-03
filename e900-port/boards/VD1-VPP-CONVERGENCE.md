@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**BLE RX修复及边界计数已落地，未部署（2026-12-03）**：wireless0006按顺序交付所有节点、整批回收一次；只读统计批次/多包/提交/错误/TTY短写/TX失败，无载荷日志或参数变化。observer/trial保存前后计数，旧模块缺失记unavailable。GNU89/99真实函数边界矩阵、全补丁/installer、BT PM和无线缓存检查通过，ARM/实机待验。下一新模块先原参数基线，不能把RX修复与interval54同时改；用户暂不方便，未操作盒子。[实现、采集与验收](BLUETOOTH-REMOTE-20261203.md#后续本地落地rx批量修复与计数尚未部署)。
+
 **BLE离线白盒完成，暂不做按键试验（2026-12-03）**：用户不方便，未再操作盒子。原函数复现UWE RX批次2/3仅上传首包却回收全批；全局SDIO RX池不受BT_RX_POOL_SIZE=1约束，实机失败窗口num尚未捕获，非已证根因。BlueZ断链清理可本地合成HID Unlikely error；末次Device Name读后9.597ms已有控制器ACL完成，5.01s后监督超时，不能把host TX或本地HID错误误当空口结果。参数缓存及重连链已追清；下一优先批次/交付计数证据，interval54候选保留未执行，等待用户方便。[复现、证据和边界](BLUETOOTH-REMOTE-20261203.md#用户离开后的离线白盒复核)。
 
 **BLE latency0单独不足，下一单改interval（2026-12-03）**：有效5分钟窗口用户按键后，控制器报告10ms/latency0成功后紧接0x3e建立失败，ATT0/无输入，缓存自动恢复；不是稳定连接。对照此前成功首连67.5ms/0，已准备interval54/latency0策略，保持WiFi/timeout/bond，未执行。下轮用户方便再按键，不把无广播窗口当故障复现。[结果与单变量计划](BLUETOOTH-REMOTE-20261203.md)。

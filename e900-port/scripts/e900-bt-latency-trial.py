@@ -83,6 +83,12 @@ def inputs():
     if len(target)!=1 or target[0][2]!=(8,8,99,500):raise RuntimeError('Baseline parameters changed; review first')
     return rows
 
+def transport_snapshot():
+    row={'at':time.monotonic()}
+    try:row['raw']=Path('/sys/module/sprdbt_tty/parameters/e900_bt_transport_stats').read_text().strip()
+    except OSError as exc:row['unavailable']=str(exc)
+    return row
+
 def run(interval_units=8):
     os.umask(0o077)
     assert Path('/proc/device-tree/coreelec-dt-id').read_bytes().rstrip(b'\0')==b'gxlx2_p291_1g_e900v21c'
@@ -94,6 +100,7 @@ def run(interval_units=8):
     rows=inputs();original=mgmt_packet(rows);trial=mgmt_packet(rows,True,interval_units)
     out=Path('/storage/.cache/e900-bt-evidence')/(('latency-zero-' if interval_units==8 else 'interval54-latency0-')+str(int(time.time())));out.mkdir(parents=True)
     result={'boot':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'variable':'target latency99->0' if interval_units==8 else 'interval8->54 under latency0', 'interval_units':interval_units,'events':[],'started':time.monotonic()}
+    result['transport_before']=transport_snapshot()
     hci=channel(0,0);hci.setsockopt(0,2,struct.pack('=IIIH2x',1<<4,(1<<5)|(1<<14)|(1<<15),1<<30,0));hci.setblocking(False)
     mgmt=channel(65535,3);processes=[];applied=False;handle=None;sent=False;connected_at=None
     def save():
@@ -140,6 +147,7 @@ def run(interval_units=8):
                 try:p.wait(timeout=3)
                 except subprocess.TimeoutExpired:p.kill();p.wait()
         hci.close();mgmt.close()
+        result['transport_after']=transport_snapshot()
         result['ended_at']=time.monotonic();save()
     result['connection_state']=subprocess.check_output(['bluetoothctl','info',TARGET],text=True)
     result['input_devices']=Path('/proc/bus/input/devices').read_text();save()
