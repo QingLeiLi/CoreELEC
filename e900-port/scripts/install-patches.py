@@ -14,6 +14,7 @@ PINS = json.loads((PORT / "pins.json").read_text())
 LINUX_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/linux"
 WIRELESS_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/patches"
 SETTINGS_DIR = "projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches"
+BLUEZ_DIR = "packages/network/bluez/patches"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
 PROFILES = {
     "baseline": [],
@@ -84,7 +85,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0006-bt-rx-batch-delivery.patch",
                                          "wireless/0007-p291-wowlan-opt-in.patch",
                                          "wireless/0008-gxlx2-disconnect-filter-lifetime.patch",
-                                         "settings/0001-bluetooth-localized-prompts.patch"]
+                                         "settings/0001-bluetooth-localized-prompts.patch",
+                                         "bluez/0001-opt-in-att-mtu23.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")
@@ -181,6 +183,8 @@ def invalidated_packages(previous, state):
         packages.add("media_modules-aml")
     if any(name.startswith("wireless/") for name in changed):
         packages.add("uwe5631-aml")
+    if any(name.startswith("bluez/") for name in changed):
+        packages.add("bluez")
     if any(name.startswith("settings/") for name in changed):
         packages.add("CoreELEC-settings")
     old_sources = {entry["package"]: entry for entry in previous.get("source_downloads", [])}
@@ -530,6 +534,8 @@ def image_overlay_files(profile):
         "usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf": (PORT / "config/40-e900-boot-timing.conf").read_bytes(),
         "etc/rc_maps.cfg": (PORT / "config/e900-rc_maps.cfg").read_bytes(),
         "usr/lib/udev/rules.d/99-e900-unicom-ble-remote.rules": (PORT / "config/99-e900-unicom-ble-remote.rules").read_bytes(),
+        "usr/lib/e900-boot/e900-bt-att-policy.sh": (PORT / "scripts/e900-bt-att-policy.sh").read_bytes(),
+        "usr/lib/systemd/system/bluetooth.service.d/30-e900-att-mtu.conf": (PORT / "config/30-e900-att-mtu.conf").read_bytes(),
         "usr/lib/udev/rc_keymaps/e900v21c.toml": (PORT / "config/e900v21c.toml").read_bytes(),
         "usr/lib/sysctl.d/90-e900-linkdown-routes.conf": (PORT / "config/90-e900-linkdown-routes.conf").read_bytes(),
         "usr/lib/modules-load.d/e900-unisoc.conf": (PORT / "config/e900-unisoc.conf").read_bytes(),
@@ -581,7 +587,7 @@ def install(repo, profile):
     for relative in selected:
         source = PORT / "patches" / relative
         dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
-                    "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR}[relative.split("/", 1)[0]]
+                    "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR, "bluez": BLUEZ_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
                             sha256=hashlib.sha256(patch_content(relative)).hexdigest()))

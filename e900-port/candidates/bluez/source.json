@@ -4,5 +4,6 @@
   "archive_sha256": "988cb3c4551f6e3a667708a578f5ca9f93fc896508f98f08709be4f8ab033c2f",
   "file": "src/shared/gatt-helpers.c",
   "file_sha256": "183f106aac5d5b6ae6be0c211c9d7cc061bd7b951a8c21a3bab9d840640cbf86",
-  "status": "candidate, not installed or device-tested"
+  "status": "promoted to patches/bluez; decoder selected, host tests pass; ARM/source-built hardware pending",
+  "canonical_patch": "e900-port/patches/bluez/0001-opt-in-att-mtu23.patch"
 }

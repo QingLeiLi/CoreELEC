@@ -9,7 +9,7 @@
 - 用户已确认蓝牙方向/菜单操作正常；默认GAP、遥控器原生10ms/latency99，无54/0覆盖。最后核对Connected=yes，抓包64条HID通知、无断开。
 - HID设备：蓝牙总线0005，VID0416/PID0300，名字`联通BLE语音遥控器`。event4是本次枚举结果，规则不依赖事件编号。
 - 用户确认返回键临时修正后能返回上一层；持久规则实际触发后已读回验证。
-- **不是完整新固件验收**：盒子仍加载临时蓝牙模块，MTU正式源实现只在候选目录；普通待机后定向重连、盒子休眠/恢复、整机重启后完整蓝牙功能尚未通过本轮验收。
+- **不是完整新固件验收**：盒子仍加载临时蓝牙模块，MTU正式源实现已接入decoder构建、ARM与实机替换待验；普通待机后定向重连、盒子休眠/恢复、整机重启后完整蓝牙功能尚未通过本轮验收。
 
 ## 修复链和证据
 
@@ -47,11 +47,13 @@ projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/udev/rules.d/99-e900-u
 
 当前盒子的持久用户规则为`/storage/.config/udev.rules.d/99-e900-unicom-ble-remote.rules`（/etc/udev/rules.d指向此目录）。它与源码字节相同。实际核验流程：读回当前158→暂设128→仅触发目标event4 change→udevadm settle→读回158；有异常时保留158回退，不断开蓝牙。此次已通过。将来镜像自带同名规则后，用户目录规则会优先；只在确认两者一致后清理重复用户副本，不影响当前使用。
 
-## MTU源码候选的状态
+## MTU源码集成状态（2026-12-04更新）
 
-`e900-port/candidates/bluez/0001-opt-in-att-mtu23.patch`已写，真实BlueZ5.75函数GNU89/99测试通过，**未接入构建/未部署**。
+唯一实现为`e900-port/patches/bluez/0001-opt-in-att-mtu23.patch`，已加入decoder安装/构建前测试；旧candidate patch和测试重复副本已移除。固定源码fixture来自BlueZ官方5.75，Git文件与发行源逐字核对。
 
-思路是在bt_gatt_exchange_mtu中以显式环境开关E900_BT_ATT_MTU23=1限制本机发送及保存的值为23，既有mtu_cb按min(本机23,peer)计算，不改L2CAP socket配置，不改RX包，不依赖handle16；默认off，BR/EDR不改。候选完整源码路径、SHA及测试在同目录。正式集成需要明确E900服务开关、配套缓存失效与源码镜像测试；不能把当前二进制验证直接写成该候选已验收。
+bt_gatt_exchange_mtu显式开关为1才限制LE本机发送及保存MTU≤23，mtu_cb按min(本机,peer)计算；不改L2CAP socket配置、不改RX包、不依赖handle16。经典蓝牙保持。E900镜像服务通过精确board DT ID默认开启，其他板关闭；`/storage/.config/e900-bt-att-mtu23`写0可关闭。该板上BlueZ所有LE ATT受上限影响，其他BLE设备的吞吐/兼容仍待回归，不能把限定板型写成限定某只遥控器。
+
+实际BlueZ函数GNU89/99测试、板型/关闭开关/畸形配置、镜像接线、全补丁应用和缓存回归通过；BlueZ补丁变化只清BlueZ。盒子独立oneshot验证服务环境交接通过，没有重启蓝牙。**ARM新BlueZ构建和源码替换后的配对/重连未验；当前仍用临时模块，不宣称正式镜像通过。**详见[本轮源码接入与卡点](evidence/todo-onsite-20261204/README.md)。
 
 试验中两处错误已单独记录：socket ExchangeMTU23被旧L2CAP ABI拒绝，已回退；首版TX匹配12字节漏掉SITM实际补齐至16，后经真实对齐函数及ARM64仿真修正。只有修正版形成有效双向对照。
 

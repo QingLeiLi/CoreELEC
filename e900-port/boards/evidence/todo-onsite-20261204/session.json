@@ -9,7 +9,7 @@
   "hdmi_hpd": 1,
   "storage_available": "3.3GiB",
   "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796316205",
-  "first_item": "OK key",
+  "first_item": "ordinary buttons deferred by user",
   "results": [],
   "pending": [
     "remaining safe BLE buttons",
@@ -29,5 +29,16 @@
     "wait for each physical reply",
     "no power/suspend until agreed",
     "cold boot clears temporary BLE module; schedule last and record baseline transition"
-  ]
+  ],
+  "deferred_by_user": [
+    "individual button testing: physical labor, not blocker"
+  ],
+  "next_blocker": "paired remote reconnect",
+  "source_mtu_integration": {
+    "selected_in_decoder": true,
+    "host_tests": "passed",
+    "device_oneshot_environment_handoff": "passed",
+    "arm_build": "pending",
+    "current_device_implementation": "still temporary binary; live connection unchanged"
+  }
 }

@@ -1,7 +1,7 @@
-Subject: [CANDIDATE] BlueZ opt-in ATT-only MTU23 exchange policy
+Subject: [PATCH] BlueZ opt-in ATT-only MTU23 exchange policy
 
-Default off. Not installed by current profiles; compare removal of runtime
-isolations before selecting this for an E900 image. Socket MTU untouched.
+Opt-in environment policy; E900 image service selects it by board DT ID.
+Socket MTU untouched. ARM/source-built hardware comparison remains pending.
 
 --- a/src/shared/gatt-helpers.c
 +++ b/src/shared/gatt-helpers.c
