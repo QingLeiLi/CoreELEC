@@ -1,0 +1,37 @@
+Subject: [CANDIDATE] BlueZ opt-in ATT-only MTU23 exchange policy
+
+Default off. Not installed by current profiles; compare removal of runtime
+isolations before selecting this for an E900 image. Socket MTU untouched.
+
+--- a/src/shared/gatt-helpers.c
++++ b/src/shared/gatt-helpers.c
+@@ -12,6 +12,9 @@
+ #ifdef HAVE_CONFIG_H
+ #include <config.h>
+ #endif
++
++#include <stdlib.h>
++#include <string.h>
+ 
+ #include "src/shared/queue.h"
+ #include "src/shared/att.h"
+@@ -532,6 +535,19 @@
+ 	if (!att || !client_rx_mtu)
+ 		return false;
+ 
++	/* E900 opt-in ATT policy only. Keep the kernel L2CAP socket MTU
++	 * unchanged: its older ABI rejects ExchangeMTU=23 at socket setup.
++	 * Store exactly the advertised value so mtu_cb uses min(23, peer).
++	 * No RX packet rewriting, handle assumptions, GAP or HOG changes.
++	 */
++	{
++		const char *policy = getenv("E900_BT_ATT_MTU23");
++
++		if (policy && !strcmp(policy, "1") &&
++				bt_att_get_link_type(att) != BT_ATT_BREDR)
++			client_rx_mtu = MIN(client_rx_mtu, 23);
++	}
++
+ 	op = new0(struct mtu_op, 1);
+ 	op->att = att;
+ 	op->client_rx_mtu = client_rx_mtu;

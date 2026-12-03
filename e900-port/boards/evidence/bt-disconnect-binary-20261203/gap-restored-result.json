@@ -1,0 +1,12 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796315315",
+  "gap_default": true,
+  "actual_update54_0": true,
+  "encryption_status": 0,
+  "att_count": 144,
+  "report_map_complete": true,
+  "hid_created": true,
+  "disconnect_reason": 8,
+  "disconnect_t": 24.641022,
+  "boundary": "GAP not necessary to disable for initialization; link stability not passed. Later reconnect failures3e are separate."
+}

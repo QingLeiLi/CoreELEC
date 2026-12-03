@@ -1,0 +1,8 @@
+{
+  "version": "5.75",
+  "archive_url": "https://www.kernel.org/pub/linux/bluetooth/bluez-5.75.tar.xz",
+  "archive_sha256": "988cb3c4551f6e3a667708a578f5ca9f93fc896508f98f08709be4f8ab033c2f",
+  "file": "src/shared/gatt-helpers.c",
+  "file_sha256": "183f106aac5d5b6ae6be0c211c9d7cc061bd7b951a8c21a3bab9d840640cbf86",
+  "status": "candidate, not installed or device-tested"
+}

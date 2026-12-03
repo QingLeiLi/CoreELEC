@@ -108,3 +108,16 @@ btmon TX517在驱动改写前，RX23在改写后；不能把TX517误认为这轮
 event4只读监听服务虽active、ABI已测，但截至核对未写出文件；不将它冒充evdev按键证据。结束服务后空列表也不能否定独立HID通知/用户画面反馈；后续如需evdev再查，不让用户为此重复按。
 
 本轮验收仅“新配对后、组合临时措施下四方向可用”。仍未验：去掉gap禁用、去掉54/0覆盖、普通定向广播重连、休眠恢复、整机重启持久化。下一首先准备可回退的ATT层源码MTU策略，不能持久化驱动改包hack；在相同证据窗内逐项撤隔离，不因一次成功称全修复。当前结束采集/配对等待及input监听，**不主动断开成功连接**，保留可用态。
+
+## 撤销隔离对照（2026-12-04）
+
+1. **恢复GAP、保留54guard/MTU模块**：名字读取和ReportMap均完成、HID创建，ATT144；随后仍reason08断链。故GAP禁用不是初始化所需条件，但不能写“恢复GAP稳定性通过”。后续自动重连的reason3e另属重连阶段。私有capture1796315315。
+2. **保持默认GAP、撤54guard，只留MTU模块**：加密status0、实际remote更新8/99，ATT142；ReportMap按22字节读完、HID出现，检查时Connected=yes，无断开记录。证明54/0覆盖不是本轮初始化必要条件，也反驳“8/99必然无法工作”。这不证明所有时序下稳定；物理按键已提前抓包并请用户验证，尚待回复。私有capture1796315399，状态/备份pair-mtu23-defaultparams-1796315399。
+
+当前已移除/run gap禁用drop-in，不运行guard，MTU临时模块保留，未改BL/SYSTEM。下轮先完成默认GAP/默认参数的用户输入证据，再验证普通断开/唤醒重连；不要重新引入54覆盖来掩盖定向重连失败。
+
+## ATT源代码候选（尚未加入镜像）
+
+`e900-port/candidates/bluez/0001-opt-in-att-mtu23.patch`对固定BlueZ5.75原gatt-helpers.c：环境E900_BT_ATT_MTU23精确1且非BR/EDR时，只在bt_gatt_exchange_mtu限制client_rx_mtu≤23；同值发往peer并存进mtu_op，现有mtu_cb使用min(本机23,peer)。不改L2CAP socket配置、不改RX包、不涉及handle16，不禁用GAP或改连接参数；默认关闭。需在未来选定E900镜像的bluez服务作用域开启，不能悄然作用于其他平台。
+
+候选check-mtu-policy.py校验原文件SHA、fuzz0应用补丁，抽取真实exchange/response/destroy函数，GNU89/99 Wall/Wextra/Werror通过：缺省/0/空/非1均保持，BR/EDR保持，LE显式1发送与存储一致，响应min一致，无效输入、畸形响应、发送失败及析构。该候选与当前驱动改包补丁是不同实现，不能把驱动实测直接当源码候选已部署。**尚未加入installer/CI/profile，不需为它立刻构建**；先完成默认配置验证和接口审查，再接入构建/缓存失效/配套镜像测试。

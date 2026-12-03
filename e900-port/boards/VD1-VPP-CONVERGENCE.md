@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙撤GAP/参数隔离后初始化通过，等真实输入（2026-12-04）**：恢复GAP+54guard时名字/Map/HID均完成但随后reason08；再撤54guard，默认GAP+实际8/99仍加密成功、Map读完、HID出现，检查时连接在，等用户遮IR按键反馈。GAP禁用与54覆盖都不是本轮初始化必要条件。当前仅留MTU临时模块；默认关闭的ATT源码候选及真实函数GNU89/99测试已完成，未入profile/镜像、不催构建。[逐项结果和候选边界](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙四方向输入首次实测通过（2026-12-04）**：用户确认菜单响应；同抓包handle0x002c的8条HID通知精确对应UP/释放/DOWN/释放/LEFT/释放/RIGHT/释放，连接仍在。event4监听没写出记录，不冒称evdev已抓。组合临时MTU+gap禁用+54guard下通过，不代表定向重连/休眠/持久化已修。已结束采集，保留连接；下一逐项撤非必要隔离并以正规ATT源码实现替代驱动改包。[输入证据与未验边界](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙首次ReportMap完整读取、HID已创建（2026-12-04）**：修正SITM16的2d626d临时模块+gap禁用+54guard，新配对加密成功，MTU响应23；ReportMap169字节按22字节分8段读完，ATT138，出现联通BLE语音遥控器/event4、Connected=yes。按键监听已启动，等待用户遮IR按上下左右；普通定向重连、去掉非必要隔离、源码正式实现均待验，不能宣布完全修好。[首过证据/边界](evidence/bt-disconnect-binary-20261203/README.md)。
