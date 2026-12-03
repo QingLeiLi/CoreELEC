@@ -77,3 +77,13 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 启动日志另有SDIO初始化resp_timeout，属于无线控制器，不纳入eMMC通过/失败归因；无线UHS仍单独待验。用户菜单反馈只证明本轮显示正常，不代替新boot蓝牙/播放验收。当前SYSTEM原BT模块，先前MTU临时模块已丢但完整保存在/storage/.cache/e900-runtime-baseline-20261204，未自动装回。
 
 冷启总项可勾，本次只是一轮，长期稳定仍由后续使用观察；poweroff后自行返回运行仍独立未修。下一现场救援SD实际启动/取出回eMMC：已请用户重新插现有TF，先不重启。需核对原卡UUID/入口和实际挂载来源，不能只看插卡或有菜单宣布从SD启动。
+
+## 救援启动按用户要求延期；当前SDR播放通过
+
+用户明确“这个先不验了”，指救援卡启动：本轮延期，未插卡启动、未改引导，不把延期当失败。
+
+当前b5f8a45e eMMC系统/storage/videos为空，已从本机现有已知素材复制H264/HEVC SDR各60秒到该目录，无覆盖旧文件。Kodi HTTP未开，不改远程访问设置，改用既有本地TCP9090接口，保存原音频状态后保持静音；因此本轮不包含声音验收。
+
+用户依次确认H264首播正常流畅→实际Stop/同片Open重播正常流畅；HEVC首播正常流畅→实际Stop/同片Open重播正常流畅→最终Stop主菜单正常。RPC均实际回OK、播放器状态吻合。H264硬解ammvdec_h264-00、HEVC amvdec_h265，1280x720/30；H264首播及HEVC首播/重播的drop/frame error/hw error均0。最终播放器空，GUI Home10000且用户目视正常。H264重播没有独立保存decoder计数，不冒称该阶段计数已测。
+
+只勾本轮720p SDR首播/Stop-replay/菜单恢复，不扩展成所有硬解格式/4K/HDR、自然EOF、音频或长稳通过。源RPC回执仍在设备/storage/.cache/e900-onsite-network。下一有线WOL/显示恢复已取得用户方便观察及断电恢复确认，默认HDMI策略N、HCI faultN、time_out0，准备单次mem、20秒Magic、45秒定时退出；尚未收到返回前不宣布通过。

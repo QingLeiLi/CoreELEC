@@ -1,0 +1,53 @@
+{
+  "boot": "b5f8a45e-a265-4272-849d-5174fbce195c",
+  "h264": {
+    "file": "/storage/videos/Test-H264-720p-60s.mp4",
+    "first_user": "normal fluent",
+    "stop_reply": "OK",
+    "replay_reply": "OK",
+    "replay_user": "normal fluent",
+    "observed_first_decoder": "ammvdec_h264-00",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "first_frame_count": 1218,
+    "first_drop": 0,
+    "first_frame_errors": 0,
+    "first_hardware_errors": 0
+  },
+  "hevc": {
+    "file": "/storage/videos/Test-HEVC-SDR-720p-60s.mp4",
+    "first_user": "normal fluent",
+    "stop_reply": "OK",
+    "replay_reply": "OK",
+    "replay_user": "normal fluent",
+    "observed_decoder": "amvdec_h265",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "first_frame_count": 716,
+    "replay_frame_count": 1192,
+    "first_drop": 0,
+    "first_frame_errors": 0,
+    "first_hardware_errors": 0,
+    "replay_drop": 0,
+    "replay_frame_errors": 0,
+    "replay_hardware_errors": 0
+  },
+  "final_stop": {
+    "players": [],
+    "gui_window": 10000,
+    "gui_label": "Home",
+    "user_feedback": "normal menu"
+  },
+  "audio_muted": true,
+  "not_tested": [
+    "natural EOF",
+    "audio output",
+    "HDR10/HLG",
+    "4K or other codec profiles",
+    "long playback soak",
+    "screensaver wake"
+  ],
+  "private_records": "/storage/.cache/e900-onsite-network/"
+}

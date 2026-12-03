@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**SDR首播/重播/菜单恢复通过，救援启动延期（2026-12-04）**：用户暂缓救援启动；当前b5f8a45e，H264/HEVC720p30首播及Stop/replay均目视正常流畅，最终主菜单正常，已采样硬解错误0。音频静音/EOF/HDR4K未验。用户确认方便后已准备默认策略有线WOL单轮，20秒Magic+45秒退出；待实际睡眠/返回和用户画面，不能提前勾。[结果](evidence/todo-onsite-20261204/playback-result.json)。
+
 **eMMC真实断电冷启与菜单通过（2026-12-04）**：用户实际断电上电、菜单正常；当前boot b5f8a45e，DDR8bit49.8MHz，2×32MiB摘要对历史基准一致/约66MiB/s，1MiB fsync/direct通过，CRCIO0。旧临时BT已失效且保存，不把旧按键结果当新boot。poweroff后自行启动仍待修，SDIO超时另线。下一救援SD实际启动/回eMMC，已请用户插卡不重启。[证据](evidence/todo-onsite-20261204/emmc-cold-result.json)。
 
 **前次并非冷启，真实断电步骤已准备（2026-12-04）**：用户确认没断电；pstore最终Power down，但系统又启动，下层原因另记TODO不猜BL/唤醒具体源。正常halt后已确认两SSH协议超时，提示断电10秒再上电，保留网线HDMI/不插外卡；等用户“已上电”和菜单反馈，再做新boot eMMC验收。[事实](evidence/todo-onsite-20261204/README.md)。
