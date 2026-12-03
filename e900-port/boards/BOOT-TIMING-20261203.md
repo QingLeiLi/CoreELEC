@@ -74,3 +74,10 @@ Kodi的两个编译单元共享C++17 inline原子状态，避免“渲染点和�
 2. 新构建配套部署后，经用户方便再重启，检查开关/同boot JSON、各成对事件、原启动功能、同pid first_gui_egl_swap；与电视录像的上电/安卓图/黑屏/CE图/菜单边界对齐。先只观测，不同时改输出模式。
 3. 对前Linux区间：先对白盒可用BL2/BL31/BL33启动链定位入口/交接和计时源；BL30/BL301可修改部分仍须验证冷启路径是否经过、时钟单位/复位/回绕、缓冲保留/导出。当前U-Boot已提取的命令表没有time/gettime/timer/bootstage，不能假造脚本支持。没有安全时间戳传递方案前，前段仅用外部录像/串口测量，报告保持未测，不把固件移植当覆盖完成。
 4. 统计后才做单变量优化：优先核对1080p50→60切换，其次冷启动检测/扫描/加载、OSD检查开销。SD/USB救援优先、真实恢复兜底和存储检查继续保留。
+
+
+## CI参考基线校正（2026-12-03）
+
+用户报告check-boot-timing.py的“Altered original boot commands”。CI在host checks之前已经执行build.sh prepare，E900_CE_REFERENCE指向带计时插入块的工作树。旧测试将剥离后的脚本与该工作树直接比较，必然不等，不能据此判断运行命令已被改坏。本地创建同类prepared reference，已复现同一断言。
+
+测试现在从pins.coreelec固定提交通过git show读取三份原始脚本及Kodi配方，再独立校验原始SHA256，以其作原命令比较基线；额外覆盖pristine/prepared两种输入，仍验证字节一致、返回码、关闭开关、幂等和拒绝本地编辑。修复后完整测试分别在原始参考和已prepare参考下执行通过。没有修改instrumenter/内核/Kodi运行代码或放宽断言，不需要清缓存；云端完整ARM/Kodi构建和实机启动仍待完成。

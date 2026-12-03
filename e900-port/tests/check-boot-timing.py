@@ -15,6 +15,17 @@ def function(s,name):
     while d:
         d+=(s[i]=='{')-(s[i]=='}');i+=1
     return s[a:i]
+# CI's reference worktree has already run build.sh prepare. Its managed
+# scripts contain timing blocks, so it cannot serve as the pristine oracle.
+# Read immutable blobs from the pinned CE commit, independently of the stripper.
+originals = {}
+for path in (*policy.PATHS, policy.KODI_RECIPE):
+    data = subprocess.check_output(['git', '-C', str(R), 'show',
+                                    installer.PINS['coreelec'] + ':' + path])
+    expected = policy.BASE_HASHES[path] if path in policy.PATHS else policy.KODI_RECIPE_SHA256
+    assert hashlib.sha256(data).hexdigest() == expected, 'Unpinned original blob: ' + path
+    originals[path] = data.decode()
+
 with tempfile.TemporaryDirectory(prefix='e900-boot-timing-') as tmp:
     root=Path(tmp);repo=root/'repo';repo.mkdir()
     for path in (*policy.PATHS,policy.KODI_RECIPE):
@@ -25,8 +36,24 @@ with tempfile.TemporaryDirectory(prefix='e900-boot-timing-') as tmp:
         if path in policy.PATHS:
             subprocess.run(['sh','-n',str(f)],check=True)
             stripped=re.sub(r'^# E900_BT_BEGIN\n.*?^# E900_BT_END\n','',content,flags=re.M|re.S)
-            assert stripped==(R/path).read_text(),'Altered original boot commands'
+            assert stripped==originals[path], 'Altered original boot commands: ' + path
     assert fixes==policy.plan(P,repo,True,[f[2] for f in fixes])
+    # Exercise both supported reference states even when a developer runs this
+    # against an untouched checkout: CI starts from already-managed scripts.
+    managed = {path:content for path,content,_ in fixes}
+    for mode in ['pristine', 'prepared']:
+        reference = root/mode
+        for path, original in originals.items():
+            f = reference/path
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(managed.get(path, original) if mode == 'prepared' else original)
+        result = policy.plan(P,reference,True,None)
+        assert result == fixes, 'Reference-state dependent instrumentation: ' + mode
+        for path,content,_ in result:
+            if path in policy.PATHS:
+                stripped = re.sub(r'^# E900_BT_BEGIN\n.*?^# E900_BT_END\n', '', content,
+                                  flags=re.M|re.S)
+                assert stripped == originals[path], 'Changed pinned commands: ' + mode + ':' + path
     f=repo/policy.PATHS[0];f.write_text(f.read_text()+'# local edit\n')
     try:policy.plan(P,repo,True,[f[2] for f in fixes])
     except RuntimeError as e:assert 'Locally edited' in str(e)
@@ -117,5 +144,5 @@ int main(int argc,char** argv){
     new=dict(old,boot_timing=[fix[2] for fix in fixes])
     assert installer.invalidated_packages(old,new)==['busybox','kodi','linux','media_modules-aml']
     assert installer.invalidated_packages(new,dict(new))==[]
-print('PASS: pinned/idempotent shell hooks preserve commands/status and off switch; real Kodi EGL path + cross-TU once state; reports reject mixed PIDs; initramfs/Kodi invalidate selectively')
+print('PASS: immutable pinned baselines work with pristine/prepared references; shell hooks preserve commands/status and off switch; real Kodi EGL path + cross-TU once state; reports reject mixed PIDs; initramfs/Kodi invalidate selectively')
 print('PENDING: ARM/Kodi build, boot instrumentation on device, physical HDMI first visible pixel and pre-Linux stage timing')

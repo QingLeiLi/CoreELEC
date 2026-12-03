@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**启动计时CI误报已修（2026-12-03）**：CI先prepare，测试却拿剥离脚本与已插入计时的参考工作树比较，导致Altered original boot commands。已同条件复现；改为git show固定CE提交并核对SHA作独立原始基线，同时覆盖pristine/prepared，两种参考完整检查通过。不改运行代码、不放宽一致性断言、不清缓存；下一同步提交重跑Actions，ARM/实机仍待验。[原因与验证](BOOT-TIMING-20261203.md)。
+
 **蓝牙遥控器连接取消白盒定位（2026-12-03）**：目标联通BLE已paired/bonded/trusted，旧有效抓包可连接广播-38～-47dBm，建链命令accepted后约2.02秒取消，未到认证/ATT；旧HID读取错误属另一次连接不能混同。新boot5d710320，旧RAM包已失，缓存参数10ms/latency99/5s一致。源码check_pending_le_conn传2秒AUTOCONN，超时回调abort，尚待实机确认；独立5函数trace+私有持久btmon观察器已就绪，global nop不变。下一用户配对模式就绪后单次connect，不改配对/参数。[完整记录及停止条件](BLUETOOTH-REMOTE-20261203.md)。
 
 **启动分段计时已入源码，待构建（2026-12-03）**：用户要求SoC至Kodi阶段统计。新增/init每步骤、platform HDMI/fb命令前后标记、Kodi GUI渲染及首次成功EGL/GUI后EGL标记、非阻塞有界收集与同boot JSON；不拿target或交换成功冒充电视亮屏。默认有界启用，e900_boot_timing=0关闭。BL30/BL301已有WOL移植不等于冷启动全覆盖，BL2/DDR/BL31/BL33计时和物理首帧仍显式缺项；本轮未改固件/设备。下一decoder+image含Kodi与新initrd，工具链保留；先统计再优化。[完整拓扑、数据、开关与边界](BOOT-TIMING-20261203.md)。
