@@ -23,6 +23,17 @@
     "eth0_arp_ignore": 1,
     "wlan0_arp_ignore": 1
   },
-  "reinsertion": "waiting for user",
-  "limits": "LAN route/SSH only; no GFW-sensitive external service reachability claim"
+  "reinsertion": {
+    "device_time": "2026-12-04T01:02:23+08:00",
+    "eth0_carrier": 1,
+    "wlan0_carrier": 1,
+    "eth0_address": "192.168.31.11/24",
+    "default_interface": "eth0",
+    "default_source": "192.168.31.11",
+    "eth0_gateway_ping": "3/3",
+    "wlan0_gateway_ping": "3/3",
+    "new_tcp22_both_interfaces": true
+  },
+  "limits": "LAN route/SSH only; no GFW-sensitive external service reachability claim",
+  "roundtrip_result": "passed"
 }

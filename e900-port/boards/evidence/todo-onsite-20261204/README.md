@@ -51,3 +51,5 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 先确认两接口carrier1、网关通信，独立无线SSH已建立，默认出口eth0/.11；用户拔网线后eth0 carrier0/wlan0 carrier1，所有eth0路由已移除，1.1.1.1路由查询转wlan0/.102。无线绑定网关3/3、SSH实际执行命令通过，Mac新建.102:22连接收到SSH banner，避免仅依赖旧TCP连接假象。只证明LAN和路由接管，不把route get当外网应用可达。
 
 现已请用户插回网线，恢复eth0默认优先、两网通信仍待核对；完整往返验收后再勾总项。拔线阶段没有改MAC、IP或路由保护。
+
+用户插回网线后01:02:23：两carrier均1，eth0恢复.11，默认出口eth0；有线/无线各网关3/3，两地址新TCP22都有SSH banner。实际有线→无线→有线完整往返通过，不修改路由/MAC/配置。该项不再待重复物理拔线；路由器界面列表仍可单独按MAC核对，不影响已证DHCP/通信结果。
