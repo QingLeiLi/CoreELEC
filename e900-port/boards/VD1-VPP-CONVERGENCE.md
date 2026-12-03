@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**现场逐项验收已开始（2026-12-04）**：用户在设备旁；同boot、HPD1、BT仍连接、余量3.3GiB。15分钟只读抓包就绪，先等OK键功能反馈；后续按键/重连/播放/网络/TF/冷启有线WOL逐项，不因在场自动触发电源。冷启会清临时MTU模块，排在键测后，WoWLAN/ATT新源码未部署不能算通过。[本轮清单与证据](evidence/todo-onsite-20261204/README.md)。
+
 **蓝牙返回键已固化并实测规则（2026-12-04）**：用户确认BACK返回有效；精确名称/bus0005/VID0416/PID0300规则已进decoder镜像覆盖和当前/storage用户目录，rule触发128→158读回通过，不改通用STOP/Kodi全局映射。四方向/菜单响应/返回已验，其他键未逐一确认已入TODO；普通重连、MTU正式源码集成和新镜像启动仍待验。[完整修复过程和当前边界](BLUETOOTH-REMOTE-FIX-20261204.md)。
 
 **蓝牙返回键映射已定位，临时修复待验（2026-12-04）**：两次usageF3报告到达；EVIOCGKEYCODE实际700f3→128/STOP，不是丢蓝牙。仅目标event4临时改158/BACK并读回，已请用户子菜单测试；还未持久化。[单键证据](evidence/bt-disconnect-binary-20261203/return-key-result.json)。

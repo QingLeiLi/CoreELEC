@@ -1,0 +1,33 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "base_source": "61df00bf99",
+  "base_run": "47076789435",
+  "runtime_module": "MTU23 SITM16 temporary plus disconnect-lifetime patch",
+  "gap": "default",
+  "parameter_override": false,
+  "bluetooth_connected": true,
+  "hdmi_hpd": 1,
+  "storage_available": "3.3GiB",
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796316205",
+  "first_item": "OK key",
+  "results": [],
+  "pending": [
+    "remaining safe BLE buttons",
+    "remote idle reconnect",
+    "HDMI menu/SDR playback/replay/screensaver",
+    "factory IR default without user override",
+    "wired unplug to WiFi handover",
+    "SD/TF read-write and rescue media",
+    "eMMC real cold boot and CRC",
+    "wired WOL + recovery"
+  ],
+  "not_ready": [
+    "new WoWLAN radio/experimental BL not deployed",
+    "ATT source candidate not in image"
+  ],
+  "constraints": [
+    "wait for each physical reply",
+    "no power/suspend until agreed",
+    "cold boot clears temporary BLE module; schedule last and record baseline transition"
+  ]
+}
