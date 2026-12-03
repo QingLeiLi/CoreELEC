@@ -9,6 +9,9 @@
   "report_map_complete": true,
   "hid_created": true,
   "connected_at_check": true,
-  "physical_keys": "awaiting user",
-  "normal_directed_reconnect": "not tested"
+  "physical_keys": "user confirms normal Kodi response",
+  "normal_directed_reconnect": "not tested",
+  "hid_notification_count_at_check": 64,
+  "disconnect_count_at_check": 0,
+  "scope": "Default GAP and native8/99; current temporary module contains MTU clamp and disconnect lifetime fix; no live parameter override. Sleep/reconnect/reboot not tested."
 }

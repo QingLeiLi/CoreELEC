@@ -121,3 +121,9 @@ event4只读监听服务虽active、ABI已测，但截至核对未写出文件�
 `e900-port/candidates/bluez/0001-opt-in-att-mtu23.patch`对固定BlueZ5.75原gatt-helpers.c：环境E900_BT_ATT_MTU23精确1且非BR/EDR时，只在bt_gatt_exchange_mtu限制client_rx_mtu≤23；同值发往peer并存进mtu_op，现有mtu_cb使用min(本机23,peer)。不改L2CAP socket配置、不改RX包、不涉及handle16，不禁用GAP或改连接参数；默认关闭。需在未来选定E900镜像的bluez服务作用域开启，不能悄然作用于其他平台。
 
 候选check-mtu-policy.py校验原文件SHA、fuzz0应用补丁，抽取真实exchange/response/destroy函数，GNU89/99 Wall/Wextra/Werror通过：缺省/0/空/非1均保持，BR/EDR保持，LE显式1发送与存储一致，响应min一致，无效输入、畸形响应、发送失败及析构。该候选与当前驱动改包补丁是不同实现，不能把驱动实测直接当源码候选已部署。**尚未加入installer/CI/profile，不需为它立刻构建**；先完成默认配置验证和接口审查，再接入构建/缓存失效/配套镜像测试。
+
+## 默认GAP/原生参数的真实按键通过
+
+用户确认“正常”。私有capture1796315399中收到64条handle0x002c的8字节HID通知，含按下/释放；本轮只按方向以外的操作也可能出现，未导出原载荷/非方向usage。没有Disconnect Complete，检查时Connected=yes。保留默认GAP、实际8/99，没有54guard，当前模块仍同时含MTU限制与0008生命周期修复；不可简写成“原厂驱动只有一处MTU改动”。
+
+当前可用基准已记录；后续需要用户配合的普通待机唤醒重连尚未执行，不主动断开成功连接或启动系统休眠。新ATT源码候选仍未部署，不能直接把本轮验证写成新源码镜像已通过。
