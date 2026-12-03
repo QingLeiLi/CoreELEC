@@ -39,15 +39,18 @@ def source_frequency(nodes):
     return parent, 'compiled-board-parent-and-vendor'
 
 
-def properties(bus_width, frequency):
+def properties(bus_width, frequency, factory_caps=None):
     if bus_width not in (4, 8):
         raise ValueError('eMMC width must be 4 or 8')
     controller = '/emmc@d0074000'
     slot = controller+'/emmc'
     caps = [f'MMC_CAP_{bus_width}_BIT_DATA', 'MMC_CAP_MMC_HIGHSPEED',
             'MMC_CAP_NONREMOVABLE', 'MMC_CAP_HW_RESET']
+    if factory_caps is not None:
+        caps = factory_caps
     # Keep both the generic parent and vendor child consistent. The vendor
-    # parser currently uses the child caps, but neither should advertise DDR.
+    # parser uses child caps. Historical conversions remove DDR; the explicit
+    # factory V3 contract below preserves the board-provided capability list.
     changes = {controller: {'status': b'okay\0',
                            'max-frequency': frequency.to_bytes(4, 'big'),
                            'bus-width': bus_width.to_bytes(4, 'big'),
@@ -63,6 +66,9 @@ def properties(bus_width, frequency):
  emmc { f_max = <''' + str(frequency) + '''>; save_para = <0>;
  /delete-property/ caps2;
  caps = ''' + ', '.join(json.dumps(c) for c in caps) + '; }; }; };\n'
+    if factory_caps is not None:
+        changes[controller]['mmc-ddr-1_8v'] = b''
+        override = override.replace('/delete-property/ mmc-ddr-1_8v;', 'mmc-ddr-1_8v;')
     return changes, override
 
 
@@ -80,7 +86,6 @@ def expected_nodes(before, changes):
 def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
     if mode not in ('raw-ro', 'mpt-ro', 'mpt-rw'):
         raise ValueError('Unknown eMMC access mode')
-    bus_width = bus_width if bus_width is not None else (8 if mode == 'raw-ro' else 4)
     source, output = Path(source).resolve(), Path(output).resolve()
     if output.exists() or source == output:
         raise ValueError('Output must be new; preserve the tested DTB')
@@ -91,7 +96,24 @@ def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
     if before[controller]['status'] != b'disabled\0':
         raise ValueError('Expected the unchanged eMMC-disabled baseline')
     frequency, frequency_source = source_frequency(before)
-    changes, override = properties(bus_width, frequency)
+    factory = before[controller].get('compatible') == b'amlogic, meson-mmc-gxlx2\0'
+    factory_caps = None
+    if factory:
+        parent, slot = before[controller], before[controller+'/emmc']
+        factory_caps = slot['caps'].rstrip(b'\0').decode().split('\0')
+        if (frequency != 50000000 or frequency_source != 'compiled-board-parent-and-vendor' or
+                parent.get('bus-width') != (8).to_bytes(4, 'big') or
+                'mmc-ddr-1_8v' not in parent or
+                'MMC_CAP_8_BIT_DATA' not in factory_caps or
+                'MMC_CAP_1_8V_DDR' not in factory_caps or
+                'caps2' in slot or 'mmc-hs200-1_8v' in parent):
+            raise ValueError('Incomplete factory V3/50MHz/8-bit DDR contract')
+        if bus_width not in (None, 8):
+            raise ValueError('Factory V3 contract cannot be silently narrowed to 4-bit SDR')
+        bus_width = 8
+    else:
+        bus_width = bus_width if bus_width is not None else (8 if mode == 'raw-ro' else 4)
+    changes, override = properties(bus_width, frequency, factory_caps)
     with tempfile.TemporaryDirectory(prefix='e900-emmc-dtb-') as tmp:
         text, dtb = Path(tmp)/'probe.dts', Path(tmp)/'probe.dtb'
         subprocess.run([dtc, '-q', '-I', 'dtb', '-O', 'dts', '-o', str(text), str(source)], check=True)
@@ -105,6 +127,8 @@ def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
         output.write_bytes(data)
     record = {'status': 'OFFLINE-UNTESTED-REQUIRES-MATCHING-KERNEL-AND-BOOTARG',
               'mode': mode, 'bus_width': bus_width,
+              'controller_contract': ('factory-v3-8bit-ddr' if factory else 'legacy-sdr-converter'),
+              'required_controller_patch': ('0063-gxlx2-emmc-v3-contract.patch' if factory else None),
               'required_kernel_patch': ('0053-gxlx2-emmc-readonly-probe.patch' if mode == 'raw-ro'
                                         else '0059-gxlx2-controlled-emmc-mpt.patch'),
               'required_bootarg': ('e900_emmc_probe_ro=1' if mode == 'raw-ro'
@@ -124,6 +148,6 @@ if __name__ == '__main__':
     p.add_argument('--dtc', required=True)
     p.add_argument('--mode', choices=['raw-ro', 'mpt-ro', 'mpt-rw'], default='raw-ro')
     p.add_argument('--bus-width', type=int, choices=[4, 8],
-                   help='Default 8 for historical raw probe, 4 for controlled MPT')
+                   help='Factory V3 preserves 8-bit DDR; historical raw defaults 8, MPT defaults 4')
     args = p.parse_args()
     prepare(args.source, args.output, args.dtc, args.bus_width, args.mode)

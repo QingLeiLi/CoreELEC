@@ -57,20 +57,33 @@ with tempfile.TemporaryDirectory(prefix='e900-board-preflight-') as temporary:
                    cwd=root, check=True)
     result = validator.validate(dtb)
     # The very DTB compiled from the sole board source feeds all internal/AML
-    # conversions. Never let an old hard-coded converter restore 50 MHz.
+    # conversions. Preserve the factory V3/8-bit DDR policy without converter overrides.
     for mode in ('raw-ro', 'mpt-ro', 'mpt-rw'):
         output = root / (mode + '.dtb')
         emmc.prepare(dtb, output, dtc, mode=mode)
         nodes = validator.read_fdt(output.read_bytes())
-        assert validator.cells(nodes['/emmc@d0074000']['max-frequency']) == [25000000]
-        assert validator.cells(nodes['/emmc@d0074000/emmc']['f_max']) == [25000000]
+        assert validator.cells(nodes['/emmc@d0074000']['max-frequency']) == [50000000]
+        assert validator.cells(nodes['/emmc@d0074000/emmc']['f_max']) == [50000000]
         report = json.loads(output.with_suffix('.dtb.json').read_text())
-        assert report['frequency'] == 25000000
+        assert report['frequency'] == 50000000
         assert report['frequency_source'] == 'compiled-board-parent-and-vendor'
+        assert report['bus_width'] == 8 and report['controller_contract'] == 'factory-v3-8bit-ddr'
+        assert nodes['/emmc@d0074000']['compatible'] == b'amlogic, meson-mmc-gxlx2\0'
+        assert 'mmc-ddr-1_8v' in nodes['/emmc@d0074000']
+        assert b'MMC_CAP_1_8V_DDR\0' in nodes['/emmc@d0074000/emmc']['caps']
+
+    # A historical --bus-width flag must not silently strip the new contract.
+    try:
+        emmc.prepare(dtb, root / 'narrowed.dtb', dtc, bus_width=4, mode='mpt-rw')
+    except ValueError as exc:
+        assert 'silently narrowed' in str(exc)
+    else:
+        raise AssertionError('Factory DDR policy was silently narrowed')
+    assert not (root / 'narrowed.dtb').exists()
 
     # A missed vendor child update must fail now, not after a two-hour build.
     bad_cap = root / 'bad-cap.dts'
-    bad_cap.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { emmc { f_max = <50000000>; }; }; };\n')
+    bad_cap.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { emmc { f_max = <25000000>; }; }; };\n')
     bad_cap_dtb = root / 'bad-cap.dtb'
     subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(bad_cap_dtb), str(bad_cap)], check=True)
     try:
@@ -89,12 +102,14 @@ with tempfile.TemporaryDirectory(prefix='e900-board-preflight-') as temporary:
 
     # Existing archived images keep their explicitly labelled historical policy.
     legacy = root / 'legacy.dts'
-    legacy.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { max-frequency = <200000000>; emmc { f_max = <100000000>; }; }; };\n')
+    legacy.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { compatible = "amlogic, meson-mmc-gxl"; max-frequency = <200000000>; emmc { f_max = <100000000>; }; }; };\n')
     legacy_dtb = root / 'legacy.dtb'
     subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(legacy_dtb), str(legacy)], check=True)
     legacy_output = root / 'legacy-internal.dtb'
     emmc.prepare(legacy_dtb, legacy_output, dtc, mode='mpt-rw')
     legacy_report = json.loads(legacy_output.with_suffix('.dtb.json').read_text())
+    assert legacy_report['controller_contract'] == 'legacy-sdr-converter'
+    assert legacy_report['bus_width'] == 4
     assert legacy_report['frequency'] == 50000000
     assert legacy_report['frequency_source'].startswith('legacy-inherited-board')
     # Negative control: reproduce precisely the late-build failure on a real DTB.

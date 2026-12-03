@@ -14,10 +14,10 @@
 - [x] hwdb实际bin匹配构建manifest，真实systemd-hwdb查询通过、启动跳过重建。
 - [x] 自动时间同步TimeserverSynced=true/TimeUpdates=auto；Kodi正式入口持久化上海时区。
 - [x] 原生IR缺陷复现：旧SYSTEM选表含SSH转录/CR，真实ir-keytable退出64；清理后从SYSTEM键表加载37项，逐项匹配，用户副本已恢复。源码/镜像复制检查已修；运行SYSTEM尚需下次image重组，本机保留原覆盖兜底。
-- [x] **eMMC频率相关CRC已有效对照**：同boot50/25/25/50MHz各读32MiB，新CRC为1/0/0/2；B和返回A都从RX1开始，仅分频变化。额外25MHz/RX3读32MiB+1MiB文件fsync/O_DIRECT回读通过，错误不增。当前运行临时25MHz；板级唯一宏及全部内部/AML派生已改25MHz，预编DTB/父子漏同步负例、源码顺序/缓存检查通过。[证据与代价](evidence/emmc-frequency-20261203/README.md)。
+- [x] **eMMC频率相关CRC已有效对照**：同boot50/25/25/50MHz各读32MiB，新CRC为1/0/0/2；B和返回A都从RX1开始，仅分频变化。额外25MHz/RX3读32MiB+1MiB文件fsync/O_DIRECT回读通过，错误不增。当前运行临时25MHz；此前板级唯一宏及全部内部/AML派生改25MHz（现被下述原厂组合取代），预编DTB/父子漏同步负例、源码顺序/缓存检查通过。[证据与代价](evidence/emmc-frequency-20261203/README.md)。
 - [x] **原机旧备份DTS/内核及寿命核对**：从指定旧整盘重取P2911G DTB并dtc反编译；原机日志实证50MHz/8-bit DDR。原kernel反汇编证明CPU0x26/0x2a显式ctrl_ver3、真实V3寄存器布局（always_on bit28/core3），当前CE GXL绑定却用旧布局bit24/core2。寿命A/B01、预警01，无寿命耗尽证据。[来源与差异](evidence/factory-mmc-20261203/README.md)。
-- [ ] **eMMC控制器布局/原速修复优先**：用户不接受限速收尾。先前“DT选GXL就证明旧布局正确”的推断撤销；下一先核对/实现本板eMMC专用V3 match data和时钟/调度，再做50MHz/4-bit SDR同源CRC对照。8-bit DDR和SDIO/SD各自后验，不一次改宽度/DDR/三路控制器。不在布局未对齐前写DAT2延迟；f9c仅限速候选，当前临时25MHz保留，未重新构建/部署控制器。
-- [ ] **eMMC新25MHz镜像验收**：下次构建新提交decoder+image，配套内部DTB25/25与ios实际24.9MHz；冷启动RX0、休眠恢复、长稳及第二机仍未验。旧存储DTB仍50MHz，当前临时降频不能当新引导已验；电气/采样根因尚未解释，不将降频缓解当物理根修。
+- [x] **eMMC原厂组合源码对齐**：按用户最新要求，V3+50MHz+8-bit DDR一起实现，专用GXLX2 match只作用于eMMC；板级唯一参数及内部/AML派生不再静默转4-bit SDR。真实V3初始化函数/恢复边界/候选DTB主机检查通过，尚非硬件通过。[实现与下一步](EMMC-FACTORY-ALIGNMENT-20261203.md)。
+- [ ] **新原厂组合镜像验收**：decoder+image配套构建→可回退介质只读确认V3/实际8bit DDR/50MHz→无新CRC后写回、内部冷启动与PM。若通过即停止该线调参；25MHz候选验收取消。当前旧eMMC/临时25MHz未改，恢复误差时先保存V3首错证据，不直接归因老化。
 - [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
 - [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。
 - [ ] 原生IR永久镜像：下次仅重组image纳入干净rc_maps，保留工具链/内核；再验无用户覆盖开机加载。当前头less原生文件加载验证不等于用户真实按键。

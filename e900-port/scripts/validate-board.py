@@ -93,10 +93,21 @@ def validate(path):
         assert nodes["/" + name]["status"] == b"disabled\0", name
     for name in ["sd@d0072000", "sdio@d0070000", "wifi", "bt-dev"]:
         assert nodes["/" + name]["status"] == b"okay\0", name
-    assert cells(nodes["/emmc@d0074000"]["max-frequency"]) == [25000000], \
-        "E900 eMMC 50MHz reproduces DAT2 CRC; retain the tested 25MHz margin"
-    assert cells(nodes["/emmc@d0074000/emmc"]["f_max"]) == [25000000], \
+    assert cells(nodes["/emmc@d0074000"]["max-frequency"]) == [50000000], \
+        "Factory eMMC V3 contract requires 50MHz"
+    assert cells(nodes["/emmc@d0074000/emmc"]["f_max"]) == [50000000], \
         "Vendor eMMC child must match the board frequency cap"
+    emmc = nodes["/emmc@d0074000"]
+    slot_emmc = nodes["/emmc@d0074000/emmc"]
+    assert emmc["compatible"] == b"amlogic, meson-mmc-gxlx2\0"
+    assert cells(emmc["bus-width"]) == [8]
+    assert "mmc-ddr-1_8v" in emmc and "mmc-hs200-1_8v" not in emmc
+    assert b"MMC_CAP_8_BIT_DATA\0" in slot_emmc["caps"]
+    assert b"MMC_CAP_1_8V_DDR\0" in slot_emmc["caps"]
+    assert cells(slot_emmc["f_min"]) == [300000]
+    assert cells(slot_emmc["tx_phase"]) == [0]
+    assert cells(slot_emmc["max_req_size"]) == [0x20000]
+    assert "caps2" not in slot_emmc
     sd = nodes["/sd@d0072000"]
     slot = nodes["/sd@d0072000/sd"]
     assert cells(sd["bus-width"]) == [4]

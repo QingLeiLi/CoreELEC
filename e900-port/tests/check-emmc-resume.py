@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory(prefix='e900-emmc-resume-') as tmp:
  f=root/row['path'];f.parent.mkdir(parents=True);f.write_bytes(data)
  g=root/'drivers/amlogic/mmc/aml_sd_emmc.c';g.parent.mkdir(parents=True,exist_ok=True);g.write_bytes((A/'sources/drivers__amlogic__mmc__aml_sd_emmc.c').read_bytes())
  subprocess.run(['patch','--batch','--fuzz=0','-p1','-d',str(root),'-i',str(P/'patches/linux/0060-gxlx2-emmc-resume-result.patch')],check=True,stdout=subprocess.PIPE)
+ v3=root/'drivers/amlogic/mmc/aml_sd_emmc_v3.c';v3.write_bytes((A/'sources/drivers__amlogic__mmc__aml_sd_emmc_v3.c').read_bytes())
+ subprocess.run(['patch','--batch','--fuzz=0','-p1','-d',str(root),'-i',str(P/'patches/linux/0063-gxlx2-emmc-v3-contract.patch')],check=True,stdout=subprocess.PIPE)
  first=g.read_text();index=first.index('e900-emmc: first-error');assert first.rfind('if ((host->error_flag == 0)',0,index)>0
  assert index<first.index('rx_phase = clkc->rx_phase;',index)
  s=f.read_text();body=function(s,'_mmc_resume');caller=function(s,'mmc_resume');helper=function(s,'e900_emmc_resume_state')
@@ -61,7 +63,7 @@ int main(void){
   assert(reset_calls==susp&&claimed==0&&enable_calls==1);
   assert(card.suspended==(bool)(f&&susp&&e));
   assert(active_calls==!(f&&susp&&e)&&busy_calls==active_calls);
-  assert(reads==((f&&susp&&v==2)?(e?4:8):0));
+  assert(reads==((f&&susp)?((v==2?4:5)*(e?1:2)):0));
   #else
   assert(_mmc_resume(&h)==(susp?e:0));assert(!card.suspended&&claimed==0);
   assert(mmc_resume(&h)==0&&enable_calls==1);
@@ -80,5 +82,5 @@ int main(void){
   for config in [[],['-DCONFIG_AMLOGIC_MMC=1']]:
    subprocess.run([shutil.which('clang') or 'cc','-std='+standard,'-Wall','-Wextra','-Werror','-Wno-unused-function']+config+[str(c),'-o',str(root/'test')],check=True)
    subprocess.run([str(root/'test')],check=True)
- print('PASS: actual MMC resume preserves failure/suspended/runtime state, snapshots only powered valid legacy host; other family/config paths preserved')
+ print('PASS: actual MMC resume preserves failure/suspended/runtime state, snapshots only powered host with V2/V3-specific layouts; other family/config paths preserved')
  print('PENDING: ARM compilation and physical eMMC resume/CRC cause verification')

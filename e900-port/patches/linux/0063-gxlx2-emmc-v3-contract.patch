@@ -1,0 +1,119 @@
+Subject: [PATCH] bind P291 eMMC to factory MMC V3 layout and retain diagnostics
+
+Factory kernel probe and register writes are archived in factory-mmc-20261203.
+Use the existing V3 driver with the GXLX physical/phase table. Hardware pending.
+
+--- a/drivers/amlogic/mmc/aml_sd_emmc.c
++++ b/drivers/amlogic/mmc/aml_sd_emmc.c
+@@ -3616,6 +3616,30 @@
+ 	.sdmmc.sd_hs.core_phase = 2,
+ 	.sdmmc.sdr104.core_phase = 2,
+ };
++/* P291 factory kernel explicitly selects controller V3 on CPU 0x2a.
++ * Keep the GXLX physical map and V3 phase table, not the G12 register map.
++ * Bound only by the board's eMMC compatible; SD/SDIO remain unchanged.
++ */
++static struct meson_mmc_data mmc_data_gxlx2 = {
++	.chip_type = MMC_CHIP_GXLX2,
++	.port_a_base = 0xd0070000,
++	.port_b_base = 0xd0072000,
++	.port_c_base = 0xd0074000,
++	.pinmux_base = 0xc8834400,
++	.clksrc_base = 0xc883c25c,
++	.ds_pin_poll = 0x3c,
++	.ds_pin_poll_en = 0x4a,
++	.ds_pin_poll_bit = 15,
++	.sdmmc.init.core_phase = 3,
++	.sdmmc.init.tx_phase = 0,
++	.sdmmc.init.rx_phase = 0,
++	.sdmmc.hs.core_phase = 3,
++	.sdmmc.ddr.core_phase = 2,
++	.sdmmc.hs2.core_phase = 2,
++	.sdmmc.hs4.tx_delay = 0,
++	.sdmmc.sd_hs.core_phase = 2,
++	.sdmmc.sdr104.core_phase = 2,
++};
+ static struct meson_mmc_data mmc_data_txhd = {
+ 	.chip_type = MMC_CHIP_TXHD,
+ 	.port_a_base = 0xffe03000,
+@@ -3837,6 +3861,10 @@
+ 	{
+ 		.compatible = "amlogic, meson-mmc-axg",
+ 		.data = &mmc_data_axg,
++	},
++	{
++		.compatible = "amlogic, meson-mmc-gxlx2",
++		.data = &mmc_data_gxlx2,
+ 	},
+ 	{
+ 		.compatible = "amlogic, meson-mmc-gxlx",
+--- a/drivers/mmc/core/mmc.c
++++ b/drivers/mmc/core/mmc.c
+@@ -2110,7 +2110,7 @@
+ #ifdef CONFIG_AMLOGIC_MMC
+ /* Called under the host claim, after power_up or successful reset. Never
+  * probe MMIO after a failed reset: preserve errno and the suspended state.
+- * Read only legacy GXL controller configuration, not status/command registers.
++ * Read only configuration using the selected layout, never status/command registers.
+  */
+ static void e900_emmc_resume_state(struct mmc_host *host, const char *stage)
+ {
+@@ -2121,8 +2121,19 @@
+ 		return;
+ 	pdata = mmc_priv(host);
+ 	controller = pdata->host;
+-	if (!controller || controller->ctrl_ver >= 3)
++	if (!controller)
+ 		return;
++
++	if (controller->ctrl_ver >= 3) {
++		/* V3: +4 DELAY1, +8 DELAY2, +c ADJUST (V2 ADJUST is +8). */
++		pr_info("e900-emmc: %s layout=3 ios=%u actual=%u width=%u timing=%u cached_clk=%08x cached_width=%d clock=%08x delay1=%08x delay2=%08x adjust=%08x cfg=%08x\n",
++			stage, host->ios.clock, host->actual_clock, host->ios.bus_width,
++			host->ios.timing, pdata->clkc, pdata->bus_width,
++			readl(controller->base), readl(controller->base + 4),
++			readl(controller->base + 8), readl(controller->base + 12),
++			readl(controller->base + SD_EMMC_CFG));
++		return;
++	}
+ 
+ 	pr_info("e900-emmc: %s ios=%u actual=%u width=%u timing=%u cached_clk=%08x cached_width=%d clock=%08x delay=%08x adjust=%08x cfg=%08x\n",
+ 		stage, host->ios.clock, host->actual_clock, host->ios.bus_width,
+--- a/drivers/amlogic/mmc/aml_sd_emmc_v3.c
++++ b/drivers/amlogic/mmc/aml_sd_emmc_v3.c
+@@ -168,6 +168,12 @@
+ 
+ 	writel(0xffff, host->base + SD_EMMC_STATUS);
+ 	writel(SD_EMMC_IRQ_ALL, host->base + SD_EMMC_IRQ_EN);
++
++	if (host->data->chip_type == MMC_CHIP_GXLX2)
++		pr_info("e900-emmc: controller=3 chip=%x init_clock=%08x cfg=%08x\n",
++			host->data->chip_type,
++			readl(host->base + SD_EMMC_CLOCK_V3),
++			readl(host->base + SD_EMMC_CFG));
+ 
+ 	return ret;
+ }
+@@ -661,6 +667,22 @@
+ 				(mrq->cmd->data->flags & MMC_DATA_READ) ?
+ 					DMA_FROM_DEVICE : DMA_TO_DEVICE);
+ 		}
++		/* Snapshot before V3 command-retune/retry mutates the delay table.
++		 * First failed request only; no polling or successful-I/O logging.
++		 */
++		if (!host->error_flag && !host->is_tunning &&
++		    host->data->chip_type == MMC_CHIP_GXLX2 &&
++		    aml_card_type_mmc(pdata))
++			pr_err("e900-emmc: first-error layout=3 cmd=%u arg=%08x status=%u ios=%u actual=%u width=%u timing=%u clock=%08x delay1=%08x delay2=%08x adjust=%08x cfg=%08x\n",
++				mrq->cmd->opcode, mrq->cmd->arg, status,
++				host->mmc->ios.clock, host->mmc->actual_clock,
++				host->mmc->ios.bus_width, host->mmc->ios.timing,
++				readl(host->base + SD_EMMC_CLOCK_V3),
++				readl(host->base + SD_EMMC_DELAY1_V3),
++				readl(host->base + SD_EMMC_DELAY2_V3),
++				readl(host->base + SD_EMMC_ADJUST_V3),
++				readl(host->base + SD_EMMC_CFG));
++
+ 		meson_mmc_read_resp(host->mmc, host->mrq->cmd);
+ 
+ 		if (((status == HOST_RSP_CRC_ERR)

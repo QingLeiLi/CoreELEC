@@ -942,5 +942,13 @@
     "git_blob_sha1": "33a1003c55aa2e10c8af8236fb8049e4c398412b",
     "sha256": "dd596b1a607b3ef68a85a0741fdf3c63e9a9266e6f8fbd61a739e0f155aa5baa",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/mmc/aml_sd_emmc_v3.c",
+    "git_blob_sha1": "9f85539e368ecd79438a379bc1bb9359a62e6b4b",
+    "sha256": "1118fc4326382981ccc1fa747d95f672fb923f63eb3127aa9f71ebb1d795c711",
+    "verified": true
   }
 ]

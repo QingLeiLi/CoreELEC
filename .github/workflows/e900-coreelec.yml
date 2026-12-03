@@ -252,6 +252,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-emmc-probe.py"
           python3 "$PORT_ROOT/tests/check-emmc-mpt.py"
           python3 "$PORT_ROOT/tests/check-emmc-resume.py"
+          python3 "$PORT_ROOT/tests/check-emmc-v3.py"
           python3 "$PORT_ROOT/tests/check-aml-inputs.py"
           python3 "$PORT_ROOT/tests/check-emmc-boot-plan.py"
           python3 "$PORT_ROOT/tests/check-aml-components.py"

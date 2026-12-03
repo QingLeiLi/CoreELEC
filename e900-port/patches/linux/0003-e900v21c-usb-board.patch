@@ -17,10 +17,16 @@ diff --git a/arch/arm64/boot/dts/amlogic/coreelec-gxl/gxlx2_p291_1g_e900v21c.dts
 new file mode 100644
 --- /dev/null
 +++ b/arch/arm64/boot/dts/amlogic/coreelec-gxl/gxlx2_p291_1g_e900v21c.dts
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,153 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/* Experimental E900V21C 5800-2ATA411, GXLX2, 1GB. USB boot only. */
 +#include "gxl_p212_1g.dts"
++
++/* Factory P291: MMC V3 register layout, 50 MHz, eight-bit DDR.
++ * This is independent of the legacy VPU/HDMI policy. Do not select G12 bases.
++ * Default USB boot still leaves eMMC disabled; internal conversion enables it.
++ */
++#define E900_EMMC_MAX_HZ 50000000
 +
 +/ {
 +	model = "Skyworth E900V21C (GXLX2, experimental USB)";
@@ -101,7 +107,26 @@ new file mode 100644
 +};
 +
 +/* Keep internal eMMC untouched; enable the removable TF/SD slot. */
-+&sd_emmc_c { status = "disabled"; };
++&sd_emmc_c {
++	compatible = "amlogic, meson-mmc-gxlx2";
++	bus-width = <8>;
++	mmc-ddr-1_8v;
++	/delete-property/ mmc-hs200-1_8v;
++	status = "disabled";
++	max-frequency = <E900_EMMC_MAX_HZ>;
++	emmc {
++		f_min = <300000>;
++		tx_phase = <0>;
++		max_req_size = <0x20000>;
++		f_max = <E900_EMMC_MAX_HZ>;
++		/* Exact factory capability list; HS200/HS400 are not advertised. */
++		caps = "MMC_CAP_8_BIT_DATA", "MMC_CAP_MMC_HIGHSPEED",
++		       "MMC_CAP_SD_HIGHSPEED", "MMC_CAP_NONREMOVABLE",
++		       "MMC_CAP_1_8V_DDR", "MMC_CAP_HW_RESET",
++		       "MMC_CAP_ERASE", "MMC_CAP_CMD23";
++		/delete-property/ caps2;
++	};
++};
 +/* P291: CARD_0..5 bus, CARD_6 card detect, 3.3V SD high-speed. */
 +&sd_emmc_b { status = "okay"; };
 +&sd_emmc_a {
