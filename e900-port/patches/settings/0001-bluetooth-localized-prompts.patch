@@ -1,0 +1,359 @@
+Subject: [PATCH] localize Bluetooth dialogs, notifications and named errors
+
+Keep BlueZ requests/decisions and Unicode device names intact; reflow passkey rows.
+
+--- a/src/resources/lib/modules/bluetooth.py
++++ b/src/resources/lib/modules/bluetooth.py
+@@ -433,7 +433,15 @@
+             self.oe.set_busy(0)
+             err_message = error.get_dbus_message()
+             self.oe.dbg_log('bluetooth::dbus_error_handler::err_message', repr(err_message), self.oe.LOGDEBUG)
+-            self.oe.notify('Bluetooth error', err_message.split('.')[0], 'bt')
++            # Translate named BlueZ errors; preserve full unknown details for diagnosis.
++            error_ids = {'AuthenticationFailed': 32611, 'AuthenticationCanceled': 32612,
++                         'AuthenticationRejected': 32613, 'AuthenticationTimeout': 32614,
++                         'ConnectionAttemptFailed': 32615, 'NotReady': 32616,
++                         'InProgress': 32617, 'NotAvailable': 32618}
++            name = error.get_dbus_name().rsplit('.', 1)[-1]
++            message_id = error_ids.get(name)
++            self.oe.notify(self.oe._(32608),
++                           self.oe._(message_id) if message_id else err_message, 'bt')
+             if hasattr(self, 'pinkey_window'):
+                 self.close_pinkey_window()
+             self.oe.dbg_log('bluetooth::dbus_error_handler', 'ERROR: (' + err_message + ')', self.oe.LOGERROR)
+@@ -869,7 +877,7 @@
+                             self.devices[Address]['Name'] = str(device.Get('org.bluez.Device1', 'Name'))
+                             self.devices[Address]['Class'] = Class
+                             self.devices[Address]['path'] = []
+-                            self.oe.notify('Bluetooth', 'Connected to %s' % self.devices[Address]['Name'], 'bt')
++                            self.oe.notify(self.oe._(32331), self.oe._(32609) % self.devices[Address]['Name'], 'bt')
+                             self.oe.dbg_log('bluetooth::monitor::InterfacesAdded', 'Connected to %s (%s)'
+                                 % (self.devices[Address]['Name'], Address), self.oe.LOGDEBUG)
+ 
+@@ -924,7 +932,7 @@
+ 
+                 for Address in self.devices:
+                     if path in self.devices[Address]['path']:
+-                        self.oe.notify('Bluetooth', 'Disconnected from %s' % self.devices[Address]['Name'], 'bt')
++                        self.oe.notify(self.oe._(32331), self.oe._(32610) % self.devices[Address]['Name'], 'bt')
+                         self.oe.dbg_log('bluetooth::monitor::InterfacesRemoved', 'Device disconnect: %s'
+                             % self.devices[Address]['Name'], self.oe.LOGDEBUG)
+ 
+@@ -1012,7 +1020,7 @@
+                     if interface['Status'] == 'active':
+                         self.parent.download_start = time.time()
+                         self.parent.download = xbmcgui.DialogProgress()
+-                        self.parent.download.create('Bluetooth Filetransfer', '%s: %s' % (self.oe._(32181),
++                        self.parent.download.create(self.oe._(32607), '%s: %s' % (self.oe._(32181),
+                                                     self.parent.download_file), '', '')
+                     else:
+                         if hasattr(self.parent, 'download'):
+@@ -1023,7 +1031,7 @@
+                             del self.parent.download_start
+                         if interface['Status'] == 'complete':
+                             xbmcDialog = xbmcgui.Dialog()
+-                            answer = xbmcDialog.yesno('Bluetooth Filetransfer', self.oe._(32383))
++                            answer = xbmcDialog.yesno(self.oe._(32607), self.oe._(32383))
+                             if answer == 1:
+                                 fil = '%s/%s' % (self.oe.DOWNLOAD_DIR, self.parent.download_file)
+                                 if 'image' in self.parent.download_type:
+@@ -1080,7 +1088,7 @@
+             self.oe.dbg_log('bluetooth::btAgent::AuthorizeService::uuid=', repr(uuid), self.oe.LOGDEBUG)
+             self.oe.input_request = True
+             xbmcDialog = xbmcgui.Dialog()
+-            answer = xbmcDialog.yesno('Bluetooth', 'Authorize service %s?' % uuid)
++            answer = xbmcDialog.yesno(self.oe._(32331), self.oe._(32600) % uuid)
+             self.oe.dbg_log('bluetooth::btAgent::AuthorizeService::answer=', repr(answer), self.oe.LOGDEBUG)
+             self.busy()
+             self.oe.dbg_log('bluetooth::btAgent::AuthorizeService', 'exit_function', self.oe.LOGDEBUG)
+@@ -1097,7 +1105,7 @@
+             self.oe.dbg_log('bluetooth::btAgent::RequestPinCode', 'enter_function', self.oe.LOGDEBUG)
+             self.oe.dbg_log('bluetooth::btAgent::RequestPinCode::device=', repr(device), self.oe.LOGDEBUG)
+             self.oe.input_request = True
+-            xbmcKeyboard = xbmc.Keyboard('', 'Enter PIN code')
++            xbmcKeyboard = xbmc.Keyboard('', self.oe._(32601))
+             xbmcKeyboard.doModal()
+             pincode = xbmcKeyboard.getText()
+             self.busy()
+@@ -1114,7 +1122,7 @@
+             self.oe.dbg_log('bluetooth::btAgent::RequestPasskey::device=', repr(device), self.oe.LOGDEBUG)
+             self.oe.input_request = True
+             xbmcDialog = xbmcgui.Dialog()
+-            passkey = int(xbmcDialog.numeric(0, 'Enter passkey (number in 0-999999)', '0'))
++            passkey = int(xbmcDialog.numeric(0, self.oe._(32602), '0'))
+             self.oe.dbg_log('bluetooth::btAgent::RequestPasskey::passkey=', repr(passkey), self.oe.LOGDEBUG)
+             self.busy()
+             self.oe.dbg_log('bluetooth::btAgent::RequestPasskey', 'exit_function', self.oe.LOGDEBUG)
+@@ -1132,7 +1140,7 @@
+             if not hasattr(self.parent, 'pinkey_window'):
+                 self.parent.open_pinkey_window()
+                 self.parent.pinkey_window.device = device
+-                self.parent.pinkey_window.set_label1('Passkey: %06u' % (passkey))
++                self.parent.pinkey_window.set_label1(self.oe._(32603) % passkey)
+             self.oe.dbg_log('bluetooth::btAgent::DisplayPasskey', 'exit_function', self.oe.LOGDEBUG)
+         except Exception as e:
+             self.oe.dbg_log('bluetooth::btAgent::DisplayPasskey', 'ERROR: (' + repr(e) + ')', self.oe.LOGERROR)
+@@ -1147,7 +1155,7 @@
+                 self.parent.close_pinkey_window()
+             self.parent.open_pinkey_window(runtime=30)
+             self.parent.pinkey_window.device = device
+-            self.parent.pinkey_window.set_label1('PIN code: %s' % (pincode))
++            self.parent.pinkey_window.set_label1(self.oe._(32604) % pincode)
+             self.oe.dbg_log('bluetooth::btAgent::DisplayPinCode', 'exit_function', self.oe.LOGDEBUG)
+         except Exception as e:
+             self.oe.dbg_log('bluetooth::btAgent::DisplayPinCode', 'ERROR: (' + repr(e) + ')', self.oe.LOGERROR)
+@@ -1160,7 +1168,7 @@
+             self.oe.dbg_log('bluetooth::btAgent::RequestConfirmation::passkey=', repr(passkey), self.oe.LOGDEBUG)
+             self.oe.input_request = True
+             xbmcDialog = xbmcgui.Dialog()
+-            answer = xbmcDialog.yesno('Bluetooth', 'Confirm passkey %06u' % passkey)
++            answer = xbmcDialog.yesno(self.oe._(32331), self.oe._(32605) % passkey)
+             self.oe.dbg_log('bluetooth::btAgent::RequestConfirmation::answer=', repr(answer), self.oe.LOGDEBUG)
+             self.busy()
+             self.oe.dbg_log('bluetooth::btAgent::RequestConfirmation', 'exit_function', self.oe.LOGDEBUG)
+@@ -1178,7 +1186,7 @@
+             self.oe.dbg_log('bluetooth::btAgent::RequestAuthorization::device=', repr(device), self.oe.LOGDEBUG)
+             self.oe.input_request = True
+             xbmcDialog = xbmcgui.Dialog()
+-            answer = xbmcDialog.yesno('Bluetooth', 'Accept pairing?')
++            answer = xbmcDialog.yesno(self.oe._(32331), self.oe._(32606))
+             self.oe.dbg_log('bluetooth::btAgent::RequestAuthorization::answer=', repr(answer), self.oe.LOGDEBUG)
+             self.busy()
+             self.oe.dbg_log('bluetooth::btAgent::RequestAuthorization', 'exit_function', self.oe.LOGDEBUG)
+@@ -1226,7 +1234,7 @@
+             properties = transfer.GetAll('org.bluez.obex.Transfer1')
+             self.oe.input_request = True
+             xbmcDialog = xbmcgui.Dialog()
+-            answer = xbmcDialog.yesno('Bluetooth', "%s\n\n%s" % (self.oe._(32381), properties['Name']))
++            answer = xbmcDialog.yesno(self.oe._(32331), "%s\n\n%s" % (self.oe._(32381), properties['Name']))
+             self.oe.dbg_log('bluetooth::obexAgent::AuthorizePush::answer=', repr(answer), self.oe.LOGDEBUG)
+             self.busy()
+             if answer != 1:
+--- a/language/resource.language.en_gb/strings.po
++++ b/language/resource.language.en_gb/strings.po
+@@ -1401,3 +1401,79 @@
+ msgctxt "#33530"
+ msgid "Connection name"
+ msgstr ""
++
++msgctxt "#32600"
++msgid "Authorize Bluetooth service %s?"
++msgstr "Authorize Bluetooth service %s?"
++
++msgctxt "#32601"
++msgid "Enter the PIN shown on the other device"
++msgstr "Enter the PIN shown on the other device"
++
++msgctxt "#32602"
++msgid "Enter passkey (0-999999)"
++msgstr "Enter passkey (0-999999)"
++
++msgctxt "#32603"
++msgid "Passkey: %06u"
++msgstr "Passkey: %06u"
++
++msgctxt "#32604"
++msgid "PIN code: %s"
++msgstr "PIN code: %s"
++
++msgctxt "#32605"
++msgid "Do both devices show this passkey?[CR][CR]%06u"
++msgstr "Do both devices show this passkey?[CR][CR]%06u"
++
++msgctxt "#32606"
++msgid "Allow this device to pair?"
++msgstr "Allow this device to pair?"
++
++msgctxt "#32607"
++msgid "Bluetooth file transfer"
++msgstr "Bluetooth file transfer"
++
++msgctxt "#32608"
++msgid "Bluetooth error"
++msgstr "Bluetooth error"
++
++msgctxt "#32609"
++msgid "Connected to %s"
++msgstr "Connected to %s"
++
++msgctxt "#32610"
++msgid "Disconnected from %s"
++msgstr "Disconnected from %s"
++
++msgctxt "#32611"
++msgid "Pairing authentication failed. Check the passkey and retry."
++msgstr "Pairing authentication failed. Check the passkey and retry."
++
++msgctxt "#32612"
++msgid "Pairing was canceled."
++msgstr "Pairing was canceled."
++
++msgctxt "#32613"
++msgid "The other device rejected pairing."
++msgstr "The other device rejected pairing."
++
++msgctxt "#32614"
++msgid "Pairing timed out. Put the device in pairing mode and retry."
++msgstr "Pairing timed out. Put the device in pairing mode and retry."
++
++msgctxt "#32615"
++msgid "Connection failed. Wake the device and retry."
++msgstr "Connection failed. Wake the device and retry."
++
++msgctxt "#32616"
++msgid "Bluetooth is not ready. Please try again shortly."
++msgstr "Bluetooth is not ready. Please try again shortly."
++
++msgctxt "#32617"
++msgid "A Bluetooth operation is already in progress. Please wait."
++msgstr "A Bluetooth operation is already in progress. Please wait."
++
++msgctxt "#32618"
++msgid "Bluetooth is temporarily unavailable."
++msgstr "Bluetooth is temporarily unavailable."
+--- a/language/resource.language.zh_cn/strings.po
++++ b/language/resource.language.zh_cn/strings.po
+@@ -1030,7 +1030,7 @@
+ 
+ msgctxt "#32343"
+ msgid "Enter the following Key on your Device."
+-msgstr "在您的设备上输入以下密钥。"
++msgstr "请在待配对设备上输入以下配对码。"
+ 
+ msgctxt "#32344"
+ msgid "Enable Bluetooth"
+@@ -1399,3 +1399,79 @@
+ msgctxt "#33530"
+ msgid "Connection name"
+ msgstr "连接名称"
++
++msgctxt "#32600"
++msgid "Authorize Bluetooth service %s?"
++msgstr "允许对方使用蓝牙服务 %s 吗？"
++
++msgctxt "#32601"
++msgid "Enter the PIN shown on the other device"
++msgstr "输入对方设备显示的 PIN 码"
++
++msgctxt "#32602"
++msgid "Enter passkey (0-999999)"
++msgstr "输入对方设备的配对码（0–999999）"
++
++msgctxt "#32603"
++msgid "Passkey: %06u"
++msgstr "配对码：%06u"
++
++msgctxt "#32604"
++msgid "PIN code: %s"
++msgstr "PIN 码：%s"
++
++msgctxt "#32605"
++msgid "Do both devices show this passkey?[CR][CR]%06u"
++msgstr "请确认两台设备显示的配对码一致：[CR][CR]%06u"
++
++msgctxt "#32606"
++msgid "Allow this device to pair?"
++msgstr "允许此设备进行蓝牙配对吗？"
++
++msgctxt "#32607"
++msgid "Bluetooth file transfer"
++msgstr "蓝牙文件传输"
++
++msgctxt "#32608"
++msgid "Bluetooth error"
++msgstr "蓝牙操作失败"
++
++msgctxt "#32609"
++msgid "Connected to %s"
++msgstr "已连接：%s"
++
++msgctxt "#32610"
++msgid "Disconnected from %s"
++msgstr "已断开：%s"
++
++msgctxt "#32611"
++msgid "Pairing authentication failed. Check the passkey and retry."
++msgstr "配对验证失败，请核对配对码后重试。"
++
++msgctxt "#32612"
++msgid "Pairing was canceled."
++msgstr "配对已取消。"
++
++msgctxt "#32613"
++msgid "The other device rejected pairing."
++msgstr "对方设备拒绝了配对。"
++
++msgctxt "#32614"
++msgid "Pairing timed out. Put the device in pairing mode and retry."
++msgstr "配对超时，请让设备重新进入配对模式后重试。"
++
++msgctxt "#32615"
++msgid "Connection failed. Wake the device and retry."
++msgstr "连接失败，请唤醒设备后重试。"
++
++msgctxt "#32616"
++msgid "Bluetooth is not ready. Please try again shortly."
++msgstr "蓝牙尚未就绪，请稍后重试。"
++
++msgctxt "#32617"
++msgid "A Bluetooth operation is already in progress. Please wait."
++msgstr "蓝牙正在处理上一项操作，请稍候。"
++
++msgctxt "#32618"
++msgid "Bluetooth is temporarily unavailable."
++msgstr "蓝牙功能暂不可用。"
+--- a/skins/Default/1080i/service-CoreELEC-Settings-getPasskey.xml
++++ b/skins/Default/1080i/service-CoreELEC-Settings-getPasskey.xml
+@@ -18,7 +18,7 @@
+                 <left>5</left>
+                 <top>5</top>
+                 <width>600</width>
+-                <height>174</height>
++                <height>225</height>
+                 <texture border="15">dialog-bg-solid.png</texture>
+             </control>
+             <control type="group">
+@@ -38,7 +38,7 @@
+                 </control>
+                 <control type="label" id="1701">
+                     <left>10</left>
+-                    <top>50</top>
++                    <top>55</top>
+                     <width>560</width>
+                     <height>30</height>
+                     <font>font23_title</font>
+@@ -49,10 +49,10 @@
+                 </control>
+                 <control type="label" id="1702">
+                     <left>10</left>
+-                    <top>70</top>
++                    <top>105</top>
+                     <width>560</width>
+                     <height>30</height>
+-                    <font>font23_title</font>
++                    <font>font12</font>
+                     <textcolor>red</textcolor>
+                     <label />
+                     <align>center</align>
+@@ -60,10 +60,10 @@
+                 </control>
+                 <control type="label" id="1703">
+                     <left>10</left>
+-                    <top>90</top>
++                    <top>140</top>
+                     <width>560</width>
+                     <height>30</height>
+-                    <font>font23_title</font>
++                    <font>font12</font>
+                     <textcolor>red</textcolor>
+                     <label />
+                     <align>center</align>
+@@ -71,7 +71,7 @@
+                 </control>
+                 <control type="progress" id="1704">
+                     <left>10</left>
+-                    <top>140</top>
++                    <top>185</top>
+                     <width>555</width>
+                     <height>12</height>
+                 </control>

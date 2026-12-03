@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Exercise offline language image installation and real localized pairing prompts."""
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import types
+import xml.etree.ElementTree as ET
+
+PORT = Path(__file__).resolve().parents[1]
+AUDIT = Path(os.environ.get('E900_AUDIT_ROOT', PORT.parent / 'coreelec-audit'))
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+language = load('chinese_image_test', PORT / 'scripts/language-image.py')
+installer = load('chinese_installer_test', PORT / 'scripts/install-patches.py')
+
+
+def catalog(path):
+    # Inspect only the simple messages added by this patch (no plural entries).
+    text = path.read_text()
+    messages = {}
+    for block in text.split('\n\n'):
+        match = re.search(r'msgctxt "#(\d+)"\nmsgid (".*")\nmsgstr (".*")', block)
+        if match:
+            messages[int(match[1])] = (json.loads(match[2]), json.loads(match[3]))
+    return messages
+
+
+with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
+    root = Path(tmp)
+    files = language.overlay(PORT)
+    for name, data in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    font = root / 'usr/share/kodi/media/Fonts/arial.ttf'
+    font.parent.mkdir(parents=True)
+    # Image wiring fixture only; actual pinned Kodi arial CJK coverage audited separately.
+    font.write_bytes(bytes(2048))
+    manifest = root / 'usr/share/kodi/system/addon-manifest.xml'
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('<addons><addon>resource.language.en_gb</addon><addon>service.coreelec.settings</addon></addons>')
+    language.prepare(root)
+    once = manifest.read_bytes()
+    language.prepare(root)
+    assert manifest.read_bytes() == once
+    assert [n.text for n in ET.parse(manifest).getroot()] == [
+        'resource.language.en_gb', 'service.coreelec.settings', 'resource.language.zh_cn']
+    resource = root / 'usr/share/kodi/addons/resource.language.zh_cn/resources/strings.po'
+    resource.write_text('damaged')
+    try:
+        language.prepare(root)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Accepted damaged language resources')
+
+    rows = json.loads((PORT / 'tests/source-fixtures.json').read_text())
+    source = root / 'settings'
+    for row in rows:
+        if row['repo'] != 'CoreELEC/service.coreelec.settings':
+            continue
+        data = (AUDIT / 'sources' / row['path'].replace('/', '__')).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == row['sha256']
+        path = source / row['path']
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    subprocess.run(['git', 'apply', str(PORT / 'patches/settings/0001-bluetooth-localized-prompts.patch')],
+                   cwd=source, check=True)
+    english = catalog(source / 'language/resource.language.en_gb/strings.po')
+    chinese = catalog(source / 'language/resource.language.zh_cn/strings.po')
+    for ident in range(32600, 32619):
+        en, zh = english[ident][1], chinese[ident][1]
+        assert zh and zh != en
+        assert re.findall(r'%\d*[su]', en) == re.findall(r'%\d*[su]', zh)
+    module = ast.parse((source / 'src/resources/lib/modules/bluetooth.py').read_text())
+    cls = next(n for n in module.body if isinstance(n, ast.ClassDef) and n.name == 'bluetoothAgent')
+    selected = []
+    for method in cls.body:
+        if isinstance(method, ast.FunctionDef) and method.name in ['RequestConfirmation', 'RequestPasskey']:
+            method.decorator_list = []
+            selected.append(method)
+    agent_class = ast.ClassDef(name='Agent', bases=[], keywords=[], body=selected, decorator_list=[])
+    program = ast.fix_missing_locations(ast.Module(body=[agent_class], type_ignores=[]))
+    dialogs = []
+
+    class Dialog:
+        def yesno(self, title, text):
+            dialogs.append((title, text))
+            return 1
+
+        def numeric(self, kind, title, default):
+            dialogs.append((title, default))
+            return '000123'
+
+    env = dict(xbmcgui=types.SimpleNamespace(Dialog=Dialog), dbus=types.SimpleNamespace(UInt32=int))
+    exec(compile(program, '<actual-pairing-methods>', 'exec'), env)
+    agent = env['Agent']()
+    agent.oe = types.SimpleNamespace(_=lambda ident: chinese[ident][1], LOGDEBUG=0, LOGERROR=1,
+                                    dbg_log=lambda *a: None, input_request=False)
+    agent.busy = lambda: None
+    agent.RequestConfirmation('/device', 123)
+    assert dialogs[-1][0] == '蓝牙' and '000123' in dialogs[-1][1]
+    assert agent.RequestPasskey('/device') == 123
+    assert '配对码' in dialogs[-1][0]
+    xml = ET.parse(source / 'skins/Default/1080i/service-CoreELEC-Settings-getPasskey.xml')
+    controls = [xml.find(f".//control[@id='{i}']") for i in [1701, 1702, 1703, 1704]]
+    for before, after in zip(controls, controls[1:]):
+        assert int(before.findtext('top')) + int(before.findtext('height')) <= int(after.findtext('top'))
+
+    previous = dict(pins=installer.PINS, profile='decoder', patches=[])
+    updated = dict(previous, patches=[dict(source='settings/0001-bluetooth-localized-prompts.patch', sha256='new')])
+    assert installer.invalidated_packages(previous, updated) == ['CoreELEC-settings']
+    # Older managed image hooks must upgrade without losing local-edit protection.
+    repo = root / 'repo'
+    (repo / 'scripts').mkdir(parents=True)
+    upstream = (PORT.parent / 'scripts/image').read_text()
+    upstream = upstream.replace(installer.HWDB_IMAGE_HOOK, '', 1).replace(installer.PREVIOUS_HWDB_IMAGE_HOOK, '', 1)
+    assert hashlib.sha256(upstream.encode()).hexdigest() == installer.IMAGE_SCRIPT_SHA256
+    old = upstream.replace('# Create squashfs file,', installer.PREVIOUS_HWDB_IMAGE_HOOK + '# Create squashfs file,', 1)
+    (repo / 'scripts/image').write_text(old)
+    fix = installer.image_build_fix(repo, True, dict(sha256=hashlib.sha256(old.encode()).hexdigest()))
+    assert fix[1].count('scripts/e900-language-image.py') == 1
+    assert fix[1].count('scripts/e900-prebuild-hwdb.py') == 1
+
+print('PASS: offline Chinese resource/manifest, idempotence, corruption rejection, localized passkey semantics and non-overlapping rows')
+print('PASS: settings-only patch invalidation preserves kernel/toolchain; previous image hook upgrades cleanly')
+print('PENDING: full image build and actual language-selection/font rendering on the box')

@@ -42,7 +42,8 @@ with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
     for row in json.loads((AUDIT / "source-manifest.json").read_text()):
         if row["path"] == "firmware/video_ucode.bin":
             continue
-        package = ("linux" if row["repo"].endswith("linux-amlogic") else
+        package = ("settings" if row["repo"].endswith("service.coreelec.settings") else
+                   "linux" if row["repo"].endswith("linux-amlogic") else
                    "wireless" if row["repo"].endswith("uwe5631-aml") else "media")
         dest = work / package / row["path"]
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
         assert hashlib.sha256(source.read_bytes()).hexdigest() == row["sha256"]
         shutil.copy2(source, dest)
         fixtures[package] = work / package
-    for package in ["linux", "media", "wireless"]:
+    for package in ["linux", "media", "wireless", "settings"]:
         # Isolate fixture roots even when CI's temp path is inside a checkout.
         run(["git", "init", "--quiet"], fixtures[package])
         for patch in sorted((ROOT / "patches" / package).glob("*.patch")):

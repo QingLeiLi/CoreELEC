@@ -13,6 +13,7 @@ PORT = pathlib.Path(__file__).resolve().parent.parent
 PINS = json.loads((PORT / "pins.json").read_text())
 LINUX_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/linux"
 WIRELESS_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/patches"
+SETTINGS_DIR = "projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
 PROFILES = {
     "baseline": [],
@@ -79,7 +80,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0003-gxlx2-wcn-wake-error-state.patch",
                                          "wireless/0004-gxlx2-bt-pm-error-propagation.patch",
                                          "wireless/0005-gxlx2-wcn-resume-irq-trigger.patch",
-                                         "wireless/0006-bt-rx-batch-delivery.patch"]
+                                         "wireless/0006-bt-rx-batch-delivery.patch",
+                                         "settings/0001-bluetooth-localized-prompts.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")
@@ -167,6 +169,8 @@ def invalidated_packages(previous, state):
         packages.add("media_modules-aml")
     if any(name.startswith("wireless/") for name in changed):
         packages.add("uwe5631-aml")
+    if any(name.startswith("settings/") for name in changed):
+        packages.add("CoreELEC-settings")
     old_sources = {entry["package"]: entry for entry in previous.get("source_downloads", [])}
     new_sources = {entry["package"]: entry for entry in state.get("source_downloads", [])}
     changed_sources = {name for name in old_sources.keys() | new_sources.keys()
@@ -450,8 +454,11 @@ def uwe_module_install_fix(repo):
 
 
 IMAGE_SCRIPT_SHA256 = "2bbd3ecc28388562360b20eaa86527a91f601eb731d1de59689c688b179d22ee"
-HWDB_IMAGE_HOOK = ('# E900: precompile final vendor hardware rules before SquashFS assembly.\n'
+PREVIOUS_HWDB_IMAGE_HOOK = ('# E900: precompile final vendor hardware rules before SquashFS assembly.\n'
                    'python3 "${ROOT}/scripts/e900-prebuild-hwdb.py" "${INSTALL}"\n\n')
+HWDB_IMAGE_HOOK = ('# E900: register the offline language addon before SquashFS assembly.\n'
+                  'python3 "${ROOT}/scripts/e900-language-image.py" "${INSTALL}"\n'
+                  + PREVIOUS_HWDB_IMAGE_HOOK)
 
 
 def image_build_fix(repo, enabled, previous):
@@ -463,6 +470,7 @@ def image_build_fix(repo, enabled, previous):
     if previous and digest != previous["sha256"]:
         raise RuntimeError("Locally edited image assembly script")
     base = original.replace(HWDB_IMAGE_HOOK, "", 1)
+    base = base.replace(PREVIOUS_HWDB_IMAGE_HOOK, "", 1)
     if hashlib.sha256(base.encode()).hexdigest() != IMAGE_SCRIPT_SHA256:
         raise RuntimeError("Unknown CoreELEC image assembly script")
     anchor = "# Create squashfs file, default to gzip if no compression configured\n"
@@ -490,6 +498,9 @@ def image_overlay_files(profile):
     """Managed image overlay and build-only helper; no compiler invalidation."""
     if profile != "decoder":
         return {}
+    language_spec = importlib.util.spec_from_file_location("e900_language_image", PORT / "scripts/language-image.py")
+    language = importlib.util.module_from_spec(language_spec)
+    language_spec.loader.exec_module(language)
     spec = importlib.util.spec_from_file_location("e900_boot_image", PORT / "scripts/e900-osd-rdma-boot.py")
     boot = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(boot)
@@ -498,6 +509,7 @@ def image_overlay_files(profile):
         raise RuntimeError("Boot recovery requires an audit for the new source pins")
     prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
     files = {
+        **language.overlay(PORT),
         # build.sh starts from pinned upstream, not this repository's projects/.
         # Explicitly export the backup-derived keymap and its selection rule.
         "usr/lib/e900-boot/e900-boot-mark.sh": (PORT / "scripts/e900-boot-mark.sh").read_bytes(),
@@ -518,6 +530,7 @@ def image_overlay_files(profile):
         "usr/lib/systemd/system/systemd-hwdb-update.service.d/20-e900-hwdb-prebuilt.conf": (PORT / "config/20-e900-hwdb-prebuilt.conf").read_bytes(),
     }
     return {**{prefix + name: data for name, data in files.items()},
+            "scripts/e900-language-image.py": (PORT / "scripts/language-image.py").read_bytes(),
             "scripts/e900-prebuild-hwdb.py": (PORT / "scripts/prebuild-hwdb.py").read_bytes()}
 
 
@@ -555,7 +568,7 @@ def install(repo, profile):
     for relative in selected:
         source = PORT / "patches" / relative
         dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
-                    "wireless": WIRELESS_DIR}[relative.split("/", 1)[0]]
+                    "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
                             sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
