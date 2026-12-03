@@ -30,3 +30,10 @@
 先前300秒观察器已到期，预检拒绝触发连接；随后即时新建独立实例再连接一次，证据目录5d710320…-1796258011。函数trace显示820.745s进入hci_connect_le_scan（来自l2cap_chan_connect），12秒窗口内目标广播0、HCI Create Connection0、ATT0；没有le_conn_timeout/abort回调。这不是对2秒候选的否定或复现，而是未到建链的无效对照。连接命令退出不代表设备连接成功。观察器已停止并保存原始私有记录；[去密钥摘要/函数trace](evidence/bt-remote-20261203/no-advertisement-summary.json)。
 
 复看用户IMG_7261/7262照片：背面明确分为TV红外学习和蓝牙配对，两者不是同一操作。蓝牙说明能看见【首页】字样，另一组合键被贴纸遮挡，不能猜。下一先请用户确认实际组合键及灯是否持续闪烁，再把新广播与手中遥控器动作对应；同名联通设备/HID属性只能确认设备类型，不能独立证明就是手中这一只。不得在未见新广播时反复connect、清密钥或改内核超时。
+
+
+## 后续明确进入配对反馈后的观测
+
+用户再次报告进入配对，观察器即时重建到私有目录5d710320…-1796258611。1420.923s hci_connect_le_scan来自l2cap_chan_connect，15秒窗口仍目标广播0、HCI Create Connection0、ATT0。为避免只等未证实的后台扫描，追加一次主动LE discovery：SetDiscoveryFilter success/Discovery started，15秒内实际接收316条Advertising Report；仍没有目标地址、Keyboard/HID/Limited Discoverable候选。只能确认扫描接收链确实工作，不能由邻近设备广播证明本遥控器发射/建链正常。
+
+下一步等待用户确认实际组合键；同名缓存只作候选，不等于当前手持遥控器身份已确认。没有清配对/改连接参数/延长内核超时。应在已验证主动扫描就绪时做手持遥控器动作→新广播的对应，然后才测试建链；不得继续把仅hci_connect_le_scan入口当2秒取消复现。
