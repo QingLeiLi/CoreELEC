@@ -38,3 +38,13 @@ boards/gxlx2_p291_1g_e900v21c.dts（唯一手写板文件）
 Actions增加host `device-tree-compiler`，未改编译器依赖脚本或工具链兼容键。源码取得仍需网络/缓存；不承诺整个任务从启动到检查只需1秒。完整ARM模块符号、链接及硬件问题仍只能由后续构建/实机发现；预检不虚称能覆盖所有编译错误。
 
 这次生成补丁只新增此前漏掉的PSCI override。兼容缓存仍复用；内核板补丁变化需要重新构建linux及相关模块安装状态。不要重跑旧commit的Actions期待获得修复，须从包含本次提交的新源码启动构建。未改盒子或触发新休眠。
+
+## eMMC频率同源与内部/AML派生（2026-12-03）
+
+本板50/25/50MHz对照已复现CRC的频率相关性，采用25MHz保守余量。唯一维护值为上述DTS的`E900_EMMC_MAX_HZ`，generic parent的max-frequency与vendor child的f_max引用同一宏。USB默认仍disabled；在内部/AML显式启用时继承该cap，Wi-Fi/SD频率不变。
+
+`make-emmc-probe-dtb.py`从本轮编译DTB取父子相等值，记录frequency及frequency_source；不再把新25MHz改回50。`build-aml-image.py`调用相同helper，不另立默认。仅精确旧上游200/100MHz继承对保留历史50转换策略，并标legacy，不能用旧镜像打包冒充新策略。
+
+早期`check-board-preflight.py`真实编板并执行raw-ro/mpt-ro/mpt-rw三种派生，验证25/25；故意注入仅child50的DTB，validator和converter都拒绝，原PSCI负例也保留。最终ARM产物校验仍要求25/25。该检查先于昂贵ARM编译。缓存状态由维护DTS自动改变，Linux/media失效，兼容工具链保留。
+
+实机热态限速读写通过不是新25MHz冷启动/PM通过，见[证据与待验](evidence/emmc-frequency-20261203/README.md)。

@@ -1,0 +1,49 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "block_writes": false,
+  "before_counts": {
+    "data crc": 7,
+    "req failed (CMD18)": 7,
+    "I/O error": 0,
+    "response crc": 0
+  },
+  "before_regs": {
+    "clock": 16790100,
+    "delay": 0,
+    "adjust": 0,
+    "cfg": 8407185
+  },
+  "after_clock_regs": {
+    "clock": 16790120,
+    "delay": 0,
+    "adjust": 0,
+    "cfg": 8407185
+  },
+  "raw_read": {
+    "bytes": 33554432,
+    "sha256": "5ff508e115fbd4594034cc30739142d2a7e9e6c493c8b5ea61977d327e777eec",
+    "seconds": 2.907585187999757
+  },
+  "ordinary_file": {
+    "bytes": 1048576,
+    "sha256": "413198aa9b6c36c2b289021a4ad7dbcb430d2b3ee92c112a2127c1f2b8961dda",
+    "fsync_direct_read_match": true,
+    "seconds": 0.19403764199978468
+  },
+  "success": true,
+  "final_clock": "25000000",
+  "final_regs": {
+    "clock": 16790120,
+    "delay": 0,
+    "adjust": 0,
+    "cfg": 8407185
+  },
+  "final_counts": {
+    "data crc": 7,
+    "req failed (CMD18)": 7,
+    "I/O error": 0,
+    "response crc": 0
+  },
+  "file_removed": true,
+  "ios": "clock:\t\t25000000 Hz\nactual clock:\t24900000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t2 (4 bits)\ntiming spec:\t1 (mmc high-speed)\nsignal voltage:\t0 (3.30 V)\ndriver type:\t0 (driver type B)\n"
+}

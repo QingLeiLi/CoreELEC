@@ -93,6 +93,10 @@ def validate(path):
         assert nodes["/" + name]["status"] == b"disabled\0", name
     for name in ["sd@d0072000", "sdio@d0070000", "wifi", "bt-dev"]:
         assert nodes["/" + name]["status"] == b"okay\0", name
+    assert cells(nodes["/emmc@d0074000"]["max-frequency"]) == [25000000], \
+        "E900 eMMC 50MHz reproduces DAT2 CRC; retain the tested 25MHz margin"
+    assert cells(nodes["/emmc@d0074000/emmc"]["f_max"]) == [25000000], \
+        "Vendor eMMC child must match the board frequency cap"
     sd = nodes["/sd@d0072000"]
     slot = nodes["/sd@d0072000/sd"]
     assert cells(sd["bus-width"]) == [4]

@@ -1,0 +1,18 @@
+{
+  "tests_passed": [
+    "check-board-preflight.py (local cpp + device dtc; 3 current converter modes + mismatch rejection + explicit legacy conversion + PSCI negative control)",
+    "check-board-source.py",
+    "check-emmc-resume.py GNU89/99 CONFIG_AMLOGIC_MMC matrix",
+    "check-aml-components.py",
+    "check-local.py all patches sequential and board byte equality",
+    "check-build-cache.py"
+  ],
+  "limitations": [
+    "No local dtc installed: E900_HOST_DTC temporary wrapper invokes existing device dtc, not ARM kernel build",
+    "Full Actions ARM build, 25MHz cold boot initial RX phase0 and physical PM remain pending"
+  ],
+  "core_source_headers": {
+    "drivers__amlogic__mmc__aml_sd_emmc.c": "b3f344d2500f3608ce4b0069846538460025cc604160928705c63d53937f56f2",
+    "include__linux__amlogic__sd.h": "cb2cb7f0336fb619aea6b35cb82377c4045ee9111d48f28aa71f108dcb217bfc"
+  }
+}

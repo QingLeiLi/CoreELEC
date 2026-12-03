@@ -1,0 +1,11 @@
+25000000
+active
+active
+active
+7
+batches=34685 multi=0 nodes=34685 submitted=34685 rx_errors=0 tty_short=0 recycle_errors=0 tx_errors=0
+
+Filesystem                Size      Used Available Use% Mounted on
+/dev/bootfiles          511.0M    395.6M    115.4M  77% /flash
+/dev/data                 4.2G    481.0M      3.7G  11% /storage
+ 16:34:40 up  1:09,  load average: 0.24, 0.15, 0.10

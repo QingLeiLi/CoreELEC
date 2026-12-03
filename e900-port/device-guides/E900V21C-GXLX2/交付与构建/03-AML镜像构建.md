@@ -42,3 +42,9 @@ prepare-aml-workspace.py只作为旧Android容器研究/输入暂存工具；不
 [候选构造证据](../../../boards/evidence/aml-candidate-20261202/README.md) / [授权写入及内部首启](../../../boards/evidence/emmc-internal-install-20261202/README.md) / [分阶段写入与回退](../../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
 
 [ENV验收及当前USB内部优先桥接](../../../boards/evidence/emmc-env-phase2-20261202/README.md)：本机私有最小改动ENV不能作为公共记录分发，公共默认ENV的完整AML仍须线刷验收。
+
+## 新eMMC保守频率策略（2026-12-03后）
+
+新源码DTS单宏E900_EMMC_MAX_HZ设25MHz；内部DTB转换工具从编译产物读取父子一致cap，AML构建沿用该helper，metadata记录frequency=25000000/frequency_source=compiled-board-parent-and-vendor。不要再手填50MHz覆盖新DTB，不只改generic parent而漏vendor child。三种派生/真实DTB负例在ARM长编译前检查。
+
+旧685产物仍带原200/100MHz继承对，转换器为其保留显式历史50MHz兼容，不会自动变新策略；本目录v4旧AML候选不因源码改动变成已验证25MHz包。必须以新commit成功image为输入重建。热态25MHz读写无新CRC、50MHz复现失败已有对照，但新25MHz冷启动/PM/完整线刷尚待，不能先标最终交付。

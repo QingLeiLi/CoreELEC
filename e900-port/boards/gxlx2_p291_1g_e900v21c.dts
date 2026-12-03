@@ -2,6 +2,12 @@
 /* Experimental E900V21C 5800-2ATA411, GXLX2, 1GB. USB boot only. */
 #include "gxl_p212_1g.dts"
 
+/* One policy for both the generic parent and the vendor child binding.
+ * 50/25/50 MHz direct-read control reproduced DAT2 CRC at 50 MHz only.
+ * Conservative margin, not a proved electrical root-cause repair.
+ */
+#define E900_EMMC_MAX_HZ 25000000
+
 / {
 	model = "Skyworth E900V21C (GXLX2, experimental USB)";
 	/* Keep the legacy spelling used by CoreELEC's Mali-450 library selector. */
@@ -81,7 +87,13 @@
 };
 
 /* Keep internal eMMC untouched; enable the removable TF/SD slot. */
-&sd_emmc_c { status = "disabled"; };
+&sd_emmc_c {
+	status = "disabled";
+	max-frequency = <E900_EMMC_MAX_HZ>;
+	emmc {
+		f_max = <E900_EMMC_MAX_HZ>;
+	};
+};
 /* P291: CARD_0..5 bus, CARD_6 card detect, 3.3V SD high-speed. */
 &sd_emmc_b { status = "okay"; };
 &sd_emmc_a {

@@ -22,6 +22,7 @@ def load(name, path):
 
 installer = load('preflight_installer', PORT / 'scripts/install-patches.py')
 validator = load('preflight_validator', PORT / 'scripts/validate-board.py')
+emmc = load('preflight_emmc', PORT / 'scripts/make-emmc-probe-dtb.py')
 dtc = os.environ.get('E900_HOST_DTC') or shutil.which('dtc')
 cpp = os.environ.get('E900_HOST_CPP') or shutil.which('cc')
 if not dtc or not cpp:
@@ -55,6 +56,47 @@ with tempfile.TemporaryDirectory(prefix='e900-board-preflight-') as temporary:
     subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(dtb), str(preprocessed)],
                    cwd=root, check=True)
     result = validator.validate(dtb)
+    # The very DTB compiled from the sole board source feeds all internal/AML
+    # conversions. Never let an old hard-coded converter restore 50 MHz.
+    for mode in ('raw-ro', 'mpt-ro', 'mpt-rw'):
+        output = root / (mode + '.dtb')
+        emmc.prepare(dtb, output, dtc, mode=mode)
+        nodes = validator.read_fdt(output.read_bytes())
+        assert validator.cells(nodes['/emmc@d0074000']['max-frequency']) == [25000000]
+        assert validator.cells(nodes['/emmc@d0074000/emmc']['f_max']) == [25000000]
+        report = json.loads(output.with_suffix('.dtb.json').read_text())
+        assert report['frequency'] == 25000000
+        assert report['frequency_source'] == 'compiled-board-parent-and-vendor'
+
+    # A missed vendor child update must fail now, not after a two-hour build.
+    bad_cap = root / 'bad-cap.dts'
+    bad_cap.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { emmc { f_max = <50000000>; }; }; };\n')
+    bad_cap_dtb = root / 'bad-cap.dtb'
+    subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(bad_cap_dtb), str(bad_cap)], check=True)
+    try:
+        validator.validate(bad_cap_dtb)
+    except AssertionError as exc:
+        assert 'Vendor eMMC child' in str(exc)
+    else:
+        raise AssertionError('Stale vendor frequency accepted')
+    try:
+        emmc.prepare(bad_cap_dtb, root / 'must-not-exist.dtb', dtc, mode='mpt-rw')
+    except ValueError as exc:
+        assert 'caps disagree' in str(exc)
+    else:
+        raise AssertionError('Converter masked inconsistent source caps')
+    assert not (root / 'must-not-exist.dtb').exists()
+
+    # Existing archived images keep their explicitly labelled historical policy.
+    legacy = root / 'legacy.dts'
+    legacy.write_text(preprocessed.read_text() + '\n/ { emmc@d0074000 { max-frequency = <200000000>; emmc { f_max = <100000000>; }; }; };\n')
+    legacy_dtb = root / 'legacy.dtb'
+    subprocess.run([dtc, '-q', '-I', 'dts', '-O', 'dtb', '-o', str(legacy_dtb), str(legacy)], check=True)
+    legacy_output = root / 'legacy-internal.dtb'
+    emmc.prepare(legacy_dtb, legacy_output, dtc, mode='mpt-rw')
+    legacy_report = json.loads(legacy_output.with_suffix('.dtb.json').read_text())
+    assert legacy_report['frequency'] == 50000000
+    assert legacy_report['frequency_source'].startswith('legacy-inherited-board')
     # Negative control: reproduce precisely the late-build failure on a real DTB.
     bad = root / 'bad.dts'
     text = preprocessed.read_text()
@@ -72,4 +114,5 @@ with tempfile.TemporaryDirectory(prefix='e900-board-preflight-') as temporary:
         raise AssertionError('Preflight failed to reject inherited PSCI 0x20000')
     print(json.dumps(result, indent=2))
 print('PASS: fresh host-compiled selected DTB passes all board checks; actual 0x20000 regression rejected before ARM build')
+print('PASS: actual board cap reaches all internal/AML modes; stale child rejected; archived legacy conversion remains explicit')
 print('PENDING: final ARM-built DTB validation and physical boot/PM remain mandatory')

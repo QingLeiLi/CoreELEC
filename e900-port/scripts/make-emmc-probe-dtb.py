@@ -18,7 +18,28 @@ board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(board)
 
 
-def properties(bus_width):
+def source_frequency(nodes):
+    """Read the maintained board's cap, never silently override it in AML.
+
+    Historical images inherited the upstream 200/100 MHz pair. Retain their
+    explicit old converter policy, but mark it in provenance. Newly authored
+    boards must provide matching parent/vendor caps; no best-effort min().
+    """
+    controller = nodes['/emmc@d0074000']
+    slot = nodes['/emmc@d0074000/emmc']
+    def cell(data):
+        if len(data) != 4:
+            raise ValueError('Invalid eMMC frequency cell')
+        return int.from_bytes(data, 'big')
+    parent, child = cell(controller['max-frequency']), cell(slot['f_max'])
+    if (parent, child) == (200000000, 100000000):
+        return 50000000, 'legacy-inherited-board-50MHz-converter'
+    if parent != child or parent not in (25000000, 50000000):
+        raise ValueError('eMMC parent/vendor caps disagree or are unsupported')
+    return parent, 'compiled-board-parent-and-vendor'
+
+
+def properties(bus_width, frequency):
     if bus_width not in (4, 8):
         raise ValueError('eMMC width must be 4 or 8')
     controller = '/emmc@d0074000'
@@ -28,18 +49,18 @@ def properties(bus_width):
     # Keep both the generic parent and vendor child consistent. The vendor
     # parser currently uses the child caps, but neither should advertise DDR.
     changes = {controller: {'status': b'okay\0',
-                           'max-frequency': (50000000).to_bytes(4, 'big'),
+                           'max-frequency': frequency.to_bytes(4, 'big'),
                            'bus-width': bus_width.to_bytes(4, 'big'),
                            'mmc-ddr-1_8v': None, 'mmc-hs200-1_8v': None},
-               slot: {'f_max': (50000000).to_bytes(4, 'big'),
+               slot: {'f_max': frequency.to_bytes(4, 'big'),
                       'save_para': bytes(4), 'caps2': None,
                       'caps': b'\0'.join(c.encode() for c in caps)+b'\0'}}
     override = '''/ { emmc@d0074000 {
- status = "okay"; max-frequency = <50000000>;
+ status = "okay"; max-frequency = <''' + str(frequency) + '''>;
  bus-width = <''' + str(bus_width) + '''>;
  /delete-property/ mmc-ddr-1_8v;
  /delete-property/ mmc-hs200-1_8v;
- emmc { f_max = <50000000>; save_para = <0>;
+ emmc { f_max = <''' + str(frequency) + '''>; save_para = <0>;
  /delete-property/ caps2;
  caps = ''' + ', '.join(json.dumps(c) for c in caps) + '; }; }; };\n'
     return changes, override
@@ -69,7 +90,8 @@ def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
         raise ValueError('Not the target GXLX2 P291 1GB board')
     if before[controller]['status'] != b'disabled\0':
         raise ValueError('Expected the unchanged eMMC-disabled baseline')
-    changes, override = properties(bus_width)
+    frequency, frequency_source = source_frequency(before)
+    changes, override = properties(bus_width, frequency)
     with tempfile.TemporaryDirectory(prefix='e900-emmc-dtb-') as tmp:
         text, dtb = Path(tmp)/'probe.dts', Path(tmp)/'probe.dtb'
         subprocess.run([dtc, '-q', '-I', 'dtb', '-O', 'dts', '-o', str(text), str(source)], check=True)
@@ -89,7 +111,8 @@ def prepare(source, output, dtc, bus_width=None, mode='raw-ro'):
                                    else 'e900_emmc_mpt='+mode[4:]),
               'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'output_sha256': hashlib.sha256(data).hexdigest(),
-              'frequency': 50000000, 'deployed': False}
+              'frequency': frequency, 'frequency_source': frequency_source,
+              'deployed': False}
     output.with_suffix(output.suffix+'.json').write_text(json.dumps(record, indent=2)+'\n')
     print(json.dumps(record))
 
