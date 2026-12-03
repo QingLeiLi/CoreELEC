@@ -22,7 +22,7 @@
 
 ## 剩余待办
 
-- [ ] **eMMC断电冷启动**：用户回家断电上电后，核对本次初始化/CRC并短读对照；正常就保留原厂组合，不再调频率/相位。长期稳定性通过正常使用观察，不重复无目的压力测试。
+- [x] **eMMC断电冷启动（单轮）**：12-04用户实际断电约10秒再上电、菜单正常；boot b5f8a45e，V3 DDR52/8bit/1.8V/49.8MHz，2×32MiB O_DIRECT约66MiB/s且与原基准匹配，1MiB文件fsync/direct回读通过、CRC/IO全0。保留原厂组合，不再盲调相位；长期使用观察另记。[实测](evidence/todo-onsite-20261204/emmc-cold-result.json)。
 - [ ] **正常关机后自行启动**：用户未断电，poweroff后已出现新boot；pstore最终`reboot: Power down`，Linux关机分支已到达，下层返回运行的原因未定。独立于WOL/冷启验收；目前用正常halt后由用户断电，不能将前一次新boot算冷启通过。[现场记录](evidence/todo-onsite-20261204/README.md)。
 - [ ] **WoWLAN配套构建/部署与实测**：新无线模块off基准→具备救援条件时配对实验BL和CP opt-in→过滤命令真实返回/CP输出→单次无线Magic/reason5→无包不自动醒及恢复通信。无人值守不写新的实验BL；当前只验证了有线WOL。
 - [ ] **显示、播放、屏保及旧电视恢复**：等待用户接HDMI并确认方便，再验证菜单/SDR首播重播、中文页面及旧电视唤醒兼容；HPD0下本轮服务正常不算像素验收。

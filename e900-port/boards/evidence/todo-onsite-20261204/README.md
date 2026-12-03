@@ -69,3 +69,11 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 用户明确“没有”断电：前boot转cc247f4f不是人工冷启，本项未通过。pstore原日志已留设备私有poweroff-previous-console.private，最后明确`reboot: Power down`；因此Linux确已执行关机分支、之后又回到运行，但仅凭pstore不能认定BL/唤醒源/watchdog具体是哪一个。该关机返回问题另记TODO，不再重复poweroff来假冒冷启。
 
 改以正常systemctl halt安排停机（不走poweroff固件请求），待两接口SSH协议响应均超时后，已提示用户断电10秒再上电、网线/HDMI保留、TF/U盘不插。当前等待“已上电”及菜单反馈；下一核对新boot、eMMC DDR8/49.8、CRC/IO和短读，不能在用户反馈前勾选。
+
+## 真正eMMC断电冷启动通过
+
+用户按提示实际断电约10秒再上电，并确认菜单正常。新boot b5f8a45e-a265-4272-849d-5174fbce195c；无TF/U盘，从eMMC /flash和/storage启动，V3/controller3/chip2a、DDR52/8bit/1.8V、目标50MHz实际49.8。两次/dev/boot 32MiB O_DIRECT读约66.35/65.97MiB/s，均与部署前原摘要e81a0...一致；独立1MiB普通文件fsync/direct回读一致、临时文件删除，CRC/req-failed/EXT4-error/IO-error前后全0。没有写原始分区或探寄存器。
+
+启动日志另有SDIO初始化resp_timeout，属于无线控制器，不纳入eMMC通过/失败归因；无线UHS仍单独待验。用户菜单反馈只证明本轮显示正常，不代替新boot蓝牙/播放验收。当前SYSTEM原BT模块，先前MTU临时模块已丢但完整保存在/storage/.cache/e900-runtime-baseline-20261204，未自动装回。
+
+冷启总项可勾，本次只是一轮，长期稳定仍由后续使用观察；poweroff后自行返回运行仍独立未修。下一现场救援SD实际启动/取出回eMMC：已请用户重新插现有TF，先不重启。需核对原卡UUID/入口和实际挂载来源，不能只看插卡或有菜单宣布从SD启动。

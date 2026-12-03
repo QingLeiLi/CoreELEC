@@ -1,0 +1,44 @@
+{
+  "boot": "b5f8a45e-a265-4272-849d-5174fbce195c",
+  "ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t3 (8 bits)\ntiming spec:\t8 (mmc DDR52)\nsignal voltage:\t1 (1.80 V)\ndriver type:\t0 (driver type B)\n",
+  "before_counts": {
+    "data crc": 0,
+    "req failed": 0,
+    "EXT4-fs error": 0,
+    "I/O error": 0
+  },
+  "reads": [
+    {
+      "bytes": 33554432,
+      "seconds": 0.4822602450000062,
+      "MiB_s": 66.35421503590781,
+      "sha256": "e81a0e44b41882f204c9a9571565af91d5850c06bbba1bb3fd0c0de63fce3de2"
+    },
+    {
+      "bytes": 33554432,
+      "seconds": 0.4850483379999986,
+      "MiB_s": 65.9728061989568,
+      "sha256": "e81a0e44b41882f204c9a9571565af91d5850c06bbba1bb3fd0c0de63fce3de2"
+    }
+  ],
+  "block_writes": false,
+  "suspend_performed": false,
+  "file_write": {
+    "bytes": 1048576,
+    "fsync_direct_read_match": true,
+    "seconds": 0.04555682999999533
+  },
+  "success": true,
+  "final_counts": {
+    "data crc": 0,
+    "req failed": 0,
+    "EXT4-fs error": 0,
+    "I/O error": 0
+  },
+  "file_removed": true,
+  "physical_power_cycle_user_confirmed": true,
+  "menu_user_confirmed": true,
+  "storage_source": "internal eMMC",
+  "sdio_initial_timeouts_separate": true,
+  "temporary_bt_module_lost": true
+}

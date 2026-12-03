@@ -2,7 +2,7 @@
   "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
   "base_source": "61df00bf99",
   "base_run": "47076789435",
-  "runtime_module": "MTU23 SITM16 temporary plus disconnect-lifetime patch",
+  "runtime_module": "SYSTEM original after physical cold boot; temporary MTU module saved, not loaded",
   "gap": "default",
   "parameter_override": false,
   "bluetooth_connected": true,
@@ -20,6 +20,11 @@
       "item": "same-bond initial54/0 retrial with extended trace",
       "result": "encryption and ATT restored; peer8/99 connected",
       "evidence": "reconnect-initial54-traced-result.json"
+    },
+    {
+      "item": "physical eMMC cold boot",
+      "result": "passed: user menu, DDR8/49.8,2x32MiB digest,1MiB fsync/direct,CRCIO0",
+      "evidence": "emmc-cold-result.json"
     }
   ],
   "pending": [
@@ -44,7 +49,7 @@
   "deferred_by_user": [
     "individual button testing: physical labor, not blocker"
   ],
-  "next_blocker": "user check of restored Kodi input; reconnect repeatability and prior host abort unresolved",
+  "next_blocker": "rescue SD actual boot and removal return",
   "source_mtu_integration": {
     "selected_in_decoder": true,
     "host_tests": "passed",
@@ -52,5 +57,6 @@
     "arm_build": "pending",
     "current_device_implementation": "still temporary binary; live connection unchanged"
   },
-  "next_private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796316678"
+  "next_private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796316678",
+  "current_boot": "b5f8a45e-a265-4272-849d-5174fbce195c"
 }
