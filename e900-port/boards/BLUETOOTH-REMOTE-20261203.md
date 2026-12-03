@@ -60,6 +60,17 @@
 
 脚本e900-bt-latency-trial.py默认只提示，不操作；--execute才执行。校验板型、controller与目标、paired但未连接、缓存精确(8,8,99,500)。用标准MGMT Load Connection Parameters保留已存LE记录，只将目标latency99→0，其余interval/timeout不改；已知此内核命令还清理disabled transient参数，不是修改配对密钥。现机只读预检已确认仅1条存储LE参数、数据包只差第19字节，标准控制接口支持0035。
 
-同时使用标准HCI事件socket跟踪此目标的实际handle；若对端再请求99，最多一次HCI LE Connection Update只改latency0，其余沿用事件实际interval/timeout。必须实际看到Update Complete成功latency0，不能拿命令已发当硬件生效。60秒有界，连接保持20秒或断链就结束；finally恢复原缓存参数，配对/密钥/控制器电源不动，成功连接的实时latency可能仍为0，结果须明确记录。输出私有result/capture，不能把这次实验当永久修复。
+同时使用标准HCI事件socket跟踪此目标的实际handle；若对端再请求99，最多一次HCI LE Connection Update只改latency0，其余沿用事件实际interval/timeout。必须实际看到Update Complete成功latency0，不能拿命令已发当硬件生效。300秒有界，连接保持20秒或断链就结束；finally恢复原缓存参数，配对/密钥/控制器电源不动，成功连接的实时latency可能仍为0，结果须明确记录。输出私有result/capture，不能把这次实验当永久修复。
 
 现机Python没有AF_BLUETOOTH地址解析，libbluetooth也不可用；用数值AF31创建标准socket、libc bind标准sockaddr_hci，已实测只读MGMT查询及HCI事件filter可用。主机包编码/事件解码/非法handle拒绝检查通过。脚本已复制/run，**未执行参数修改或新连接**。下一用户方便时先启动观察/对照，再让其按方向键唤醒并连接；已配对后无需为了本试验反复重新配对。判据：实际latency0、同pid/handle无5秒断链、HID输入节点生成，随后单独测试按键。未收到广播或未应用参数则无效，停止而非猜下一模块。
+
+
+## latency0有效对照：本轮不能单靠它修复
+
+第一轮60秒窗口在用户询问唤醒原理期间到期：只有cached_latency_zero、没有目标连接事件，缓存已恢复，试验无效。已将观察窗口改为300秒，明确告知用户后再按键；不把到期后的按键计入结果。
+
+第二轮目录latency-zero-1796260832：3638.720s临时latency0装入；用户按方向键后3660.462s控制器报告LE连接成功，interval8/latency0/timeout500；约2ms后Disconnect reason62(0x3e，Failed to be Established)。线上22.456921→22.458298约1.38ms，属于主机接收事件时间，不能称稳定链路真的存在过该时长。ATT0，无输入节点；finally已恢复缓存参数。由此只能判“latency0不足以使本轮建链成功”，未测试到加密后remote latency99→0回写，不能排除它对另一阶段的影响。[实际结果](evidence/bt-remote-20261203/latency-zero-link-failure.json)。
+
+先前成功首连为interval54(67.5ms)/latency0，当前失败首连为interval8(10ms)/latency0，提供更直接的连接间隔候选。下一保持同boot、WiFi、latency0、timeout500和bond不变，只将目标interval min/max8→54；若对端改回8/99，最多一次标准HCI请求回54/0。与上一latency0对照只差interval，不同时切WiFi；必须实际看到54/0完成、无断链、HID节点再判结果。脚本新增--interval-units54已准备/复制，未执行。协议包验证只差目标min/max两个字段，其他设备/latency/timeout相同。
+
+补充只读管理状态：.11为eth0地址但到Mac .36的当前回程走wlan0/src.102；未来若做WiFi关闭对照，应先验证/固定有线管理并设回退，不能直接关WiFi导致取证失联。本轮未改路由或WiFi。WCN报告chipid0x56630001、固件MARLIN3E_20A_W22.47.2/uwe5623_marlin3E_ott；尚无证据说它与板子不匹配，不盲换固件。

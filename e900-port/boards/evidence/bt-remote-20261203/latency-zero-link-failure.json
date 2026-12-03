@@ -1,0 +1,33 @@
+{
+  "boot": "5d710320-4f74-47bc-80e5-2904df1b1b95",
+  "variable": "target latency99->0",
+  "events": [
+    {
+      "kind": "cached_latency_zero",
+      "at": 3638.720301122
+    },
+    {
+      "kind": "connection",
+      "status": 0,
+      "handle": 16,
+      "address": "0C:F3:DE:B4:9C:1F",
+      "interval": 8,
+      "latency": 0,
+      "timeout": 500,
+      "at": 3660.461563692
+    },
+    {
+      "kind": "disconnect",
+      "status": 0,
+      "handle": 16,
+      "reason": 62,
+      "at": 3660.46360082
+    }
+  ],
+  "started": 3638.515020917,
+  "ended": "link_disconnected",
+  "cached_parameters_restored": true,
+  "ended_at": 3660.566272302,
+  "connection_state": "Device 0C:F3:DE:B4:9C:1F (public)\n\tName: \u8054\u901aBLE\u8bed\u97f3\u9065\u63a7\u5668\n\tAlias: \u8054\u901aBLE\u8bed\u97f3\u9065\u63a7\u5668\n\tAppearance: 0x03c1 (961)\n\tIcon: input-keyboard\n\tPaired: yes\n\tBonded: yes\n\tTrusted: yes\n\tBlocked: no\n\tConnected: no\n\tLegacyPairing: no\n\tUUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)\n\tUUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)\n\tUUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)\n\tUUID: Battery Service           (0000180f-0000-1000-8000-00805f9b34fb)\n\tUUID: Human Interface Device    (00001812-0000-1000-8000-00805f9b34fb)\n\tUUID: Unknown                   (0000fd00-0000-1000-8000-00805f9b34fb)\n\tManufacturerData.Key: 0x7966 (31078)\n\tManufacturerData.Value:\n  30 02                                            0.              \n\tManufacturerData.Key: 0x4649 (17993)\n\tManufacturerData.Value:\n  4c 59 20 52 43                                   LY RC           \n\tRSSI: 0xffffffd1 (-47)\n",
+  "input_devices": "I: Bus=0000 Vendor=0001 Product=0001 Version=0100\nN: Name=\"aml_vkeypad\"\nP: Phys=keypad/input0\nS: Sysfs=/devices/platform/rtc/input/input0\nU: Uniq=\nH: Handlers=kbd event0 \nB: PROP=0\nB: EV=3\nB: KEY=100000 0 0 0\n\nI: Bus=0010 Vendor=1b8e Product=0cec Version=0001\nN: Name=\"cec_input\"\nP: Phys=\nS: Sysfs=/devices/virtual/input/input1\nU: Uniq=\nH: Handlers=kbd event1 \nB: PROP=0\nB: EV=3\nB: KEY=1 0 0 0 0 100000 0 0 0\n\nI: Bus=0010 Vendor=0001 Product=0001 Version=0100\nN: Name=\"input_btrcu\"\nP: Phys=input_btrcu/input0\nS: Sysfs=/devices/platform/bt-dev/input/input2\nU: Uniq=\nH: Handlers=kbd event2 \nB: PROP=0\nB: EV=3\nB: KEY=20 100000 0 0 0\n\nI: Bus=0019 Vendor=0000 Product=0000 Version=0000\nN: Name=\"meson-ir\"\nP: Phys=meson-ir/input0\nS: Sysfs=/devices/platform/c8100580.meson-ir/rc/rc0/input3\nU: Uniq=\nH: Handlers=kbd event3 \nB: PROP=0\nB: EV=100013\nB: KEY=c00 0 0 0 fc100 1001 0 0 0 0 10000 110 40002800 1e3780 0 0 ffc\nB: MSC=10\n\n"
+}

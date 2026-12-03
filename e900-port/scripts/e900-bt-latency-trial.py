@@ -16,11 +16,14 @@ def valid_params(values):
     lo,hi,lat,to=values
     return 6<=lo<=hi<=3200 and 0<=lat<=499 and 10<=to<=3200 and to*4>(lat+1)*hi
 
-def mgmt_packet(rows,zero=False):
+def mgmt_packet(rows,zero=False,interval_units=None):
+    if interval_units is not None and (not zero or interval_units not in (8,54)):raise ValueError("Unapproved interval policy")
     entries=[]
     for address,kind,values in rows:
         values=list(values)
-        if zero and address==TARGET:values[2]=0
+        if zero and address==TARGET:
+            values[2]=0
+            if interval_units is not None:values[0]=values[1]=interval_units
         if kind not in (1,2) or not valid_params(values):raise ValueError('Invalid BLE parameters')
         entries.append(addr_bytes(address)+struct.pack('<B4H',kind,*values))
     if not 1<=len(entries)<=64:raise ValueError('Invalid row count')
@@ -80,7 +83,7 @@ def inputs():
     if len(target)!=1 or target[0][2]!=(8,8,99,500):raise RuntimeError('Baseline parameters changed; review first')
     return rows
 
-def run():
+def run(interval_units=8):
     os.umask(0o077)
     assert Path('/proc/device-tree/coreelec-dt-id').read_bytes().rstrip(b'\0')==b'gxlx2_p291_1g_e900v21c'
     assert CONTROLLER in subprocess.check_output(['bluetoothctl','show'],text=True)
@@ -88,9 +91,9 @@ def run():
     assert 'Paired: yes' in info and 'Connected: no' in info
     def interrupted(signum,frame):raise InterruptedError('Trial interrupted by signal '+str(signum))
     for number in [signal.SIGTERM,signal.SIGINT,signal.SIGHUP]:signal.signal(number,interrupted)
-    rows=inputs();original=mgmt_packet(rows);trial=mgmt_packet(rows,True)
-    out=Path('/storage/.cache/e900-bt-evidence')/('latency-zero-'+str(int(time.time())));out.mkdir(parents=True)
-    result={'boot':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'variable':'target latency99->0','events':[],'started':time.monotonic()}
+    rows=inputs();original=mgmt_packet(rows);trial=mgmt_packet(rows,True,interval_units)
+    out=Path('/storage/.cache/e900-bt-evidence')/(('latency-zero-' if interval_units==8 else 'interval54-latency0-')+str(int(time.time())));out.mkdir(parents=True)
+    result={'boot':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'variable':'target latency99->0' if interval_units==8 else 'interval8->54 under latency0', 'interval_units':interval_units,'events':[],'started':time.monotonic()}
     hci=channel(0,0);hci.setsockopt(0,2,struct.pack('=IIIH2x',1<<4,(1<<5)|(1<<14)|(1<<15),1<<30,0));hci.setblocking(False)
     mgmt=channel(65535,3);processes=[];applied=False;handle=None;sent=False;connected_at=None
     def save():
@@ -101,9 +104,9 @@ def run():
         mon=subprocess.Popen(['btmon','-w',str(out/'capture.btsnoop')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);processes.append(mon);time.sleep(.2)
         if mon.poll() is not None:raise RuntimeError('Monitor failed')
         applied=True;load(mgmt,trial);note({'kind':'cached_latency_zero'})
-        processes.append(subprocess.Popen(['bluetoothctl','--timeout','60','scan','le'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
-        processes.append(subprocess.Popen(['bluetoothctl','--timeout','55','connect',TARGET],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
-        deadline=time.monotonic()+60
+        processes.append(subprocess.Popen(['bluetoothctl','--timeout','300','scan','le'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+        processes.append(subprocess.Popen(['bluetoothctl','--timeout','295','connect',TARGET],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+        deadline=time.monotonic()+300
         while time.monotonic()<deadline:
             readable,_,_=select.select([hci],[],[],.25)
             if readable:
@@ -114,10 +117,10 @@ def run():
                 elif e and handle is not None and e['handle']==handle:
                     note(e)
                     if e['kind']=='disconnect':result['ended']='link_disconnected';break
-                    if e['kind']=='update' and e['status']==0 and e['latency']==99 and not sent:
-                        command=update_packet(handle,e['interval'],e['timeout']);sent=True
+                    if e['kind']=='update' and e['status']==0 and (e['latency']!=0 or e['interval']!=interval_units) and not sent:
+                        command=update_packet(handle,interval_units,e['timeout']);sent=True
                         if hci.send(command)!=len(command):raise OSError('Short HCI send')
-                        note({'kind':'request_live_latency_zero','handle':handle})
+                        note({'kind':'request_live_latency_zero','handle':handle,'interval_units':interval_units})
             if connected_at is not None and time.monotonic()-connected_at>=20:
                 result['ended']='connected_20s';break
         result.setdefault('ended','window_expired')
@@ -144,6 +147,6 @@ def run():
     print('private_result',out)
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--execute',action='store_true');args=parser.parse_args()
-    if args.execute:run()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--execute',action='store_true');parser.add_argument('--interval-units',type=int,choices=[8,54],default=8);args=parser.parse_args()
+    if args.execute:run(args.interval_units)
     else:print('Prepared only. --execute changes target latency temporarily; no changes made.')
