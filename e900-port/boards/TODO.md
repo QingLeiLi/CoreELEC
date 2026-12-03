@@ -2,41 +2,37 @@
 
 更新：2026-12-03。执行入口仍为[当前结果台账](VD1-VPP-CONVERGENCE.md)。以下最新状态覆盖后面的历史待办；历史构建号、授权范围和未勾选项不代表当前实机状态。需要用户物理协助时先等回复。
 
-## 最新验证清单（2026-12-03 15:45后）
+## 当前基准（2026-12-03，休眠恢复测试后）
 
-实际eMMC f718/run47032240374，boot84d46e6f。用户要求检查所有可独立验证项；本轮不重启、不挂起、不操作BL/ENV/块设备写、不调频率/相位。详细原始证据：[TODO验证记录](evidence/todo-verification-20261203/README.md)。
+运行于 **eMMC**：云构建 `47076789435`，源码 `61df00bf99`，boot `ab350b4b-40ca-43ef-8585-be510dce41d7`。eMMC为V3、8-bit DDR52、1.8V、目标50MHz/实际49.8MHz。旧f718/临时25MHz、等待U盘、待构建0063均不再是当前状态。
 
-- [x] 新image软启动、Kodi active/Home；中文11.0.105 enabled，PSCI实际10000；镜像已部署，不能沿用下文“未构建”。
-- [x] 有线DHCP抓包：router192.168.31.1向02:c9:28:d4:bc:8f ACK `.11`/43200秒；接口绑定ping3/3、路由器HTTP200。前次ping0/2原因未捕获，不宣布永久修复。列表显示待用户核对：DHCP名称为MiWiFi-RB06-srv，与系统名CoreELEC不同，优先按MAC查询。
-- [x] 双网ARP代答：实机发现Wi-Fi替.11、eth0替.102回答。arp_ignore=1对照抑制，.102方向A/B/A复现；最终正确网卡应答正控均2/2、跨卡代答均0，双网ping均2/2。运行持久化与源码已同步；新image重启/路由器UI尚未验，不扩大为所有联网异常已修。
-- [x] 无线普通联网/扫描：3.668秒scan完成，前后wlan0绑定网关2/2。短暂有线重连期间Wi-Fi管理保持。
-- [x] 蓝牙基础发现开启/自动结束，单节点收发计数增长、错误0/fault N；未清bond或修改连接参数。
-- [x] hwdb实际bin匹配构建manifest，真实systemd-hwdb查询通过、启动跳过重建。
-- [x] 自动时间同步TimeserverSynced=true/TimeUpdates=auto；Kodi正式入口持久化上海时区。
-- [x] 原生IR缺陷复现：旧SYSTEM选表含SSH转录/CR，真实ir-keytable退出64；清理后从SYSTEM键表加载37项，逐项匹配，用户副本已恢复。源码/镜像复制检查已修；运行SYSTEM尚需下次image重组，本机保留原覆盖兜底。
-- [x] **eMMC频率相关CRC已有效对照**：同boot50/25/25/50MHz各读32MiB，新CRC为1/0/0/2；B和返回A都从RX1开始，仅分频变化。额外25MHz/RX3读32MiB+1MiB文件fsync/O_DIRECT回读通过，错误不增。当前运行临时25MHz；此前板级唯一宏及全部内部/AML派生改25MHz（现被下述原厂组合取代），预编DTB/父子漏同步负例、源码顺序/缓存检查通过。[证据与代价](evidence/emmc-frequency-20261203/README.md)。
-- [x] **原机旧备份DTS/内核及寿命核对**：从指定旧整盘重取P2911G DTB并dtc反编译；原机日志实证50MHz/8-bit DDR。原kernel反汇编证明CPU0x26/0x2a显式ctrl_ver3、真实V3寄存器布局（always_on bit28/core3），当前CE GXL绑定却用旧布局bit24/core2。寿命A/B01、预警01，无寿命耗尽证据。[来源与差异](evidence/factory-mmc-20261203/README.md)。
-- [x] **eMMC原厂组合源码对齐**：按用户最新要求，V3+50MHz+8-bit DDR一起实现，专用GXLX2 match只作用于eMMC；板级唯一参数及内部/AML派生不再静默转4-bit SDR。真实V3初始化函数/恢复边界/候选DTB主机检查通过，尚非硬件通过。[实现与下一步](EMMC-FACTORY-ALIGNMENT-20261203.md)。
-- [x] **WoWLAN重新核查配置层**：同84d46e6f Wi-Fi通信/HCI正常，iw magic-packet由disabled开启并读回，临时设置已保留；WCN启动配置仍0x8c7931，Wi-Fi host-wake bit15=0。未休眠/发包/重启，不算无线唤醒通过。
-- [x] **WoWLAN单轮重验已完成，未通过**：用户明确授权无人值守先试。仅一次mem/无线MAC5包，真实睡49.538秒，固定exit_reg原因7=timer；无无线包唤醒。恢复IRQ type重放成功、BT ACK完整/Wi-Fi网关3/3，端到端恢复本轮通过。eMMC新增2次CRC，PM将临时25重置50，已恢复25；timer0/tracernop。UDP恢复日志未送达，但同boot SSH取回完整trace/dmesg，0丢失。[实测与新白盒](evidence/wowlan-recheck-20261203/README.md)。
-- [x] **WoWLAN两端离线候选已实现**：wireless0007仅本板/GXLX2 opt-in CP host-wake默认off，过滤命令errno可观测；实验BL追加GPIOX7/IRQ9/slot2，真实reason5原厂退出，清pending/恢复vector。真实Thumb GPIO/IRQ/poll/cleanup、原有线回归、receiver全0x2600/task保留与封装回读通过；未部署。[源码/产物/限制](WOWLAN-ADAPTATION-20261203.md)。
-- [x] **WoWLAN本地加强测试/清理修复**：发现并修复新channel1的触发类型/滤波未还原，独占状态区c9f0..ca00保存、只恢复bits1/17与filter4..7。非零初态同机9轮、unmask新事件保留、Wi-Fi/ETH同时事件及无事件fallback、BL31真实sender/receiver/task区域/封装回读通过；默认wired载荷hash不变。未连接/修改盒子，本机无ARM工具链/Docker，物理验证仍待。[详情](WOWLAN-ADAPTATION-20261203.md#本地加强测试与清理缺陷修复)。
-- [ ] **WoWLAN配套构建及硬件验收**：ARM无线模块→off基准→可恢复时配对实验BL和CP opt-in→实际过滤返回/CP输出→单次mem无线Magic/reason5→无包不自动醒/恢复通信；当前不能宣布修复。无人值守不写新BL，旧系统保持在线。
-- [x] **免完整构建临时验证可行性**：SSH只读确认现有4.9.269内核含`meson_mmc_clk_init_v3`、`meson_mmc_set_ios_v3`、`meson_mmc_irq_thread_v3`及`mmc_data_gxlx`。当前仅eMMC块设备，/flash与/storage均在内部盘，尚无USB/SD救援介质；未修改配置或重启。
-- [ ] **优先临时验证原厂组合，等待插回救援U盘**：先核对现有GXLX match与新GXLX2描述的可达驱动分支差异，准备独立临时DTB使用现有GXLX V3绑定、50MHz/8-bit DDR；保留原启动入口，从外置系统启动、只读启用eMMC并核实真实模式，再做固定区域读取/CRC对照。不能在线解绑承载根盘的控制器。临时DTB尚未制作或部署；旧内核不含0063新增日志，需沿用已有日志/安全读取。临时通过也不替代新GXLX2绑定、日志及完整镜像的正式验收。
-- [x] **云构建47076789435/61df产物已准备**：真实Image含V3驱动、构建DTB板检查通过，配套约198MiB暂存/storage/e900-validation-47076789435/new，生成外置只读probe DTB/脚本。此版不含后续WoWLAN0007；未改flash/ENV/BL、未新内核启动。[状态](evidence/firmware-47076789435-20261203/README.md)。
-- [x] **47076789435内部软启及V3短测通过**：用户明确授权不等USB直接升级/重启。新ab350b4b，controller3/chip2a，实际8bit DDR52/1.8V/49.8MHz；两次32MiB O_DIRECT摘要正确约66MiB/s，1MiB fsync/direct回读正确，CRC/IO全0。Kodi/BT/ConnMan active，双接口网关2/2，BTfaultN。BL/MPT/ENV不写、USB优先不变。当前原厂组合保留，不继续调相位。[实测与回退](evidence/firmware-47076789435-20261203/README.md#已实际部署软重启并验证)。
-- [x] **V3/DDR真实休眠恢复通过一轮**：ab350b4b仅一次mem，实际睡18.965秒、reason10有线PHY唤醒，reset ret0且恢复8bit DDR52/1.8V/49.8MHz；CRC/IO全0。恢复后2×32MiB直接读摘要正确约64MiB/s，1MiB fsync/direct回读正确；双网网关各2/2、BTfaultN、服务active、timer0/tracernop。恢复UDP曾ENETUNREACH，但同bootSSH完整取证、trace0丢失。[实测](evidence/emmc-v3-resume-20261203/README.md)。
-- [ ] **原厂组合剩余验收**：断电冷启动和长期观察；不再为已通过软启/单轮恢复盲调参数。HPD0，画面/遥控/播放仍待用户现场。此版不含新WoWLAN0007。
-- [x] **新原厂组合镜像首轮验收**：47076789435已实际内部启动和短读写通过，替代原“等待构建/部署”；后续冷启动/PM见上项。旧f718/临时25MHz已不是当前系统。
-- [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
-- [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。
-- [ ] 原生IR永久镜像：下次仅重组image纳入干净rc_maps，保留工具链/内核；再验无用户覆盖开机加载。当前头less原生文件加载验证不等于用户真实按键。
-- [ ] HDMI/SDR首播重播、中文实际页面：当前HPD0，等接HDMI及用户明确方便。
-- [ ] BLE遥控实际连接/输入及多节点RX批次：需用户唤醒/配对，基础发现不代替HID验收。
-- [ ] TF/SD/UHS与救援启动：当前无外置卡/盘，需介质及恢复协助。
-- [ ] 新无线IRQ恢复、旧电视PHY恢复与真实WOL：新源码已部署，但本轮不挂起；先满足存储/网络基线且用户可恢复现场后再测。
-- [ ] ROM/BL上电计时、Windows完整AML线刷及第二机验收仍待，不能由本轮headless验证替代。
+用户授权直接内部升级并接受异常后回家救援。BL、MPT、ENV未改，USB救援优先不变；当前配套备份`/storage/e900-validation-47076789435/backup`，FAT回退组`.e900-prev470767-*`。盒子当前双网在线、服务active，HPD0；下一步不自动重启/休眠或盲调时序。
+
+## 已完成
+
+- [x] **原厂eMMC合同落地并实际部署**：原机旧备份DTB/内核反汇编证明V3；专用GXLX2 match、50MHz/8-bit DDR及内部/AML派生已统一。实际初始化controller3/chip2a，协商DDR52。寿命01/01、PRE_EOL01未预警，不因此宣称硬件完全健康。[来源](evidence/factory-mmc-20261203/README.md)、[实现](EMMC-FACTORY-ALIGNMENT-20261203.md)。
+- [x] **新版本软启动和短读写**：2×32MiB O_DIRECT摘要匹配，约66MiB/s；1MiB文件fsync/direct回读一致，CRC/IO全0。Kodi/BT/ConnMan active，failed units0。[部署/回退/原始数据](evidence/firmware-47076789435-20261203/README.md)。
+- [x] **真实休眠及有线唤醒一轮**：实际深睡18.965秒，原因10=ETH_PHY，早于timer；复位ret0，DDR/电压/频率/寄存器恢复一致，CRC/IO全0。恢复后2×32MiB约64MiB/s及1MiB fsync/direct回读通过。四CPU trace0丢失；timer0/tracernop已恢复。[实测](evidence/emmc-v3-resume-20261203/README.md)。
+- [x] **Wi-Fi/蓝牙恢复本轮通过**：IRQ47 high类型重放ret0，BT ACK及Wi-Fi回调成功，BTfaultN；新启动和本次PM后双接口绑定网关各2/2。不能代替蓝牙遥控HID或无线唤醒验收。[本轮](evidence/emmc-v3-resume-20261203/README.md)。
+- [x] **双网ARP和失链路由保护已落源码/镜像**：ARP代答A/B/A与失链路由抢回程已对照修复；当前双网普通通信/有线唤醒后通信通过。反向拔线接管仍未测。[ARP](evidence/todo-verification-20261203/README.md)、[路由](evidence/route-order-20261203/README.md)。
+- [x] **WoWLAN失败阶段已分离**：旧版单轮无线Magic没有唤醒，原因7=timer；普通无线恢复成功，不能混算WoWLAN通过。[证据](evidence/wowlan-recheck-20261203/README.md)。
+- [x] **WoWLAN两端候选及本地测试完成**：wireless0007默认off、板型/CPU限定；实验BL补GPIOX7/IRQ9/slot2/reason5，并修复触发/滤波清理。真实Thumb、非零初态9轮、事件竞态、有线回归、loader/receiver/task/封装通过。**当前61df未包含新模块，实验BL也未部署。**[实现和验收](WOWLAN-ADAPTATION-20261203.md)。
+- [x] **原生IR源文件清理已入新构建**：旧SYSTEM键表含转录/CR的缺陷已修，源/镜像测试通过；61df已部署。当前仍需验证用户覆盖撤掉后的默认选表和物理按键，不再要求为相同修复额外构建。[根因](evidence/network-ir-20261203/README.md)、[源文件清理](evidence/todo-verification-20261203/README.md)。
+- [x] 中文包、hwdb预生成、NTP/上海时区此前已有运行验收；不代表当前无HDMI条件下已验证实际页面。[详细记录](evidence/todo-verification-20261203/README.md)。
+
+## 剩余待办
+
+- [ ] **eMMC断电冷启动**：用户回家断电上电后，核对本次初始化/CRC并短读对照；正常就保留原厂组合，不再调频率/相位。长期稳定性通过正常使用观察，不重复无目的压力测试。
+- [ ] **WoWLAN配套构建/部署与实测**：新无线模块off基准→具备救援条件时配对实验BL和CP opt-in→过滤命令真实返回/CP输出→单次无线Magic/reason5→无包不自动醒及恢复通信。无人值守不写新的实验BL；当前只验证了有线WOL。
+- [ ] **显示、播放、屏保及旧电视恢复**：等待用户接HDMI并确认方便，再验证菜单/SDR首播重播、中文页面及旧电视唤醒兼容；HPD0下本轮服务正常不算像素验收。
+- [ ] **原生IR默认路径**：核对新SYSTEM文件/加载规则，保留原兜底，撤掉字节一致的用户覆盖后验默认选表与实体按键。
+- [ ] **蓝牙遥控**：配对窗口/确认码、连接后HID输入及多节点RX实测；基础发现/服务正常不算完成。
+- [ ] **TF/SD和救援介质**：插入实卡/盘后验识别、读写、外置优先及救援启动；Wi-Fi SDIO UHS另线验证，不能把TF支持和无线UHS混为一项。
+- [ ] **双网反向接管与路由器显示**：拔有线由Wi-Fi接管；用户按MAC核对路由器IP列表。DHCP已实际ACK，不再把列表未显示视为无IP。
+- [ ] **启动耗时**：接HDMI后核对分段计时与真实首帧，区分无HDMI等待和BL耗时；ROM/BL阶段仍需观测，不拿headless服务时间当上电到画面。
+- [ ] **最终交付**：收敛对应源码、配套AML包和简短刷机说明，验证Windows完整线刷及同型号第二机；当前内部升级不是完整AML线刷验收。
+
+外网DNS/刮削：按用户决定保留原配置，example.com UDP及TMDB HTTPS与Mac同现异常，不作为当前固件整体网络故障或主动修复项；有实际业务需要时再专项查。
 
 下面保留上午及更早原始台账，**不作为当前版本/待构建状态**。
 
