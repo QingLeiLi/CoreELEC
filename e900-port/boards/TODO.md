@@ -15,7 +15,8 @@
 - [x] 自动时间同步TimeserverSynced=true/TimeUpdates=auto；Kodi正式入口持久化上海时区。
 - [x] 原生IR缺陷复现：旧SYSTEM选表含SSH转录/CR，真实ir-keytable退出64；清理后从SYSTEM键表加载37项，逐项匹配，用户副本已恢复。源码/镜像复制检查已修；运行SYSTEM尚需下次image重组，本机保留原覆盖兜底。
 - [ ] **eMMC可靠性失败**：新boot首次32MiB O_DIRECT读虽摘要正确，但新CRC/CMD18重试各4、phase0→1→2→3→0。已按判据停止，没重复/降频/切相位。首错cmd18/status4、50MHz/49.8MHz及cached/live配置已采集；下一白盒核对采样和重试，不能标稳定或武断认定物理损坏。
-- [ ] **外网/DNS未通过**：盒子两接口及Mac对router/223.5.5.5 UDP53均超时；盒子抓包证查询已发出、无回复。不是已证盒子独有问题，不改DNS/路由掩盖；外网HTTP/HTTPS未验收。
+- [x] **DNS范围已复核，纠正整体故障判断**：此前仅example.com查询超时。盒子其他10域名/双网双服务器40次UDP均NOERROR；系统getaddrinfo4/4通过，Kodi镜像TLS→HTTP302。没有修改DNS或固件。[完整对照](evidence/dns-scope-20261203/README.md)。
+- [ ] **特定域名/外站仍异常**：example.com UDP在Mac/盒子超时，而223.5.5.5 TCP正常；TMDB有DNS响应但盒子/Mac HTTPS失败，不能宣称刮削可用或直接断言DNS污染。保留原配置，按具体失败服务排查。
 - [ ] 原生IR永久镜像：下次仅重组image纳入干净rc_maps，保留工具链/内核；再验无用户覆盖开机加载。当前头less原生文件加载验证不等于用户真实按键。
 - [ ] HDMI/SDR首播重播、中文实际页面：当前HPD0，等接HDMI及用户明确方便。
 - [ ] BLE遥控实际连接/输入及多节点RX批次：需用户唤醒/配对，基础发现不代替HID验收。

@@ -1,0 +1,54 @@
+{
+  "tcp": [
+    {
+      "name": "example.com",
+      "server": "223.5.5.5",
+      "interface": "eth0",
+      "protocol": "tcp",
+      "reply_id_matches": true,
+      "response": true,
+      "rcode": 0,
+      "answers": 2,
+      "bytes": 61,
+      "seconds": 0.016
+    },
+    {
+      "name": "example.com",
+      "server": "223.5.5.5",
+      "interface": "wlan0",
+      "protocol": "tcp",
+      "reply_id_matches": true,
+      "response": true,
+      "rcode": 0,
+      "answers": 2,
+      "bytes": 61,
+      "seconds": 0.016
+    }
+  ],
+  "libc": [
+    {
+      "name": "mirrors.kodi.tv",
+      "rc": 0,
+      "output": "[\"23.19.87.248\"]\n",
+      "seconds": 0.2527930539999943
+    },
+    {
+      "name": "addons.coreelec.org",
+      "rc": 0,
+      "output": "[\"116.203.16.118\"]\n",
+      "seconds": 0.2506217820000529
+    },
+    {
+      "name": "api.themoviedb.org",
+      "rc": 0,
+      "output": "[\"185.45.7.189\"]\n",
+      "seconds": 0.2471504069999355
+    },
+    {
+      "name": "0.pool.ntp.org",
+      "rc": 0,
+      "output": "[\"119.28.183.184\", \"139.199.215.251\", \"162.159.200.1\", \"193.182.111.141\"]\n",
+      "seconds": 0.2520770830001311
+    }
+  ]
+}

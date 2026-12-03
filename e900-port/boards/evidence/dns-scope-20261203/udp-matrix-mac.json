@@ -1,0 +1,114 @@
+[
+  {
+    "name": "www.baidu.com",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 3,
+    "bytes": 93,
+    "seconds": 0.003
+  },
+  {
+    "name": "www.baidu.com",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 3,
+    "bytes": 93,
+    "seconds": 0.009
+  },
+  {
+    "name": "www.aliyun.com",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 5,
+    "bytes": 213,
+    "seconds": 0.003
+  },
+  {
+    "name": "www.aliyun.com",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 5,
+    "bytes": 213,
+    "seconds": 0.01
+  },
+  {
+    "name": "github.com",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 1,
+    "bytes": 44,
+    "seconds": 0.002
+  },
+  {
+    "name": "github.com",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 1,
+    "bytes": 44,
+    "seconds": 0.009
+  },
+  {
+    "name": "example.com",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "udp",
+    "error": "timed out",
+    "seconds": 2.001
+  },
+  {
+    "name": "example.com",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "udp",
+    "error": "timed out",
+    "seconds": 2.001
+  },
+  {
+    "name": "0.pool.ntp.org",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 4,
+    "bytes": 96,
+    "seconds": 0.001
+  },
+  {
+    "name": "0.pool.ntp.org",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "udp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 4,
+    "bytes": 96,
+    "seconds": 0.006
+  }
+]

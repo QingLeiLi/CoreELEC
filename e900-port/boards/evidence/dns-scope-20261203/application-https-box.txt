@@ -1,0 +1,2 @@
+tmdb_http=000 remote=
+kodi_http=302 remote=23.19.87.248

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "example.com",
+    "server": "192.168.31.1",
+    "interface": null,
+    "protocol": "tcp",
+    "error": "timed out",
+    "seconds": 2.002
+  },
+  {
+    "name": "example.com",
+    "server": "223.5.5.5",
+    "interface": null,
+    "protocol": "tcp",
+    "reply_id_matches": true,
+    "response": true,
+    "rcode": 0,
+    "answers": 2,
+    "bytes": 61,
+    "seconds": 0.017
+  },
+  {
+    "name": "example.com",
+    "server": "1.1.1.1",
+    "interface": null,
+    "protocol": "udp",
+    "error": "timed out",
+    "seconds": 2.001
+  },
+  {
+    "name": "www.baidu.com",
+    "server": "1.1.1.1",
+    "interface": null,
+    "protocol": "udp",
+    "error": "timed out",
+    "seconds": 2.0
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "udp-matrix-box.json": {
+    "queries": 20,
+    "responses": 16,
+    "timeouts": [
+      {
+        "name": "example.com",
+        "server": "192.168.31.1",
+        "interface": "eth0"
+      },
+      {
+        "name": "example.com",
+        "server": "192.168.31.1",
+        "interface": "wlan0"
+      },
+      {
+        "name": "example.com",
+        "server": "223.5.5.5",
+        "interface": "eth0"
+      },
+      {
+        "name": "example.com",
+        "server": "223.5.5.5",
+        "interface": "wlan0"
+      }
+    ]
+  },
+  "udp-matrix-mac.json": {
+    "queries": 10,
+    "responses": 8,
+    "timeouts": [
+      {
+        "name": "example.com",
+        "server": "192.168.31.1",
+        "interface": null
+      },
+      {
+        "name": "example.com",
+        "server": "223.5.5.5",
+        "interface": null
+      }
+    ]
+  },
+  "application-domains-box.json": {
+    "queries": 24,
+    "responses": 24,
+    "timeouts": []
+  }
+}
