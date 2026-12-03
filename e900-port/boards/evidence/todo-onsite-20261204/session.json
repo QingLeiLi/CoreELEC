@@ -10,7 +10,13 @@
   "storage_available": "3.3GiB",
   "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796316205",
   "first_item": "ordinary buttons deferred by user",
-  "results": [],
+  "results": [
+    {
+      "item": "paired remote reconnection at original8/99",
+      "result": "failed before encryption/ATT",
+      "evidence": "reconnect-original-params.json"
+    }
+  ],
   "pending": [
     "remaining safe BLE buttons",
     "remote idle reconnect",
@@ -33,12 +39,13 @@
   "deferred_by_user": [
     "individual button testing: physical labor, not blocker"
   ],
-  "next_blocker": "paired remote reconnect",
+  "next_blocker": "paired reconnect with initial54/0 only; user wake pending",
   "source_mtu_integration": {
     "selected_in_decoder": true,
     "host_tests": "passed",
     "device_oneshot_environment_handoff": "passed",
     "arm_build": "pending",
     "current_device_implementation": "still temporary binary; live connection unchanged"
-  }
+  },
+  "next_private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796316678"
 }

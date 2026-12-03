@@ -1,0 +1,28 @@
+{
+  "boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796316512",
+  "user_feedback": "no menu response; light on about2s",
+  "paired": true,
+  "bonded": true,
+  "connected": false,
+  "host_requested_disconnect_reason": 22,
+  "original_initial_parameters": [
+    8,
+    8,
+    99,
+    500
+  ],
+  "target_directed_advertisements": 7,
+  "target_undirected_advertisements": 7,
+  "host_create_attempts": 6,
+  "connection_success_events": 1,
+  "success_at": 65.575415,
+  "immediate_disconnect_at": 65.576636,
+  "immediate_disconnect_reason": 62,
+  "features_error_after_disconnect": 2,
+  "other_attempts": "host cancel after about2s; connection complete02",
+  "encryption_reached": false,
+  "mtu_reached": false,
+  "drops": 0,
+  "boundary": "One explicit DBus connect plus existing stack auto retries; manual disconnect is not natural remote idle; ordinary auto reconnect remains separate."
+}

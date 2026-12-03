@@ -21,3 +21,11 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 固定BlueZ官方tag5.75解析到249216dce21f97d92144f0f72cc8b97f25203184，其gatt-helpers.c Git blob和SHA256与已使用发行源码逐字一致；fixtures已纳入构建前抓取与校验。实际exchange/response函数测试、精确板型和override矩阵、镜像接线与bluez-only失效、全部补丁顺序/installer重复保护、缓存回归均通过。CI提前运行check-bt-att-mtu.py，不等ARM完整构建末尾才检查。
 
 在实际旧系统以独立oneshot验证ExecStartPre写文件→ExecStart读取EnvironmentFile，得到E900_BT_ATT_MTU23=1，临时检查unit已移除；未重启bluez，不将此作为新BlueZ代码部署通过。当前盒子继续加载2d626d临时模块，ARM新BlueZ编译、源实现替代改包后的配对/重连仍待验。
+
+## 已配对重连原参数：失败点在MTU之前
+
+用户明确方便，提前抓包后只断开目标遥控器，保留bond、不休眠盒子。手动Disconnect完成reason0x16。随后只发一次标准DBus Connect意图（BlueZ内部仍有多次自动controller尝试，不应把一次API调用写成单次HCI建链）。用户普通按方向键反馈无菜单反应、灯亮约2秒。
+
+6次Create使用8/8/99/500，多数2秒取消/Complete02；65.575415一次status0后1.221ms立即Disconnect reason3e，features随后status02。收到type1定向和type0普通广播，不能简写成只在定向广播失败。未到加密/ATT，无理由归因MTU或HID映射。本轮manual断开与遥控器自然待机不同，自动待机重连另测。
+
+下一对照保留当前新bond/MTU模块/默认GAP，仅缓存初次建链54/54/0/500，连接后不覆盖remote参数。基于前几轮可用的54/0初连与现原生8/99链路已可维持，区分初连合同与加密/ATT路径；不清密钥/重新Pair。脚本initial54-only.py派生标准MGMT试验，fresh socket自动恢复原8/8/99/500；去掉后续HCI2013覆盖，不能将它写成强制54/0稳定策略。私有记录interval54-latency0-1796316678，已确认ready并请用户普通按键。若仍只在建链前失败，不据此无限重做同一组或猜键表。
