@@ -1,0 +1,15 @@
+{
+  "mtu_unicorn_cases": 50,
+  "original_sha256": "618ee28b64617d3434d6ca3b6edfd95acb72bef292c8ba61eff78377dd4eb560",
+  "patched_sha256": "2d626dc52ac638f39970708d87e935d46f5b34c538fc3709030583ba8272918a",
+  "text_tail": "0x2ce8",
+  "text_growth": 320,
+  "unicorn_cases": 14,
+  "sites": [
+    ".text+0x1e1c failed-disconnect token",
+    ".text+0x1d98 successful-LE token reset",
+    ".text+0x1178 MTU request after owned-buffer copy (16-byte SITM frame)",
+    ".text+0x1cac MTU response before upper_cb (12-byte H4 packet)"
+  ],
+  "scope": "temporary GXLX2 handle16: SITM-padded16-byte TX and12-byte RX; MTU517/28 to23; no socket changes"
+}

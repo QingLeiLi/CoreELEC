@@ -1,0 +1,15 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313766",
+  "gap_plugin_disabled": true,
+  "actual_update54_0": true,
+  "encryption_status": 0,
+  "att_count": 121,
+  "last_read_handle": 42,
+  "last_read_uuid": "2a4b",
+  "last_read_name": "HID Report Map",
+  "negotiated_mtu": 28,
+  "maximum_rx_att": 23,
+  "hid_input_present": false,
+  "disconnect_reason": 8,
+  "boundary": "GAP read removed and ATT progresses, but no HID; not a root-cause fix."
+}

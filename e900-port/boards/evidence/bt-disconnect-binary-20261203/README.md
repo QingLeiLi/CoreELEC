@@ -71,3 +71,24 @@ ACL按方向/handle/PB重组后53次ATT：Write CCCD handle0x000f收到Response�
 仅写`/run/systemd/system/bluetooth.service.d/e900-gap-isolation.conf`，ExecStart追加--noplugin=gap，保留原BLUEZ_ARGS/DEBUG。重启bluetoothd后实际进程参数已确认；sprdbt_tty临时补丁未换。当前配对私有备份`/storage/.cache/e900-bt-evidence/pair-no-gap-1796313764`，提前guard和原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313766`，已经请用户进入配对模式。仍沿用54/0实时覆盖和一次配对策略，主要变量为gap客户端禁用；新配对时序差异仍需报告。
 
 判据：若0x0003消失、请求推进且HID出现，支持GAP名字读取/时序相关，再做恢复gap复核；若同样断链而最后请求改变，则不将最后ATT属性直接认定根因；若未连接/未完成插件隔离则无效。缺任一关键证据不宣布修复。回退：删除上述/run drop-in，systemctl daemon-reload并restart bluetooth；整机重启同样清运行时插件配置。没有持久化禁用GAP。
+
+## GAP隔离结果：确实越过Device Name，但停在Report Map
+
+禁用gap进程参数确认生效；同guard实际54/0、加密成功，ATT由53次推进至121次，ReportReference/CCCD等读写有响应，最后Read0x002a无响应后reason08。特征声明解析确认0x002a是HID Report Map UUID2a4b，名字0x0003是UUID2a00。不能把上一轮最后Device Name请求宣布为独立根因；隔离移走停点但没有修复链路。
+
+MTU交换为TX517/RX28，所有已收到ATT最大23字节；两个停点均涉及可变长属性。此为大小/长读的可检验线索，不是已证实的分片缺陷。
+
+## MTU隔离：两个无效试验必须与新结果分开
+
+1. 在/run复制原main.conf，仅改GATT ExchangeMTU23，旧内核setsockopt(L2CAP_OPTIONS)报EINVAL，BlueZ无法注册adapter。**未开始遥控器试验**；立即移除ExecStart的--configfile，重启bluetoothd后恢复。不能把无controller算遥控器连接失败。
+2. 临时模块e7df...企图改TX MTU517/RX28为23；实际捕获RX23、仍121次ATT/ReportMap无响应、reason08。后核对SITM发现发送封装长度条件错：H4包12字节经真实FINISHED分支总额外补齐4字节为16，TX12匹配未命中。**不是有效双向MTU23对照，不能据此排除MTU。**该模块/manifest保留tx-missed版本，供复核。
+
+## 修正MTU二进制：待实机结果
+
+新版SHA `2d626dc52ac638f39970708d87e935d46f5b34c538fc3709030583ba8272918a`，从原618ee...模块生成，保留0008两处生命周期改动。TX在marlin_sdio_write memcpy后的自有缓冲区匹配16字节SITM帧（含4字节零尾），只改H4 ACL(handle16/PB0)/L2CAP CID4/MTU Request517为23；RX在upper_cb前匹配12字节H4 ACL(handle16/PB2)/MTU Response28为23。其他包、其他handle、其他MTU/错误长度/非零尾均不改。socket配置未改，GAP仍临时禁用；eMMC镜像/BL未动。
+
+实际SITM FINISHED原函数块抽取编译，确认12→16；50组ARM64匹配/拒绝/无效长度不访问未映射缓冲区用例、原14组dis_flag测试通过。脚本和manifest已归档，二进制仍只在仓库外`../bt-disconnect-binary-20261203`和设备/run。**主机仿真不代替实机命中**。监控点在TX改写之前，因此btmon仍显示TX517是预期；RX在监控点之前改写，应显示23。空口真实双方MTU没有独立嗅探，需结合精确包合同、分段响应及完整Report Map/HID结果限定结论。
+
+仅重载蓝牙模块，当前attach单位`e900-bt-mtu23fixed-attach`；重载本身清CP/连接状态，是跨模块试验的混杂因素。运行时gap drop-in保留，socket23配置已退出。新私有备份/记录`/storage/.cache/e900-bt-evidence/pair-mtu23-fixed-1796314628`，原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796314629`。已等观察器/guard/配对ready，Powered/Discovering=yes后才请用户配对；本轮待结果。
+
+回退MTU：停止当前临时attach和bluez，等TTY ref0，重载之前/run/e900-bt-binary/patched.ko（仅0008）或SYSTEM原模块，再attach/bluez/poweron。删除/run gap drop-in则恢复GAP；整机重启会同时恢复原SYSTEM模块及默认GAP。新配对不能自动被旧私有备份覆盖。

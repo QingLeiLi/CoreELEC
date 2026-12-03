@@ -1,0 +1,13 @@
+{
+  "mtu_unicorn_cases": 40,
+  "original_sha256": "618ee28b64617d3434d6ca3b6edfd95acb72bef292c8ba61eff78377dd4eb560",
+  "patched_sha256": "e7df749fa526420ceba867b3db0f149bc3bc69e964a1c393a434cbc685035149",
+  "text_tail": "0x2ce8",
+  "text_growth": 320,
+  "unicorn_cases": 14,
+  "sites": [
+    ".text+0x1e1c failed-disconnect token",
+    ".text+0x1d98 successful-LE token reset"
+  ],
+  "scope": "temporary current GXLX2 box handle16 only; exact MTU517 TX and28 RX rewritten to23; no socket changes"
+}
