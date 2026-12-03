@@ -1,0 +1,144 @@
+{
+  "recorded_local_date": "2026-12-03",
+  "source_code_head": "901a658f29",
+  "scope": "路径/直接文件大小，不搬移、不删除、不重新计算大镜像哈希；exists仅代表写文档时存在",
+  "locations": [
+    {
+      "role": "当前源码",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "运行685产物",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/cloud-artifacts/46845869682",
+      "exists": true,
+      "is_symlink": false,
+      "direct_files": [
+        {
+          "name": "actions-artifacts.json",
+          "bytes": 915
+        },
+        {
+          "name": "e900-decoder-image-46845869682.zip",
+          "bytes": 218766448
+        }
+      ]
+    },
+    {
+      "role": "AML候选v4",
+      "path": "/Users/lql/Downloads/E900V21C-CoreELEC-AML-v4-20261202",
+      "exists": true,
+      "is_symlink": false,
+      "direct_files": [
+        {
+          "name": "CoreELEC-E900V21C-GXLX2-1G-8G-68570169-AML-v4-TEST.img",
+          "bytes": 290722280
+        },
+        {
+          "name": "CoreELEC-source-81ae0f678a79.tar.gz",
+          "bytes": 25608445
+        },
+        {
+          "name": "README.txt",
+          "bytes": 535
+        },
+        {
+          "name": "SHA256SUMS",
+          "bytes": 750
+        },
+        {
+          "name": "USB_Burning_Tool_v2.1.2.zip",
+          "bytes": 8673055
+        },
+        {
+          "name": "build-manifest.json",
+          "bytes": 7001
+        },
+        {
+          "name": "delivery-manifest.json",
+          "bytes": 2416
+        },
+        {
+          "name": "导入与刷写说明.md",
+          "bytes": 3989
+        },
+        {
+          "name": "已知问题-休眠.txt",
+          "bytes": 537
+        }
+      ]
+    },
+    {
+      "role": "AML工作区",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "原厂旧机备份",
+      "path": "/Users/lql/Downloads/IPTV/backup/1055E4A92BD1（旧）",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "另一台备份",
+      "path": "/Users/lql/Downloads/IPTV/backup/E822B8F26860（新）",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "私有蓝牙原包",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/bluetooth-private-captures",
+      "exists": true,
+      "is_symlink": false,
+      "direct_files": [
+        {
+          "name": "ui-pair-1796258972.btsnoop",
+          "bytes": 416839
+        }
+      ]
+    },
+    {
+      "role": "本机恢复与BL研究",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/coreelec-audit",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "已用材料",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC/e900-port/device-guides/E900V21C-GXLX2/本地刷机材料",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "历史日期归档",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/E900V21C-交付归档/20261202-c8586ba37d",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "eMMC安装记录",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/emmc-internal-install-20261202",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "ENV安装记录",
+      "path": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/emmc-env-phase2-20261202",
+      "exists": true,
+      "is_symlink": false
+    },
+    {
+      "role": "外置Linux源码",
+      "path": "/Volumes/linux-amlogic/linux-amlogic",
+      "exists": false,
+      "is_symlink": false
+    }
+  ],
+  "historical_directory_counts": {
+    "trial-": 74,
+    "usb-": 54,
+    "regops-": 13
+  }
+}

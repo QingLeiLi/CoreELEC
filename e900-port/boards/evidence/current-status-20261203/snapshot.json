@@ -1,0 +1,144 @@
+{
+  "collected_device_utc": "2026-12-03T02:24:50Z",
+  "boot_id": "5d710320-4f74-47bc-80e5-2904df1b1b95",
+  "release": "Amlogic-ng.arm-21.3-Omega_devel_20261202085953",
+  "kernel": {
+    "exit_code": 0,
+    "output": "Linux CoreELEC 4.9.269 #1 SMP PREEMPT Wed Dec 2 09:15:16 UTC 2026 aarch64 GNU/Linux"
+  },
+  "mounts": [
+    "/dev/bootfiles /flash vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0",
+    "/dev/loop0 / squashfs ro,relatime 0 0",
+    "/dev/data /storage ext4 rw,noatime,data=ordered 0 0"
+  ],
+  "net_addr": {
+    "exit_code": 0,
+    "output": "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n2: eth0    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\\       valid_lft forever preferred_lft forever\n3: wlan0    inet 192.168.31.102/24 brd 192.168.31.255 scope global wlan0\\       valid_lft forever preferred_lft forever"
+  },
+  "return_to_mac": {
+    "exit_code": 0,
+    "output": "192.168.31.36 dev wlan0  src 192.168.31.102"
+  },
+  "services": {
+    "kodi": {
+      "exit_code": 0,
+      "output": "active"
+    },
+    "bluetooth": {
+      "exit_code": 0,
+      "output": "active"
+    },
+    "connman": {
+      "exit_code": 0,
+      "output": "active"
+    },
+    "e900-wol": {
+      "exit_code": 0,
+      "output": "active"
+    },
+    "e900-osd-rdma-image": {
+      "exit_code": 0,
+      "output": "active"
+    },
+    "e900-boot-timing": {
+      "exit_code": 4,
+      "output": "inactive"
+    },
+    "systemd-timesyncd": {
+      "exit_code": 3,
+      "output": "inactive"
+    }
+  },
+  "memory": [
+    "MemTotal:         998616 kB",
+    "MemFree:          434580 kB",
+    "MemAvailable:     727136 kB",
+    "Buffers:           84872 kB",
+    "Cached:           241992 kB",
+    "SwapCached:            0 kB",
+    "Active:           224052 kB"
+  ],
+  "hdmi": {
+    "display/mode": "1080p60hz",
+    "amhdmitx/amhdmitx0/hpd_state": "0",
+    "amhdmitx/amhdmitx0/attr": ",",
+    "amhdmitx/amhdmitx0/ready": "0"
+  },
+  "kernel_parameters": {
+    "/sys/module/sprdbt_tty/parameters/e900_hci_sync_fault": "N"
+  },
+  "link_route_guard": {
+    "eth0": "1",
+    "wlan0": "1"
+  },
+  "flash_files": {
+    "SYSTEM": 174272512,
+    "e900-Image": 29073416,
+    "e900-uInitrd": 3897666,
+    "dtb.img": 56882,
+    "post-sysroot.sh": 140,
+    "dtb.xml": 10216,
+    "resolution.ini": 921
+  },
+  "dmesg_storage_radio_tail": [
+    "[   96.863132@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   96.863214@1]- meson-mmc: emmc: retry, rx_phase 3 -> 0",
+    "[   97.072240@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.072292@1]- meson-mmc: emmc: retry, rx_phase 0 -> 1",
+    "[   97.138419@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.138476@1]- meson-mmc: emmc: retry, rx_phase 1 -> 2",
+    "[   97.140330@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.140378@1]- meson-mmc: emmc: retry, rx_phase 2 -> 3",
+    "[   97.193486@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.193540@1]- meson-mmc: emmc: retry, rx_phase 3 -> 0",
+    "[   97.238518@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.238564@1]- meson-mmc: emmc: retry, rx_phase 0 -> 1",
+    "[   97.241031@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.241087@1]- meson-mmc: emmc: retry, rx_phase 1 -> 2",
+    "[   97.382408@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.382453@1]- meson-mmc: emmc: retry, rx_phase 2 -> 3",
+    "[   97.435280@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.435338@1]- meson-mmc: emmc: retry, rx_phase 3 -> 0",
+    "[   97.464846@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.464903@1]- meson-mmc: emmc: retry, rx_phase 0 -> 1",
+    "[   97.520152@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.520204@1]- meson-mmc: emmc: retry, rx_phase 1 -> 2",
+    "[   97.737981@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[   97.738038@1]- meson-mmc: emmc: retry, rx_phase 2 -> 3",
+    "[  101.232510@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[  101.232555@1]- meson-mmc: emmc: retry, rx_phase 3 -> 0",
+    "[  101.235662@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[  101.235707@1]- meson-mmc: emmc: retry, rx_phase 0 -> 1",
+    "[  101.321736@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[  101.321794@1]- meson-mmc: emmc: retry, rx_phase 1 -> 2",
+    "[  101.594732@0]h meson-mmc: emmc: warning... data crc, vstat:0xe1ff0004, virqc:3fff",
+    "[  101.594805@1]- meson-mmc: emmc: retry, rx_phase 2 -> 3"
+  ],
+  "bluetooth_remote": {
+    "name": "联通BLE语音遥控器",
+    "paired": true,
+    "bonded": true,
+    "trusted": true,
+    "connected": false,
+    "actual_hid_input_node": false,
+    "static_input_btrcu_is_not_remote_hog_proof": true
+  },
+  "bluetooth_controller": {
+    "state": "UP RUNNING",
+    "rx_errors": 0,
+    "tx_errors": 0,
+    "e900_hci_sync_fault": "N"
+  },
+  "ethernet": {
+    "speed_mbps": 100,
+    "full_duplex": true,
+    "link": true,
+    "supports_wol": "ug",
+    "wake_on": "g"
+  },
+  "provenance": {
+    "source_code_head": "901a658f29",
+    "running_payload_source": "68570169b9e64f224c8eddcce1330458ca454edd",
+    "operation": "read-only; no reboot, pairing, playback, network settings or block-device writes"
+  }
+}
