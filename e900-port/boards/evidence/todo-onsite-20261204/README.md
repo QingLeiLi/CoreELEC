@@ -43,3 +43,5 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 本轮interval54-latency0-1796316947：LE成功12491.535538，hci_le_start_enc在12491.997973来自smp_ltk_encrypt；随后Encryption Change status0、MTU响应23，ATT26，remote更新8/99成功。没有重新Pair/清key，没有后续参数覆盖；缓存自动恢复8/8/99/500，检查时Connected=yes。**证明旧bond可以复用，不支持“遥控器一定丢了key”或“8/99一定不能维持”的绝对结论。**当前请用户确认菜单功能，尚未将此写成重复通过的重连修复。
 
 扩展trace确有l2cap_chan_timeout12489.683179和hci_conn_timeout12489.683240，但都早于成功连接12491.535538；不能拿它们解释本轮成功连接被断开，也不能倒用作上一轮主动断开的直接证据。此次原故障未复现，错误路径调用原因仍待捕获。已保存trace，当前不主动断开成功连接。
+
+用户后续确认“恢复了”：本轮同bond重连的加密/ATT/菜单端到端通过一次；原加密等待中止的间歇性故障及自动待机重复性仍未解决，未将54/0初连策略持久化。保留当前可用连接，下一现场项转双网接管。

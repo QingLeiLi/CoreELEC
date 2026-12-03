@@ -16,7 +16,7 @@
   "peer_update_latency": 99,
   "connected_at_check": true,
   "original_params_restored": true,
-  "user_functional_check": "pending",
+  "user_functional_check": "user confirmed menu recovered",
   "trace": [
     {
       "t": 12489.683179,

@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**同bond重连菜单已恢复（2026-12-04）**：用户明确确认恢复，本轮加密/ATT/输入一次端到端通过；前一轮同初连参数加密等待中止仍未解释，不宣布稳定修复或持久化54/0。保留可用连接，转现场双网接管预检。[结果](evidence/todo-onsite-20261204/README.md)。
+
 **旧bond重连单轮加密/ATT成功，待菜单确认（2026-12-04）**：同54/0初连、无live覆盖，新trace轮status0加密、MTU23、ATT26，remote8/99后连接在，缓存已回原值。证明key可复用，但故障未重现，timeout回调早于成功连接不能冒指根因。保留成功连接，请用户确认方向键；重复重连/原主机abort源仍未闭环。[本轮证据](evidence/todo-onsite-20261204/README.md)。
 
 **重连54/0已到加密等待，补主机断开调用（2026-12-04）**：保留bond时LE/Features成功、Start Encryption接受，无完成事件，2.555秒后host Disconnect、最终0x22；无提前MGMT Disconnect，不能硬套历史key-missing。SMP分发LTK/EDiv/Rand与缓存精确匹配。下一同参数独立trace已补hci_conn_timeout/L2CAP/SMP/加密/断开，ready后请用户普通按键，查明确切调用源。[证据和未验边界](evidence/todo-onsite-20261204/README.md)。
