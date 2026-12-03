@@ -12,6 +12,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from unittest import mock
 
 PORT = Path(__file__).resolve().parents[1]
@@ -118,13 +119,48 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
     assert output.read_bytes() == valid
     print('PASS: final-image hook ordering/idempotence, local-edit protection and failed-retry cleanup')
 
+    # Stage the REAL installer overlay before executing the composite hook.
+    # The hook includes the language registrar as well as hwdb generation;
+    # copying only the old hwdb helper leaves a Linux-only missing-file failure.
+    prefix = 'projects/Amlogic-ce/devices/Amlogic-ng/filesystem/'
+    overlay = installer.image_overlay_files('decoder')
+    for name, data in overlay.items():
+        destination = image / name[len(prefix):] if name.startswith(prefix) else repo / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+    font = image / 'usr/share/kodi/media/Fonts/arial.ttf'
+    font.parent.mkdir(parents=True, exist_ok=True)
+    font.write_bytes(bytes(2048))  # Resource wiring fixture, not a font-rendering test.
+    manifest = image / 'usr/share/kodi/system/addon-manifest.xml'
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text('<addons><addon>resource.language.en_gb</addon></addons>')
+    # Execute the entire unmodified shell hook on every host. Only the external
+    # Linux hwdb generator is replaced here, not either actual image helper.
+    fake_bin = root / 'fake-bin'
+    fake_bin.mkdir()
+    fake_tool = fake_bin / 'systemd-hwdb'
+    fake_tool.write_text('#!' + sys.executable + '\n' +
+        'import pathlib,sys\n'
+        'if "--version" in sys.argv:\n'
+        ' print("systemd 249")\n'
+        'else:\n'
+        ' stage=pathlib.Path(next(a.split("=",1)[1] for a in sys.argv if a.startswith("--root=")))\n'
+        ' (stage/"lib/udev/hwdb.bin").write_bytes(bytes.fromhex(' + repr(valid.hex()) + '))\n')
+    fake_tool.chmod(0o755)
+    hook_env = dict(os.environ, ROOT=str(repo), INSTALL=str(image),
+                    PATH=str(fake_bin) + os.pathsep + os.environ['PATH'])
+    for _ in range(2):
+        subprocess.run(['bash', '-eu', '-c', installer.HWDB_IMAGE_HOOK], check=True, env=hook_env)
+    assert output.read_bytes() == valid
+    assert [n.text for n in ET.parse(manifest).getroot()].count('resource.language.zh_cn') == 1
+    print('PASS: complete real language+hwdb image hook executes twice on every host; manifest has one Chinese addon')
+
     if sys.platform != 'linux':
         print('PENDING on this host: real systemd generation, database queries and unit conditions (mandatory on Linux CI)')
         sys.exit(0)
     tool = shutil.which('systemd-hwdb')
     assert tool, 'Linux CI must install systemd-hwdb'
     # Execute the actual injected image hook, with the final synthetic SYSTEM.
-    shutil.copy2(PORT / 'scripts/prebuild-hwdb.py', repo / 'scripts/e900-prebuild-hwdb.py')
     subprocess.run(['bash', '-eu', '-c', installer.HWDB_IMAGE_HOOK], check=True,
                    env=dict(os.environ, ROOT=str(repo), INSTALL=str(image)))
     metadata = json.loads(record.read_text())

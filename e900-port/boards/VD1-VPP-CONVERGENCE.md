@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**中文+hwdb组合hook测试补齐（2026-12-03）**：CI临时树只复制旧hwdb helper导致新language脚本缺失，生产overlay无此遗漏。现测试统一从真实installer overlay布置全部资源，在macOS/Linux均先运行完整hook两次，外部hwdb生成器用限定替身；真实helper/中文唯一登记通过。Linux原生systemd/libsystemd验收仍保留，待云端；仅测试文档变化，不清构建缓存。[记录](CHINESE-UI-20261203.md#组合镜像钩子测试环境修正)。
+
 **真实DTB校验已前置长编译（2026-12-03）**：Actions在fixture获取后独立host预处理/dtc编译本轮实际板DTS，并调用原validate全部检查，无需ARM工具链；默认和VDIN/source_trace均通过，注入20000反例实际编译后正确拒绝，本机单轮约1秒。最终ARM DTB校验保留，不能预判模块链接或硬件通过。[机制](BOARD-SOURCE-POLICY.md#长编译前的真实dtb预检)。
 
 **板级来源统一，修复PSCI构建漏同步（2026-12-03）**：validate-board拒绝实际DTB继承20000；维护DTS已有10000但0003旧副本遗漏。现安装器/profile摘要/缓存键均从唯一boards DTS动态render，旧副本DTS不再参与构建输入；保留最终校验。故意过期副本和单改DTS回归、全补丁最终DTS逐字一致、缓存检查通过。ARM DTB及实机仍待新commit构建；未操作盒子。[规则](BOARD-SOURCE-POLICY.md)。

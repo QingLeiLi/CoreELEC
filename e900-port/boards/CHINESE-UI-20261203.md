@@ -35,3 +35,9 @@ settings补丁变化只使`CoreELEC-settings`软件包缓存失效。官方语�
 已通过：原补丁应用、Python语法、真实配对回调本地化与前导零、翻译格式占位符、弹窗行不重叠、资源损坏拒绝、manifest幂等、旧hook迁移、实际CE镜像覆盖复制、全补丁/installer检查和兼容缓存保留。
 
 待验：完整image构建、新系统语言列表、实际中文字体和蓝牙弹窗显示。新构建使用`decoder` profile和`image`目标；仅构建linux不会带入语言与设置插件。
+
+## 组合镜像钩子测试环境修正
+
+用户CI报告`check-hwdb-image.py`缺`repo/scripts/e900-language-image.py`。原因是测试仅复制旧hwdb helper，却执行新增语言登记后的完整hook；macOS在Linux专属段之前退出，原测试没有本地覆盖这一组合。实际installer overlay已提供脚本，本次不修改生产镜像钩子或降低检查。
+
+测试现在通过`installer.image_overlay_files('decoder')`统一准备脚本和中文资源，提供合成字体/manifest，在所有主机执行完整未改shell hook两次；仅用替身替换外部systemd-hwdb工具，实际language/hwdb Python helper均运行，检查中文登记唯一及数据库结果。macOS通过后，Linux CI仍额外用真实systemd生成、原生libsystemd查询和unit条件验收；本机通过不冒充Linux真实工具通过。本修正只改测试/文档，不要求清理内核或工具链缓存。
