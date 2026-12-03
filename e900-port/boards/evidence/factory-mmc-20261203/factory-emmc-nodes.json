@@ -1,0 +1,324 @@
+{
+  "/pinmux/emmc_conf_pull_up": {
+    "amlogic,pins": {
+      "hex": "424f4f545f3000424f4f545f3100424f4f545f3200424f4f545f3300424f4f545f3400424f4f545f3500424f4f545f3600424f4f545f3700424f4f545f3800424f4f545f313000",
+      "text": "BOOT_0,BOOT_1,BOOT_2,BOOT_3,BOOT_4,BOOT_5,BOOT_6,BOOT_7,BOOT_8,BOOT_10,",
+      "cells": null
+    },
+    "amlogic,pullup": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "amlogic,pullupen": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "linux,phandle": {
+      "hex": "00000029",
+      "text": ",,,)",
+      "cells": [
+        41
+      ]
+    },
+    "phandle": {
+      "hex": "00000029",
+      "text": ",,,)",
+      "cells": [
+        41
+      ]
+    }
+  },
+  "/pinmux/emmc_conf_pull_done": {
+    "amlogic,pins": {
+      "hex": "424f4f545f313500",
+      "text": "BOOT_15,",
+      "cells": [
+        1112493908,
+        1597060352
+      ]
+    },
+    "amlogic,pullup": {
+      "hex": "00000000",
+      "text": ",,,,",
+      "cells": [
+        0
+      ]
+    },
+    "amlogic,pullupen": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "linux,phandle": {
+      "hex": "0000002a",
+      "text": ",,,*",
+      "cells": [
+        42
+      ]
+    },
+    "phandle": {
+      "hex": "0000002a",
+      "text": ",,,*",
+      "cells": [
+        42
+      ]
+    }
+  },
+  "/pinmux/emmc_clk_cmd_pins": {
+    "amlogic,setmask": {
+      "hex": "0000000760000000",
+      "text": null,
+      "cells": [
+        7,
+        1610612736
+      ]
+    },
+    "amlogic,clrmask": {
+      "hex": "00000007000000e0",
+      "text": null,
+      "cells": [
+        7,
+        224
+      ]
+    },
+    "amlogic,pins": {
+      "hex": "424f4f545f3800424f4f545f313000",
+      "text": "BOOT_8,BOOT_10,",
+      "cells": null
+    },
+    "amlogic,enable-output": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "amlogic,pullup": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "amlogic,pullupen": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "linux,phandle": {
+      "hex": "00000028",
+      "text": ",,,(",
+      "cells": [
+        40
+      ]
+    },
+    "phandle": {
+      "hex": "00000028",
+      "text": ",,,(",
+      "cells": [
+        40
+      ]
+    }
+  },
+  "/pinmux/emmc_all_pins": {
+    "amlogic,setmask": {
+      "hex": "00000007f0000000",
+      "text": null,
+      "cells": [
+        7,
+        4026531840
+      ]
+    },
+    "amlogic,clrmask": {
+      "hex": "00000007000000e0",
+      "text": null,
+      "cells": [
+        7,
+        224
+      ]
+    },
+    "amlogic,pins": {
+      "hex": "424f4f545f3000424f4f545f3100424f4f545f3200424f4f545f3300424f4f545f3400424f4f545f3500424f4f545f3600424f4f545f3700424f4f545f3800424f4f545f313000424f4f545f313500",
+      "text": "BOOT_0,BOOT_1,BOOT_2,BOOT_3,BOOT_4,BOOT_5,BOOT_6,BOOT_7,BOOT_8,BOOT_10,BOOT_15,",
+      "cells": null
+    },
+    "amlogic,enable-output": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "linux,phandle": {
+      "hex": "0000002b",
+      "text": ",,,+",
+      "cells": [
+        43
+      ]
+    },
+    "phandle": {
+      "hex": "0000002b",
+      "text": ",,,+",
+      "cells": [
+        43
+      ]
+    }
+  },
+  "/emmc": {
+    "compatible": {
+      "hex": "616d6c6f6769632c20616d6c5f73645f656d6d6300",
+      "text": "amlogic, aml_sd_emmc,",
+      "cells": null
+    },
+    "dev_name": {
+      "hex": "616d6c5f6e657773642e3000",
+      "text": "aml_newsd.0,",
+      "cells": [
+        1634561119,
+        1852143475,
+        1680748544
+      ]
+    },
+    "status": {
+      "hex": "6f6b617900",
+      "text": "okay,",
+      "cells": null
+    },
+    "reg": {
+      "hex": "00000000d00740000000000000002000",
+      "text": null,
+      "cells": [
+        0,
+        3490136064,
+        0,
+        8192
+      ]
+    },
+    "interrupts": {
+      "hex": "00000000000000da00000001",
+      "text": null,
+      "cells": [
+        0,
+        218,
+        1
+      ]
+    },
+    "pinctrl-names": {
+      "hex": "656d6d635f636c6b5f636d645f70696e7300656d6d635f616c6c5f70696e7300",
+      "text": "emmc_clk_cmd_pins,emmc_all_pins,",
+      "cells": [
+        1701670243,
+        1600351339,
+        1600351588,
+        1601202542,
+        1929405805,
+        1835229025,
+        1819041648,
+        1768846080
+      ]
+    },
+    "pinctrl-0": {
+      "hex": "00000028",
+      "text": ",,,(",
+      "cells": [
+        40
+      ]
+    },
+    "pinctrl-1": {
+      "hex": "000000290000002a0000002b",
+      "text": ",,,),,,*,,,+",
+      "cells": [
+        41,
+        42,
+        43
+      ]
+    }
+  },
+  "/emmc/emmc": {
+    "status": {
+      "hex": "64697361626c656400",
+      "text": "disabled,",
+      "cells": null
+    },
+    "pinname": {
+      "hex": "656d6d6300",
+      "text": "emmc,",
+      "cells": null
+    },
+    "ocr_avail": {
+      "hex": "00200080",
+      "text": null,
+      "cells": [
+        2097280
+      ]
+    },
+    "caps": {
+      "hex": "4d4d435f4341505f385f4249545f44415441004d4d435f4341505f4d4d435f484947485350454544004d4d435f4341505f53445f484947485350454544004d4d435f4341505f4e4f4e52454d4f5641424c45004d4d435f4341505f315f38565f444452004d4d435f4341505f48575f5245534554004d4d435f4341505f4552415345004d4d435f4341505f434d44323300",
+      "text": "MMC_CAP_8_BIT_DATA,MMC_CAP_MMC_HIGHSPEED,MMC_CAP_SD_HIGHSPEED,MMC_CAP_NONREMOVABLE,MMC_CAP_1_8V_DDR,MMC_CAP_HW_RESET,MMC_CAP_ERASE,MMC_CAP_CMD23,",
+      "cells": null
+    },
+    "f_min": {
+      "hex": "000493e0",
+      "text": null,
+      "cells": [
+        300000
+      ]
+    },
+    "f_max": {
+      "hex": "02faf080",
+      "text": null,
+      "cells": [
+        50000000
+      ]
+    },
+    "tx_phase": {
+      "hex": "00000000",
+      "text": ",,,,",
+      "cells": [
+        0
+      ]
+    },
+    "max_req_size": {
+      "hex": "00020000",
+      "text": null,
+      "cells": [
+        131072
+      ]
+    },
+    "gpio_dat3": {
+      "hex": "0000001d0000001d00000000",
+      "text": null,
+      "cells": [
+        29,
+        29,
+        0
+      ]
+    },
+    "hw_reset": {
+      "hex": "0000001d0000002300000000",
+      "text": null,
+      "cells": [
+        29,
+        35,
+        0
+      ]
+    },
+    "card_type": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    }
+  }
+}

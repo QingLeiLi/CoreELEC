@@ -1,0 +1,19 @@
+ffffffc00166e3b8:      	mov	w0, #0
+ffffffc00166e3bc:      	bl	0xffffffc001639624 <get_meson_cpu_version>
+ffffffc00166e3c0:      	cmp	w0, #38
+ffffffc00166e3c4:      	b.eq	0xffffffc00166e734 <aml_sd_emmc_probe+0x420>
+ffffffc00166e3c8:      	mov	w0, #0
+ffffffc00166e3cc:      	bl	0xffffffc001639624 <get_meson_cpu_version>
+ffffffc00166e3d0:      	cmp	w0, #42
+ffffffc00166e3d4:      	b.eq	0xffffffc00166e734 <aml_sd_emmc_probe+0x420>
+ffffffc00166e420:      	ldr	w1, [x20, #788]
+ffffffc00166e428:      	cmp	w1, #2
+ffffffc00166e454:      	b.hi	0xffffffc00166e740 <aml_sd_emmc_probe+0x42c>
+ffffffc00166e734:      	mov	w0, #3
+ffffffc00166e738:      	str	w0, [x20, #788]
+ffffffc00166e73c:      	b	0xffffffc00166e3d8 <aml_sd_emmc_probe+0xc4>
+ffffffc00166e740:      	mov	x0, x20
+ffffffc00166e744:      	bl	0xffffffc0016760d0 <aml_sd_emmc_init_host_v3>
+ffffffc00166e748:      	mov	x0, x20
+ffffffc00166e74c:      	bl	0xffffffc0016759a4 <aml_sd_emmc_reg_init_v3>
+ffffffc00166e750:      	b	0xffffffc00166e64c <aml_sd_emmc_probe+0x338>

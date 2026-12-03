@@ -1,0 +1,192 @@
+{
+  "/emmc@d0074000": {
+    "status": {
+      "hex": "6f6b617900",
+      "text": "okay,",
+      "cells": null
+    },
+    "compatible": {
+      "hex": "616d6c6f6769632c206d65736f6e2d6d6d632d67786c00",
+      "text": "amlogic, meson-mmc-gxl,",
+      "cells": null
+    },
+    "reg": {
+      "hex": "00000000d00740000000000000002000",
+      "text": null,
+      "cells": [
+        0,
+        3490136064,
+        0,
+        8192
+      ]
+    },
+    "interrupts": {
+      "hex": "00000000000000da00000001",
+      "text": null,
+      "cells": [
+        0,
+        218,
+        1
+      ]
+    },
+    "pinctrl-names": {
+      "hex": "656d6d635f636c6b5f636d645f70696e7300656d6d635f616c6c5f70696e7300",
+      "text": "emmc_clk_cmd_pins,emmc_all_pins,",
+      "cells": [
+        1701670243,
+        1600351339,
+        1600351588,
+        1601202542,
+        1929405805,
+        1835229025,
+        1819041648,
+        1768846080
+      ]
+    },
+    "pinctrl-0": {
+      "hex": "00000028",
+      "text": ",,,(",
+      "cells": [
+        40
+      ]
+    },
+    "pinctrl-1": {
+      "hex": "000000290000002a",
+      "text": ",,,),,,*",
+      "cells": [
+        41,
+        42
+      ]
+    },
+    "clocks": {
+      "hex": "000000050000002e00000005000000820000000500000004",
+      "text": null,
+      "cells": [
+        5,
+        46,
+        5,
+        130,
+        5,
+        4
+      ]
+    },
+    "clock-names": {
+      "hex": "636f726500636c6b696e3000636c6b696e3100",
+      "text": "core,clkin0,clkin1,",
+      "cells": null
+    },
+    "bus-width": {
+      "hex": "00000004",
+      "text": null,
+      "cells": [
+        4
+      ]
+    },
+    "cap-sd-highspeed": {
+      "hex": "",
+      "text": null,
+      "cells": []
+    },
+    "cap-mmc-highspeed": {
+      "hex": "",
+      "text": null,
+      "cells": []
+    },
+    "max-frequency": {
+      "hex": "02faf080",
+      "text": null,
+      "cells": [
+        50000000
+      ]
+    },
+    "non-removable": {
+      "hex": "",
+      "text": null,
+      "cells": []
+    },
+    "disable-wp": {
+      "hex": "",
+      "text": null,
+      "cells": []
+    },
+    "phandle": {
+      "hex": "000000b7",
+      "text": null,
+      "cells": [
+        183
+      ]
+    }
+  },
+  "/emmc@d0074000/emmc": {
+    "pinname": {
+      "hex": "656d6d6300",
+      "text": "emmc,",
+      "cells": null
+    },
+    "ocr_avail": {
+      "hex": "00200080",
+      "text": null,
+      "cells": [
+        2097280
+      ]
+    },
+    "caps": {
+      "hex": "4d4d435f4341505f345f4249545f44415441004d4d435f4341505f4d4d435f484947485350454544004d4d435f4341505f4e4f4e52454d4f5641424c45004d4d435f4341505f48575f524553455400",
+      "text": "MMC_CAP_4_BIT_DATA,MMC_CAP_MMC_HIGHSPEED,MMC_CAP_NONREMOVABLE,MMC_CAP_HW_RESET,",
+      "cells": null
+    },
+    "f_min": {
+      "hex": "00061a80",
+      "text": null,
+      "cells": [
+        400000
+      ]
+    },
+    "f_max": {
+      "hex": "02faf080",
+      "text": null,
+      "cells": [
+        50000000
+      ]
+    },
+    "max_req_size": {
+      "hex": "00020000",
+      "text": null,
+      "cells": [
+        131072
+      ]
+    },
+    "gpio_dat3": {
+      "hex": "000000130000001d00000000",
+      "text": null,
+      "cells": [
+        19,
+        29,
+        0
+      ]
+    },
+    "hw_reset": {
+      "hex": "000000130000002300000000",
+      "text": null,
+      "cells": [
+        19,
+        35,
+        0
+      ]
+    },
+    "card_type": {
+      "hex": "00000001",
+      "text": null,
+      "cells": [
+        1
+      ]
+    },
+    "save_para": {
+      "hex": "00000000",
+      "text": ",,,,",
+      "cells": [
+        0
+      ]
+    }
+  }
+}

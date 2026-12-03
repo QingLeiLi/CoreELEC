@@ -1,0 +1,19 @@
+{
+  "registers": {
+    "0x0": "0x1003268",
+    "0x4": "0x0",
+    "0x8": "0x0",
+    "0xc": "0x0",
+    "0x44": "0x804891"
+  },
+  "legacy_v2_clock_interpretation": {
+    "always_on": 1,
+    "rx_delay": 0
+  },
+  "factory_v3_clock_interpretation": {
+    "always_on": 0,
+    "rx_delay": 4
+  },
+  "core_phase": 2,
+  "rx_phase": 3
+}

@@ -1,0 +1,11 @@
+<6>[    0.871719@3] aml_sd_emmc_reg_init_v3 110
+<6>[    0.871798@3] get property:                    f_max, value:50000000
+<6>[    0.871834@3] get property:                 tx_phase, value:0
+<6>[    0.871904@3] emmc:pdata->caps = c0000d47
+<6>[    0.871910@3] emmc:pdata->caps2 = 0
+<6>[    0.912233@3] aml_sd_emmc_reg_init_v3 110
+<6>[    0.952613@3] aml_sd_emmc_reg_init_v3 110
+<6>[    1.059318@1] emmc: try set sd/emmc to DDR mode
+<6>[    1.059410@1] emmc: new DDR MMC card at address 0001
+<6>[    1.059418@0] emmc: clock 50000000, 8-bit-bus-width
+<6>[    1.059939@0] mmcblk0: emmc:0001 8GTF4R 7.28 GiB 

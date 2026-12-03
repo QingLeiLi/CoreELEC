@@ -1,0 +1,12 @@
+{
+  "source": "backup/1055E4A92BD1\uff08\u65e7\uff09/emmc_image/emmc_full_backup.img.gz",
+  "compressed_size": 922467427,
+  "dtb_partition_offset": "0x2800000",
+  "dtb_gzip": true,
+  "multi_container_sha256": "ec569c9ada1b26dc6cb7ca8687cdab6512ad74749a1dcd7d3bf028df051cf880",
+  "selected_offset_in_multi": "0x4e000",
+  "selected_dtb_sha256": "269d418c40f9b08b78778d4b4b9f7fdd5bb0052c5df12bd4bbd4525c641932a2",
+  "boot_partition_offset": "0x43000000",
+  "kernel_bytes": 7239094,
+  "kernel_sha256": "66d1b33cb08f378cbd39d5234a47800a15f71337f50939ae2d44ba75eb0873f6"
+}

@@ -1,0 +1,61 @@
+
+
+Disassembly of section .kernel:
+
+ffffffc0016759a4 <aml_sd_emmc_reg_init_v3>:
+ffffffc0016759a4:      	stp	x29, x30, [sp, #-48]!
+ffffffc0016759a8:      	mov	x29, sp
+ffffffc0016759ac:      	str	x19, [sp, #16]
+ffffffc0016759b0:      	mov	x19, x0
+ffffffc0016759b4:      	mov	x0, x30
+ffffffc0016759b8:      	bl	0xffffffc0010902e0 <_mcount>
+ffffffc0016759bc:      	str	wzr, [x29, #40]
+ffffffc0016759c0:      	adrp	x1, 0xffffffc001b09000 <aml_sd_emmc_execute_tuning_v3+0x808>
+ffffffc0016759c4:      	ldr	x19, [x19, #64]
+ffffffc0016759c8:      	add	x1, x1, #1256
+ffffffc0016759cc:      	adrp	x0, 0xffffffc001d61000 <get_vpu_clk+0x60>
+ffffffc0016759d0:      	mov	w2, #110
+ffffffc0016759d4:      	add	x1, x1, #136
+ffffffc0016759d8:      	add	x0, x0, #280
+ffffffc0016759dc:      	str	wzr, [x29, #44]
+ffffffc0016759e0:      	bl	0xffffffc001a56cd0 <printk>
+ffffffc0016759e4:      	str	wzr, [x19, #4]
+ffffffc0016759e8:      	str	wzr, [x19, #8]
+ffffffc0016759ec:      	mov	w2, #60
+ffffffc0016759f0:      	str	wzr, [x19, #12]
+ffffffc0016759f4:      	mov	w4, #9
+ffffffc0016759f8:      	ldrb	w0, [x29, #41]
+ffffffc0016759fc:      	ldrb	w1, [x29, #43]
+ffffffc001675a00:      	orr	w0, w0, #0x3
+ffffffc001675a04:      	strb	w2, [x29, #40]
+ffffffc001675a08:      	and	w0, w0, #0xffffffc3
+ffffffc001675a0c:      	orr	w1, w1, #0x10
+ffffffc001675a10:      	strb	w0, [x29, #41]
+ffffffc001675a14:      	mov	w2, #4
+ffffffc001675a18:      	strb	w1, [x29, #43]
+ffffffc001675a1c:      	ldrb	w0, [x29, #45]
+ffffffc001675a20:      	ldr	w1, [x29, #40]
+ffffffc001675a24:      	str	w1, [x19]
+ffffffc001675a28:      	mov	w1, #8
+ffffffc001675a2c:      	bfxil	w0, w1, #0, #4
+ffffffc001675a30:      	ldrb	w1, [x29, #44]
+ffffffc001675a34:      	ldrb	w3, [x29, #47]
+ffffffc001675a38:      	bfi	w0, w2, #4, #4
+ffffffc001675a3c:      	and	w1, w1, #0xfc
+ffffffc001675a40:      	ldrb	w2, [x29, #46]
+ffffffc001675a44:      	bfi	w1, w4, #4, #4
+ffffffc001675a48:      	strb	w0, [x29, #45]
+ffffffc001675a4c:      	strb	w1, [x29, #44]
+ffffffc001675a50:      	orr	w0, w2, #0xffffff80
+ffffffc001675a54:      	and	w1, w3, #0xfffffff7
+ffffffc001675a58:      	strb	w0, [x29, #46]
+ffffffc001675a5c:      	strb	w1, [x29, #47]
+ffffffc001675a60:      	mov	w0, #65535
+ffffffc001675a64:      	str	w0, [x19, #72]
+ffffffc001675a68:      	ldr	w0, [x29, #44]
+ffffffc001675a6c:      	str	w0, [x19, #68]
+ffffffc001675a70:      	mov	w0, #16383
+ffffffc001675a74:      	str	w0, [x19, #76]
+ffffffc001675a78:      	ldr	x19, [sp, #16]
+ffffffc001675a7c:      	ldp	x29, x30, [sp], #48
+ffffffc001675a80:      	ret

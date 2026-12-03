@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**原机旧备份查到MMC V3布局失配，寿命未预警（2026-12-03）**：指定旧整盘重取gzip多DTB的P2911G条目，dtc真反编译，与历史副本一致；同备份原kernel恢复kallsyms并反汇编，probe对CPU0x26/0x2a显式设ctrl_ver3，执行V3 init；真实写DELAY1/2/ADJUST +4/+8/+c、CLOCK bit28/core3，不只是v3函数名。当前实机DTS绑定GXL旧data，CLOCK bit24/core2，按原厂布局实际always_on0/rx_delay4；旧日志/源码解释“rx_delay0/always_on1”只成立于错误旧布局假设，不能当正确硬件状态。原机实际50MHz/8-bit DDR，CE4-bit SDR；先修本板eMMC的V3描述并50MHz/4-bit SDR对照，再分别恢复宽度/DDR，暂不改SDIO/SD，不盲写延迟。当前Samsung8GTF4R寿命A/B01（0–10%已用档）、PRE_EOL01正常，不证明接口/供电健康。尚未换驱动/重启/新构建，临时25保留；V3失配是确定契约差异，CRC因果待实测。[来源、反汇编、参数和寿命](evidence/factory-mmc-20261203/README.md)。
+
 **eMMC根因未明，限速候选暂不收尾构建（2026-12-03）**：用户质疑降速及启动性能。追加只读核对DAT2/BOOT2归EMMC、各数据线pull一致、NAND disabled、卡HS/52MHz能力及功率选择，未发现可直接修的pinmux/代码失配。50/25相关性仅说明余量问题，不解释成因；f9c是保守候选、当前临时25不代表最终方案。下一受控逐线采样窗口观测，不能直接并发改延迟MMIO；接HDMI后另取启动时序，旧87.733s含无HDMI等待61.46s，不能泛化。先不催用户为限速再构建。[复核与下一边界](evidence/emmc-frequency-20261203/README.md#用户质疑降频后的根因复核与构建建议更新)。
 
 **eMMC 50/25/50对照与统一板级限速（2026-12-03）**：同84d46e6f，32MiB×4在50/25/25/50MHz新CRC=1/0/0/2，摘要全同；B与返回A均RX1起点，CLOCK仅divider变。另25MHz/RX3读32MiB和1MiB文件fsync/direct回读无新增错，当前临时25MHz/actual24.9，Kodi/网络/BT正常；未写BL/ENV/DTB或块设备。rxd_err=04七次均DAT2，缓存/实际配置一致，电气/采样根因未明。采用本板25MHz保守缓解，顺序读21→11MiB/s；唯一DTS宏同时驱动parent/vendor，内部/AML转换读编译cap而非强盖50，漏同步真实DTB提前拒绝。主机全补丁/源/cache/AML组件及真实DTC派生检查通过；新25MHz冷启RX0/PM与ARM image待构建验收，旧归档兼容仍显式50。下一合并原生IR/ARP后新commit decoder+image，保留缓存，不继续盲调相位。[实验、源码链路、回退/限制](evidence/emmc-frequency-20261203/README.md)。
