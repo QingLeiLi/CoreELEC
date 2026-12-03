@@ -40,7 +40,7 @@ def identities(port, profile, work_root, host):
                          project="Amlogic-ce", device="Amlogic-ng", arch="arm",
                          build_script=file_hash(port / "scripts/build.sh"),
                          setup_script=file_hash(port / "scripts/ci-dependencies.sh"))
-    state = dict(patches={name: file_hash(port / "patches" / name)
+    state = dict(patches={name: hashlib.sha256(installer.patch_content(name)).hexdigest()
                           for name in installer.selected_patches(profile)},
                  image_files=installer.image_overlay_metadata(profile),
                  boot_timing=installer.boot_timing_inputs(profile),

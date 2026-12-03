@@ -192,6 +192,7 @@ jobs:
         run: |
           export E900_CE_REFERENCE="$E900_WORK_ROOT/CoreELEC-$PROFILE"
           python3 "$PORT_ROOT/tests/check-local.py"
+          python3 "$PORT_ROOT/tests/check-board-source.py"
           python3 "$PORT_ROOT/tests/check-di-clock.py"
           python3 "$PORT_ROOT/tests/check-media-buses.py"
           python3 "$PORT_ROOT/tests/check-hevc-dmc-isolation.py"

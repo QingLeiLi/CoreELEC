@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**板级来源统一，修复PSCI构建漏同步（2026-12-03）**：validate-board拒绝实际DTB继承20000；维护DTS已有10000但0003旧副本遗漏。现安装器/profile摘要/缓存键均从唯一boards DTS动态render，旧副本DTS不再参与构建输入；保留最终校验。故意过期副本和单改DTS回归、全补丁最终DTS逐字一致、缓存检查通过。ARM DTB及实机仍待新commit构建；未操作盒子。[规则](BOARD-SOURCE-POLICY.md)。
+
 **文件整理交接快照（2026-12-03 10:24）**：只读核对5d710320、真实eMMC685、Kodi/BT/ConnMan active，HPD0，遥控paired/未连接；未触发测试或写盘。已集中记录全部功能、源码/部署差异、AML/救援门槛、文件位置和保留分类，纠正旧TODO仍指423/USB的混淆。用户要求尽快收尾，后续先文件整理。[完整交接入口](../device-guides/E900V21C-GXLX2/00-当前状态与整理索引-20261203.md)。
 
 **简体中文离线预装/蓝牙本地化已落地（2026-12-03）**：用户说明系统语言列表无中文；原镜像未内置Kodi中文资源。已原样固定官方Omega 11.0.105 ZIP，image overlay登记Chinese (Simple)，保留用户偏好；settings0001补配对/PIN/确认/通知及常见错误翻译、调整重叠弹窗。仅CoreELEC-settings缓存失效，语言资源只需重组image；真实函数/资源/旧hook迁移和实际overlay主机检查通过，构建/界面渲染未验，未操作盒子。[用法与边界](CHINESE-UI-20261203.md)。

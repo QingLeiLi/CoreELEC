@@ -55,9 +55,26 @@ with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
         # Isolate fixture roots even when CI's temp path is inside a checkout.
         run(["git", "init", "--quiet"], fixtures[package])
         for patch in sorted((ROOT / "patches" / package).glob("*.patch")):
+            if patch.name == '0003-e900v21c-usb-board.patch':
+                spec = importlib.util.spec_from_file_location('checked_board_generator', ROOT / 'scripts/generate-board-patch.py')
+                generator = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(generator)
+                patch = work / patch.name
+                patch.write_bytes(generator.render(ROOT))
             run(["git", "apply", "--check", patch], fixtures[package])
             run(["git", "apply", patch], fixtures[package])
     print("PASS: all source patches apply sequentially to verified pinned source files")
+    board_path = 'arch/arm64/boot/dts/amlogic/coreelec-gxl/gxlx2_p291_1g_e900v21c.dts'
+    effective = (fixtures['linux'] / board_path).read_bytes()
+    # This all-patches fixture also enables the two optional diagnostic layers.
+    # Remove only their exact board hunks for comparison, then restore the file.
+    for optional in ['0015-e900-vdin-clock-bindings.patch', '0004-e900-source-boot-trace.patch']:
+        run(['git', 'apply', '--reverse', '--include=' + board_path,
+             ROOT / 'patches/linux' / optional], fixtures['linux'])
+    assert (fixtures['linux'] / board_path).read_bytes() == (ROOT / 'boards/gxlx2_p291_1g_e900v21c.dts').read_bytes(), \
+        'Effective kernel board differs from maintained board DTS; regenerate 0003'
+    (fixtures['linux'] / board_path).write_bytes(effective)
+    print('PASS: actual sequentially patched board matches maintained DTS byte-for-byte')
 
     compiler = shutil.which("clang") or shutil.which("cc")
     assert compiler, "A host C compiler is needed"

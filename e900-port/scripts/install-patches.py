@@ -109,6 +109,15 @@ CAPTURE_BUILTIN_DEPS = ("MEDIA_SUPPORT", "VIDEO_DEV", "VIDEO_V4L2",
 CAPTURE_CONFIG_LEGACY_EXTRA = CAPTURE_CONFIG_PREVIOUS_EXTRA.replace("CONFIG_AMLOGIC_MEDIA_VDIN=y", "CONFIG_AMLOGIC_MEDIA_VDIN=m").replace("CONFIG_AMLOGIC_MEDIA_VIUIN=y", "CONFIG_AMLOGIC_MEDIA_VIUIN=m")
 
 
+def patch_content(relative):
+    if relative == "linux/0003-e900v21c-usb-board.patch":
+        spec = importlib.util.spec_from_file_location("e900_board_generator", PORT / "scripts/generate-board-patch.py")
+        generator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(generator)
+        return generator.render(PORT)
+    return (PORT / "patches" / relative).read_bytes()
+
+
 def selected_patches(profile):
     selected = list(PROFILES[profile])
     if os.environ.get("E900_SOURCE_TRACE", "0") == "1":
@@ -571,7 +580,7 @@ def install(repo, profile):
                     "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
-                            sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
+                            sha256=hashlib.sha256(patch_content(relative)).hexdigest()))
     state = dict(profile=profile, pins=PINS, patches=entries,
                  capture_config=capture_fix[2] if capture_fix else None,
                  source_downloads=[entry[2] for entry in source_fixes],
@@ -623,7 +632,7 @@ def install(repo, profile):
     for entry in entries:
         dest = repo / entry["destination"]
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes((PORT / "patches" / entry["source"]).read_bytes())
+        dest.write_bytes(patch_content(entry["source"]))
     for name in old_image_files.keys() - image_files.keys():
         (repo / name).unlink(missing_ok=True)
     for name, data in image_files.items():
