@@ -1,0 +1,27 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/interval54-latency0-1796316678",
+  "user_feedback": "no menu response; light about2s",
+  "preserved_bond": true,
+  "initial_params": [
+    54,
+    54,
+    0,
+    500
+  ],
+  "live_override": false,
+  "remote_features_status": 0,
+  "start_encryption_command_accepted": true,
+  "encryption_result_event_seen": false,
+  "att_packets": 0,
+  "connection_t": 40.323896,
+  "start_encryption_t": 40.930505,
+  "host_disconnect_t": 43.485694,
+  "disconnect_complete_t": 44.170969,
+  "disconnect_reason": 34,
+  "mgmt_disconnect_command_before_hci": false,
+  "original_params_restored": true,
+  "cached_ltk_matches_peer_distributed_key": true,
+  "cached_ediv_matches_peer": true,
+  "cached_rand_matches_peer": true,
+  "boundary": "Not old0x06 encryption failure: this capture has no encryption result event; determine host abort source before blaming peer key persistence."
+}

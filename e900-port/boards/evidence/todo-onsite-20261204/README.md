@@ -29,3 +29,11 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 6次Create使用8/8/99/500，多数2秒取消/Complete02；65.575415一次status0后1.221ms立即Disconnect reason3e，features随后status02。收到type1定向和type0普通广播，不能简写成只在定向广播失败。未到加密/ATT，无理由归因MTU或HID映射。本轮manual断开与遥控器自然待机不同，自动待机重连另测。
 
 下一对照保留当前新bond/MTU模块/默认GAP，仅缓存初次建链54/54/0/500，连接后不覆盖remote参数。基于前几轮可用的54/0初连与现原生8/99链路已可维持，区分初连合同与加密/ATT路径；不清密钥/重新Pair。脚本initial54-only.py派生标准MGMT试验，fresh socket自动恢复原8/8/99/500；去掉后续HCI2013覆盖，不能将它写成强制54/0稳定策略。私有记录interval54-latency0-1796316678，已确认ready并请用户普通按键。若仍只在建链前失败，不据此无限重做同一组或猜键表。
+
+## 初连54/0保留bond：已到加密等待，主机主动中断
+
+用户无反应/灯2秒，但协议实际向前：LE成功、Remote Features成功、LE Start Encryption接受，2.555秒后host HCI Disconnect，最后reason0x22。**没有Encryption Change/Auth Complete结果事件、没有ATT。**不能拿旧试验的0x06硬套本轮，不能继续称本轮未到加密。MGMT monitor没有在HCI断开前的用户空间Disconnect命令，候选为内核自动回收/安全超时，还缺直接调用证据。
+
+盒子内对比最近一次成功配对SMP分发：遥控器发来的LTK/EDiv/Rand精确匹配host LongTermKey；host发出的则匹配Peripheral/SlaveLongTermKey。只导出布尔比较，密钥未导出。排除host缓存明显拿错这组分发字段，但没有空口证据证明peer长期保存和实际LL加密行为。缓存已自动恢复8/8/99/500，新bond保留。
+
+下一不再变参数，提前扩大独立ftrace到hci_conn_timeout/hci_disconnect/hci_le_start_enc/l2cap_chan_timeout/smp_timeout及既有abort链。实际可用函数已查验，观察器启动耗时超过短轮询（不是无采集硬测），待ready存在才启动同初连54/0 trial。原包/trace目录1796316917，用户按键前已请求就绪；待确定是谁触发host断开。若未进入加密，本轮不覆盖目标，不据此作timeout根因结论。

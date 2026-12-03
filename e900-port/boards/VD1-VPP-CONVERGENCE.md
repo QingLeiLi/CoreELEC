@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**重连54/0已到加密等待，补主机断开调用（2026-12-04）**：保留bond时LE/Features成功、Start Encryption接受，无完成事件，2.555秒后host Disconnect、最终0x22；无提前MGMT Disconnect，不能硬套历史key-missing。SMP分发LTK/EDiv/Rand与缓存精确匹配。下一同参数独立trace已补hci_conn_timeout/L2CAP/SMP/加密/断开，ready后请用户普通按键，查明确切调用源。[证据和未验边界](evidence/todo-onsite-20261204/README.md)。
+
 **蓝牙原配对重连失败已实测（2026-12-04）**：保留bond，原8/99手动断开后一次DBus请求引发6次HCI尝试；type0/1均收到，多数2秒取消，一次status0后1.221ms即3e，未到加密/MTU，用户无响应/灯2秒。下一只缓存初连54/0，不改后续更新、不清bond，采集ready等用户普通按键；自然待机与本次手动断开分开。[对照和判据](evidence/todo-onsite-20261204/README.md)。
 
 **跳过逐键、MTU正式源码已接入构建（2026-12-04）**：按用户优先级停止普通键采集，不勾选未测键。BlueZ ATT补丁/精确板型服务策略/CI提前检查已接decoder；默认E900开启、可关闭，其他板不启。真实函数/全补丁/缓存回归通过，实际独立oneshot环境交接通过且未重启BT。当前设备仍临时模块；ARM和新源码实机待验。下一卡点为已配对遥控器普通重连，物理动作先等用户就绪。[当前计划和集成边界](evidence/todo-onsite-20261204/README.md)。
