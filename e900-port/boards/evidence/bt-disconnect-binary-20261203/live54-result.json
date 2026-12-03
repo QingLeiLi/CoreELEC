@@ -1,0 +1,58 @@
+{
+  "private_capture": "/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313491",
+  "private_state": "/storage/.cache/e900-bt-evidence/pair-live54-1796313490",
+  "pair_success": true,
+  "actual_override_completed": true,
+  "events": [
+    {
+      "kind": "remote_l2cap_request",
+      "parameters": [
+        8,
+        8,
+        99,
+        500
+      ],
+      "at": 72.770892
+    },
+    {
+      "kind": "update_complete",
+      "interval": 8,
+      "latency": 99,
+      "at": 73.377155
+    },
+    {
+      "kind": "encryption",
+      "status": 0,
+      "at": 73.508967
+    },
+    {
+      "kind": "write_request",
+      "handle": 15,
+      "at": 74.053242
+    },
+    {
+      "kind": "write_response",
+      "at": 74.069032
+    },
+    {
+      "kind": "read_request",
+      "handle": 3,
+      "at": 74.069444
+    },
+    {
+      "kind": "update_complete",
+      "interval": 54,
+      "latency": 0,
+      "at": 74.589229
+    },
+    {
+      "kind": "disconnect",
+      "reason": 8,
+      "at": 79.857476
+    }
+  ],
+  "att_count": 53,
+  "hid_input_present": false,
+  "transport_errors_delta": 0,
+  "boundary": "Late restoration to54/0 insufficient. Does not exclude transient8/99 damage or other link causes. Repeated last request toDeviceName is correlation until isolation."
+}

@@ -28,7 +28,7 @@ try:
      if h.send(command)!=len(command):raise OSError('short HCI send')
      note(dict(kind='one_override_sent',handle=handle,interval=54,latency=0,timeout=e['timeout']))
    if len(packet)>=7 and packet[:3]==b'\x04\x0f\x04' and int.from_bytes(packet[5:7],'little')==0x2013:
-    note(dict(kind='override_command_status',status=packet[3]))
+    note(dict(kind='le_update_command_status',status=packet[3],our_override_already_sent=sent))
   if connected_at is not None and time.monotonic()-connected_at>=25:
    result['ended']='connection_event_without_disconnect_25s';break
  result.setdefault('ended','window_expired')

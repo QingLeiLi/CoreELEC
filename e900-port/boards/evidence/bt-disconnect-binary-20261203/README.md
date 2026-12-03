@@ -55,3 +55,19 @@ BlueZ Connected=no，无HID；脚本fresh-MGMT恢复原8/8/99/500成功。本次
 保持当前模块、Wi-Fi、地址和NINO能力；备份当前目标bond/GATT后，仅重建该目标以取得可连接的配对窗口。live-guard.py先于Pair运行，监听目标handle；收到对端参数更新成功后，若非54/0，仅发送一次LE Connection Update(54/0)，保持事件给出的timeout；记录命令status和实际Update Complete，不重试、不写MGMT缓存。是否修复必须有加密、ServicesResolved、HID及输入证据；25秒无断开仅描述事件，不作验收。若只发命令未完成、不连接或先掉链则本实验未覆盖目标阶段，不能宣称排除。
 
 设备私有备份/记录：`/storage/.cache/e900-bt-evidence/pair-live54-1796313490`；原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313491`。三个进程已核对active，已提示用户进入配对模式。脚本仅语法检查，ARM/HCI真实更新与HID结果待验。该观察器不自动回写实时参数，正常断开/重启即结束临时连接策略；不能冒称永久实现。
+
+## 提前guard本轮实际命中，恢复54/0仍超时
+
+用户再次配对：唯一pair成功、加密成功，remote L2CAP请求8/8/99/500；guard在Update8/99后2.9ms发送一次HCI2013，命令接受，实际Update Complete54/0成功。随后仍reason08，无HID，transport错误增量0。**已覆盖“事后恢复参数”本身，不足以修复**；不能扩大成排除短暂8/99造成影响。
+
+ACL按方向/handle/PB重组后53次ATT：Write CCCD handle0x000f收到Response，紧接Read0x0003没有响应。最后TX的completed credit已返回，说明控制器归还队列额度，不能据此证明远端收到请求。两轮同停点成为下一隔离依据，不证明读取本身导致空口失联。
+
+观测命名纠正：guard记录override_command_status的第一条0早于one_override_sent，是内核处理remote参数请求所发HCI2013的status，不能归成guard发送。第二条在guard发送后，后续实际Update54/0独立确认生效；重命名模板避免后续误归属。
+
+## 白盒：GAP名字读取与ATT队列；运行时隔离已准备
+
+固定BlueZ5.75 `profiles/gap/gas.c:handle_device_name`调用read_long_value；`src/shared/att.c:pick_next_send_op`在同一ATT通道pending_req存在时不取下一请求。`profiles/input/hog.c`可使用已知名字或bluez-hog-device后备，不以GAP插件读取名字为创建HOG的硬条件。因此可用已有--noplugin=gap隔离名字/appearance客户端，而不禁用HOG或GATT核心；不必改二进制。
+
+仅写`/run/systemd/system/bluetooth.service.d/e900-gap-isolation.conf`，ExecStart追加--noplugin=gap，保留原BLUEZ_ARGS/DEBUG。重启bluetoothd后实际进程参数已确认；sprdbt_tty临时补丁未换。当前配对私有备份`/storage/.cache/e900-bt-evidence/pair-no-gap-1796313764`，提前guard和原包`/storage/.cache/e900-bt-evidence/ab350b4b-40ca-43ef-8585-be510dce41d7-1796313766`，已经请用户进入配对模式。仍沿用54/0实时覆盖和一次配对策略，主要变量为gap客户端禁用；新配对时序差异仍需报告。
+
+判据：若0x0003消失、请求推进且HID出现，支持GAP名字读取/时序相关，再做恢复gap复核；若同样断链而最后请求改变，则不将最后ATT属性直接认定根因；若未连接/未完成插件隔离则无效。缺任一关键证据不宣布修复。回退：删除上述/run drop-in，systemctl daemon-reload并restart bluetooth；整机重启同样清运行时插件配置。没有持久化禁用GAP。

@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙实际54/0覆盖仍超时；GAP隔离待用户（2026-12-04）**：新配对/加密成功，remote8/99后一次覆盖命令及实际Update54/0均成功，仍reason08，无HID。两次末尾均CCCD写成功→Read DeviceName0x0003无响应。白盒确认gap插件发起该请求、ATT串行阻挡后续；不能据最后请求直接判根因。仅/run临时--noplugin=gap已运行，HOG保留，同guard/一次配对已提前就绪，等用户进入配对模式。[证据、判据、回退](evidence/bt-disconnect-binary-20261203/README.md)。
+
 **蓝牙已分离定向重连失败，提前覆盖实验待用户（2026-12-03）**：新bond54/0普通按键仍2秒取消，广播type1；两次可连接窗口均type0。地址类型/扫描/过滤一致，实际TargetA不可见，不能直接判CP或地址错。下一只为ATT服务发现：先备份重建目标，再由预启动guard监听并仅一次覆盖对端8/99为54/0，需实际Update Complete/加密/HID，不靠命令发送或25秒标签。已就绪并请用户进入配对模式。[对照、限制与计划](evidence/bt-disconnect-binary-20261203/README.md)。
 
 **蓝牙重配/加密成功，HID前超时（2026-12-03）**：一次pair返回成功，新bond保留；实际54/0连接→对端更新8/99→加密status0→53次ATT交互，末次Read未响应约5秒后reason08，无HID。不能将参数更新的时间关联直接写成因果。已准备同模块新bond的54/0及一次实时覆盖对照，等待普通按键；不再清配对。[时间线](evidence/bt-disconnect-binary-20261203/README.md)。
