@@ -1,0 +1,4 @@
+# Unicom BLE remote: keyboard usage 0xf3 is sent by the physical Back button.
+# Generic HID maps it to KEY_STOP; remap only this model to KEY_BACK.
+# Match the input parent identity, not a specific MAC or event number.
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="联通BLE语音遥控器", ATTRS{id/bustype}=="0005", ATTRS{id/vendor}=="0416", ATTRS{id/product}=="0300", ENV{KEYBOARD_KEY_700f3}="back", RUN{builtin}+="keyboard"

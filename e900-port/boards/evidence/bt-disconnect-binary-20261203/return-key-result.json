@@ -29,6 +29,12 @@
   "temporary_new_name": "KEY_BACK",
   "readback_verified": true,
   "scope": "event4: 联通BLE语音遥控器 bus0005 vendor0416 product0300",
-  "physical_return": "pending",
-  "persistent_rule": "not installed"
+  "physical_return": "user confirmed returning to parent menu works",
+  "persistent_rule": "installed on box and wired into decoder image overlay",
+  "udev_reapply_test": {
+    "before": 128,
+    "after": 158,
+    "passed": true
+  },
+  "new_full_image_boot": "pending"
 }

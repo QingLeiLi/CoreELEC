@@ -133,3 +133,5 @@ event4只读监听服务虽active、ABI已测，但截至核对未写出文件�
 用户报告返回键无反应。专门capture1796315709收到两次HID keyboard usageF3按下/释放；只导出本次指定键报告，不含其他键。EVIOCGKEYCODE查询scan0x700f3实际映射128/KEY_STOP，方向scan0x70052对应103/KEY_UP；明确不属于蓝牙丢报告。
 
 用EVIOCSKEYCODE仅对已核对名字的当前event4，将0x700f3从128改为158/KEY_BACK，并读回一致；不更改其他按键/设备/Kodi全局STOP动作，未生成持久规则。旧值存/run/e900-bt-binary/return-keymap.json，可同ioctl恢复128，设备重建也恢复原映射。已请用户进入子菜单验证返回；待通过再以精确设备规则随镜像分发，避免每次手动修。
+
+返回键后续：用户确认有效；精确型号udev规则已进源码decoder overlay及设备/storage持久规则，实际change触发128→158通过。[修复全程与未验按键](../../BLUETOOTH-REMOTE-FIX-20261204.md)。新完整镜像尚未构建验收。

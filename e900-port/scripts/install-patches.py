@@ -529,6 +529,7 @@ def image_overlay_files(profile):
         "usr/lib/systemd/system/e900-boot-timing.service": (PORT / "config/e900-boot-timing.service").read_bytes(),
         "usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf": (PORT / "config/40-e900-boot-timing.conf").read_bytes(),
         "etc/rc_maps.cfg": (PORT / "config/e900-rc_maps.cfg").read_bytes(),
+        "usr/lib/udev/rules.d/99-e900-unicom-ble-remote.rules": (PORT / "config/99-e900-unicom-ble-remote.rules").read_bytes(),
         "usr/lib/udev/rc_keymaps/e900v21c.toml": (PORT / "config/e900v21c.toml").read_bytes(),
         "usr/lib/sysctl.d/90-e900-linkdown-routes.conf": (PORT / "config/90-e900-linkdown-routes.conf").read_bytes(),
         "usr/lib/modules-load.d/e900-unisoc.conf": (PORT / "config/e900-unisoc.conf").read_bytes(),
