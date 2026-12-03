@@ -19,6 +19,12 @@
 - 用本机CPP及盒子现有dtc编译候选DTB，核对全部板参数和三个内部派生；父子频率漏同步、错误PSCI及意外4bit覆盖在ARM构建前被拒绝。仅通过SSH stdin/stdout调用dtc，未部署、未重启。
 - 主机模型不证明ARM二进制/实际采样/DDR电压正确。**完整ARM构建、真实启动、50MHz CRC、写回和休眠恢复尚待验证。**
 
+## 优先临时验证（免完整构建）
+
+本轮实机SSH只读确认4.9.269含V3 init/set_ios/IRQ线程和`mmc_data_gxlx`。可尝试临时DTB绑定已有`amlogic, meson-mmc-gxlx`、50MHz/8-bit DDR，使用现成V3驱动；先核对chip_type0x26与新专用0x2a在可达分支上的差异，不能仅按表字段相似就宣布等价。
+
+当前只有eMMC，无USB/SD，根/flash/storage均来自内部盘；**等待插回救援U盘**。其后准备独立临时DTB、保留原入口，从外置系统启动，仅只读探测eMMC，核对实际模式后做固定区域读取/CRC对照。临时DTB尚未制作/部署，未改根盘控制器、未重启。旧内核无0063新增快照，临时试验须明确日志能力边界；结果不能代替新专用绑定和完整镜像的正式验收。
+
 ## 下一步与停止条件
 
 1. 构建decoder + image，使用同版本内核、模块和DTB。只换DTB不足以得到新match data。兼容工具链继续复用；Linux包因源变更需要重建。无需因此改变VDIN/source_trace选项。

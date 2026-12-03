@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**优先免完整构建临时验证，待救援U盘（2026-12-03）**：实机只读确认旧内核已有V3 init/set_ios/IRQ及GXLX match data，可以研究用临时DTB验证V3/50MHz/8-bit DDR；先核对GXLX与专用GXLX2分支差异。当前只有内部eMMC、无USB/SD，不能热切根盘控制器；等待用户插回救援U盘后准备外置启动/只读试验。尚未制作临时DTB、未部署或重启；该路线不含0063新日志，也不替代正式构建验收。[待办](TODO.md)、[验收计划](EMMC-FACTORY-ALIGNMENT-20261203.md)。
+
 **eMMC下一版按原厂组合直接验证（2026-12-03）**：用户明确要求V3+50MHz+8-bit DDR一起对齐，不再先做4-bit SDR。专用GXLX2 match/板级唯一参数、内部与AML转换保留DDR、V3恢复及首错快照已实现；主机真实初始化函数得到原厂CLOCK0x1000033c，派生DT检查通过。完整ARM构建和硬件尚待验证，当前eMMC旧内核/临时25MHz未动。下一配套构建→救援介质只读验证→稳定后读写/冷启/PM；通过就停止，失败按首错分离，不能同时排除两个因素。[实现与验收](EMMC-FACTORY-ALIGNMENT-20261203.md)。
 
 **原机旧备份查到MMC V3布局失配，寿命未预警（2026-12-03）**：指定旧整盘重取gzip多DTB的P2911G条目，dtc真反编译，与历史副本一致；同备份原kernel恢复kallsyms并反汇编，probe对CPU0x26/0x2a显式设ctrl_ver3，执行V3 init；真实写DELAY1/2/ADJUST +4/+8/+c、CLOCK bit28/core3，不只是v3函数名。当前实机DTS绑定GXL旧data，CLOCK bit24/core2，按原厂布局实际always_on0/rx_delay4；旧日志/源码解释“rx_delay0/always_on1”只成立于错误旧布局假设，不能当正确硬件状态。原机实际50MHz/8-bit DDR，CE4-bit SDR；先修本板eMMC的V3描述并50MHz/4-bit SDR对照，再分别恢复宽度/DDR，暂不改SDIO/SD，不盲写延迟。当前Samsung8GTF4R寿命A/B01（0–10%已用档）、PRE_EOL01正常，不证明接口/供电健康。尚未换驱动/重启/新构建，临时25保留；V3失配是确定契约差异，CRC因果待实测。[来源、反汇编、参数和寿命](evidence/factory-mmc-20261203/README.md)。
