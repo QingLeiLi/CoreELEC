@@ -1,0 +1,42 @@
+[
+  {
+    "token": "onsite1204wol1",
+    "event": "READY",
+    "epoch": 1796318639.5838969,
+    "received_epoch": 1796318639.456239
+  },
+  {
+    "token": "onsite1204wol1",
+    "event": "READY",
+    "epoch": 1796318639.5838969,
+    "received_epoch": 1796318639.456589
+  },
+  {
+    "token": "onsite1204wol1",
+    "event": "READY",
+    "epoch": 1796318639.5838969,
+    "received_epoch": 1796318639.456672
+  },
+  {
+    "token": "onsite1204wol1",
+    "event": "REQUEST",
+    "epoch": 1796318639.5885286,
+    "received_epoch": 1796318639.460639
+  },
+  {
+    "token": "onsite1204wol1",
+    "event": "REQUEST",
+    "epoch": 1796318639.5885286,
+    "received_epoch": 1796318639.460872
+  },
+  {
+    "token": "onsite1204wol1",
+    "event": "REQUEST",
+    "epoch": 1796318639.5885286,
+    "received_epoch": 1796318639.4609761
+  },
+  {
+    "event": "WIRED_MAGIC_SENT",
+    "epoch": 1796318660.1031199
+  }
+]

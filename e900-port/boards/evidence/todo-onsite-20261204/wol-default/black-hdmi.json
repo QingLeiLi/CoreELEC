@@ -1,0 +1,20 @@
+{
+  "boot": "b5f8a45e-a265-4272-849d-5174fbce195c",
+  "user_screen": "black after resume",
+  "hdmi": {
+    "hpd_state": "1",
+    "ready": "1",
+    "disp_mode": "VIC:16",
+    "attr": ",",
+    "frac_rate_policy": "0",
+    "avmute": "0"
+  },
+  "preoff_policy": "N",
+  "gui": {
+    "currentwindow": {
+      "id": 10000,
+      "label": "Home"
+    }
+  },
+  "players": []
+}

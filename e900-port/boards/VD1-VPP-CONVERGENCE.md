@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**旧电视默认休眠锁黑再现，0062单变量对照执行中（2026-12-04）**：默认preoffN真实睡19.280秒后系统/双网/DDR8恢复，TV黑；只读HPD1 ready1 AVMUTE0、KodiHome不能证明像素。用户只断电视恢复正常后，0062=Y/0061=N读回，直接mem/Magic同时间对照、不做manual legacy；当前等返回和画面。SCPI reasonEPERM，未虚报独立reason10。[证据](evidence/todo-onsite-20261204/README.md)。
+
 **SDR首播/重播/菜单恢复通过，救援启动延期（2026-12-04）**：用户暂缓救援启动；当前b5f8a45e，H264/HEVC720p30首播及Stop/replay均目视正常流畅，最终主菜单正常，已采样硬解错误0。音频静音/EOF/HDR4K未验。用户确认方便后已准备默认策略有线WOL单轮，20秒Magic+45秒退出；待实际睡眠/返回和用户画面，不能提前勾。[结果](evidence/todo-onsite-20261204/playback-result.json)。
 
 **eMMC真实断电冷启与菜单通过（2026-12-04）**：用户实际断电上电、菜单正常；当前boot b5f8a45e，DDR8bit49.8MHz，2×32MiB摘要对历史基准一致/约66MiB/s，1MiB fsync/direct通过，CRCIO0。旧临时BT已失效且保存，不把旧按键结果当新boot。poweroff后自行启动仍待修，SDIO超时另线。下一救援SD实际启动/回eMMC，已请用户插卡不重启。[证据](evidence/todo-onsite-20261204/emmc-cold-result.json)。

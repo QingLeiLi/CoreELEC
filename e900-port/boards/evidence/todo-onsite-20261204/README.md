@@ -87,3 +87,13 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 用户依次确认H264首播正常流畅→实际Stop/同片Open重播正常流畅；HEVC首播正常流畅→实际Stop/同片Open重播正常流畅→最终Stop主菜单正常。RPC均实际回OK、播放器状态吻合。H264硬解ammvdec_h264-00、HEVC amvdec_h265，1280x720/30；H264首播及HEVC首播/重播的drop/frame error/hw error均0。最终播放器空，GUI Home10000且用户目视正常。H264重播没有独立保存decoder计数，不冒称该阶段计数已测。
 
 只勾本轮720p SDR首播/Stop-replay/菜单恢复，不扩展成所有硬解格式/4K/HDR、自然EOF、音频或长稳通过。源RPC回执仍在设备/storage/.cache/e900-onsite-network。下一有线WOL/显示恢复已取得用户方便观察及断电恢复确认，默认HDMI策略N、HCI faultN、time_out0，准备单次mem、20秒Magic、45秒定时退出；尚未收到返回前不宣布通过。
+
+## 当前旧电视：默认策略真实休眠后锁黑再现
+
+用户确认可观察/断电恢复后，HDMI0061phy_first=N、0062preoff=N、faultN、timer0，以独立host接收READY/REQUEST后20秒发3个有线Magic，设备设置45秒定时退出。真实深睡19.280秒（boottime-monotonic差一致），相同boot恢复，eMMC DDR8/49.8复原，BT faultN、三radio通道恢复ret0，Kodi/ConnMan/BlueZ active，timer清0，双网各网关2/2/SSH恢复。RETURN UDP因瞬时ENETUNREACH未送达，从tmpfs通过SSH取回，不能把host缺返回当未唤醒。
+
+SCPI suspend_reason读EPERM、CEC记录0，**本轮有线Magic发出与提前返回时间相符，45秒timer未到，但没有独立读出firmware reason10**。不把同一时间关联扩大成完全排除其它唤醒源。原始kmsg保存在设备私有/storage/.cache/e900-onsite-wol-20261204；去敏结果和可复现脚本见wol-default。
+
+用户反馈旧电视黑屏。只读状态：HPD1/ready1/VIC16/AVMUTE0、Kodi Home10000无播放器。使能/配置不证明有效像素，不能据此宣称HDMI输出完整无故障。停止追加动作，按用户确认仅电视断电重启后菜单恢复，与已知旧电视接收端兼容现象一致。
+
+下一单变量为已编译0062 gxlx2_suspend_phy_preoff=Y，0061仍N，直接真实mem/WOL而不触发manual legacy，避免sysfs_trigger sticky。实际开关已读回，guard/回调日志必须命中；旧电视正常参考由用户刚确认，20秒Magic/45秒退出、原视频模式均不改。新独立token/端口/目录/run/e900-onsite-wol-preoff，当前对照执行中，等待系统返回及用户画面，不能提前宣布修复。

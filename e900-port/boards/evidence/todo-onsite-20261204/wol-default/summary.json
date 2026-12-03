@@ -1,0 +1,34 @@
+{
+  "boot": "b5f8a45e-a265-4272-849d-5174fbce195c",
+  "before_ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t3 (8 bits)\ntiming spec:\t8 (mmc DDR52)\nsignal voltage:\t1 (1.80 V)\ndriver type:\t0 (driver type B)\n",
+  "timer": 45,
+  "display_policy_changed": false,
+  "udp_errors": [
+    "[Errno 101] Network is unreachable",
+    "[Errno 101] Network is unreachable",
+    "[Errno 101] Network is unreachable"
+  ],
+  "before": {
+    "boottime": 621.377343488,
+    "monotonic": 621.377352905
+  },
+  "after": {
+    "boottime": 642.127289233,
+    "monotonic": 622.846892891
+  },
+  "returned": true,
+  "after_ios": "clock:\t\t50000000 Hz\nactual clock:\t49800000 Hz\nvdd:\t\t21 (3.3 ~ 3.4 V)\nbus mode:\t2 (push-pull)\nchip select:\t0 (don't care)\npower mode:\t2 (on)\nbus width:\t3 (8 bits)\ntiming spec:\t8 (mmc DDR52)\nsignal voltage:\t1 (1.80 V)\ndriver type:\t0 (driver type B)\n",
+  "hci_fault_after": "N",
+  "timer_after": "0",
+  "actual_sleep_seconds": 19.28040575900002,
+  "kernel_sleep_seconds": 19.28,
+  "user_display": "old TV black after resume",
+  "tv_only_powercycle": "restored normal menu",
+  "resume_network": {
+    "eth0_gateway_ping": "2/2",
+    "wlan0_gateway_ping": "2/2",
+    "ssh_restored": true
+  },
+  "scpi_reason_read": "EPERM",
+  "wake_attribution": "returned at scheduled Magic before45s fallback, firmware reason not independently read"
+}
