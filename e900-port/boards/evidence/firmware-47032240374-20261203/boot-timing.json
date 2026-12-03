@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "boot_id": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "status": "software_gui_swap_observed",
+  "clock": "CLOCK_BOOTTIME (Linux boot origin)",
+  "missing_events": [],
+  "kernel_to_gui_swap_s": 87.73295579,
+  "soc_power_on_to_visible_pixels_s": null,
+  "first_gui_swap_pid": 4038,
+  "missing_or_unmeasured": [
+    "ROM/BL2/DDR/BL31/BL33 timing",
+    "physical HDMI/TV first visible pixels"
+  ],
+  "unclosed_spans": [
+    "init.switch_root"
+  ],
+  "events_dropped": 0,
+  "events": [
+    {
+      "stage": "linux.first_printk",
+      "kernel_printk_s": 0.0,
+      "sequence": 0,
+      "pid": null,
+      "rc": 0,
+      "message": "Booting Linux on physical CPU 0x0"
+    },
+    {
+      "stage": "media.fixed_init_complete",
+      "kernel_printk_s": 3.425412,
+      "sequence": 542,
+      "pid": null,
+      "rc": 0,
+      "message": "e900-hw-init: complete fifo=fff00fff vd1=1000 vd2=1000 hold=8"
+    },
+    {
+      "stage": "osd.kernel_rearm_submitted",
+      "kernel_printk_s": 3.425427,
+      "sequence": 544,
+      "pid": null,
+      "rc": 0,
+      "message": "fb: e900-osd-rearm: replay status=2 handle=3 range=34e10000..34e10017 auto=0->1000080 irq=0"
+    },
+    {
+      "stage": "linux.init_memory_freed",
+      "kernel_printk_s": 3.932546,
+      "sequence": 548,
+      "pid": null,
+      "rc": 0,
+      "message": "Freeing unused kernel memory: 6016K"
+    },
+    {
+      "stage": "init.special_mounts_ready",
+      "kernel_printk_s": 3.972722,
+      "sequence": 554,
+      "pid": null,
+      "boottime_s": 3.92,
+      "rc": 0
+    },
+    {
+      "stage": "platform.begin",
+      "kernel_printk_s": 3.992565,
+      "sequence": 558,
+      "pid": null,
+      "boottime_s": 3.94,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.geometry.begin",
+      "kernel_printk_s": 4.008128,
+      "sequence": 560,
+      "pid": null,
+      "boottime_s": 3.96,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.geometry.end",
+      "kernel_printk_s": 5.107299,
+      "sequence": 577,
+      "pid": null,
+      "boottime_s": 5.05,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.geometry.begin",
+      "kernel_printk_s": 5.113088,
+      "sequence": 578,
+      "pid": null,
+      "boottime_s": 5.06,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.geometry.end",
+      "kernel_printk_s": 6.230017,
+      "sequence": 597,
+      "pid": null,
+      "boottime_s": 6.18,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.free_scale.begin",
+      "kernel_printk_s": 6.23593,
+      "sequence": 598,
+      "pid": null,
+      "boottime_s": 6.18,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.free_scale.end",
+      "kernel_printk_s": 7.249366,
+      "sequence": 600,
+      "pid": null,
+      "boottime_s": 7.2,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.free_scale.begin",
+      "kernel_printk_s": 7.255465,
+      "sequence": 601,
+      "pid": null,
+      "boottime_s": 7.2,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.free_scale.end",
+      "kernel_printk_s": 7.26198,
+      "sequence": 602,
+      "pid": null,
+      "boottime_s": 7.21,
+      "rc": 0
+    },
+    {
+      "stage": "video.disable.begin",
+      "kernel_printk_s": 7.268057,
+      "sequence": 603,
+      "pid": null,
+      "boottime_s": 7.22,
+      "rc": 0
+    },
+    {
+      "stage": "video.disable.end",
+      "kernel_printk_s": 7.277135,
+      "sequence": 605,
+      "pid": null,
+      "boottime_s": 7.22,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.unblank.begin",
+      "kernel_printk_s": 7.283315,
+      "sequence": 606,
+      "pid": null,
+      "boottime_s": 7.23,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.unblank.end",
+      "kernel_printk_s": 8.310223,
+      "sequence": 609,
+      "pid": null,
+      "boottime_s": 8.26,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.blank.begin",
+      "kernel_printk_s": 8.316072,
+      "sequence": 610,
+      "pid": null,
+      "boottime_s": 8.26,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.blank.end",
+      "kernel_printk_s": 9.334182,
+      "sequence": 613,
+      "pid": null,
+      "boottime_s": 9.28,
+      "rc": 0
+    },
+    {
+      "stage": "platform.end",
+      "kernel_printk_s": 9.340401,
+      "sequence": 614,
+      "pid": null,
+      "boottime_s": 9.29,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_modules.begin",
+      "kernel_printk_s": 9.354307,
+      "sequence": 615,
+      "pid": null,
+      "boottime_s": 9.3,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_modules.end",
+      "kernel_printk_s": 10.407607,
+      "sequence": 623,
+      "pid": null,
+      "boottime_s": 10.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.set_consolefont.begin",
+      "kernel_printk_s": 10.407853,
+      "sequence": 624,
+      "pid": null,
+      "boottime_s": 10.36,
+      "rc": 0
+    },
+    {
+      "stage": "init.set_consolefont.end",
+      "kernel_printk_s": 10.411691,
+      "sequence": 626,
+      "pid": null,
+      "boottime_s": 10.36,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_disks.begin",
+      "kernel_printk_s": 10.411897,
+      "sequence": 627,
+      "pid": null,
+      "boottime_s": 10.36,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_disks.end",
+      "kernel_printk_s": 11.153736,
+      "sequence": 633,
+      "pid": null,
+      "boottime_s": 11.1,
+      "rc": 0
+    },
+    {
+      "stage": "init.fix_bootlabel.begin",
+      "kernel_printk_s": 11.153919,
+      "sequence": 634,
+      "pid": null,
+      "boottime_s": 11.1,
+      "rc": 0
+    },
+    {
+      "stage": "init.fix_bootlabel.end",
+      "kernel_printk_s": 11.154144,
+      "sequence": 635,
+      "pid": null,
+      "boottime_s": 11.1,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_flash.begin",
+      "kernel_printk_s": 11.154319,
+      "sequence": 636,
+      "pid": null,
+      "boottime_s": 11.1,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_flash.end",
+      "kernel_printk_s": 11.402532,
+      "sequence": 639,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.cleanup_flash.begin",
+      "kernel_printk_s": 11.402722,
+      "sequence": 640,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.cleanup_flash.end",
+      "kernel_printk_s": 11.403162,
+      "sequence": 642,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.update_bootmenu.begin",
+      "kernel_printk_s": 11.403354,
+      "sequence": 643,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.update_bootmenu.end",
+      "kernel_printk_s": 11.403804,
+      "sequence": 644,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_sysroot.begin",
+      "kernel_printk_s": 11.403994,
+      "sequence": 645,
+      "pid": null,
+      "boottime_s": 11.35,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_sysroot.end",
+      "kernel_printk_s": 11.468592,
+      "sequence": 647,
+      "pid": null,
+      "boottime_s": 11.42,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_storage.begin",
+      "kernel_printk_s": 11.468785,
+      "sequence": 648,
+      "pid": null,
+      "boottime_s": 11.42,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_storage.end",
+      "kernel_printk_s": 11.720407,
+      "sequence": 654,
+      "pid": null,
+      "boottime_s": 11.67,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_force_splash.begin",
+      "kernel_printk_s": 11.720607,
+      "sequence": 655,
+      "pid": null,
+      "boottime_s": 11.67,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_force_splash.end",
+      "kernel_printk_s": 11.738882,
+      "sequence": 656,
+      "pid": null,
+      "boottime_s": 11.69,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_splash.begin",
+      "kernel_printk_s": 11.739075,
+      "sequence": 657,
+      "pid": null,
+      "boottime_s": 11.69,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_splash.end",
+      "kernel_printk_s": 11.905197,
+      "sequence": 659,
+      "pid": null,
+      "boottime_s": 11.85,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_update.begin",
+      "kernel_printk_s": 11.905389,
+      "sequence": 660,
+      "pid": null,
+      "boottime_s": 11.85,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_update.end",
+      "kernel_printk_s": 11.912875,
+      "sequence": 662,
+      "pid": null,
+      "boottime_s": 11.86,
+      "rc": 0
+    },
+    {
+      "stage": "init.prepare_sysroot.begin",
+      "kernel_printk_s": 11.913067,
+      "sequence": 663,
+      "pid": null,
+      "boottime_s": 11.86,
+      "rc": 0
+    },
+    {
+      "stage": "init.prepare_sysroot.end",
+      "kernel_printk_s": 11.931325,
+      "sequence": 665,
+      "pid": null,
+      "boottime_s": 11.88,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_amlogic_dtb.begin",
+      "kernel_printk_s": 11.931523,
+      "sequence": 666,
+      "pid": null,
+      "boottime_s": 11.88,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_amlogic_dtb.end",
+      "kernel_printk_s": 11.958924,
+      "sequence": 667,
+      "pid": null,
+      "boottime_s": 11.91,
+      "rc": 0
+    },
+    {
+      "stage": "init.switch_root.begin",
+      "kernel_printk_s": 12.274874,
+      "sequence": 673,
+      "pid": null,
+      "boottime_s": 12.22,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.dispcap_wait.begin",
+      "kernel_printk_s": 18.762259,
+      "sequence": 933,
+      "pid": null,
+      "boottime_s": 18.71,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.dispcap_wait.end",
+      "kernel_printk_s": 80.225296,
+      "sequence": 938,
+      "pid": null,
+      "boottime_s": 80.17,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.service_start",
+      "kernel_printk_s": 80.304044,
+      "sequence": 939,
+      "pid": null,
+      "boottime_s": 80.25,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.gui_render_returned",
+      "kernel_printk_s": 87.778489,
+      "sequence": 957,
+      "pid": 4038,
+      "boottime_s": 87.730899998,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.first_egl_swap",
+      "kernel_printk_s": 87.780466,
+      "sequence": 958,
+      "pid": 4038,
+      "boottime_s": 87.73284679,
+      "rc": 0
+    },
+    {
+      "stage": "kodi.first_gui_egl_swap",
+      "kernel_printk_s": 87.780522,
+      "sequence": 959,
+      "pid": 4038,
+      "boottime_s": 87.73295579,
+      "rc": 0
+    }
+  ],
+  "spans": [
+    {
+      "stage": "kodi.dispcap_wait",
+      "begin_s": 18.71,
+      "elapsed_s": 61.46,
+      "rc": 0
+    },
+    {
+      "stage": "platform",
+      "begin_s": 3.94,
+      "elapsed_s": 5.35,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.geometry",
+      "begin_s": 5.06,
+      "elapsed_s": 1.12,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.geometry",
+      "begin_s": 3.96,
+      "elapsed_s": 1.0899999999999999,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_modules",
+      "begin_s": 9.3,
+      "elapsed_s": 1.049999999999999,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.unblank",
+      "begin_s": 7.23,
+      "elapsed_s": 1.0299999999999994,
+      "rc": 0
+    },
+    {
+      "stage": "fb0.free_scale",
+      "begin_s": 6.18,
+      "elapsed_s": 1.0200000000000005,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.blank",
+      "begin_s": 8.26,
+      "elapsed_s": 1.0199999999999996,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_disks",
+      "begin_s": 10.36,
+      "elapsed_s": 0.7400000000000002,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_flash",
+      "begin_s": 11.1,
+      "elapsed_s": 0.25,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_storage",
+      "begin_s": 11.42,
+      "elapsed_s": 0.25,
+      "rc": 0
+    },
+    {
+      "stage": "init.load_splash",
+      "begin_s": 11.69,
+      "elapsed_s": 0.16000000000000014,
+      "rc": 0
+    },
+    {
+      "stage": "init.mount_sysroot",
+      "begin_s": 11.35,
+      "elapsed_s": 0.07000000000000028,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_amlogic_dtb",
+      "begin_s": 11.88,
+      "elapsed_s": 0.02999999999999936,
+      "rc": 0
+    },
+    {
+      "stage": "init.prepare_sysroot",
+      "begin_s": 11.86,
+      "elapsed_s": 0.02000000000000135,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_force_splash",
+      "begin_s": 11.67,
+      "elapsed_s": 0.019999999999999574,
+      "rc": 0
+    },
+    {
+      "stage": "fb1.free_scale",
+      "begin_s": 7.2,
+      "elapsed_s": 0.009999999999999787,
+      "rc": 0
+    },
+    {
+      "stage": "init.check_update",
+      "begin_s": 11.85,
+      "elapsed_s": 0.009999999999999787,
+      "rc": 0
+    },
+    {
+      "stage": "video.disable",
+      "begin_s": 7.22,
+      "elapsed_s": 0.0,
+      "rc": 0
+    },
+    {
+      "stage": "init.set_consolefont",
+      "begin_s": 10.36,
+      "elapsed_s": 0.0,
+      "rc": 0
+    },
+    {
+      "stage": "init.fix_bootlabel",
+      "begin_s": 11.1,
+      "elapsed_s": 0.0,
+      "rc": 0
+    },
+    {
+      "stage": "init.cleanup_flash",
+      "begin_s": 11.35,
+      "elapsed_s": 0.0,
+      "rc": 0
+    },
+    {
+      "stage": "init.update_bootmenu",
+      "begin_s": 11.35,
+      "elapsed_s": 0.0,
+      "rc": 0
+    }
+  ],
+  "warning": "GUI render + successful EGL swap is software submission, not a menu/pixel or HDMI delivery guarantee. Nested spans overlap; do not sum them.",
+  "systemd": {
+    "systemd-modules-load.service": {
+      "clock": "CLOCK_MONOTONIC usec",
+      "properties": {
+        "ExecMainStartTimestampMonotonic": "13170303",
+        "ExecMainExitTimestampMonotonic": "15182433",
+        "ActiveEnterTimestampMonotonic": "15183328"
+      }
+    },
+    "systemd-hwdb-update.service": {
+      "clock": "CLOCK_MONOTONIC usec",
+      "properties": {
+        "ExecMainStartTimestampMonotonic": "0",
+        "ExecMainExitTimestampMonotonic": "0",
+        "ActiveEnterTimestampMonotonic": "0"
+      }
+    },
+    "e900-osd-rdma-image.service": {
+      "clock": "CLOCK_MONOTONIC usec",
+      "properties": {
+        "ExecMainStartTimestampMonotonic": "17941369",
+        "ExecMainExitTimestampMonotonic": "18665235",
+        "ActiveEnterTimestampMonotonic": "18666138"
+      }
+    },
+    "kodi.service": {
+      "clock": "CLOCK_MONOTONIC usec",
+      "properties": {
+        "ExecMainStartTimestampMonotonic": "80261457",
+        "ExecMainExitTimestampMonotonic": "0",
+        "ActiveEnterTimestampMonotonic": "80261758"
+      }
+    }
+  }
+}

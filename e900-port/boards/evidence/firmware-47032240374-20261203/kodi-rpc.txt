@@ -1,0 +1,7 @@
+[{"id": 1, "jsonrpc": "2.0", "result": {"version": {"major": 21, "minor": 3, "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7", "tag": "stable"}}}, {"id": 2, "jsonrpc": "2.0", "result": {"currentwindow": {"id": 10000, "label": "Home"}}}, {"id": 3, "jsonrpc": "2.0", "result": {"addon": {"addonid": "resource.language.zh_cn", "enabled": true, "name": "Chinese (Simple)", "type": "kodi.resource.language", "version": "11.0.105"}}}, {"id": 4, "jsonrpc": "2.0", "result": []}]
+/proc/sys/net/ipv4/conf/all/rp_filter
+2
+/proc/sys/net/ipv4/conf/eth0/rp_filter
+2
+/proc/sys/net/ipv4/conf/wlan0/rp_filter
+2

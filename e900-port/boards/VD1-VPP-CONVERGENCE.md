@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**新image已配套部署并软启动（2026-12-03 15:26后）**：run47032240374/f718b9d7b0，boot84d46e6f，真实eMMC新内核/SYSTEM；保留配置与旧组，只调整ENV内initrd读长，BL/MPT/data不动。Kodi active/Home，中文11.0.105 enabled，新BT计数372/372/372、errors0/multi0，PSCI10000、Wi-Fi2/2；有线carrier1但绑定ping0/2待查。无HDMI HPD0，未播放/配对/PM；软件GUI87.733s含无显示器等待61.46s，不是画面验收。下一等用户接HDMI并明确方便再确认菜单/SDR及遥控。[来源、部署、回退和待验](evidence/firmware-47032240374-20261203/README.md)。覆盖下文早先“新补丁未部署”的运行状态，历史结论保留。
+
 **中文+hwdb组合hook测试补齐（2026-12-03）**：CI临时树只复制旧hwdb helper导致新language脚本缺失，生产overlay无此遗漏。现测试统一从真实installer overlay布置全部资源，在macOS/Linux均先运行完整hook两次，外部hwdb生成器用限定替身；真实helper/中文唯一登记通过。Linux原生systemd/libsystemd验收仍保留，待云端；仅测试文档变化，不清构建缓存。[记录](CHINESE-UI-20261203.md#组合镜像钩子测试环境修正)。
 
 **真实DTB校验已前置长编译（2026-12-03）**：Actions在fixture获取后独立host预处理/dtc编译本轮实际板DTS，并调用原validate全部检查，无需ARM工具链；默认和VDIN/source_trace均通过，注入20000反例实际编译后正确拒绝，本机单轮约1秒。最终ARM DTB校验保留，不能预判模块链接或硬件通过。[机制](BOARD-SOURCE-POLICY.md#长编译前的真实dtb预检)。
