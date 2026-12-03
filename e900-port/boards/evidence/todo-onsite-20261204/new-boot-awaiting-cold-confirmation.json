@@ -1,0 +1,22 @@
+{
+  "previous_boot": "ab350b4b-40ca-43ef-8585-be510dce41d7",
+  "current_boot": "cc247f4f-5ec5-4644-b55a-fe31c636f3bb",
+  "tf_removed_confirmed": true,
+  "pre_shutdown_saved": "/storage/.cache/e900-runtime-baseline-20261204",
+  "temporary_bt_module_saved": true,
+  "shutdown_command": "systemd-run --on-active=2s /usr/bin/systemctl poweroff",
+  "new_boot_observed": true,
+  "physical_power_cycle_confirmation": "pending user",
+  "emmc": {
+    "controller": 3,
+    "chip": "2a",
+    "mode": "DDR",
+    "bus_width": 8,
+    "clock": 49800000,
+    "existing_mpt_partitions": 17,
+    "root_storage": "internal eMMC",
+    "failed_units": 0
+  },
+  "temporary_bt_module_still_loaded": false,
+  "boundary": "Do not mark cold boot passed until user confirms physical power cycle; do not assume automatic reboot without that answer."
+}

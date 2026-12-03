@@ -59,3 +59,9 @@ canonical patch `patches/bluez/0001-opt-in-att-mtu23.patch`，候选重复实现
 用户插卡后新mmcblk1/typeSD、2025848832字节，实际4-bit high-speed49.8MHz，FAT与ext4救援分区正常挂载。两次16MiB O_DIRECT读取约1.09/1.06秒、SHA一致；ext4独立1MiB临时文件fsync约0.98秒，direct回读匹配，临时文件已删。未改引导/既有文件，日志无本次插卡/读写CRC或IO错误。此小样本不代替长测或UHS；速率约15MiB/s，仅描述本卡。
 
 卡上RESCUE.txt标build295、eMMC访问禁用，payload为旧救援系统；不能把本次枚举读写当作新BL下救援启动成功。实际救援启动/外置优先级另测，会切换旧内核和蓝牙基准。当前/tmp/SSH的临时模块重启会丢，需要先保存才能安排冷启动，不悄然改变已验状态。
+
+## eMMC冷启动准备及新boot，物理电源确认待补
+
+用户回复yiqu，按已取TF处理，实际mmcblk1消失且无救援挂载。先保存原sprdbt和2d626d临时模块到/storage/.cache/e900-runtime-baseline-20261204并核对SHA，保存旧boot/挂载/错误基准、sync后调度正常poweroff。没有安装开机自动模块替换，不写BL/ENV。
+
+随后SSH状态不一致，重建有线会话后发现新boot cc247f4f，运行约1分钟；旧run模块/临时服务消失。已询问用户是否确实断电上电，**尚未获得回答，不勾冷启动、也不直接认定自动重启**。新boot明确从eMMC运行，V3/controller3/chip2a、DDR8bit49.8MHz，原MPT17分区、failed units0；完整CRC计数和短读对照待物理确认后继续。TF未插回，当前无线/蓝牙已恢复SYSTEM原模块，不能用旧临时MTU的按键验收冒充新boot已可用。
