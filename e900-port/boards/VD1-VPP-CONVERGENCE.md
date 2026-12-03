@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**蓝牙遥控器连接取消白盒定位（2026-12-03）**：目标联通BLE已paired/bonded/trusted，旧有效抓包可连接广播-38～-47dBm，建链命令accepted后约2.02秒取消，未到认证/ATT；旧HID读取错误属另一次连接不能混同。新boot5d710320，旧RAM包已失，缓存参数10ms/latency99/5s一致。源码check_pending_le_conn传2秒AUTOCONN，超时回调abort，尚待实机确认；独立5函数trace+私有持久btmon观察器已就绪，global nop不变。下一用户配对模式就绪后单次connect，不改配对/参数。[完整记录及停止条件](BLUETOOTH-REMOTE-20261203.md)。
+
 **启动分段计时已入源码，待构建（2026-12-03）**：用户要求SoC至Kodi阶段统计。新增/init每步骤、platform HDMI/fb命令前后标记、Kodi GUI渲染及首次成功EGL/GUI后EGL标记、非阻塞有界收集与同boot JSON；不拿target或交换成功冒充电视亮屏。默认有界启用，e900_boot_timing=0关闭。BL30/BL301已有WOL移植不等于冷启动全覆盖，BL2/DDR/BL31/BL33计时和物理首帧仍显式缺项；本轮未改固件/设备。下一decoder+image含Kodi与新initrd，工具链保留；先统计再优化。[完整拓扑、数据、开关与边界](BOOT-TIMING-20261203.md)。
 
 **eMMC启动链只读复核（2026-12-03）**：用户报告安卓标黑后重现。423同boot直接读取CRC有效ENV：hdmimode1080p50，CE vout1080p60；日志VIC31→16配置切换，有具体格式交接候选，尚无逐帧关联。Linux至kodi.target13.554s（不含BL/非菜单首帧），hwdb已跳过；晚期OSD901ms仅already-completing检查，原platform_init秒级等待已不再出现。保留SD/USB优先救援，未重启或写ENV。下一先核对/对齐模式再计BL各阶段，不盲换BL/删显示初始化。[当前路径与优化顺序](BOOT-CHAIN-20261203.md)。
