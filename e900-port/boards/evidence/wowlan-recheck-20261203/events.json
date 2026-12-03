@@ -1,0 +1,77 @@
+[
+  {
+    "token": "wowlan20261203c",
+    "event": "READY",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.3656776,
+    "locked": true,
+    "received_epoch": 1796291976.072358
+  },
+  {
+    "token": "wowlan20261203c",
+    "event": "READY",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.3656776,
+    "locked": true,
+    "received_epoch": 1796291976.0729039
+  },
+  {
+    "token": "wowlan20261203c",
+    "event": "READY",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.3656776,
+    "locked": true,
+    "received_epoch": 1796291976.073301
+  },
+  {
+    "token": "wowlan20261203c",
+    "event": "REQUEST",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.372315,
+    "received_epoch": 1796291976.079913
+  },
+  {
+    "token": "wowlan20261203c",
+    "event": "REQUEST",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.372315,
+    "received_epoch": 1796291976.080085
+  },
+  {
+    "token": "wowlan20261203c",
+    "event": "REQUEST",
+    "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+    "epoch": 1796291976.372315,
+    "received_epoch": 1796291976.080138
+  },
+  {
+    "event": "WIFI_MAGIC_SENT",
+    "epoch": 1796291996.139543,
+    "mac": "48:7e:48:12:8e:eb",
+    "bytes": 102
+  },
+  {
+    "event": "WIFI_MAGIC_SENT",
+    "epoch": 1796291996.541551,
+    "mac": "48:7e:48:12:8e:eb",
+    "bytes": 102
+  },
+  {
+    "event": "WIFI_MAGIC_SENT",
+    "epoch": 1796291996.9428391,
+    "mac": "48:7e:48:12:8e:eb",
+    "bytes": 102
+  },
+  {
+    "event": "WIFI_MAGIC_SENT",
+    "epoch": 1796291997.346405,
+    "mac": "48:7e:48:12:8e:eb",
+    "bytes": 102
+  },
+  {
+    "event": "WIFI_MAGIC_SENT",
+    "epoch": 1796291997.748542,
+    "mac": "48:7e:48:12:8e:eb",
+    "bytes": 102
+  }
+]

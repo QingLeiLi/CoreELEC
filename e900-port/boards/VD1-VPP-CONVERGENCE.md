@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WoWLAN真实单轮未通过，timer恢复；无线恢复已成功（2026-12-03）**：用户授权无人值守先试。84d46e6f仅一次mem，20秒发无线MAC5包，实际睡49.538秒、exit_reg reason7=timer，非无线唤醒。0005 IRQ重放实际ret0，BT ACK/通道0/3/8均成功，Wi-Fi重新关联/网关3/3、BTfaultN。eMMC新增两CRC，恢复把旧DT50重放，已恢复临时25；timer0/tracernop。恢复UDP未达，但同bootSSH取回trace/dmesg/四CPU0丢失。离线真实BL301 callback无Wi-Fi source，非AO GPIO97；真实BL30配置97→mux0x6b，86才→Wi-Fi0x60。下一修CP host-wake输出＋BL GPIO/IRQ/slot/poll闭环，先离线验证，不重复睡或无人值守写BL。[原始证据/修复顺序](evidence/wowlan-recheck-20261203/README.md)。
+
 **用户转入WoWLAN重新验证（2026-12-03）**：同84d46e6f无线通信/HCI正常，iw magic-packet开启并读回，启动CP config仍8c7931/Wi-Fi host-wake0。配置层通过，未休眠/发包；已询问当次异常是否能断电恢复，等待回复后才执行单次有线独立采集＋无线MAC Magic＋timer兜底。失败分wake入口与恢复链，不把有线WOL当无线通过，不叠加PM或盲开宏；eMMC临时验证仍待救援U盘。[当前计划和原始结果](evidence/wowlan-recheck-20261203/README.md)。
 
 **优先免完整构建临时验证，待救援U盘（2026-12-03）**：实机只读确认旧内核已有V3 init/set_ios/IRQ及GXLX match data，可以研究用临时DTB验证V3/50MHz/8-bit DDR；先核对GXLX与专用GXLX2分支差异。当前只有内部eMMC、无USB/SD，不能热切根盘控制器；等待用户插回救援U盘后准备外置启动/只读试验。尚未制作临时DTB、未部署或重启；该路线不含0063新日志，也不替代正式构建验收。[待办](TODO.md)、[验收计划](EMMC-FACTORY-ALIGNMENT-20261203.md)。

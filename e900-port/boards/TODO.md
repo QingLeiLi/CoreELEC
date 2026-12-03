@@ -18,7 +18,8 @@
 - [x] **原机旧备份DTS/内核及寿命核对**：从指定旧整盘重取P2911G DTB并dtc反编译；原机日志实证50MHz/8-bit DDR。原kernel反汇编证明CPU0x26/0x2a显式ctrl_ver3、真实V3寄存器布局（always_on bit28/core3），当前CE GXL绑定却用旧布局bit24/core2。寿命A/B01、预警01，无寿命耗尽证据。[来源与差异](evidence/factory-mmc-20261203/README.md)。
 - [x] **eMMC原厂组合源码对齐**：按用户最新要求，V3+50MHz+8-bit DDR一起实现，专用GXLX2 match只作用于eMMC；板级唯一参数及内部/AML派生不再静默转4-bit SDR。真实V3初始化函数/恢复边界/候选DTB主机检查通过，尚非硬件通过。[实现与下一步](EMMC-FACTORY-ALIGNMENT-20261203.md)。
 - [x] **WoWLAN重新核查配置层**：同84d46e6f Wi-Fi通信/HCI正常，iw magic-packet由disabled开启并读回，临时设置已保留；WCN启动配置仍0x8c7931，Wi-Fi host-wake bit15=0。未休眠/发包/重启，不算无线唤醒通过。
-- [ ] **WoWLAN一轮真实验证并按失败阶段修复**：等待用户确认异常时能断电恢复；先独立有线日志READY，再单次mem/45秒timer，20秒发送无线MAC对应Magic，取wake reason区分无线/PHY/timer，验证无线实际恢复通信。若无唤醒查CP wake输出→GPIO→BL路由；若已唤醒但无线掉线查TX/IRQ/RX/ACK，不盲开宏或叠加PM。[本轮事实与完整判据](evidence/wowlan-recheck-20261203/README.md)。
+- [x] **WoWLAN单轮重验已完成，未通过**：用户明确授权无人值守先试。仅一次mem/无线MAC5包，真实睡49.538秒，固定exit_reg原因7=timer；无无线包唤醒。恢复IRQ type重放成功、BT ACK完整/Wi-Fi网关3/3，端到端恢复本轮通过。eMMC新增2次CRC，PM将临时25重置50，已恢复25；timer0/tracernop。UDP恢复日志未送达，但同boot SSH取回完整trace/dmesg，0丢失。[实测与新白盒](evidence/wowlan-recheck-20261203/README.md)。
+- [ ] **修WoWLAN入口，两端闭环**：WCN host-wake bit15仍0；现BL301无Wi-Fi source，GPIO97经真实BL30配置为IRQ mux0x6b，Wi-Fi实际脚86对应0x60。须同时补本板可控CP wake输出和BL GPIO/IRQ-slot/poll reason5，先离线机器码验证，不能只开宏/换pin。当前无线/蓝牙恢复正常，不再叠加休眠；无人值守不试写BL。
 - [x] **免完整构建临时验证可行性**：SSH只读确认现有4.9.269内核含`meson_mmc_clk_init_v3`、`meson_mmc_set_ios_v3`、`meson_mmc_irq_thread_v3`及`mmc_data_gxlx`。当前仅eMMC块设备，/flash与/storage均在内部盘，尚无USB/SD救援介质；未修改配置或重启。
 - [ ] **优先临时验证原厂组合，等待插回救援U盘**：先核对现有GXLX match与新GXLX2描述的可达驱动分支差异，准备独立临时DTB使用现有GXLX V3绑定、50MHz/8-bit DDR；保留原启动入口，从外置系统启动、只读启用eMMC并核实真实模式，再做固定区域读取/CRC对照。不能在线解绑承载根盘的控制器。临时DTB尚未制作或部署；旧内核不含0063新增日志，需沿用已有日志/安全读取。临时通过也不替代新GXLX2绑定、日志及完整镜像的正式验收。
 - [ ] **新原厂组合镜像验收**：decoder+image配套构建→可回退介质只读确认V3/实际8bit DDR/50MHz→无新CRC后写回、内部冷启动与PM。若通过即停止该线调参；25MHz候选验收取消。当前旧eMMC/临时25MHz未改，恢复误差时先保存V3首错证据，不直接归因老化。

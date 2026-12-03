@@ -1,0 +1,18 @@
+{
+  "boot": "84d46e6f-679e-4ba8-aaa1-6f69486f46a7",
+  "requests": 1,
+  "magic_packets": 5,
+  "magic_target_mac": "48:7e:48:12:8e:eb",
+  "first_magic_seconds_after_host_request": 20.059630155563354,
+  "mem_write_wall_seconds_device_clock": 51.896488904953,
+  "kernel_suspended_seconds": 49.538,
+  "wake_reason": 7,
+  "wowlan_pass": false,
+  "radio_resume_one_trial_pass": true,
+  "new_emmc_crc": 2,
+  "trace_cpu_overruns": 0,
+  "udp_after_resume_received": false,
+  "after_files_recovered_via": "same-boot SSH; device tmpfs",
+  "last_emmc_target_hz": 25000000,
+  "no_second_suspend": true
+}

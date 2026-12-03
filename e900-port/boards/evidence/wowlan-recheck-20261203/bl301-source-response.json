@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "bl30": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498",
+    "bl301": "7166390b62359ee76aa8e970bbbeb00acb44672de58b84a51874f399ad09a9b1"
+  },
+  "offline_only": true,
+  "modes": {
+    "0": {
+      "status": 0,
+      "sources": "0xd4",
+      "wifi_source_bit5": false,
+      "gpio_count": 2,
+      "gpios": [
+        {
+          "wakeup_id": 64,
+          "gpio_in_idx": 2,
+          "gpio_in_ao": 1,
+          "gpio_out_idx": -1,
+          "gpio_out_ao": -1,
+          "irq": 46,
+          "trig_type": 2
+        },
+        {
+          "wakeup_id": 16,
+          "gpio_in_idx": 97,
+          "gpio_in_ao": 0,
+          "gpio_out_idx": -1,
+          "gpio_out_ao": -1,
+          "irq": 8,
+          "trig_type": 2
+        }
+      ]
+    },
+    "1": {
+      "status": 0,
+      "sources": "0x3d4",
+      "wifi_source_bit5": false,
+      "gpio_count": 2,
+      "gpios": [
+        {
+          "wakeup_id": 64,
+          "gpio_in_idx": 2,
+          "gpio_in_ao": 1,
+          "gpio_out_idx": -1,
+          "gpio_out_ao": -1,
+          "irq": 46,
+          "trig_type": 2
+        },
+        {
+          "wakeup_id": 16,
+          "gpio_in_idx": 97,
+          "gpio_in_ao": 0,
+          "gpio_out_idx": -1,
+          "gpio_out_ao": -1,
+          "irq": 8,
+          "trig_type": 2
+        }
+      ]
+    }
+  }
+}
