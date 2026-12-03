@@ -1,0 +1,34 @@
+{
+  "card_size_bytes": 2025848832,
+  "raw_reads": [
+    {
+      "bytes": 16777216,
+      "seconds": 1.0858528829994611,
+      "sha256": "388a8f01b27034cd2818e3c29403a078f3988783ff272bce90c41ece9df650d8"
+    },
+    {
+      "bytes": 16777216,
+      "seconds": 1.0594156659990404,
+      "sha256": "388a8f01b27034cd2818e3c29403a078f3988783ff272bce90c41ece9df650d8"
+    }
+  ],
+  "file_write": {
+    "bytes": 1048576,
+    "fsync_seconds": 0.9839766210006928,
+    "direct_readback_matches": true
+  },
+  "temporary_file_removed": true,
+  "kernel_sd_lines": [
+    "[12960.108908@0]- meson-mmc: card IN",
+    "[12960.720747@0]- meson-aml-mmc d0072000.sd: divider requested rate 50000000 != actual rate 49800000: ret=0",
+    "[12960.720862@0]- meson-aml-mmc d0072000.sd: divider requested rate 50000000 != actual rate 49800000: ret=0",
+    "[12960.720880@0]- sd: new high speed SD card at address 0260",
+    "[12960.720884@0]- sd: clock 49800000, 4-bit-bus-width",
+    "[12960.733251@0]- mmcblk1: sd:0260       1.89 GiB ",
+    "[12960.735460@0]-  mmcblk1: p1 p2",
+    "[12961.493533@0]- EXT4-fs (mmcblk1p2): mounted filesystem with ordered data mode. Opts: (null)"
+  ],
+  "rescue_note": "E900 build295 SD rescue. Independent UUIDs. eMMC access disabled pending validation.\n",
+  "scope": "SD read/write only, not rescue boot",
+  "rescue_boot": "pending; card is old build295"
+}

@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**TF识别/读写通过（2026-12-04）**：用户实插约2GB旧救援卡，4bit/49.8MHz，双分区挂载；2×16MiB O_DIRECT摘要一致、1MiB临时文件fsync/direct回读一致并删除，无本轮IO错误。只勾存储支持；卡为295，救援启动/优先级未验、无线UHS未混算。[实测](evidence/todo-onsite-20261204/tf-validation.json)。
+
 **双网物理往返接管完整通过（2026-12-04）**：用户插回后eth0/.11默认优先恢复，两网关各3/3，两地址新TCP22均通；与拔线wlan0/.102接管一起构成完整往返。TODO已勾，未改网络配置；下一只读检查TF/救援介质，不先冷启清掉当前临时BT基准。[证据](evidence/todo-onsite-20261204/network-handover.json)。
 
 **现场有线拔线→无线接管通过（2026-12-04）**：用户物理拔线，eth0 carrier0、旧路由移除、默认出口wlan0/.102，网关3/3、实际无线SSH及新建TCP22均通过。已请用户插回，待核对默认有线优先和双网通信，不把路由查询当外网服务验收。[证据](evidence/todo-onsite-20261204/network-handover.json)。
