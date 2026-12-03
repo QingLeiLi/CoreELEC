@@ -1,0 +1,122 @@
+Subject: [PATCH] add opt-in P291 CP wake output and record WoWLAN filter errno
+
+Default off. Physical GPIO/M3 route requires matching experimental firmware.
+No blind global WL_WAKE_HOST_EN, module reload or bootloader deployment.
+
+--- a/BSP/platform/wcn_boot.c
++++ b/BSP/platform/wcn_boot.c
+@@ -57,6 +57,8 @@
+ 
+ #ifdef CONFIG_AML_BOARD
+ #include <linux/amlogic/aml_gpio_consumer.h>
++#include <linux/amlogic/cpu_version.h>
++#include <linux/of.h>
+ 
+ extern int wifi_irq_trigger_level(void);
+ #ifdef CONFIG_WCN_RESET_PIN_CONNECTED
+@@ -64,6 +66,23 @@
+ #endif
+ extern void extern_wifi_set_enable(int is_on);
+ extern void set_usb_wifi_power(int is_power);
++#endif
++
++#if defined(CONFIG_AML_BOARD) && !defined(CONFIG_WCN_PARSE_DTS)
++/* Experiment only: requires matching P291 BL30/BL301 GPIOX7 wake routing.
++ * Read-only after module load: do not change CP config under active traffic.
++ * Default off; cold restart/load with e900_wowlan_host_wake=1 to test.
++ */
++static bool e900_wowlan_host_wake;
++module_param(e900_wowlan_host_wake, bool, 0444);
++MODULE_PARM_DESC(e900_wowlan_host_wake,
++                "Opt-in P291 Wi-Fi host wake; requires matching BL firmware");
++
++static bool e900_wowlan_requested(void)
++{
++	return e900_wowlan_host_wake && is_meson_gxlx2_cpu() &&
++		of_machine_is_compatible("skyworth,e900v21c");
++}
+ #endif
+ 
+ #ifdef CONFIG_GOKE_BOARD
+@@ -1766,6 +1785,14 @@
+ 				wl_wake_host_gpio);
+ 	}
+ #else
++#ifdef CONFIG_AML_BOARD
++	if (e900_wowlan_requested()) {
++		marlin_dev->bt_wl_wake_host_en |= BIT(WL_WAKE_HOST);
++		WCN_INFO("e900-wcn: Wi-Fi host wake opt-in; requires P291 BL GPIOX7 route\n");
++	} else if (e900_wowlan_host_wake) {
++		WCN_ERR("e900-wcn: reject Wi-Fi host wake on non-P291 hardware\n");
++	}
++#endif
+ #ifdef CONFIG_WL_WAKE_HOST_EN
+ 	WCN_INFO("wcn config wifi wake host\n");
+ 	marlin_dev->bt_wl_wake_host_en |= BIT(WL_WAKE_HOST);
+--- a/WIFI/cfg80211.c
++++ b/WIFI/cfg80211.c
+@@ -3402,34 +3402,60 @@
+ #endif /* ACS_SUPPORT */
+ 
+ #ifdef WOW_SUPPORT
++/* set_wakeup returns void: iw success alone cannot report a CP failure.
++ * Preserve the transport errno for the experiment controller to check.
++ * This is last-command status, not proof of physical wake or filter freshness.
++ */
++static int e900_wowlan_last_result = -ENODATA;
++static int e900_wowlan_last_subcmd = -1;
++module_param(e900_wowlan_last_result, int, 0444);
++module_param(e900_wowlan_last_subcmd, int, 0444);
++
++static void e900_wowlan_record(int subcmd, int ret)
++{
++	e900_wowlan_last_subcmd = subcmd;
++	e900_wowlan_last_result = ret;
++	pr_info("e900-wifi: wowlan filter subcmd=%d transport_ret=%d\n",
++		subcmd, ret);
++}
++
+ static void sprdwl_set_wakeup(struct wiphy *wiphy, bool enabled)
+ {
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0)
+ 	struct cfg80211_wowlan *cfg = wiphy->wowlan_config;
+ #endif
+ 	struct sprdwl_priv *priv = wiphy_priv(wiphy);
++	int e900_ret;
+ 
+ 	if (!enabled) {
+ 		wl_debug("%s: disabled\n", __func__);
+-		sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_ANY, NULL, 0);
++		e900_ret = sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_ANY, NULL, 0);
++		e900_wowlan_record(SPRDWL_WOWLAN_ANY, e900_ret);
+ 		return;
+ 	}
+ 
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0)
++	if (!cfg) {
++		e900_wowlan_record(-1, -EINVAL);
++		return;
++	}
+ 	if (cfg->any) {
+ 		wl_debug("%s: any\n", __func__);
+-		sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_ANY, NULL, 0);
++		e900_ret = sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_ANY, NULL, 0);
++		e900_wowlan_record(SPRDWL_WOWLAN_ANY, e900_ret);
+ 		return;
+ 	}
+ 
+ 	if (cfg->magic_pkt) {
+ 		wl_debug("%s: magic packet\n", __func__);
+-		sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_MAGIC_PKT, NULL, 0);
++		e900_ret = sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_MAGIC_PKT, NULL, 0);
++		e900_wowlan_record(SPRDWL_WOWLAN_MAGIC_PKT, e900_ret);
+ 	}
+ 
+ 	if (cfg->disconnect) {
+ 		wl_debug("%s: disconnect\n", __func__);
+-		sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_DISCONNECT, NULL, 0);
++		e900_ret = sprdwl_set_wowlan(priv, SPRDWL_WOWLAN_DISCONNECT, NULL, 0);
++		e900_wowlan_record(SPRDWL_WOWLAN_DISCONNECT, e900_ret);
+ 	}
+ #endif
+ }

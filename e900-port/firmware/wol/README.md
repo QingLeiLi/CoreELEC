@@ -100,3 +100,12 @@ Latest local candidate: ../trial-build297/wol-offline-v4; full research containe
 [Current read-only device audit and proposed deployment scope](../../boards/WOL-DEPLOYMENT-REVIEW-20261201.md). This specific candidate was subsequently written under explicit user authorization;
 full readback and first software reboot passed. Deep-sleep WOL remains untested.
 The generators still produce research artifacts, not a production installer.
+
+## P291 Wi-Fi wake experiment (2026-12-03)
+
+A separate `--wowlan-experimental` offline builder mode adds GPIOX7 / IRQ9 /
+slot2 / reason5, preserving the default wired output. It requires the matched
+opt-in WCN module; default CP wake is disabled. Real Thumb route/handler/poll
+cleanup and full 0x2600 receiver/task initialization tests pass, but physical
+Wi-Fi wake and authentication are unverified. No new deployment performed.
+See [implementation and exact verification gates](../../boards/WOWLAN-ADAPTATION-20261203.md).

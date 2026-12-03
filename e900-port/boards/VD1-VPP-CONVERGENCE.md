@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**WoWLAN两端适配候选完成，尚未部署（2026-12-03）**：用户要求开始适配。wireless0007本板+CPU限定的默认off CP host-wake及过滤errno；实验BL独立flag添加GPIO86→mux96/X7、IRQ9/slot2、reason5与清理。真实Thumb source/GPIO配置/向量先装后使能/先mask后publish/poll原epilogue/向量恢复及原有线回归通过；真实loader/task初始化覆盖c600..ca00、封装回读保留BL2/BL31/BL33。当前未ARM构建/物理wake/部署，不再PM，不无人值守写BL。下一配套模块构建与可恢复条件下端到端验证。[完整实现及验收](WOWLAN-ADAPTATION-20261203.md)。
+
 **WoWLAN真实单轮未通过，timer恢复；无线恢复已成功（2026-12-03）**：用户授权无人值守先试。84d46e6f仅一次mem，20秒发无线MAC5包，实际睡49.538秒、exit_reg reason7=timer，非无线唤醒。0005 IRQ重放实际ret0，BT ACK/通道0/3/8均成功，Wi-Fi重新关联/网关3/3、BTfaultN。eMMC新增两CRC，恢复把旧DT50重放，已恢复临时25；timer0/tracernop。恢复UDP未达，但同bootSSH取回trace/dmesg/四CPU0丢失。离线真实BL301 callback无Wi-Fi source，非AO GPIO97；真实BL30配置97→mux0x6b，86才→Wi-Fi0x60。下一修CP host-wake输出＋BL GPIO/IRQ/slot/poll闭环，先离线验证，不重复睡或无人值守写BL。[原始证据/修复顺序](evidence/wowlan-recheck-20261203/README.md)。
 
 **用户转入WoWLAN重新验证（2026-12-03）**：同84d46e6f无线通信/HCI正常，iw magic-packet开启并读回，启动CP config仍8c7931/Wi-Fi host-wake0。配置层通过，未休眠/发包；已询问当次异常是否能断电恢复，等待回复后才执行单次有线独立采集＋无线MAC Magic＋timer兜底。失败分wake入口与恢复链，不把有线WOL当无线通过，不叠加PM或盲开宏；eMMC临时验证仍待救援U盘。[当前计划和原始结果](evidence/wowlan-recheck-20261203/README.md)。

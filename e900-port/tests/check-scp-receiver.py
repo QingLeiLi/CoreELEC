@@ -99,7 +99,8 @@ uc = new()
 # reset literals. Execute the REAL nine-task setup and all its stack fills.
 uc.mem_write(0x10005cf0, bytes(0x72d8-0x5cf0))
 uc.mem_write(BASE, candidate)
-before = bytes(uc.mem_read(BASE+0x2200, 0x200))
+extension_size = len(candidate)-0x2200
+before = bytes(uc.mem_read(BASE+0x2200, extension_size))
 writes = []
 def write(uc, access, address, size, value, user):
     if 0x1000a400 <= address < 0x1000d400:
@@ -107,12 +108,12 @@ def write(uc, access, address, size, value, user):
 uc.hook_add(UC_HOOK_MEM_WRITE, write)
 uc.emu_start(0x100006cd, 0, count=2000000)
 assert uc.reg_read(UC_ARM_REG_PC) == RET, 'Task setup did not return'
-assert bytes(uc.mem_read(BASE+0x2200, 0x200)) == before
-assert not any(address < 0x1000c800 and address+size > 0x1000c600 for address, size in writes)
+assert bytes(uc.mem_read(BASE+0x2200, extension_size)) == before
+assert not any(address < BASE+len(candidate) and address+size > 0x1000c600 for address, size in writes)
 report = dict(receiver_cases=results, task_setup_returned=True,
-              extension_c600_c800_unchanged=True,
+              extension_unchanged=True, extension_end=hex(BASE+len(candidate)),
               task_setup_writes=[dict(address=hex(a), bytes=s) for a, s in writes],
               scope='Real M3 receiver memcpy/memcmp and task-stack fills; modeled command transport/hash/reset-clear. No hardware IRQ/authentication proof.')
 if len(sys.argv) > 3:
     Path(sys.argv[3]).write_text(json.dumps(report, indent=2)+'\n')
-print('PASS: vendor BL301 receiver copies full candidate beyond END, rejects bad digest; real task-stack setup preserves c600..c800')
+print('PASS: vendor BL301 receiver copies full candidate beyond END, rejects bad digest; real task-stack setup preserves the whole candidate extension')

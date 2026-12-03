@@ -950,5 +950,21 @@
     "git_blob_sha1": "9f85539e368ecd79438a379bc1bb9359a62e6b4b",
     "sha256": "1118fc4326382981ccc1fa747d95f672fb923f63eb3127aa9f71ebb1d795c711",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "BSP/platform/wcn_boot.c",
+    "git_blob_sha1": "fea721a1efebb0737792573446c657502619d228",
+    "sha256": "d426c4d3625b6740b1e7346e09a7659a39fadc0a44d89e42b9c6cd6e9200127f",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/uwe5631-aml",
+    "revision": "c9621e32c743ed37bdb54a60f8aa8b329b4bb56f",
+    "path": "WIFI/cfg80211.c",
+    "git_blob_sha1": "eb13150136c178d1afa3bda345b0253d968a78cb",
+    "sha256": "6e85950bf8a4f40054266c436b11b31d7b71422358d0999afee6008be946bccb",
+    "verified": true
   }
 ]

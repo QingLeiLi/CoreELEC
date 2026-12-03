@@ -1,0 +1,2 @@
+PASS: real opt-in rejects other boards/CPUs, preserves disabled baseline, generates high/low CP config; actual filter callback retains errno/null guard
+PENDING: ARM modules, CP filter ACK and physical GPIO/M3 WoWLAN
