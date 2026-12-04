@@ -15,6 +15,9 @@ SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
+    # Estuary's Default fontset lacks CJK; its Arial fontset uses the bundled
+    # Unicode arial.ttf. A language resource alone does not select this fontset.
+    'lookandfeel.font': 'Arial',
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',

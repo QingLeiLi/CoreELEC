@@ -19,3 +19,11 @@
 测试：check-chinese-ui通过模板合并/去default标记、重复执行、其他模板项与现有用户文件保留；check-hwdb-image使用当前固定image参考，通过真实language+hwdb组合hook两次执行。Linux真实systemd/hwdb生成与新镜像首次启动待下一构建验证；默认值改动是image组装，不要求因此重新编译内核。
 
 用户随后指定12小时制：默认locale.country已改为Beijing (12h)，现机Kodi设置返回true；以上24h实测保留为变更前历史记录。中文与上海时区不变。
+
+## 中文方块：字体集遗漏，实机已恢复
+
+用户反馈中文小方块。运行日志显示zh_cn资源加载成功，但语言切换后LoadFontsFromFile仍加载Estuary的Default字体集。实机内置arial.ttf约4.4MiB、Font.xml已有Arial字体集，无需新增下载字体。
+
+通过Kodi正式Settings.SetSettingValue将lookandfeel.font设Arial，返回true；RPC回读Arial和zh_cn，日志2026-12-05 01:13:21确认加载Arial。用户随后明确反馈“恢复了”，本轮实际中文显示验收通过；没有重启/重载系统。
+
+源码REGIONAL_DEFAULTS加入lookandfeel.font=Arial，中文/12小时制/上海时区一并作为新用户模板默认；既有用户的自选字体仍不覆盖。补上默认值独立预期断言。check-chinese-ui和真实language+hwdb组合hook测试通过；新默认仍待下一完整镜像首启验证，现机已实际恢复。
