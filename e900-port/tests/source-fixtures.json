@@ -998,5 +998,53 @@
     "git_blob_sha1": "6a0d17718bf41dd109be7d6ba706c2e7e544ca7c",
     "sha256": "2424064ad46e9a1232949956d450caf5b087d3a28460625f52020287a6d3ad50",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/deinterlace_dbg.c",
+    "git_blob_sha1": "3e9fefb59fa16a33c65b1efaafec778ee1e50a55",
+    "sha256": "d81b3378f9084c866177e69d160d0665e73ee6a566f2883ce331fe707769faa9",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+    "git_blob_sha1": "93a3d2718de4636ad3a281924db2674cf4f155e0",
+    "sha256": "e5756131e3f94d7c6765f35b3ca1e2c960c24af10d2e4633939eca64d30e39ac",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/deinterlace_mtn.c",
+    "git_blob_sha1": "8edf15503a66dc456f448acd32defd37f3894f0e",
+    "sha256": "1ba838f83f1f0641f61975d9b5b2e404a87e84391f7e2ab750602d620a207970",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/detect3d.c",
+    "git_blob_sha1": "534d8ab7a5d04ebc623cb95337324127d28fa4ee",
+    "sha256": "f693a10728dfeb26018f56b088a75941fbff545a43970d2f0bdb2b361d602a19",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+    "git_blob_sha1": "47cd759eab2a09b138a5abdd7b9307988b1ed5a2",
+    "sha256": "80c72a0475ff1a45b80e13da7954ef2fe510da04af7b746d25c634dd40e3487e",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+    "git_blob_sha1": "4ea2c5445758eae5e9e836049d812d56cbbc7608",
+    "sha256": "06d9b4d107a8300d7bc790bbd9aa74e8c83369861186e7299c149847a451e27c",
+    "verified": true
   }
 ]

@@ -1,0 +1,1275 @@
+Subject: [E900] keep GXLX2 DI on one legacy capability policy
+
+Opt-out at boot with di.e900_di_legacy=0; default does not bypass DI.
+Source-level repair candidate; ARM and default-DI hardware validation pending.
+
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace.c b/drivers/amlogic/media/deinterlace/deinterlace.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -15,6 +15,8 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
++#include <linux/ratelimit.h>
+ #include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/amlogic/media/registers/e900_debug.h>
+@@ -87,9 +89,44 @@
+ #define DEVICE_NAME		"deinterlace"
+ #define CLASS_NAME		"deinterlace"
+ 
++bool e900_di_legacy = true;
++module_param(e900_di_legacy, bool, 0444);
++MODULE_PARM_DESC(e900_di_legacy, "GXLX2 legacy DI capabilities (boot only)");
++static bool e900_di_trace;
++module_param(e900_di_trace, bool, 0644);
++MODULE_PARM_DESC(e900_di_trace, "Rate-limited GXLX2 DI submit/IRQ/timeout snapshots");
++
+ static struct di_pre_stru_s di_pre_stru;
+ 
+ static struct di_post_stru_s di_post_stru;
++
++/* Only called during live pre work/IRQ, before timeout recovery writes.
++ * Sequential readbacks, not an atomic snapshot or proof of completed pixels.
++ * IRQ entry means IRQ arrival; existing flag/done logic decides completion.
++ */
++enum e900_di_stage { E900_DI_SUBMIT, E900_DI_IRQ, E900_DI_TIMEOUT };
++static void e900_di_snapshot(enum e900_di_stage stage)
++{
++	static struct ratelimit_state rates[] = {
++		RATELIMIT_STATE_INIT(rates[0], 5 * HZ, 4),
++		RATELIMIT_STATE_INIT(rates[1], 5 * HZ, 4),
++		RATELIMIT_STATE_INIT(rates[2], 5 * HZ, 4),
++	};
++	static const char * const names[] = {
++		"submit", "irq-entry", "timeout-before-recovery"
++	};
++
++	if (!e900_di_trace || !is_meson_gxlx2_cpu())
++		return;
++	if (!__ratelimit(&rates[stage]))
++		return;
++	pr_info("E900-DI %s seq=%u ready=%u busy=%u done=%u timeout=%u arb=%08x hold=%08x mtn=%08x clk=%08x intr=%08x\n",
++		names[stage], di_pre_stru.in_seq, di_pre_stru.pre_ready_seq,
++		di_pre_stru.pre_de_busy, di_pre_stru.pre_de_process_done,
++		di_pre_stru.pre_de_irq_timeout_count, Rd(DI_ARB_CTRL),
++		Rd(DI_PRE_HOLD), Rd(DI_MTN_1_CTRL1), Rd(DI_CLKG_CTRL),
++		Rd(DI_INTR_CTRL));
++}
+ 
+ static DEFINE_SPINLOCK(di_lock2);
+ 
+@@ -741,7 +778,7 @@
+ 	} else if (strncmp(buf, "dismirror", 9) == 0) {
+ 		mirror_flag = DI_RUN_MIRROR_DIS;
+ 	} else if (strncmp(buf, "dumpreg", 7) == 0) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 			dump_di_reg_g12();
+ 			/*dump_afbcd_reg();*/
+ 			if (di_afds())
+@@ -2591,7 +2628,7 @@
+ 		return;
+ 
+ 	pmov = &de_devp->mov;
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {
+ 		pmov->en_support = false;
+ 		return;
+ 	}
+@@ -2806,7 +2843,7 @@
+ 	u8 *tmp, *tmp_meta;
+ 	unsigned int buf_limit; /* for s805 */
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		canvas_align_width = 64;
+ 	pr_info("di: %s -S\n", __func__);
+ 	frame_count = 0;
+@@ -3806,7 +3843,7 @@
+ 			 di_pre_stru.di_inp_buf->vframe);
+ 	#endif
+ 	di_patch_mov_setting();
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (de_devp->nrds_enable) {
+ 			nr_ds_mif_config();
+ 			nr_ds_hw_ctrl(true);
+@@ -3851,7 +3888,7 @@
+ 	}
+ 	#endif
+ 	if (mcpre_en) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 			enable_mc_di_pre_g12(
+ 				&di_pre_stru.di_mcinford_mif,
+ 				&di_pre_stru.di_mcinfowr_mif,
+@@ -3889,7 +3926,7 @@
+ 	 * otherwise may cause watch dog reboot
+ 	 */
+ 	di_lock_irqfiq_save(irq_flag2);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		/* enable mc pre mif*/
+ 		enable_di_pre_mif(true, mcpre_en);
+ 		pre_frame_reset_g12(di_pre_stru.madi_enable,
+@@ -3918,6 +3955,7 @@
+ 	else if (di_pre_rdma_enable & 1)
+ 		rdma_config(de_devp->rdma_handle, RDMA_DEINT_IRQ);
+ #endif
++	e900_di_snapshot(E900_DI_SUBMIT);
+ 	if (di_pre_stru.di_wr_buf)
+ 		di_dbg_log_save(0x31, di_pre_stru.di_wr_buf);
+ 	di_pre_stru.pre_de_process_flag = 0;
+@@ -4051,7 +4089,7 @@
+ 					glb_field_mot_num,
+ 					glb_frame_mot_num,
+ 					di_force_bit_mode);
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 				adaptive_cue_adjust(glb_frame_mot_num,
+ 					glb_field_mot_num);
+ 			pulldown_info_clear_g12a();
+@@ -4574,7 +4612,7 @@
+ 		}
+ 
+ 		bit10_pack_patch =  (is_meson_gxtvbb_cpu() ||
+-							is_meson_gxl_cpu() ||
++							e900_di_is_gxl_cpu() ||
+ 							is_meson_gxm_cpu());
+ 		width_roundup = bit10_pack_patch ? 16 : width_roundup;
+ 		if (di_force_bit_mode == 10)
+@@ -5513,6 +5551,7 @@
+ 	}
+ 
+ #endif
++	e900_di_snapshot(E900_DI_IRQ);
+ 	ddbg_mod_save(eDI_DBG_MOD_PRE_IRQB, 0, di_pre_stru.in_seq);
+ #ifdef DET3D
+ 	if (det3d_en) {
+@@ -5533,7 +5572,7 @@
+ #endif
+ 
+ 	if (di_pre_stru.pre_de_busy == 0) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXM)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXM)) {
+ 			/* gxl ? */
+ 			pr_err("di:err:%s: enter %x\n", __func__,
+ 			       Rd(DI_INTR_CTRL));
+@@ -6202,10 +6241,10 @@
+ 			/*it means use previous field for MC*/
+ 			/*else not pulldown,mcdi_mcpreflag is 2*/
+ 			/*it means use forward & previous field for MC*/
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 				mc_pre_flag = 2;
+ 		} else {
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 				mc_pre_flag = 1;
+ 			post_blend_mode = 1;
+ 		}
+@@ -6242,7 +6281,7 @@
+ 			di_post_stru.di_mcvecrd_mif.canvas_num =
+ 				di_buf->di_buf_dup_p[2]->mcvec_canvas_idx;
+ 			mc_pre_flag = is_meson_txl_cpu()?0:(overturn?1:0);
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 				invert_mv = true;
+ 			else if (!overturn)
+ 				di_post_stru.di_buf2_mif.canvas0_addr0 =
+@@ -6254,10 +6293,10 @@
+ 			/*it means use previous field for MC*/
+ 			/*else not pulldown,mcdi_mcpreflag is 2*/
+ 			/*it means use forward & previous field for MC*/
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 				mc_pre_flag = 2;
+ 		} else {
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 				mc_pre_flag = 1;
+ 			post_blend_mode = 1;
+ 		}
+@@ -6368,7 +6407,7 @@
+ 			di_vscale_skip_count_real
+ 			);
+ 		if (mcpre_en) {
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 				enable_mc_di_post_g12(
+ 					&di_post_stru.di_mcvecrd_mif,
+ 					post_urgent,
+@@ -6378,7 +6417,7 @@
+ 					&di_post_stru.di_mcvecrd_mif,
+ 					post_urgent,
+ 					overturn, (invert_mv?1:0));
+-		} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++		} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL, 0, 0, 2);
+ 	} else {
+ 		di_post_switch_buffer(
+@@ -6572,7 +6611,7 @@
+ {
+ 	struct di_buf_s *pre_buf_p = di_buf->di_buf_dup_p[pldn_dly1];
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB)) {
+ 		if (pulldown_enable && !di_pre_stru.cur_prog_flag) {
+ 			if (pre_buf_p) {
+ 				di_buf->pd_config.global_mode =
+@@ -7391,7 +7430,7 @@
+ 		is_meson_tm2_cpu()) {
+ 		di_pre_gate_control(false, mcpre_en);
+ 		nr_gate_control(false);
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB)) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB)) {
+ 		DI_Wr(DI_CLKG_CTRL, 0x80f60000);
+ 		DI_Wr(DI_PRE_CTRL, 0);
+ 	} else
+@@ -7409,7 +7448,7 @@
+ 		} else {
+ 			DI_Wr(DI_CLKG_CTRL, 0x80000000);
+ 		}
+-		if (!is_meson_gxl_cpu() && !is_meson_gxm_cpu() &&
++		if (!e900_di_is_gxl_cpu() && !is_meson_gxm_cpu() &&
+ 			!is_meson_gxbb_cpu() && !is_meson_txlx_cpu())
+ 			switch_vpu_clk_gate_vmod(VPU_VPU_CLKB,
+ 				VPU_CLK_GATE_OFF);
+@@ -7526,7 +7565,7 @@
+ 			is_meson_sm1_cpu())
+ 			film_mode_win_config(width, height);
+ 	}
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		combing_pd22_window_config(width, height);
+ 	RDMA_WR(DI_PRE_SIZE, (width - 1) |
+ 		((height - 1) << 16));
+@@ -7546,7 +7585,7 @@
+ 
+ 	di_load_pq_table();
+ 	#ifdef OLD_PRE_GL
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		RDMA_WR(DI_PRE_GL_CTRL, 0x80000005);
+ 	#endif
+ 	if (de_devp->nrds_enable)
+@@ -7686,7 +7725,7 @@
+ 			diwr_set_power_control(1);
+ 		/* up for vpu clkb rate change */
+ 		up(&di_sema);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
+ 			if (!use_2_interlace_buff) {
+ 				di_top_gate_control(true, true);
+ 				di_post_gate_control(true);
+@@ -7714,7 +7753,7 @@
+ 			di_printk_flag = 1;
+ 
+ 		di_print("%s: vframe come => di_init_buf\n", __func__);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 			di_wr_cue_int();
+ 
+ 		if (is_progressive(vframe) && (prog_proc_config & 0x10)) {
+@@ -7924,6 +7963,7 @@
+ 				dump_mif_size_state(&di_pre_stru,
+ 					&di_post_stru);
+ 			}
++			e900_di_snapshot(E900_DI_TIMEOUT);
+ 			ddbg_mod_save(eDI_DBG_MOD_PRE_TIMEOUT, 0, 0);
+ 			di_hpre_gl_sw(false);
+ 			enable_di_pre_mif(false, mcpre_en);
+@@ -9182,7 +9222,7 @@
+ 		|| is_meson_sm1_cpu())
+ 		pulldown_enable = true;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		intr_mode = 3;
+ 	if (di_pre_rdma_enable) {
+ 		pldn_dly = 1;
+@@ -9201,29 +9241,33 @@
+ 
+ 	if (is_meson_tm2b())
+ 		de_devp->ic_id = DI_IC_ID_TM2B;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TM2))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TM2))
+ 		de_devp->ic_id = DI_IC_ID_TM2;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TL1))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1))
+ 		de_devp->ic_id = DI_IC_ID_TL1;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_SM1))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SM1))
+ 		de_devp->ic_id = DI_IC_ID_SM1;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))
+ 		de_devp->ic_id = DI_IC_ID_G12B;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		de_devp->ic_id = DI_IC_ID_G12A;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 		de_devp->ic_id = DI_IC_ID_TXHD;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 		de_devp->ic_id = DI_IC_ID_GXLX;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 		de_devp->ic_id = DI_IC_ID_TXLX;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		de_devp->ic_id = DI_IC_ID_TXL;
+-	else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXL))
++	else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXL))
+ 		de_devp->ic_id = DI_IC_ID_GXL;
+ 	else
+ 		de_devp->ic_id = DI_IC_ID_GXL;
+ 	di_pr_info("ic_id:0x%x [b]%d\n", de_devp->ic_id, is_meson_rev_b());
++	if (is_meson_gxlx2_cpu())
++		pr_info("E900-DI actual_cpu=%x policy_cpu=%x legacy=%u intr_mode=%u ic_id=%x\n",
++			get_cpu_type(), e900_di_cpu_type(), e900_di_legacy,
++			intr_mode, de_devp->ic_id);
+ }
+ 
+ #if 0	/*move to di_local.c*/
+@@ -9452,7 +9496,7 @@
+ #endif
+ 	di_pr_info("%s allocate rdma channel %d.\n", __func__,
+ 		di_devp->rdma_handle);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
+ 		di_get_vpu_clkb(&pdev->dev, di_devp);
+ 		#ifdef CLK_TREE_SUPPORT
+ 		clk_prepare_enable(di_devp->vpu_clkb);
+@@ -9589,7 +9633,7 @@
+ 	di_pr_info("%s:\n", __func__);
+ 	di_devp = platform_get_drvdata(pdev);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 		clk_disable_unprepare(di_devp->vpu_clkb);
+ 	di_hw_uninit();
+ 	di_devp->di_event = 0xff;
+@@ -9746,7 +9790,7 @@
+ 	if (!is_meson_txlx_cpu())
+ 		switch_vpu_clk_gate_vmod(VPU_VPU_CLKB,
+ 			VPU_CLK_GATE_OFF);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 		clk_disable_unprepare(di_devp->vpu_clkb);
+ 	pr_info("di: di_suspend\n");
+ 	return 0;
+@@ -9758,7 +9802,7 @@
+ 
+ 	di_devp = dev_get_drvdata(dev);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		clk_prepare_enable(di_devp->vpu_clkb);
+ 	init_flag = save_init_flag;
+ 	di_devp->flags &= ~DI_SUSPEND_FLAG;
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace_dbg.c b/drivers/amlogic/media/deinterlace/deinterlace_dbg.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace_dbg.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_dbg.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/types.h>
+@@ -130,7 +131,7 @@
+ 		seq_printf(seq, "[0x%x][0x%x]=0x%x\n",
+ 			base_addr + ((size_reg_addr1[i]) << 2),
+ 			size_reg_addr1[i], RDMA_RD(size_reg_addr1[i]));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		for (i = 0; size_reg_addr2[i] != 0xffff; i++)
+ 			seq_printf(seq, "[0x%x][0x%x]=0x%x\n",
+ 				base_addr + ((size_reg_addr2[i]) << 2),
+@@ -655,7 +656,7 @@
+ 		(Rd(DI_PRE_SIZE)>>16)&0xffff,
+ 		Rd(DI_PRE_SIZE)&0xffff);
+ 	pr_info("DNR_HVSIZE=0x%x\n", Rd(DNR_HVSIZE));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		pr_info("CONTWR_CAN_SIZE=0x%x\n", Rd(0x37ec));
+ 		pr_info("MTNWR_CAN_SIZE=0x%x\n", Rd(0x37f0));
+ 	}
+@@ -663,7 +664,7 @@
+ 	pr_info("DNR_STAT_Y_START_END=0x%x\n", Rd(0x2d09));
+ 	pr_info("MCDI_HV_SIZEIN=0x%x\n", Rd(0x2f00));
+ 	pr_info("MCDI_HV_BLKSIZEIN=0x%x\n", Rd(0x2f01));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		pr_info("MCVECWR_CAN_SIZE=0x%x\n", Rd(0x37f4));
+ 		pr_info("MCINFWR_CAN_SIZE=0x%x\n", Rd(0x37f8));
+ 		pr_info("NRDSWR_CAN_SIZE=0x%x\n", Rd(0x37fc));
+@@ -725,7 +726,7 @@
+ 	dump_simple_mif_state(&post_stru_p->di_mtnprd_mif);
+ 	pr_info("=====mcvecrd mif:\n");
+ 	dump_mc_mif_state(&post_stru_p->di_mcvecrd_mif);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		pr_info("======pps size status======\n");
+ 		pr_info("DI_SC_LINE_IN_LENGTH=0x%x\n", Rd(0x3751));
+ 		pr_info("DI_SC_PIC_IN_HEIGHT=0x%x\n", Rd(0x3752));
+@@ -745,7 +746,7 @@
+ 	seq_printf(seq, "DI_PRE_CTRL=0x%x\n", Rd(DI_PRE_CTRL));
+ 	seq_printf(seq, "DI_PRE_SIZE=0x%x\n", Rd(DI_PRE_SIZE));
+ 	seq_printf(seq, "DNR_HVSIZE=0x%x\n", Rd(DNR_HVSIZE));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		seq_printf(seq, "CONTWR_CAN_SIZE=0x%x\n", Rd(0x37ec));
+ 		seq_printf(seq, "MTNWR_CAN_SIZE=0x%x\n", Rd(0x37f0));
+ 	}
+@@ -753,7 +754,7 @@
+ 	seq_printf(seq, "DNR_STAT_Y_START_END=0x%x\n", Rd(0x2d09));
+ 	seq_printf(seq, "MCDI_HV_SIZEIN=0x%x\n", Rd(0x2f00));
+ 	seq_printf(seq, "MCDI_HV_BLKSIZEIN=0x%x\n", Rd(0x2f01));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		seq_printf(seq, "MCVECWR_CAN_SIZE=0x%x\n", Rd(0x37f4));
+ 		seq_printf(seq, "MCINFWR_CAN_SIZE=0x%x\n", Rd(0x37f8));
+ 		seq_printf(seq, "NRDSWR_CAN_SIZE=0x%x\n", Rd(0x37fc));
+@@ -817,7 +818,7 @@
+ 	dump_simple_mif_state_seq(&di_post_stru_p->di_mtnprd_mif, seq);
+ 	seq_puts(seq, "=====mcvecrd mif:\n");
+ 	dump_mc_mif_state_seq(&di_post_stru_p->di_mcvecrd_mif, seq);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		seq_puts(seq, "======pps size status======\n");
+ 		seq_printf(seq, "DI_SC_LINE_IN_LENGTH=0x%x\n", Rd(0x3751));
+ 		seq_printf(seq, "DI_SC_PIC_IN_HEIGHT=0x%x\n", Rd(0x3752));
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace_hw.c b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/string.h>
+ #include <linux/types.h>
+ #include <linux/timer.h>
+@@ -359,7 +360,7 @@
+ 	DI_Wr(DI_MTN_1_CTRL4, 0x01800880);
+ 	DI_Wr(DI_MTN_1_CTRL7, 0x0a800480);
+ 	/* mtn setting */
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
+ 		DI_Wr_reg_bits(DI_MTN_CTRL, 1, 0, 1);
+ 		DI_Wr_reg_bits(DI_MTN_CTRL, 1, 30, 1);
+ 		DI_Wr_reg_bits(DI_MTN_CTRL, 0xf, 24, 4);
+@@ -369,7 +370,7 @@
+ 	/* invert chan2 field num */
+ 	DI_Wr(DI_MTN_CTRL1, (1 << 17) | 2);
+ 		/* no invert chan2 field num from gxlx*/
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 		DI_Wr(DI_MTN_CTRL1, 2);
+ 
+ }
+@@ -384,7 +385,7 @@
+ 	if (is_meson_txlx_cpu()) {
+ 		DI_Wr_reg_bits(DI_EI_DRT_CTRL, 1, 30, 1);
+ 		DI_Wr_reg_bits(DI_EI_DRT_CTRL, 1, 31, 1);
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
+ 		DI_Wr_reg_bits(DI_EI_DRT_CTRL_GXLX, 1, 30, 1);
+ 		DI_Wr_reg_bits(DI_EI_DRT_CTRL_GXLX, 1, 31, 1);
+ 	}
+@@ -398,7 +399,7 @@
+ 	DI_Wr(MCDI_LMV_GAINTHD, 0x6014d409);
+ 	DI_Wr(MCDI_REL_DET_LPF_MSK_22_30, 0x0a010001);
+ 	DI_Wr(MCDI_REL_DET_LPF_MSK_31_34, 0x01010101);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		DI_Wr_reg_bits(MCDI_REF_MV_NUM, 2, 0, 2);
+ }
+ 
+@@ -415,7 +416,7 @@
+ 		/*adjust flm_smp_mtn_thd from vlsi-yanling*/
+ 		DI_Wr(DIPD_COMB_CTRL5, 0x04040805);
+ 	}
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 		DI_Wr(DIPD_COMB_CTRL6, 0x00107064);
+ 	DI_Wr_reg_bits(DI_MC_32LVL0, 16, 0, 8);
+ 	DI_Wr_reg_bits(DI_MC_22LVL0, 256, 0, 16);
+@@ -557,7 +558,7 @@
+ 	if (!lmv_lock_win_en)
+ 		return;
+ 
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		pr_debug("%s: only support G12A and after chips.\n", __func__);
+ 		return;
+ 	}
+@@ -654,7 +655,7 @@
+  */
+ static void pre_hold_block_mode_config(void)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_Wr(DI_PRE_HOLD, 0);
+ 		/* go field after 2 lines */
+ 		#ifdef OLD_PRE_GL
+@@ -706,7 +707,7 @@
+ 		|| is_meson_tl1_cpu() || is_meson_sm1_cpu() ||
+ 		is_meson_tm2_cpu())
+ 		di_top_gate_control(true, true);
+-	else if (is_meson_gxl_cpu()	|| is_meson_gxm_cpu()
++	else if (e900_di_is_gxl_cpu()	|| is_meson_gxm_cpu()
+ 		|| is_meson_gxlx_cpu())
+ 		DI_Wr(DI_CLKG_CTRL, 0xffff0001);
+ 	else
+@@ -726,7 +727,7 @@
+ 	}
+ 
+ 	/*enable lock win, suggestion from vlsi zheng.bao*/
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		lmv_lock_win_en = 0;
+ 
+ 	DI_Wr(VD1_IF0_LUMA_FIFO_SIZE, fifo_size_vpp);
+@@ -742,7 +743,7 @@
+ 	/* 201a is if2 fifo size */
+ 	DI_Wr(DI_CHAN2_LUMA_FIFO_SIZE, fifo_size_di);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_Wr(DI_IF0_LUMA_FIFO_SIZE, fifo_size_di);
+ 		DI_Wr(DI_ARB_CTRL, 0);
+ 	} else {
+@@ -793,7 +794,7 @@
+ 
+ void di_hw_uninit(void)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 		nr_gate_control(false);
+ 	#ifdef DI_FILM_GRAIN
+ 	if (di_dbg_cfg & DBG_M_FG)
+@@ -909,7 +910,7 @@
+ 	#endif
+ 
+ 	/*fix 1080i crash when di work on low speed*/
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) &&
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) &&
+ 				((nrwr_mif->bit_mode&0x3) == 0x3)) {
+ 		RDMA_WR(DI_NRWR_CTRL, nrwr_mif->canvas_num|
+ 			(urgent<<16)|
+@@ -945,7 +946,7 @@
+ 	RDMA_WR_BITS(DI_INTR_CTRL, nrds_en?0:1, 25, 1);
+ 	/* clean all pending interrupt bits */
+ 	RDMA_WR_BITS(DI_INTR_CTRL, 0xffff, 0, 16);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		RDMA_WR_BITS(DI_INTR_CTRL, 3, 30, 2);
+ 	else
+ 		RDMA_WR_BITS(DI_INTR_CTRL, 0, 30, 2);
+@@ -993,13 +994,13 @@
+ 	/*
+ 	 * enable&disable contwr txt
+ 	 */
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
+ 		RDMA_WR_BITS(DI_MTN_CTRL, madi_en, 29, 1);
+ 		RDMA_WR_BITS(DI_MTN_CTRL, madi_en, 31, 1);
+ 	} else
+ 		RDMA_WR_BITS(DI_MTN_1_CTRL1, madi_en?5:0, 29, 3);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (madi_en) {
+ 			set_ma_pre_mif_g12(di_mtnwr_mif,
+ 				di_contprd_mif,
+@@ -1207,10 +1208,10 @@
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL, mcen_mode, 0, 2);
+ 	else
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL, 0, 0, 2);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL, mcuv_en, 10, 1);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL, 1, 11, 1);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+ 				invert_mv, 17, 1);
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+@@ -2388,7 +2389,7 @@
+ 	DI_VSYNC_WR_MPEG_REG(DI_BLEND_REG1_X, (hsize_post-1));
+ 	DI_VSYNC_WR_MPEG_REG(DI_BLEND_REG2_X, (hsize_post-1));
+ 	DI_VSYNC_WR_MPEG_REG(DI_BLEND_REG3_X, (hsize_post-1));
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (post_write_en) {
+ 			DI_VSYNC_WR_MPEG_REG(DI_POST_GL_CTRL,
+ 				0x80000000|line_num_post_frst);
+@@ -2434,16 +2435,16 @@
+ static void post_bit_mode_config(unsigned char if0,
+ 	unsigned char if1, unsigned char if2, unsigned char post_wr)
+ {
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))
+ 		return;
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		DI_Wr_reg_bits(DI_IF0_GEN_REG3, if0&0x3, 8, 2);
+ 	else
+ 		DI_Wr_reg_bits(VD1_IF0_GEN_REG3, if0&0x3, 8, 2);
+ 	DI_Wr_reg_bits(DI_IF1_GEN_REG3, if1&0x3, 8, 2);
+ 	DI_Wr_reg_bits(DI_IF2_GEN_REG3, if2&0x3, 8, 2);
+ 	DI_Wr_reg_bits(DI_DIWR_Y, post_wr&0x1, 14, 1);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) && ((post_wr&0x3) == 0x3))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) && ((post_wr&0x3) == 0x3))
+ 		DI_Wr_reg_bits(DI_DIWR_CTRL, 0x3, 22, 2);
+ }
+ 
+@@ -2471,7 +2472,7 @@
+ 	ei_only = ei_en && !blend_en && (di_vpp_en || di_ddr_en);
+ 	buf1_en =  (!ei_only && (di_ddr_en || di_vpp_en));
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_VSYNC_WR_MPEG_REG(DI_IF0_CANVAS0,
+ 			(di_buf0_mif->canvas0_addr2 << 16) |
+ 			(di_buf0_mif->canvas0_addr1 << 8) |
+@@ -2519,7 +2520,7 @@
+ 			(di_buf1_mif->canvas0_addr2 << 16) |
+ 			(di_buf1_mif->canvas0_addr1 << 8) |
+ 			(di_buf1_mif->canvas0_addr0 << 0));
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 			DI_VSYNC_WR_MPEG_REG(DI_IF2_CANVAS0,
+ 				(di_buf2_mif->canvas0_addr2 << 16) |
+ 				(di_buf2_mif->canvas0_addr1 << 8) |
+@@ -2544,7 +2545,7 @@
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_BLEND_CTRL, 7, 22, 3);
+ 
+ 	if (mc_enable) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+ 			invert_mv, 17, 1);/* invert mv */
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+@@ -2574,7 +2575,7 @@
+ 				2, 18, 2);
+ 		}
+ 	}
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_POST_GL_THD,
+ 			hold_line, 16, 5);
+ 		hold_line = 0;
+@@ -2606,7 +2607,7 @@
+ 		);
+ 	}
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && di_ddr_en)
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && di_ddr_en)
+ 		post_frame_reset_g12a();
+ 	else if (di_ddr_en && mc_enable)
+ 		DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_CTRL, 1, 9, 1);
+@@ -2661,7 +2662,7 @@
+ 	buf1_en =  (!ei_only && (di_ddr_en || di_vpp_en));
+ 
+ 	if (ei_en || di_vpp_en || di_ddr_en) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 			set_di_if0_mif_g12(di_buf0_mif, di_vpp_en,
+ 				hold_line, vskip_cnt, di_ddr_en);
+ 			/* if di post vpp link disable vd1 for new if0 */
+@@ -2675,11 +2676,11 @@
+ 	}
+ 
+ 	set_di_if1_mif(di_buf1_mif, di_vpp_en, hold_line, vskip_cnt);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		set_di_if2_mif(di_buf2_mif,
+ 			di_vpp_en, hold_line, vskip_cnt);
+ 	/* motion for current display field. */
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		set_post_mtnrd_mif_g12(di_mtnprd_mif);
+ 	else
+ 		set_post_mtnrd_mif(di_mtnprd_mif, urgent);
+@@ -2709,7 +2710,7 @@
+ 	if (!is_meson_txlx_cpu())
+ 		invert_mv = 0;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_POST_GL_THD,
+ 			hold_line, 16, 5);
+ 		hold_line = 0;
+@@ -2734,7 +2735,7 @@
+ (0x3 << 30)
+ /* post soft rst  post frame rst. */
+ 		);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && di_ddr_en)
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && di_ddr_en)
+ 		post_frame_reset_g12a();
+ }
+ 
+@@ -2743,10 +2744,10 @@
+ 	DI_VSYNC_WR_MPEG_REG(DI_POST_CTRL, 0x3 << 30);
+ 	DI_VSYNC_WR_MPEG_REG(DI_POST_SIZE, (32-1) | ((128-1) << 16));
+ 	DI_VSYNC_WR_MPEG_REG(DI_IF1_GEN_REG, 0x3 << 30);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		DI_VSYNC_WR_MPEG_REG(DI_IF2_GEN_REG, 0x3 << 30);
+ 	/* disable ma,enable if0 to vpp,enable afbc to vpp */
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if ((VSYNC_RD_MPEG_REG(VIU_MISC_CTRL0) & 0x50000) != 0)
+ 			DI_VSYNC_WR_MPEG_REG_BITS(VIU_MISC_CTRL0, 0, 16, 4);
+ 		/* DI inp(current data) switch to memory */
+@@ -2755,7 +2756,7 @@
+ 	/* DI_VSYNC_WR_MPEG_REG(DI_IF1_GEN_REG,
+ 	 * Rd(DI_IF1_GEN_REG) & 0xfffffffe);
+ 	 */
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		DI_VSYNC_WR_MPEG_REG(DI_POST_GL_CTRL, 0);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD1_AFBCD0_MISC_CTRL, 0, 8, 2);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD1_AFBCD0_MISC_CTRL, 0, 20, 2);
+@@ -2779,7 +2780,7 @@
+ 	default:
+ 		gate = 0;
+ 	}
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		/* enable if0 external gate freerun hw issue */
+ 		DI_Wr_reg_bits(VIUB_GCLK_CTRL1, gate, 2, 2);
+ 		/* enable if1 external gate freerun hw issue */
+@@ -2792,7 +2793,7 @@
+ 		DI_Wr_reg_bits(VIUB_GCLK_CTRL1, gate, 10, 2);
+ 		/* enable mv rd external gate */
+ 		DI_Wr_reg_bits(VIUB_GCLK_CTRL1, gate, 12, 2);
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
+ 		/* enable if1 external gate freerun hw issue */
+ 		DI_Wr_reg_bits(VIUB_GCLK_CTRL1, ((gate == 0)?2:gate), 2, 2);
+ 		/* enable if2 external gate freerun hw issue */
+@@ -2811,10 +2812,10 @@
+ 	enable_di_pre_mif(false, mc_enable);
+ 	DI_Wr(DI_POST_SIZE, (32-1) | ((128-1) << 16));
+ 	DI_Wr_reg_bits(DI_IF1_GEN_REG, 0, 0, 1);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 		DI_Wr_reg_bits(DI_IF2_GEN_REG, 0, 0, 1);
+ 	/* disable ma,enable if0 to vpp,enable afbc to vpp */
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (Rd_reg_bits(VIU_MISC_CTRL0, 16, 4) != 0)
+ 			DI_Wr_reg_bits(VIU_MISC_CTRL0, 0, 16, 4);
+ 		/* DI inp(current data) switch to memory */
+@@ -2905,7 +2906,7 @@
+  */
+ void pulldown_info_clear_g12a(void)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		RDMA_WR_BITS(DI_PRE_CTRL, 1, 30, 1);
+ }
+ 
+@@ -2943,7 +2944,7 @@
+ {
+ 	unsigned int reg_val = 0;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))
+ 		reset_pre_simple_rd_mif_g12(madi_en, mcdi_en);
+ 	else {
+ 		reg_val = RDMA_RD(DI_PRE_CTRL);
+@@ -2978,7 +2979,7 @@
+ /*2019-12-25 by feijun*/
+ void di_hpre_gl_sw(bool on)
+ {
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+ 		return;
+ 	if (on)
+ 		RDMA_WR(DI_PRE_GL_CTRL,
+@@ -3020,7 +3021,7 @@
+ 
+ 	mc_pre_flag = if2_disable?1:mc_pre_flag;
+ 	if (reverse) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF0_GEN_REG2, 3, 2, 2);
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MTNRD_CTRL1, 3, 4, 2);
+ 		} else {
+@@ -3029,13 +3030,13 @@
+ 		}
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_IF1_GEN_REG2,    3, 2, 2);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD2_IF0_GEN_REG2, 0xf, 2, 4);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2,  3, 2, 2);
+ 		if (mc_enable) {
+ 			/* motion vector read reverse*/
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_X, 1, 30, 1);
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_Y, 1, 30, 1);
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
+ 				if (is_meson_txlx_cpu()) {
+ 					DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+ 						pre_flag, 8, 2);
+@@ -3055,7 +3056,7 @@
+ 						MCDI_MC_CRTL, 0, 11, 1);
+ 					DI_VSYNC_WR_MPEG_REG_BITS(
+ 						DI_IF2_GEN_REG, 0, 0, 1);
+-					if (cpu_after_eq(
++					if (e900_di_cpu_after_eq(
+ 						MESON_CPU_MAJOR_ID_GXLX))
+ 						DI_VSYNC_WR_MPEG_REG_BITS(
+ 							MCDI_MC_CRTL, 0, 18, 1);
+@@ -3065,7 +3066,7 @@
+ 					mc_pre_flag, 8, 1);
+ 		}
+ 	} else {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF0_GEN_REG2, 0, 2, 2);
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MTNRD_CTRL1, 0, 4, 2);
+ 		} else {
+@@ -3074,12 +3075,12 @@
+ 		}
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_IF1_GEN_REG2,  0, 2, 2);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD2_IF0_GEN_REG2, 0, 2, 4);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2, 0, 2, 2);
+ 		if (mc_enable) {
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_X, 0, 30, 1);
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_Y, 0, 30, 1);
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {
+ 				if (is_meson_txlx_cpu()) {
+ 					DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MC_CRTL,
+ 						pre_flag, 8, 2);
+@@ -3097,7 +3098,7 @@
+ 						MCDI_MC_CRTL, 0, 11, 1);
+ 					DI_VSYNC_WR_MPEG_REG_BITS(
+ 						DI_IF2_GEN_REG, 0, 0, 1);
+-					if (cpu_after_eq(
++					if (e900_di_cpu_after_eq(
+ 						MESON_CPU_MAJOR_ID_GXLX))
+ 						DI_VSYNC_WR_MPEG_REG_BITS(
+ 							MCDI_MC_CRTL, 0, 18, 1);
+@@ -3119,7 +3120,7 @@
+ 
+ void di_hdr2_hist_init(void)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TM2)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TM2)) {
+ 		RDMA_WR(DI_HDR2_HIST_CTRL, 0x5510);
+ 		RDMA_WR(DI_HDR2_HIST_H_START_END, 0x10000);
+ 		RDMA_WR(DI_HDR2_HIST_V_START_END, 0x0);
+@@ -3171,7 +3172,7 @@
+ 		/* enable mtn wr mif external gate */
+ 		DI_Wr_reg_bits(VIUB_GCLK_CTRL1, 2, 24, 2);
+ 		if (mc_enable) {
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))
+ 				DI_Wr_reg_bits(VIUB_GCLK_CTRL2, 0, 12, 2);
+ 			else
+ 				/* enable me clk always run vlsi issue */
+@@ -3294,7 +3295,7 @@
+ {
+ 	bool ret = false;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if ((RDMA_RD(DI_ARB_DBG_STAT_L1C1) &
+ 			PRE_ID_MASK_TL1) == PRE_ID_MASK_TL1)
+ 			ret = true;
+@@ -3316,7 +3317,7 @@
+ 	u32 WRARB_onval;
+ 	u32 WRARB_offval;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		REG_VPU_WRARB_REQEN_SLV_L1C1 = DI_WRARB_REQEN_SLV_L1C1;
+ 		REG_VPU_RDARB_REQEN_SLV_L1C1 = DI_RDARB_REQEN_SLV_L1C1;
+ 		REG_VPU_ARB_DBG_STAT_L1C1 = DI_ARB_DBG_STAT_L1C1;
+@@ -3540,7 +3541,7 @@
+ 		return;
+ 	atomic_set(&mif_flag, 1);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (mc_enable)
+ 			mc_pre_mif_ctrl_g12(en);
+ 		ma_pre_mif_ctrl_g12(en);
+@@ -3561,7 +3562,7 @@
+ 		y1 = 79;
+ 		y2 = height - 81;
+ 	}
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
++	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
+ 		DI_Wr_reg_bits(DECOMB_WIND00, 0, 16, 13);/* dcomb x0 */
+ 		DI_Wr_reg_bits(DECOMB_WIND00, (width-1), 0, 13);/* dcomb x1 */
+ 		DI_Wr_reg_bits(DECOMB_WIND01, 0, 16, 13);/* dcomb y0 */
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace_mtn.c b/drivers/amlogic/media/deinterlace/deinterlace_mtn.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace_mtn.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_mtn.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/types.h>
+@@ -686,7 +687,7 @@
+ 		(frame_diff_avg > small_local_mtn1))
+ 		rst = combing_very_motion_setting[9];
+ 	else if (dlvel == 0) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 			rst = 0x01010101;
+ 		else
+ 			rst = combing_pure_still_setting[9];
+@@ -793,7 +794,7 @@
+ 			 *is same as TL1, Change the condition to cpu after G12a
+ 			 */
+ 		if (((bit_mode != 10) ||
+-		     cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) ||
++		     e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) ||
+ 		     is_meson_txlx_cpu()) &&
+ 		    combing_setting_registers[i] == NR2_MATNR_DEGHOST)
+ 			break;
+@@ -803,7 +804,7 @@
+ 			 */
+ 			ndat = (*combing_setting_values[lvl])[i];
+ 			DI_Wr(combing_setting_registers[i], ndat);
+-		} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))
++		} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))
+ 			DI_Wr(combing_setting_registers[i],
+ 				((*combing_setting_values[lvl])[i] &
+ 				combing_setting_masks[i]) |
+diff --git a/drivers/amlogic/media/deinterlace/detect3d.c b/drivers/amlogic/media/deinterlace/detect3d.c
+--- a/drivers/amlogic/media/deinterlace/detect3d.c
++++ b/drivers/amlogic/media/deinterlace/detect3d.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ /* Amlogic Headers */
+@@ -114,7 +115,7 @@
+ 		DI_Wr_reg_bits(DET3D_MOTN_CFG, 1,
+ DET3D_INTR_EN_BIT, DET3D_INTR_EN_WID);
+ 		/* enable 3D detection */
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 			DI_Wr_reg_bits(NR4_TOP_CTRL, 1, 14, 1);
+ 		else
+ 			DI_Wr_reg_bits(NR2_SW_EN, 1,
+@@ -124,7 +125,7 @@
+ 		DI_Wr_reg_bits(DET3D_MOTN_CFG, 0,
+ DET3D_INTR_EN_BIT, DET3D_INTR_EN_WID);
+ 		/* disable 3D detection */
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 			DI_Wr_reg_bits(NR4_TOP_CTRL, 0, 14, 1);
+ 		else
+ 			DI_Wr_reg_bits(NR2_SW_EN, 0,
+diff --git a/drivers/amlogic/media/deinterlace/di_afbc.c b/drivers/amlogic/media/deinterlace/di_afbc.c
+--- a/drivers/amlogic/media/deinterlace/di_afbc.c
++++ b/drivers/amlogic/media/deinterlace/di_afbc.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/types.h>
+@@ -671,7 +672,7 @@
+ 	reg_wr(reg[EAFBC_MODE], r);
+ 
+ 	r = 0x1600;
+-	//if (cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {
++	//if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {
+ 	if (pafd_ctr->fb.ver >= AFBCD_V3) {
+ 	/* un compress mode data from vdin bit block order is
+ 	 * different with from dos
+@@ -725,7 +726,7 @@
+ 	       (phase_step << 1)	| /* VFORMATTER_PHASE_BIT */
+ 	       cvfmt_en);/* different with inp */
+ 
+-	/*if (cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) { *//*ary add for g12a*/
++	/*if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) { *//*ary add for g12a*/
+ 	if (pafd_ctr->fb.ver >= AFBCD_V3) {
+ 		if (vf->type & VIDTYPE_VIU_444)
+ 			reg_wr(reg[EAFBC_VD_CFMT_W],
+@@ -1023,7 +1024,7 @@
+ 	switch_vpu_mem_pd_vmod(vpu_sel,
+ 			       on ? VPU_MEM_POWER_ON : VPU_MEM_POWER_DOWN);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+ 		if (dec_sel == EAFBC_DEC0)
+ 			reg_ctrl = VD1_AFBCD0_MISC_CTRL;
+ 		else
+diff --git a/drivers/amlogic/media/deinterlace/nr_drv.c b/drivers/amlogic/media/deinterlace/nr_drv.c
+--- a/drivers/amlogic/media/deinterlace/nr_drv.c
++++ b/drivers/amlogic/media/deinterlace/nr_drv.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "e900_di_cpu.h"
+ #include <linux/module.h>
+ #include <linux/types.h>
+ #include <linux/kernel.h>
+@@ -297,8 +298,8 @@
+ 		/* disable dm when > 1080p */
+ 		if (width > 1920 || !dnr_dm_en)
+ 			org_val &= ~(1 << 9);
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) ||
+-		   is_meson_gxl_cpu()) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) ||
++		   e900_di_is_gxl_cpu()) {
+ 		/* disable dm when >720p */
+ 		if (width > 1280 || !dnr_dm_en) {
+ 			org_val &= ~(1 << 8);
+@@ -330,7 +331,7 @@
+ 	    IS_IC(dil_get_cpuver_flag(), T5)	||
+ 	    IS_IC(dil_get_cpuver_flag(), T5D)	||
+ 	    IS_IC(dil_get_cpuver_flag(), T5DB)	||
+-	    (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))//from vlsi feijun
++	    (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))//from vlsi feijun
+ 		DI_Wr(DNR_CTRL, 0x1df00 | (0x03 << 18)); //5 line
+ 	else
+ 		DI_Wr(DNR_CTRL, 0x1df00);
+@@ -352,8 +353,8 @@
+ 		/* disable chroma dm according to baozheng */
+ 		DI_Wr_reg_bits(DNR_DM_CTRL, 0, 8, 1);
+ 		DI_Wr(DNR_CTRL, 0x1dd00);
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) ||
+-		   is_meson_gxl_cpu()) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) ||
++		   e900_di_is_gxl_cpu()) {
+ 		/*disable */
+ 		if (width > 1280) {
+ 			DI_Wr_reg_bits(DNR_DM_CTRL, 0, 8, 1);
+@@ -426,7 +427,7 @@
+ 		IS_IC(dil_get_cpuver_flag(), T5)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5D)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5DB)	||
+-		cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
++		e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, nr2_en, 2, 1);
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, nr2_en, 15, 1);
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, nr2_en, 17, 1);
+@@ -453,7 +454,7 @@
+ 	pcue_parm->frame_count = 8;
+ 	pcue_parm->field_count1 = 8;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5D)) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5)) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5DB))) {
+@@ -491,7 +492,7 @@
+ 	nr2_config(width, height);
+ 	dnr_config(nr_param.pdnr_parm, width, height);
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 		cue_config(nr_param.pcue_parm, field_type);
+ 	if (is_meson_txlx_cpu() || is_meson_g12a_cpu() ||
+ 		is_meson_g12b_cpu() || is_meson_tl1_cpu() ||
+@@ -499,7 +500,7 @@
+ 		IS_IC(dil_get_cpuver_flag(), T5)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5D)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5DB)	||
+-		cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
++		e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
+ 		linebuffer_config(width);
+ 		nr4_config(nr_param.pnr4_parm, width, height);
+ 	}
+@@ -557,7 +558,7 @@
+ 
+ static void secam_cfr_fun(int top)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, 1, 12, 1);/*set cfr_en:1*/
+ 	else
+ 		DI_Wr_reg_bits(NR2_SW_EN, 1, 7, 1);/*set cfr_en:1*/
+@@ -576,7 +577,7 @@
+ 		secam_cfr_fun((frame_type & VIDTYPE_TYPEMASK) ==
+ 			      VIDTYPE_INTERLACE_TOP);
+ 	} else {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
+ 			DI_Wr_reg_bits(NR4_TOP_CTRL, 0, 12, 1);/*set cfr_en:0*/
+ 		else
+ 			DI_Wr_reg_bits(NR2_SW_EN, 0, 7, 1);/*set cfr_en:0*/
+@@ -896,7 +897,7 @@
+ 	}
+ 	if (!nr_param.prog_flag) {
+ 		if (nr_param.frame_count > 1 && cue_glb_mot_check_en) {
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5D)) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5)) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5DB)))
+@@ -906,7 +907,7 @@
+ 				DI_Wr_reg_bits(DI_NR_CTRL0,
+ 					       cue_en ? 1 : 0, 26, 1);
+ 			/*confirm with vlsi,fix jira SWPL-31571*/
+-			if (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
++			if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5D)) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5)) &&
+ 			    (!IS_IC(dil_get_cpuver_flag(), T5DB)))
+@@ -933,15 +934,15 @@
+ 	}
+ 	/*close cue when cue disable*/
+ 	if (!cue_en) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
++		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
+ 		    (!IS_IC(dil_get_cpuver_flag(), T5D)) &&
+ 		    (!IS_IC(dil_get_cpuver_flag(), T5)) &&
+ 		    (!IS_IC(dil_get_cpuver_flag(), T5DB)))
+ 			DI_Wr_reg_bits(NR4_TOP_CTRL, 0, 1, 1);
+-		else if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
++		else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
+ 			DI_Wr_reg_bits(DI_NR_CTRL0, 0, 26, 1);
+ 	}
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
+ 		if (cue_en)
+ 			Wr_reg_bits(NR2_CUE_MODE, 3, 10, 2);
+ 	}
+@@ -960,7 +961,7 @@
+ 		return;
+ 
+ 	//if (is_meson_tl1_cpu() || is_meson_tm2_cpu()) {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5D)) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5)) &&
+ 	    (!IS_IC(dil_get_cpuver_flag(), T5DB))) {
+@@ -968,7 +969,7 @@
+ 		/*after SC2 need new setting 2020-08-04: */
+ 		mask1 = 0x50362;
+ 		mask2 = 0x00054357;
+-	} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
++	} else if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)) {
+ 		/*value from VLSI(yanling.liu) 2018-12-07: */
+ 		/*after G12B need new setting 2019-06-24: */
+ 		mask1 = 0x50332;
+@@ -1078,7 +1079,7 @@
+ 
+ 	/* confirm with vlsi-liuyanling, cue_process_irq is no use */
+ 	/* when CUE disable					*/
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX) &&
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX) &&
+ 	    cue_glb_mot_check_en)
+ 		cue_process_irq();
+ 	if (dnr_en)
+@@ -1089,7 +1090,7 @@
+ 		IS_IC(dil_get_cpuver_flag(), T5)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5D)	||
+ 		IS_IC(dil_get_cpuver_flag(), T5DB)	||
+-		cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
++		e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)) {
+ 		noise_meter_process(nr_param.pnr4_parm, nr_param.frame_count);
+ 		luma_enhancement_process(nr_param.pnr4_parm,
+ 				nr_param.frame_count);
+@@ -1376,7 +1377,7 @@
+ 
+ 	value = enable ? 1 : 0;
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
+ 		/* nr4 nr2*/
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, value, 18, 1);
+ 		DI_Wr_reg_bits(NR4_TOP_CTRL, value, 2, 1);
+@@ -1449,7 +1450,7 @@
+ 	    IS_IC(dil_get_cpuver_flag(), T5)	||
+ 	    IS_IC(dil_get_cpuver_flag(), T5D)	||
+ 	    IS_IC(dil_get_cpuver_flag(), T5DB)	||
+-	    (cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))
++	    (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))
+ 		DI_Wr(DNR_CTRL, 0x1df00 | (0x03 << 18));//5 line
+ 	else
+ 		DI_Wr(DNR_CTRL, 0x1df00);
+@@ -1554,7 +1555,7 @@
+ }
+ void nr_drv_init(struct device *dev)
+ {
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)) {
+ 		nr_param.pnr4_parm = vmalloc(sizeof(struct NR4_PARM_s));
+ 		if (IS_ERR(nr_param.pnr4_parm))
+ 			pr_err("%s allocate nr4 parm error.\n", __func__);
+@@ -1569,7 +1570,7 @@
+ 		pr_err("%s allocate ctrl regs error.\n", __func__);
+ 	else
+ 		nr_ctrl_regs_init(nr_param.pnr_regs);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)) {
+ 		nr_param.pcue_parm = vmalloc(sizeof(struct CUE_PARM_s));
+ 		if (IS_ERR(nr_param.pcue_parm))
+ 			pr_err("%s allocate cue parm error.\n", __func__);
+@@ -1581,7 +1582,7 @@
+ 	device_create_file(dev, &dev_attr_dnr_param);
+ 	device_create_file(dev, &dev_attr_nr_debug);
+ 	device_create_file(dev, &dev_attr_secam);
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB))
++	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB))
+ 		dnr_dm_en = true;
+ 	else
+ 		dnr_dm_en = false;
+diff --git a/drivers/amlogic/media/deinterlace/e900_di_cpu.h b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+new file mode 100644
+--- /dev/null
++++ b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+@@ -0,0 +1,32 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef E900_DI_CPU_H
++#define E900_DI_CPU_H
++#include <linux/types.h>
++#include <linux/amlogic/cpu_version.h>
++
++/* DI capability policy only: never change the global SoC identity.
++ * GXLX2 (0x2a) is numerically newer than G12B, but E900 uses the
++ * legacy DI register layout. Keep init, MIF/reset, IRQ, NR and teardown
++ * on the same generation. Other SoCs retain their original predicates.
++ * Read-only after boot: changing generation on an active DI is unsafe.
++ */
++extern bool e900_di_legacy;
++static inline unsigned int e900_di_cpu_type(void)
++{
++	unsigned int cpu = get_cpu_type();
++
++	return e900_di_legacy && is_meson_gxlx2_cpu() ?
++		MESON_CPU_MAJOR_ID_GXL : cpu;
++}
++
++static inline bool e900_di_cpu_after_eq(unsigned int id)
++{
++	return e900_di_cpu_type() >= id;
++}
++
++static inline bool e900_di_is_gxl_cpu(void)
++{
++	return is_meson_gxl_cpu() ||
++		(e900_di_legacy && is_meson_gxlx2_cpu());
++}
++#endif
