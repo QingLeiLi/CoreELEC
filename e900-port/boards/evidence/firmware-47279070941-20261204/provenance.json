@@ -1,0 +1,23 @@
+{
+  "run": "47279070941",
+  "commit": "6d778b770a6be658b9300ca2c48d1243ded5b096",
+  "files": {
+    "e900-Image": {
+      "bytes": 29073416,
+      "sha256": "dad7123a7484175a58a299ff94a5804a6d4d7d345d2cf40338e1c0f6a3cf4049"
+    },
+    "e900-uInitrd": {
+      "bytes": 3898096,
+      "sha256": "9d1b5e94f210dbd44b46b98d4d2eb8a521702927ab00383b925be2fadc67d4fd"
+    },
+    "dtb.img": {
+      "bytes": 56982,
+      "sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985"
+    },
+    "SYSTEM": {
+      "bytes": 174469120,
+      "sha256": "ccebf145797bbf4d6a00f2d8248ae946fe7258e9d4519c439010ac0cc1f93614"
+    }
+  },
+  "experimental_poweroff_bl_deployed": false
+}

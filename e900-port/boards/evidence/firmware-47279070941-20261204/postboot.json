@@ -1,0 +1,77 @@
+{
+  "run": "47279070941",
+  "commit": "6d778b770a6be658b9300ca2c48d1243ded5b096",
+  "boot": "59132d27-d7a5-4db4-8173-e9c9e5588d4b",
+  "release": "NAME=\"CoreELEC\"\nVERSION=\"21.3-Omega_devel_20261204061256\"\nID=\"coreelec\"\nVERSION_ID=\"21.3\"\nPRETTY_NAME=\"CoreELEC (community): 21.3-Omega_devel_20261204061256\"\nHOME_URL=\"https://coreelec.org\"\nBUG_REPORT_URL=\"https://github.com/CoreELEC/CoreELEC\"\nBUILD_ID=\"fc61125e8900ab0c2593a29b615980ed0cd5b939\"\nLIBREELEC_ARCH=\"Amlogic-ng.arm\"\nLIBREELEC_BUILD=\"community\"\nLIBREELEC_PROJECT=\"Amlogic-ce\"\nCOREELEC_ARCH=\"Amlogic-ng.arm\"\nCOREELEC_BUILD=\"community\"\nCOREELEC_PROJECT=\"Amlogic-ce\"\nCOREELEC_DEVICE=\"Amlogic-ng\"\n",
+  "cmdline": "boot=LABEL=CE_E900BOOT disk=LABEL=CE_E900DATA console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM BOOT_IMAGE=e900-Image e900_internal=1 e900_emmc_mpt=rw ssh panic=10 gx_pm.e900_pm_timeout=30 loglevel=7 systemd.show_status=auto",
+  "services": {
+    "kodi": {
+      "rc": 0,
+      "text": "active"
+    },
+    "connman": {
+      "rc": 0,
+      "text": "active"
+    },
+    "bluetooth": {
+      "rc": 0,
+      "text": "active"
+    },
+    "e900-wol": {
+      "rc": 0,
+      "text": "active"
+    }
+  },
+  "failed": {
+    "rc": 0,
+    "text": "UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed."
+  },
+  "space": {
+    "rc": 0,
+    "text": "Filesystem                Size      Used Available Use% Mounted on\n/dev/bootfiles          511.0M    395.8M    115.2M  77% /flash\n/dev/data                 4.2G      1.5G      2.6G  37% /storage"
+  },
+  "network": {
+    "rc": 0,
+    "text": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0\n       valid_lft forever preferred_lft forever\n3: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000\n    inet 192.168.31.102/24 brd 192.168.31.255 scope global wlan0\n       valid_lft forever preferred_lft forever"
+  },
+  "route": {
+    "rc": 0,
+    "text": "default via 192.168.31.1 dev eth0 \ndefault via 192.168.31.1 dev wlan0  metric -3073 \n192.168.31.0/24 dev wlan0 scope link  src 192.168.31.102 \n192.168.31.0/24 dev eth0 scope link  src 192.168.31.11 \n192.168.31.1 dev eth0 scope link \n192.168.31.1 dev wlan0 scope link"
+  },
+  "new_params": {
+    "/sys/module/dwmac_meson/parameters/e900_poweroff_wol": "N",
+    "/sys/module/hdmitx20/parameters/gxlx2_suspend_phy_preoff": "Y",
+    "/sys/module/hdmi_tx_hw/parameters/gxlx2_suspend_phy_first": "N"
+  },
+  "bt_att_policy": "E900_BT_ATT_MTU23=1\n",
+  "bt_service_policy": {
+    "rc": 0,
+    "text": "ExecStartPre={ path=/bin/sh ; argv[]=/bin/sh /usr/lib/e900-boot/e900-bt-att-policy.sh ; ignore_errors=no ; start_time=[Wed 2024-02-28 01:26:08 CST] ; stop_time=[Wed 2024-02-28 01:26:08 CST] ; pid=3618 ; code=exited ; status=0 }\nEnvironmentFiles=/storage/.cache/services/bluez.conf (ignore_errors=no)\nEnvironmentFiles=/run/libreelec/debug/bluez.conf (ignore_errors=yes)\nEnvironmentFiles=/run/e900-bt-att-policy.env (ignore_errors=yes)"
+  },
+  "mmc_ios": {},
+  "ir_rules_present": {
+    "/usr/lib/udev/rules.d/99-e900-unicom-ble-remote.rules": true,
+    "/storage/.config/udev.rules.d/99-e900-unicom-ble-remote.rules": true
+  },
+  "hdmi_hpd_state": "0",
+  "hdmi_ready": "0",
+  "JSONRPC.Ping": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": "pong"
+  },
+  "XBMC.GetInfoLabels": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "System.CurrentControl": "Movies",
+      "System.CurrentWindow": "Home"
+    }
+  },
+  "Player.GetActivePlayers": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": []
+  },
+  "storage_errors": []
+}

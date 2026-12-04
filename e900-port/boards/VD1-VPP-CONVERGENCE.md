@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**最新6d778镜像已内部升级并软启（2026-12-04）**：用户要求部署，成功run47279070941/artifact15819271874，版本20261204061256，新boot59132d27。配套raw boot/FAT读回、ENV不变、旧回退组保留；BL/MPT/数据未写，USB救援优先不变。Kodi/ConnMan/BT/WOL active、failed0，RPC Home/pong，双网有地址/.11实际SSH，V3 DDR8/49.8MHz无本boot存储错误。源码ATT policy1、返回键规则在镜像，0062默认Y，0064参数N。实验关机BL未部署；无HDMI不验画面/PM，未播放/再休眠。下一按用户现场条件验蓝牙源码输入和后续关机WOL配套BL，不把服务启动当功能验收。[证据与回退](evidence/firmware-47279070941-20261204/README.md)。
+
 **关机WOL候选已实现，未部署（2026-12-04）**：用户要求适配；0064默认off，仅本板/CPU/匹配内PHY/已armedMagic且SYSTEM_POWER_OFF时复用suspend停DMA，跳过PHY remove/analog关闭。单独BL参数给mode0增加ETH bit9，原有线hash不变，拒与实验WoWLAN混装。实际C4096组合/GNU89与99、真实mode0/1 detector等待与reason10、重复arm/cleanup、loader/receiver和FIP回读通过，BL2/31/33保留；非实机保电/重启证明。未访问设备，未写BL。下一配套ARM构建、默认回归、恢复条件就绪后的受控关机负对照与Magic验收。[实现与完整实验顺序](POWEROFF-WOL-IMPLEMENTATION-20261204.md)。
 
 **按用户要求默认启用旧电视PHY预关闭（2026-12-04）**：用户明确要求，0062初始化true已落实；保持GXLX2/directHDMI/GXL guard、关闭开关及0061 off。真实源默认值/关闭行为与64组合调度测试通过，CI蓝牙测试VDIN1环境再次通过，0674d81a32修复不可遗漏。新默认ARM/镜像和连续重复仍待验，未追加实机动作。[实现与回退](HDMI-PHY-PREOFF-20261203.md)。

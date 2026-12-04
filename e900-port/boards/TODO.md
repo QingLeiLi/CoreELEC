@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+**最新运行基准（12-04晚）**：已部署成功run47279070941/6d778b770a，版本20261204061256，新boot59132d27；eMMC内部系统。源码ATT策略1、0062默认Y已加载，0064关机WOL参数N，实验BL未部署；Kodi Home/RPC与服务正常，无HDMI。此条覆盖旧61df运行基准；遥控实物输入/新镜像PM仍待验。[部署记录](evidence/firmware-47279070941-20261204/README.md)。
+
 - [ ] **关机WOL实验实现已完成，待ARM/实机**：0064默认off保留PHY，独立`--poweroff-wol-experimental`给BL关机mask加ETH9；实际C/Thumb与封装/缓存回归通过。未部署、未改DDR，不能作为已验证功能。先配套构建、普通回归、恢复就绪后验证静默关机不自启，再Magic→新boot和原因；关机服务先down网口导致guard拒绝也需实测。[顺序/产物/停止条件](POWEROFF-WOL-IMPLEMENTATION-20261204.md)。
 
 - [ ] **真正关机 WOL / DDR 供电核对（12-04只读）**：借用BL原关机mask为`0xd4`，当前补丁仅给休眠增加Ethernet bit9；内核PHY shutdown亦无休眠保留分支。BL30/301使用SRAM，不依赖外部DDR运行，但本板关机是否切断DDR电源尚无证据。先核对BL31/板级供电，再决定是否适配；不以拔电试验判WOL失败。[核对结果](POWEROFF-WOL-20261204.md)。
