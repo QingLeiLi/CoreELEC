@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] 首次初始化向导中文：已定位固定列表漏项，源码0002/真实回调测试通过，待新镜像首启验收；现机zh_cn已切换加载。[记录](evidence/wizard-chinese-20261205/README.md)。
+
 - [ ] 关机WOL：本轮无包61.55秒+Magic后新boot已观察，但0064 PHY保留guard被拒绝；白盒已发现正常先close清PHY与晚guard要求冲突、legacy原关机未必关闭analog；新增拒绝字段待下一构建确认，补独立ETH原因和重复对照；供电轨/功耗未测、画面待确认。[证据](evidence/poweroff-control-20261205/README.md)。
 
 - [ ] **关机WOL受控复验（12-05最新）**：用户遥控关机后，一轮Magic5包随后新boot24903584/服务上线，pstore前次Powerdown，实读BL与234935匹配。无发前基线/无包负对照/独立ETH原因，画面待回复，不能勾验收；启动后参数N不反推关机前值。下一需要用户方便时再采明确关机前状态/静默窗/发包与新boot关联。[证据](evidence/manual-power-wake-20261205/README.md)。

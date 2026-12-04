@@ -79,6 +79,46 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
         path.write_bytes(data)
     subprocess.run(['git', 'apply', str(PORT / 'patches/settings/0001-bluetooth-localized-prompts.patch')],
                    cwd=source, check=True)
+    wizard_patch = 'settings/0002-wizard-offline-chinese.patch'
+    assert wizard_patch in installer.selected_patches('decoder')
+    subprocess.run(['git', 'apply', str(PORT / 'patches' / wizard_patch)],
+                   cwd=source, check=True)
+    wizard_tree = ast.parse((source / 'src/resources/lib/oeWindows.py').read_text())
+    wizard = next(n for n in ast.walk(wizard_tree)
+                  if isinstance(n, ast.FunctionDef) and n.name == 'wizard_set_language')
+    # Execute the real wizard callback: package presence alone did not expose it.
+    for current, selection in [('English', 'Chinese (Simple) / 简体中文'),
+                               ('Chinese (Simple)', 'Chinese (Simple) / 简体中文'),
+                               ('unknown current language', None), ('English', 'English')]:
+        writes, errors, seen = [], [], []
+        def select(title, options, preselect):
+            assert 'Chinese (Simple) / 简体中文' in options
+            assert options[preselect] == ('Chinese (Simple) / 简体中文'
+                                          if current == 'Chinese (Simple)' else 'English')
+            seen.append(options)
+            return options.index(selection) if selection is not None else -1
+        env = dict(xbmc=types.SimpleNamespace(getLanguage=lambda: current),
+                   xbmcDialog=types.SimpleNamespace(select=select))
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[wizard], type_ignores=[])),
+                     '<actual-language-wizard>', 'exec'), env)
+        oe = types.SimpleNamespace(_=str, LOGDEBUG=0,
+                                   dbg_log=lambda *args: errors.append(args) if 'ERROR:' in str(args) else None,
+                                   write_setting=lambda *args: writes.append(args))
+        window = types.SimpleNamespace(oe=oe, wizWinTitle=1, buttons={1: {'id': 2}},
+                                       getControl=lambda _: types.SimpleNamespace(setLabel=lambda _: None),
+                                       wizard_set_language=lambda: None)
+        for name in ['set_wizard_title', 'set_wizard_text', 'set_wizard_button_title',
+                     'set_wizard_button_1', 'showButton', 'setFocusId']:
+            setattr(window, name, lambda *args: None)
+        oe.winOeMain = window
+        env['wizard_set_language'](window)
+        assert seen and not errors
+        if selection is None:
+            assert not writes and 'lang_str' not in env
+        else:
+            addon = 'resource.language.en_gb' if selection == 'English' else 'resource.language.zh_cn'
+            assert env['lang_str'] == 'SetGUILanguage(' + addon + ')'
+            assert writes == [('system', 'language', '' if selection == 'English' else addon)]
     english = catalog(source / 'language/resource.language.en_gb/strings.po')
     chinese = catalog(source / 'language/resource.language.zh_cn/strings.po')
     for ident in range(32600, 32619):
@@ -135,6 +175,6 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert fix[1].count('scripts/e900-language-image.py') == 1
     assert fix[1].count('scripts/e900-prebuild-hwdb.py') == 1
 
-print('PASS: offline Chinese resource/manifest, idempotence, corruption rejection, localized passkey semantics and non-overlapping rows')
+print('PASS: offline Chinese resource/manifest; real first-run wizard Chinese selection, reselection, cancellation and English; localized passkeys and layout')
 print('PASS: settings-only patch invalidation preserves kernel/toolchain; previous image hook upgrades cleanly')
 print('PENDING: full image build and actual language-selection/font rendering on the box')

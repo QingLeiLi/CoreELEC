@@ -87,6 +87,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0007-p291-wowlan-opt-in.patch",
                                          "wireless/0008-gxlx2-disconnect-filter-lifetime.patch",
                                          "settings/0001-bluetooth-localized-prompts.patch",
+                                         "settings/0002-wizard-offline-chinese.patch",
                                          "bluez/0001-opt-in-att-mtu23.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",

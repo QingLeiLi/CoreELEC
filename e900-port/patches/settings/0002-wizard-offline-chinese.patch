@@ -1,0 +1,13 @@
+Subject: [E900] expose bundled Chinese in the first-run wizard
+
+The wizard uses a fixed list independent of Kodi addon discovery. Keep the
+existing choices, add the bundled language and handle unmatched current names.
+
+diff --git a/src/resources/lib/oeWindows.py b/src/resources/lib/oeWindows.py
+--- a/src/resources/lib/oeWindows.py
++++ b/src/resources/lib/oeWindows.py
+@@ -505,2 +505,4 @@
++            langCodes["Chinese (Simple) / 简体中文"] = "resource.language.zh_cn"
+             languagesList = sorted(list(langCodes.keys()))
++            langIndex = languagesList.index("English")
+             cur_lang = xbmc.getLanguage()

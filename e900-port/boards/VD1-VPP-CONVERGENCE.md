@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**初始化中文遗漏已定位修复（2026-12-05）**：中文包已内置启用，但settings首次向导固定langCodes漏中文。新增0002加入Chinese (Simple) / 简体中文并补预选fallback，真实回调测试通过；下一构建生效。现机仅kodi-send切中文，RPC和日志确认zh_cn已加载，屏幕渲染待反馈。[记录](evidence/wizard-chinese-20261205/README.md)。
+
 **关机guard白盒解释及诊断补齐（2026-12-05）**：legacy setup不设置G12 is_internal_phy全局；正常stmmac_release清PHY指针，PHY suspend在wol1时已保电，因此晚到shutdown的0064要求PHY存在/网卡运行与正常先close时序不匹配。现场保电日志+无remove日志支持此解释，但旧版未捕获最终guard字段，不冒称唯一失败项已实测。新增仅拒绝状态字段和closed-interface测试，GNU89/99通过；不移除guard、不改关机行为、不部署/追加PM。[白盒证据](evidence/poweroff-control-20261205/PHY-SHUTDOWN-ANALYSIS.md)。
 
 **关机无包对照完成（2026-12-05）**：24903584经systemctl poweroff后SSH离线61.55秒无自行返回，单轮Magic后约18秒新boot6428952f上线，Kodi/网络/BT active。pstore确实Power down，属于软件关机再开机而非休眠恢复；但实验PHY保留guard rejected，未走quiesce；CEC原因仍0，未测DDR/供电轨/功耗，屏幕待反馈，不宣布稳定关机WOL通过。不追加PM。[原始对照](evidence/poweroff-control-20261205/README.md)。

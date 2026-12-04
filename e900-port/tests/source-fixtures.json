@@ -990,5 +990,13 @@
     "git_blob_sha1": "bae9dfb288192dd42ec5a2593461f13e5cb1d2da",
     "sha256": "a4c6bfae33ede8afc304fa58e2bdae1410f566fb2985151d05051368edcc2847",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/service.coreelec.settings",
+    "revision": "e579bf72b6ec27871e05c2b926fe05c070496c0b",
+    "path": "src/resources/lib/oeWindows.py",
+    "git_blob_sha1": "6a0d17718bf41dd109be7d6ba706c2e7e544ca7c",
+    "sha256": "2424064ad46e9a1232949956d450caf5b087d3a28460625f52020287a6d3ad50",
+    "verified": true
   }
 ]
