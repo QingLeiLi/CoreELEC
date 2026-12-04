@@ -15,7 +15,7 @@ SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
-    'locale.country': 'Beijing (24h)',
+    'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',
 }

@@ -10,10 +10,12 @@
 
 ## 默认中文与上海时区（同日用户要求）
 
-默认值统一定义在scripts/language-image.py的REGIONAL_DEFAULTS：语言resource.language.zh_cn，地区Beijing (24h)，时区国家China，时区Asia/Shanghai。最终image hook合并/usr/share/kodi/config/guisettings.xml，保留其他模板设置；上游kodi-config只在用户guisettings不存在时复制，因此已有用户选择不会被升级覆盖。默认项不带default=true，避免Kodi以原英文默认值覆盖。
+默认值统一定义在scripts/language-image.py的REGIONAL_DEFAULTS：语言resource.language.zh_cn，地区Beijing (12h)，时区国家China，时区Asia/Shanghai。最终image hook合并/usr/share/kodi/config/guisettings.xml，保留其他模板设置；上游kodi-config只在用户guisettings不存在时复制，因此已有用户选择不会被升级覆盖。默认项不带default=true，避免Kodi以原英文默认值覆盖。
 
 系统时区通过tz-data.service.d/20-e900-region.conf的Environment=TIMEZONE=Asia/Shanghai设默认；原服务EnvironmentFile=/storage/.cache/timezone优先级更高，因此后续用户选的其他时区继续生效。没有改NTP或RTC。
 
 现机通过Kodi正式Settings.SetSettingValue依次设置China、Asia/Shanghai、Beijing (24h)，三个RPC均true；保存TIMEZONE=Asia/Shanghai，/var/run/localtime指向/usr/share/zoneinfo/Asia/Shanghai，date为2026-12-05 00:37:55 CST。中文已在上一项加载。
 
 测试：check-chinese-ui通过模板合并/去default标记、重复执行、其他模板项与现有用户文件保留；check-hwdb-image使用当前固定image参考，通过真实language+hwdb组合hook两次执行。Linux真实systemd/hwdb生成与新镜像首次启动待下一构建验证；默认值改动是image组装，不要求因此重新编译内核。
+
+用户随后指定12小时制：默认locale.country已改为Beijing (12h)，现机Kodi设置返回true；以上24h实测保留为变更前历史记录。中文与上海时区不变。

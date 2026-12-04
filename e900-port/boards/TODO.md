@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] 首次初始化向导中文：已定位固定列表漏项，源码0002/真实回调测试通过，首次默认中文/上海时区/24h已落地且保留既有偏好，待新镜像首启验收；现机zh_cn与Shanghai已设置。[记录](evidence/wizard-chinese-20261205/README.md)。
+- [ ] 首次初始化向导中文：已定位固定列表漏项，源码0002/真实回调测试通过，首次默认中文/上海时区/12h已落地且保留既有偏好，待新镜像首启验收；现机zh_cn与Shanghai已设置。[记录](evidence/wizard-chinese-20261205/README.md)。
 
 - [ ] 关机WOL：本轮无包61.55秒+Magic后新boot已观察，但0064 PHY保留guard被拒绝；白盒已发现正常先close清PHY与晚guard要求冲突、legacy原关机未必关闭analog；新增拒绝字段待下一构建确认，补独立ETH原因和重复对照；供电轨/功耗未测、画面待确认。[证据](evidence/poweroff-control-20261205/README.md)。
 
