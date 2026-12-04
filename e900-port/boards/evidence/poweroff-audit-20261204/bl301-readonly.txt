@@ -1,0 +1,110 @@
+Read-only borrowed BL301 audit; not an electrical rail measurement.
+Input: ../trial-build297/bootloader-offline/bl301.bin
+SHA256: 88be586b27da016b6cb460c03d6c27e6e410bf28c34ecb2297190ef933e0c549
+Literal pool is decoded as data, not instructions.
+
+Range 0x1000a770..0x1000a7b2
+1000a770: 10b5       push     {r4, lr}
+1000a772: 0023       movs     r3, #0
+1000a774: 9942       cmp      r1, r3
+1000a776: 0cbf       ite      eq
+1000a778: d421       moveq    r1, #0xd4
+1000a77a: 4ff4ea71   movne.w  r1, #0x1d4
+1000a77e: 2e24       movs     r4, #0x2e
+1000a780: 4022       movs     r2, #0x40
+1000a782: 4160       str      r1, [r0, #4]
+1000a784: 0462       str      r4, [r0, #0x20]
+1000a786: 0121       movs     r1, #1
+1000a788: 1e3c       subs     r4, #0x1e
+1000a78a: 0360       str      r3, [r0]
+1000a78c: c260       str      r2, [r0, #0xc]
+1000a78e: 4161       str      r1, [r0, #0x14]
+1000a790: 3e3a       subs     r2, #0x3e
+1000a792: 0239       subs     r1, #2
+1000a794: 8462       str      r4, [r0, #0x28]
+1000a796: 0363       str      r3, [r0, #0x30]
+1000a798: 5134       adds     r4, #0x51
+1000a79a: 0833       adds     r3, #8
+1000a79c: 0261       str      r2, [r0, #0x10]
+1000a79e: 8161       str      r1, [r0, #0x18]
+1000a7a0: c161       str      r1, [r0, #0x1c]
+1000a7a2: 4262       str      r2, [r0, #0x24]
+1000a7a4: c462       str      r4, [r0, #0x2c]
+1000a7a6: 4163       str      r1, [r0, #0x34]
+1000a7a8: 8163       str      r1, [r0, #0x38]
+1000a7aa: c363       str      r3, [r0, #0x3c]
+1000a7ac: 0264       str      r2, [r0, #0x40]
+1000a7ae: 8260       str      r2, [r0, #8]
+1000a7b0: 10bd       pop      {r4, pc}
+
+Range 0x1000aa00..0x1000aa3c
+1000aa00: 0e4b       ldr      r3, [pc, #0x38]
+1000aa02: 03f58472   add.w    r2, r3, #0x108
+1000aa06: c3f80421   str.w    r2, [r3, #0x104]
+1000aa0a: 0d4a       ldr      r2, [pc, #0x34]
+1000aa0c: c3f80821   str.w    r2, [r3, #0x108]
+1000aa10: 0c4a       ldr      r2, [pc, #0x30]
+1000aa12: c3f80c21   str.w    r2, [r3, #0x10c]
+1000aa16: 0c4a       ldr      r2, [pc, #0x30]
+1000aa18: c3f81021   str.w    r2, [r3, #0x110]
+1000aa1c: 0b4a       ldr      r2, [pc, #0x2c]
+1000aa1e: c3f81421   str.w    r2, [r3, #0x114]
+1000aa22: 0b4a       ldr      r2, [pc, #0x2c]
+1000aa24: c3f81821   str.w    r2, [r3, #0x118]
+1000aa28: 0a4a       ldr      r2, [pc, #0x28]
+1000aa2a: c3f81c21   str.w    r2, [r3, #0x11c]
+1000aa2e: 0a4a       ldr      r2, [pc, #0x28]
+1000aa30: c3f82421   str.w    r2, [r3, #0x124]
+1000aa34: 094a       ldr      r2, [pc, #0x24]
+1000aa36: c3f82821   str.w    r2, [r3, #0x128]
+1000aa3a: 7047       bx       lr
+
+Range 0x1000b950..0x1000b9b4
+1000b950: 10b5       push     {r4, lr}
+1000b952: 0120       movs     r0, #1
+1000b954: 40f22e41   movw     r1, #0x42e
+1000b958: fff796ff   bl       #0x1000b888
+1000b95c: 00f02af8   bl       #0x1000b9b4
+1000b960: 20b1       cbz      r0, #0x1000b96c
+1000b962: 0320       movs     r0, #3
+1000b964: 40f22e41   movw     r1, #0x42e
+1000b968: fff78eff   bl       #0x1000b888
+1000b96c: 0120       movs     r0, #1
+1000b96e: fff7c1ff   bl       #0x1000b8f4
+1000b972: 0120       movs     r0, #1
+1000b974: fef7e0fe   bl       #0x1000a738
+1000b978: 0120       movs     r0, #1
+1000b97a: bde81040   pop.w    {r4, lr}
+1000b97e: fef7bfbe   b.w      #0x1000a700
+1000b982: 10b5       push     {r4, lr}
+1000b984: 0020       movs     r0, #0
+1000b986: fef7bbfe   bl       #0x1000a700
+1000b98a: 0020       movs     r0, #0
+1000b98c: fef7d4fe   bl       #0x1000a738
+1000b990: 0020       movs     r0, #0
+1000b992: fff7afff   bl       #0x1000b8f4
+1000b996: 0120       movs     r0, #1
+1000b998: 40f25231   movw     r1, #0x352
+1000b99c: fff774ff   bl       #0x1000b888
+1000b9a0: 00f008f8   bl       #0x1000b9b4
+1000b9a4: 28b1       cbz      r0, #0x1000b9b2
+1000b9a6: 0320       movs     r0, #3
+1000b9a8: 40f25231   movw     r1, #0x352
+1000b9ac: bde81040   pop.w    {r4, lr}
+1000b9b0: 6ae7       b        #0x1000b888
+1000b9b2: 10bd       pop      {r4, pc}
+
+Range 0x1000a76c..0x1000a770
+1000a76c: 7047       bx       lr
+1000a76e: 7047       bx       lr
+
+Registration literals:
+1000aa3c: 1000bdb8
+1000aa40: 1000b983
+1000aa44: 1000b951
+1000aa48: 1000aacd
+1000aa4c: 1000aa75
+1000aa50: 1000a76d
+1000aa54: 1000a76f
+1000aa58: 1000b6c1
+1000aa5c: 1000a771
