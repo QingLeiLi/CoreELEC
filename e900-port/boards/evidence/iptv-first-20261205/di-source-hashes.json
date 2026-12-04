@@ -1,0 +1,4 @@
+{
+  "drivers/amlogic/media/deinterlace/deinterlace_hw.c": "e5756131e3f94d7c6765f35b3ca1e2c960c24af10d2e4633939eca64d30e39ac",
+  "drivers/amlogic/media/deinterlace/register.h": "5ce317b744a7f3734bcbf721b9d3c56215dc156bbfaeff51e3a3bd7fbce4bf04"
+}

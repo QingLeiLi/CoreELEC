@@ -1,0 +1,6 @@
+cpu=0x21 motion=0xa0202015 hold=0x801f001f intr=0x3ecffff arb=0xf0f
+cpu=0x2a motion=0x202015 hold=0x0 intr=0xc3ecffff arb=0x0
+cpu=0x28 motion=0xa0202015 hold=0x0 intr=0xc3ecffff arb=0x0
+cpu=0x29 motion=0x202015 hold=0x0 intr=0xc3ecffff arb=0x0
+
+This executes the pinned original functions with mocked register writes; it proves software branch selection, not hardware behavior.

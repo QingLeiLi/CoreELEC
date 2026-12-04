@@ -1,0 +1,141 @@
+version 2019-06-20a: afbc switch from vpp, init_flag 1, is_bypass 0:0
+recovery_flag = 0, recovery_log_reason=0, di_blocking=0recovery_log_queue_idx=0, recovery_log_di_buf=0x          (null)
+buffer_size=3133440, mem_flag=1, cma_flag=1
+used_post_buf_index -1(0x          (null)),
+in_free_list (max 20):
+index  1, 0x000000007ca200ce, type 1
+index  2, 0x000000001d993388, type 1
+index  3, 0x0000000038a43ede, type 1
+index  4, 0x000000004b622fa9, type 1
+index  5, 0x00000000ab061dc4, type 1
+index  6, 0x00000000e3567b9d, type 1
+index  7, 0x00000000bc53ee42, type 1
+index  8, 0x00000000f3e2812c, type 1
+index  9, 0x00000000f631d2c4, type 1
+index 10, 0x000000008a357042, type 1
+index 11, 0x00000000505d4541, type 1
+index 12, 0x000000005d3dfde9, type 1
+index 13, 0x0000000074be4093, type 1
+index 14, 0x00000000e38ee860, type 1
+index 15, 0x000000004b84fb0b, type 1
+index 16, 0x00000000a4127697, type 1
+index 17, 0x00000000c66d9c7a, type 1
+index 18, 0x00000000ec072610, type 1
+index 19, 0x00000000b61d8792, type 1
+local_free_list (max 10):
+index  1, 0x0000000092c4605e, type 2
+index  2, 0x00000000df4291ad, type 2
+index  3, 0x000000007f52bb7d, type 2
+index  4, 0x00000000bb549976, type 2
+index  5, 0x000000003b885733, type 2
+index  6, 0x00000000232e5e1a, type 2
+index  7, 0x00000000e8ac4cb4, type 2
+index  8, 0x0000000037380acd, type 2
+index  9, 0x000000006e5e608a, type 2
+post_doing_list:
+pre_ready_list:
+post_free_list (max 16):
+index  0, 0x00000000b5ee14ed, type 3, vframetype 0x0
+index  1, 0x00000000f0aa965a, type 3, vframetype 0x0
+index  2, 0x0000000023dffb4a, type 3, vframetype 0x0
+index  3, 0x00000000487f09fe, type 3, vframetype 0x0
+index  4, 0x00000000de4c6ab1, type 3, vframetype 0x0
+index  5, 0x0000000019cf948b, type 3, vframetype 0x0
+index  6, 0x00000000f2a6af16, type 3, vframetype 0x0
+index  7, 0x000000008c8360b0, type 3, vframetype 0x0
+index  8, 0x000000005f73abbe, type 3, vframetype 0x0
+index  9, 0x000000005434b070, type 3, vframetype 0x0
+index 10, 0x00000000a26a8513, type 3, vframetype 0x0
+index 11, 0x000000002519aea8, type 3, vframetype 0x0
+index 12, 0x00000000c69a7b40, type 3, vframetype 0x0
+index 13, 0x0000000006b8b6f8, type 3, vframetype 0x0
+index 14, 0x00000000720994dc, type 3, vframetype 0x0
+index 15, 0x000000004e73da7c, type 3, vframetype 0x0
+post_ready_list:
+display_list:
+recycle_list:
+local list
+index 0, 0x00000000d757740a(vframe 0x00000000134228ce), type 2, sts 0x2001
+vframetype 0x43801, trans_fmt 0,duration 1920 pts 89579160,bitdepth 0
+index 1, 0x0000000092c4605e(vframe 0x000000006270be84), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 2, 0x00000000df4291ad(vframe 0x0000000069cfe79b), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 3, 0x000000007f52bb7d(vframe 0x000000004fbda62f), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 4, 0x00000000bb549976(vframe 0x00000000dfba02cd), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 5, 0x000000003b885733(vframe 0x00000000a9dc4232), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 6, 0x00000000232e5e1a(vframe 0x00000000c2b1edf8), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 7, 0x00000000e8ac4cb4(vframe 0x000000008ab4b631), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 8, 0x0000000037380acd(vframe 0x000000002e7625fe), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+index 9, 0x000000006e5e608a(vframe 0x00000000cbeff1c6), type 2, sts 0x0
+vframetype 0x0, trans_fmt 0,duration 0 pts 0,bitdepth 0
+---------------------------
+di_inp_buf:index 0, 0x000000002ec03e14, type 1
+di_wr_buf:index 0, 0x00000000fc4af0da, type 2
+di_pre_stru:
+di_mem_buf_dup_p          = 0x000000001932f026
+di_chan2_buf_dup_p        = 0x          (null)
+in_seq                    = 1
+recycle_seq               = 0
+pre_ready_seq             = 0
+pre_de_busy               = 1
+pre_de_busy_timer_count   = 2
+pre_de_process_done       = 0
+pre_de_process_flag       = 0
+pre_de_irq_timeout_count  =487
+unreg_req_flag            = 0
+unreg_req_flag_irq        = 0
+reg_req_flag              = 0
+cur_width                 = 1920
+cur_height                = 1080
+cur_inp_type              = 0x8009
+cur_source_type           = 0
+cur_prog_flag             = 0
+source_change_flag        = 1
+bypass_flag               = false
+prog_proc_type            = 0
+madi_enable               = 1
+mcdi_enable               = 1
+left_right                = 1
+force_interlace           = false
+vdin2nr                   = 0
+bypass_pre                = false
+invert_flag               = false
+combing_fix_en            = true
+comb_mode                 = 0
+di_post_stru:
+run_early_proc_fun_flag	= 0
+cur_disp_index = 0
+post_de_busy			= 0
+de_post_process_done	= 0
+cur_post_buf			= 0x          (null)
+post_peek_underflow	= 0
+vframe_in[]:0x000000004f070ec1
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+0x          (null)
+
+vf_peek()=>0x0000000046109bbb, video_peek_cnt = 104034
+reg_unreg_timerout = 0
