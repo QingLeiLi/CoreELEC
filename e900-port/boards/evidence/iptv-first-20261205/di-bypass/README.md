@@ -15,3 +15,9 @@
 收尾首次JSONRPC读取volume/mute超时，未据此声称SetMute成功。随后通过Kodi EventServer SetVolume(0)、PlayerControl(Stop)，设备读回No vdec，停止完成；恢复保存原值bypass_all0并读回0，无永久配置改动。音频digital_raw0、MP2软解转HDMI S16 PCM，日志曾snd_pcm_writei(-32)恢复；读取的pcm0p为closed且系统PCM列表显示SPDIF为pcm1，不将错节点closed当作无音频输出。电流声下一必须在实际HDMI PCM节点及同片音频软件解码对照，不能只凭这条ALSA日志定根因。
 
 停止后未继续重播/重启。用户观察验收为“旁路后画面可见，但中央细节和声音有异常”，不是正常流畅全通过。
+
+## CCTV-1换台对照
+
+**CCTV-1旁路对照画面与声音正常（2026-12-05）**：同boot b20a456f，临时bypass_all=1，Player.Open rtp://239.3.1.129:8008；用户明确确认画面和声音正常。不是所有频道都有测试图；CCTV14测试图已由接收TS独立软件解码确认源内存在。CCTV14中央细节/电流声未因此解释或修复；CCTV1未采集同规格TS/DI遥测，也未验证默认DI。收尾EventServer Stop后读回No vdec，恢复bypass_all=0并读回0，无永久旁路。下一修DI子系统的代际策略，不能将旁路通过当默认配置验收。
+
+该次打开前JSONRPC SetVolume(0)、SetMute(true)均返回成功；随后用户报告声音正常，此为用户反馈，不把它改写成已测未静音PCM。未追加解除静音或音频参数修改。
