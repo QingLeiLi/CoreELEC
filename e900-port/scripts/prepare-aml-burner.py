@@ -86,20 +86,38 @@ def prepare(components,gxlimg,dtc):
         dest=ctypes.create_string_buffer(size);source=ctypes.create_string_buffer(data[hdr:hdr+n])
         if fn(source,dest,n,size)!=size:raise ValueError('USB BL33 decode failed')
         patched=patch_bl33(dest.raw)
-        # GXL's documented raw BL33 format avoids inventing unknown LZ4C
-        # metadata/checksums. The AMLC envelope authenticates its whole payload.
-        # Only this temporary USB loader changes; the flashed FIP stays pinned.
-        plain=tmp/'new-bl33.bin';plain.write_bytes(patched);encrypted=tmp/'new-bl33.enc'
+        # Retain the stock LZ4C envelope format, timestamp and nonce. Match
+        # gxlimg/bl3.c: HC level12, file digest only for 16-aligned input,
+        # SHA256 of header[0:0x60] at 0x60. Do not switch USB BL33 to raw.
+        if digest(data[:96]) != data[96:128].hex():
+            raise ValueError('Invalid original LZ4C header digest')
+        compress=lib.LZ4_compress_HC
+        compress.argtypes=[ctypes.c_void_p,ctypes.c_void_p,ctypes.c_int,ctypes.c_int,ctypes.c_int]
+        compress.restype=ctypes.c_int
+        packed=ctypes.create_string_buffer(len(patched)+0x400)
+        src=ctypes.create_string_buffer(patched)
+        used=compress(src,packed,len(patched),len(packed),12)
+        if used<=0:raise ValueError('LZ4C compression failed')
+        header=bytearray(data[:128]);struct.pack_into('<I',header,12,used)
+        header[16:48]=hashlib.sha256(patched).digest() if len(patched)%16==0 else bytes(32)
+        header[96:128]=hashlib.sha256(header[:96]).digest()
+        wrapped=bytes(header)+packed.raw[:used]
+        plain=tmp/'new-bl33.lz4';plain.write_bytes(wrapped);encrypted=tmp/'new-bl33.enc'
         subprocess.run([str(gxlimg),'-t','bl3x','-c',str(plain),str(encrypted)],check=True)
         back=tmp/'readback';subprocess.run([str(gxlimg),'-t','bl3x','-d',str(encrypted),str(back)],check=True)
-        if back.read_bytes()[:len(patched)]!=patched or any(back.read_bytes()[len(patched):]):raise ValueError('USB BL33 roundtrip failed')
+        check=back.read_bytes()
+        if check[:len(wrapped)]!=wrapped or any(check[len(wrapped):]):raise ValueError('USB LZ4C roundtrip failed')
+        decoded=ctypes.create_string_buffer(len(patched));encoded=ctypes.create_string_buffer(check[128:128+used])
+        if fn(encoded,decoded,used,len(patched))!=len(patched) or decoded.raw!=patched:
+            raise ValueError('USB BL33 decoded instructions changed')
         block=encrypted.read_bytes();start=0x2c000;end=start+len(block)
         if end>len(usb):raise ValueError('USB BL33 exceeds existing transfer area')
         new_usb=usb[:start]+block+usb[end:]
     report=dict(status='experimental-USB-burn-path-not-hardware-validated',
                 usb_before=digest(usb),usb_after=digest(new_usb),
                 decoded_bl33_before=BASE_BL33,decoded_bl33_after=digest(patched),
-                usb_stage_offset=0x2c000,usb_stage_bytes=len(block),raw_bl33=True,
+                usb_stage_offset=0x2c000,usb_stage_bytes=len(block),raw_bl33=False,lz4c_header_hash_valid=True,
+                compression="LZ4C-HC12 (stock format)",compressed_bytes=used,
                 decoded_instruction_changes=[dict(offset=hex(a),before=b.hex(),after=c.hex()) for a,b,c in PATCHES],
                 unchanged_prefix_bytes=0x2c000,unchanged_tail_from=end,
                 burn_dtb_before=digest(original),burn_dtb_after=digest(new_dtb),

@@ -497,7 +497,7 @@ def integrate_latest():
     downloads = project.parents[1]
     output = downloads/('E900V21C-CoreELEC-AML-'+str(run_id)+'-'+stamp)
     output.mkdir()
-    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+'-POWEROFF-WOL-TEST.img'
+    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+'-POWEROFF-WOL-ENVFIX-LZ4-TEST.img'
     shutil.copyfile(args.output/built['image'], output/filename)
     shutil.copyfile(args.output/'manifest.json', output/'build-manifest.json')
     shutil.copyfile(archived/'USB_Burning_Tool_v2.1.2.zip', output/'USB_Burning_Tool_v2.1.2.zip')
