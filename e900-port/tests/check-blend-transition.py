@@ -4,7 +4,7 @@ from pathlib import Path
 import os,json,shutil,subprocess,tempfile,re
 P=Path(__file__).resolve().parents[1];A=Path(os.environ.get('E900_AUDIT_ROOT',P.parent/'coreelec-audit'))
 def function(s,name):
- m=re.search(r'^(?:static )?void '+name+r'\([^;]*?\)\s*\{',s,re.M);assert m,name
+ m=re.search(r'^(?:static )?(?:inline )?(?:void|bool) '+name+r'\([^;]*?\)\s*\{',s,re.M);assert m,name
  a=s.index('{',m.start());b=a+1;n=1
  while n:n+=(s[b]=='{')-(s[b]=='}');b+=1
  return s[m.start():b]
@@ -18,9 +18,9 @@ with tempfile.TemporaryDirectory(prefix='e900-edge-') as td:
  assert hw.index('e900_edge_hook(vinfo, 0,')<hw.index('vpp_misc_set = e900_blend_hold_apply')<hw.index('e900_edge_hook(vinfo, 1,')
  assert hw.index('e900_edge_before_disable(layer_id, on);')<hw.index('e900_pixel_before_disable(layer_id, on);')
  assert 'pr_info(' not in edge and 'WRITE_VCBUS_REG(VPP_MISC' not in edge
- # 0044 intentionally routes GXLX2 through legacy CSC. Extract the current
- # production selector and execute it below, including the new CPU exclusion.
- dispatch_start=csc.index('\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&\n\t\t!is_meson_gxlx2_cpu() &&\n\t\t(get_cpu_type() != MESON_CPU_MAJOR_ID_TL1)) {')
+ # Execute the final 0066 selector plus its actual shared capability helper;
+ # do not reconstruct the removed inline CPU exclusion.
+ dispatch_start=csc.index('\t\tif (meson_vpp_has_g12a_layout() &&\n\t\t(get_cpu_type() != MESON_CPU_MAJOR_ID_TL1)) {')
  dispatch_end=csc.index('\n\t\tcur_hdr_policy',dispatch_start)
  dispatch=csc[dispatch_start:dispatch_end]
  fake_start=csc.index('\t\t\t\tif (vd_path == VD1_PATH && e900_edge_tracking())',csc.index('if (send_fake_frame)'))
@@ -112,7 +112,7 @@ static void write_reg(unsigned reg,unsigned val){assert(locked&&bus&&!mem);write
 #define READ_VCBUS_REG read_reg
 #define WRITE_VCBUS_REG write_reg
 static unsigned VSYNC_RD_MPEG_REG(unsigned r){assert(r==VPP_MISC);return queued;}
-'''+function(rdma,'e900_rdma_progress')+'\n'+function(csc,'e900_csc_progress')+'\n'+pixel+'\n'+edge+'''\n#define MESON_CPU_MAJOR_ID_G12A 0x28\n#define MESON_CPU_MAJOR_ID_TL1 0x2e\n#define VD1_PATH 0\nstatic unsigned dispatch_post,dispatch_legacy;\nstatic unsigned get_cpu_type(void){return cpu;}\nstatic bool cpu_after_eq(unsigned n){return cpu>=n;}\nstatic void video_post_process(int vf,...){(void)vf;dispatch_post++;}\nstatic void video_process(int vf,...){(void)vf;dispatch_legacy++;}\nstatic void run_dispatch(unsigned chip,bool active,unsigned path){\n int vf=0,csc_type=0,vinfo=0,p=0,signal_change_flag=0,source_format[2]={0,0};unsigned vd_path=path;cpu=chip;e900_edge_reserved=active;\n'''+dispatch+'''\n}\nstatic void run_fake(bool active,unsigned path){unsigned vd_path=path;e900_edge_reserved=active;\n'''+fake+'''\n}\n'''+r'''
+'''+function(rdma,'e900_rdma_progress')+'\n'+function(csc,'e900_csc_progress')+'\n'+pixel+'\n'+edge+'''\n#define MESON_CPU_MAJOR_ID_G12A 0x28\n#define MESON_CPU_MAJOR_ID_TL1 0x2e\n#define VD1_PATH 0\nstatic unsigned dispatch_post,dispatch_legacy;\nstatic unsigned get_cpu_type(void){return cpu;}\nstatic bool cpu_after_eq(unsigned n){return cpu>=n;}\nstatic bool meson_vpp_has_g12a_layout(void);\nstatic void video_post_process(int vf,...){(void)vf;dispatch_post++;}\nstatic void video_process(int vf,...){(void)vf;dispatch_legacy++;}\nstatic void run_dispatch(unsigned chip,bool active,unsigned path){\n int vf=0,csc_type=0,vinfo=0,p=0,signal_change_flag=0,source_format[2]={0,0};unsigned vd_path=path;cpu=chip;e900_edge_reserved=active;\n'''+dispatch+'''\n}\nstatic void run_fake(bool active,unsigned path){unsigned vd_path=path;e900_edge_reserved=active;\n'''+fake+'''\n}\n'''+r'''
 static void reset(void){
  video_process_status[0]=2;video_process_flags[0]=0x55;null_vf_cnt[0]=3;video_on[0]=true;video_layer_wait_on[0]=false;
  e900_csc_last_branch=1;e900_csc_post_count=4;e900_csc_legacy_count=5;e900_csc_fake_count=6;
@@ -201,6 +201,8 @@ int main(void){
  return 0;
 }
 '''
+ caps=(r/'include/linux/amlogic/media/utils/meson_compat.h').read_text()
+ c+='\n'+function(caps,'meson_vpp_has_g12a_layout')+'\n'
  (r/'test.c').write_text(c)
  for std in ['gnu89','gnu99']:
   subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror',str(r/'test.c'),'-o',str(r/'test')],check=True)

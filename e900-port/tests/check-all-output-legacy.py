@@ -26,11 +26,16 @@ with tempfile.TemporaryDirectory(prefix='e900-all-legacy-') as td:
    f=A/'sources'/row['path'].replace('/','__');data=f.read_bytes()
    assert hashlib.sha256(data).hexdigest()==row['sha256'],row['path']
    d=r/row['path'];d.parent.mkdir(parents=True,exist_ok=True);d.write_bytes(data)
- old={}
+ old={}; candidate={}
  for p in sorted((P/'patches/linux').glob('*.patch')):
   if p.name==PATCH:old={n:(r/D/n).read_text() for n in ('amcsc.c','amvecm.c','amve.c','amcm.c','set_hdr2_v0.c')}
   subprocess.run(['git','apply',str(p)],cwd=r,check=True)
- assert old
+  if p.name==PATCH:candidate={n:(r/D/n).read_text() for n in old}
+ assert old and candidate
+ # This test owns the 0044 -> 0045 behavioral change. Later 0066 replaces
+ # its textual predicates with a shared function; check-media-capabilities.py
+ # proves 55 final predicates and entire remaining bodies equivalent, and
+ # executes the final consumer. Do not accidentally test a moving stage.
  code='''#include <assert.h>
 #include <stdbool.h>
 #define MESON_CPU_MAJOR_ID_G12A 0x28
@@ -41,7 +46,7 @@ static bool cpu_after_eq(unsigned n){return cpu>=n;}
 '''
  pairs=[]
  for n,expected in [('amcsc.c',13),('amvecm.c',24),('amve.c',8),('amcm.c',4)]:
-  s=(r/D/n).read_text()
+  s=candidate[n]
   # These are the ACTUAL newly added predicates, not a hand-written model.
   pat=r'\((!?cpu_after_eq\(MESON_CPU_MAJOR_ID_G12A\)|get_cpu_type\(\)\s*>=\s*MESON_CPU_MAJOR_ID_G12A) (&& !|\|\| )is_meson_gxlx2_cpu\(\)\)'
   matches=list(re.finditer(pat,s));assert len(matches)==expected,(n,len(matches))
@@ -54,7 +59,7 @@ static bool cpu_after_eq(unsigned n){return cpu>=n;}
    # Actual guard plus a mock hardware side effect; no output-mode condition.
    code+='static void histogram_init(void){\n'+guard+'writes++;}\n'
   assert restored==old[n],n+' has unintended changes outside predicates/guards/includes'
- hdr=(r/D/'set_hdr2_v0.c').read_text();restored=hdr
+ hdr=candidate['set_hdr2_v0.c'];restored=hdr
  for name,ret in writers.items():
   f=body(hdr,name);guard=GUARD+(' '+ret if ret else '')+';\n\n'
   assert f.count(guard)==1,name
@@ -86,7 +91,7 @@ static bool cpu_after_eq(unsigned n){return cpu>=n;}
   a=matches[-1].start();start=f.index('{',a);b=start+1;depth=1
   while depth:depth+=(f[b]=='{')-(f[b]=='}');b+=1
   return f[a:b]
- actual=(r/D/'amcsc.c').read_text()
+ actual=candidate['amcsc.c']
  outputs=r"""
 #include <assert.h>
 #include <stdbool.h>

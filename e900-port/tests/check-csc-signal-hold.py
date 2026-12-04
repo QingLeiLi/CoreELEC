@@ -16,6 +16,9 @@ with tempfile.TemporaryDirectory(prefix='e900-csc-source-') as temp:
   subprocess.run(['git','apply',str(patch)],cwd=d,check=True)
  subprocess.run(['git','apply',str(P/'candidates/0044-gxlx2-defer-signal-cache-while-layer-held.patch')],cwd=d,check=True)
  s=(d/'drivers/amlogic/media/enhancement/amvecm/amcsc.c').read_text()
+ caps=(d/'include/linux/amlogic/media/utils/meson_compat.h').read_text()
+ start=caps.index('static inline bool meson_vpp_has_g12a_layout(void)');end=caps.index('\n}',start)+2
+ capability=caps[start:end]
 a=s.index('static int vpp_matrix_update('); b=s.index('\n\tif (is_dolby_vision_on() &&',a)
 prefix=s[a:b]+'\n (void)csc_type;\n return signal_change_flag;\n}\n'
 assert prefix.index('e900-csc-defer-signal-cache:') < prefix.index('signal_type_changed(vf, vinfo, vd_path)')
@@ -68,6 +71,8 @@ static int get_csc_type(void){return 0;}
 static int is_video_layer_on(int p){(void)p;return layer_on;}
 static int is_dolby_vision_on(void){return dolby_on;}
 '''
+# Compile the real shared generation selector after the CPU discovery mocks.
+pre+='\n'+capability+'\n'
 # Use the production cache mutation too; normalization and other signal
 # properties are outside this narrow reproducer, explicitly not full HDR.
 start=s.index('\tif (signal_type != cur_signal_type[vd_path]) {')
