@@ -103,3 +103,11 @@ SCPI suspend_reason读EPERM、CEC记录0，**本轮有线Magic发出与提前返
 云端E900_VDIN_CAPTURE=1/E900_SOURCE_TRACE=0下，check-bt-att-mtu.py访问baseline/identify/hdmi时继承decoder专用诊断设置，触发installer的正确拒绝。以相同环境本地复现相同RuntimeError后修复：仅跨profile比较用mock.patch.dict局部设两诊断0；另外覆盖VDIN-only/source-only/both，要求decoder保留BlueZ补丁、其他profile仍抛含decoder board profile的错误。生产selected_patches和运行补丁不改，不让CI通过而放松guard。
 
 外部环境1/0、0/1、1/1下完整真实BlueZ函数/板型/镜像接线/缓存失效检查均通过；此前缺省检查已过，修复后再验缺省。该修正不改变固件二进制、不清工具链缓存；ARM构建和正式源码镜像硬件仍待验。重新构建需要包含新测试提交，不仅重跑仍指向旧提交的任务。
+
+## 0062真实休眠对照单轮通过（用户已确认）
+
+用户确认旧电视正常参考后，0062preoff=Y、0061phy_first=N读回；同mem/Magic时间流程，没有manual legacy。日志实际preoff before legacy handlers begin918.869280/done918.869286，内核真实睡19.349秒，eMMC reset0/DDR8/49.8恢复，BT faultN、timer0。用户明确回复“正常”，不需要本轮再次重启电视。结果见wol-preoff/summary.json。
+
+默认N→旧电视黑屏；电视独立断电恢复后仅0062改Y→正常。这是同设备、同boot的有效单变量正控，支持挂起前关PHY的接收端兼容方向；**仅一次通过，不宣称PLL已证根因、所有电视已兼容或可稳定重复**。当前运行时Y，源码开关仍默认off，尚未添加自动启用策略。重复验收及正式默认范围另行安排，不在用户转查CI时继续休眠。
+
+本轮主机host-events和原脚本已在本机，returned JSON/关键回调日志此前通过SSH实际读出；完整原始kmsg仍在设备/run/e900-onsite-wol-preoff。本次尝试复制至设备持久目录并下载，被自动审批的使用额度限制拦截，命令**未执行**，不是安全性拒绝。summary已明确使用实际工具输出转录，不能把它标成原始包已完整归档。后续恢复工具额度后应优先归档，重启前避免丢失原始文件。

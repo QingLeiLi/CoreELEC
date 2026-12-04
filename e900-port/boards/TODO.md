@@ -26,7 +26,7 @@
 - [ ] **正常关机后自行启动**：用户未断电，poweroff后已出现新boot；pstore最终`reboot: Power down`，Linux关机分支已到达，下层返回运行的原因未定。独立于WOL/冷启验收；目前用正常halt后由用户断电，不能将前一次新boot算冷启通过。[现场记录](evidence/todo-onsite-20261204/README.md)。
 - [ ] **WoWLAN配套构建/部署与实测**：新无线模块off基准→具备救援条件时配对实验BL和CP opt-in→过滤命令真实返回/CP输出→单次无线Magic/reason5→无包不自动醒及恢复通信。无人值守不写新的实验BL；当前只验证了有线WOL。
 - [x] **当前eMMC冷启菜单与SDR播放/重播**：12-04用户确认H264/HEVC720p30首播和实际Stop/replay均正常流畅，最终停止菜单恢复；硬解设备已确认，已采样阶段drop/错误0。静音，未验自然EOF/音频/4K/HDR/长稳。[实测](evidence/todo-onsite-20261204/playback-result.json)。
-- [ ] **屏保及旧电视休眠恢复**：12-04默认0062=N真实睡19.280秒/系统双网恢复，但旧电视黑屏；只重启电视恢复。现单变量0062=Y、0061=N真实mem/Magic对照执行中，需回调实际命中和用户画面；本轮SCPI reason读EPERM，仅Magic时间相符不虚报已独立读reason10。[现场](evidence/todo-onsite-20261204/README.md)。
+- [ ] **屏保及旧电视休眠恢复**：默认0062=N真睡后旧TV黑屏；用户仅重启TV恢复参考，0062=Y/0061=N单变量真睡19.349秒、回调实际命中、eMMC/BT恢复、用户确认菜单正常，**单轮通过**。待连续复验及正式启用范围，当前仅runtime Y、源码默认off；屏保另验。完整preoff原始日志下载被额度导致自动审批不可用拦住，尚在设备/run，先归档再重启。[结果](evidence/todo-onsite-20261204/wol-preoff/summary.json)。
 - [ ] **原生IR默认路径**：核对新SYSTEM文件/加载规则，保留原兜底，撤掉字节一致的用户覆盖后验默认选表与实体按键。
 - [ ] **蓝牙遥控最终适配**：首次组合临时策略真实四方向已通过；现已恢复GAP并撤54覆盖，默认GAP/8/99下加密/ReportMap/HID创建通过，用户确认操作正常，抓包64条HID通知/无断开。当前临时模块含MTU限制及0008生命周期修复，无其他隔离。ATT层源码已接入decoder，精确E900服务策略/构建前检查和缓存回归通过，ARM及替换实机未验；还需普通定向重连、持续稳定、移除改包的源实现和新镜像验证。[最新](evidence/bt-disconnect-binary-20261203/README.md)。
 - [ ] **蓝牙已配对重连卡点**：原8/99软件断开后重连实测失败，type0/type1均收到，多数2秒Cancel，一次status0后即3e，未到加密/MTU。初连54/0保留bond时Features成功/Start Encryption接受，无完成事件，2.555秒后host主动断开；缓存分发字段正确，无提前MGMT Disconnect。补trace的同54/0新一轮却加密/ATT成功，remote8/99连接在，证明bond能复用；timeout回调早于成功连接，故障未重现、主动断开源未定。用户确认重连后菜单恢复，一次端到端通过；重复性与前轮加密等待中止根因仍待验，未持久化54/0初连策略。[现场证据](evidence/todo-onsite-20261204/README.md)。

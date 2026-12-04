@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**CI环境误报已修，0062旧电视对照单轮通过（2026-12-04）**：check-bt-att-mtu跨profile局部隔离诊断环境，并实测保护仍拒非decoder，1/0、0/1、1/1、0/0完整检查通过，修复提交0674d81a32。用户确认0062=Y真实休眠后菜单正常，preoff回调实际命中、睡19.349秒，仍只一次/默认未改。完整raw下载因自动审批额度不可用未执行，raw仍设备/run，工具输出转录摘要已保存；下一先取证再复验，不擅自继续挂起。[结果](evidence/todo-onsite-20261204/wol-preoff/summary.json)。
+
 **旧电视默认休眠锁黑再现，0062单变量对照执行中（2026-12-04）**：默认preoffN真实睡19.280秒后系统/双网/DDR8恢复，TV黑；只读HPD1 ready1 AVMUTE0、KodiHome不能证明像素。用户只断电视恢复正常后，0062=Y/0061=N读回，直接mem/Magic同时间对照、不做manual legacy；当前等返回和画面。SCPI reasonEPERM，未虚报独立reason10。[证据](evidence/todo-onsite-20261204/README.md)。
 
 **SDR首播/重播/菜单恢复通过，救援启动延期（2026-12-04）**：用户暂缓救援启动；当前b5f8a45e，H264/HEVC720p30首播及Stop/replay均目视正常流畅，最终主菜单正常，已采样硬解错误0。音频静音/EOF/HDR4K未验。用户确认方便后已准备默认策略有线WOL单轮，20秒Magic+45秒退出；待实际睡眠/返回和用户画面，不能提前勾。[结果](evidence/todo-onsite-20261204/playback-result.json)。

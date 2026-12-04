@@ -1,0 +1,39 @@
+{
+  "boot": "b5f8a45e-a265-4272-849d-5174fbce195c",
+  "display_device": "same old TV",
+  "user_normal_reference": "TV-only powercycle restored menu before trial",
+  "sole_display_policy_change": "gxlx2_suspend_phy_preoff N->Y",
+  "gxlx2_suspend_phy_first": "N",
+  "preoff_callback_log": {
+    "begin_monotonic": 918.86928,
+    "done_monotonic": 918.869286
+  },
+  "sleep_seconds_kernel": 19.349,
+  "before": {
+    "boottime": 938.092135673,
+    "monotonic": 918.811738539
+  },
+  "after": {
+    "boottime": 958.920834501,
+    "monotonic": 920.290905817
+  },
+  "returned": true,
+  "emmc_after": {
+    "reset_result": 0,
+    "bus_width": 8,
+    "timing": "DDR52",
+    "actual_clock": 49800000
+  },
+  "hci_fault_after": "N",
+  "timer_after": 0,
+  "user_display_feedback": "normal menu",
+  "trials_passed": 1,
+  "repeated_passes": "not performed",
+  "scope": "Existing compiled0062 runtime switch; image defaults unchanged; one TV/one cycle only",
+  "raw_provenance": "Returned JSON and preoff/reset log observed in tool output; summary transcribed from that output",
+  "raw_device_directory": "/run/e900-onsite-wol-preoff",
+  "full_raw_download": "not executed: automatic approval review unavailable due usage quota",
+  "firmware_wake_reason": "not independently read; Magic schedule/early return matched, SCPI reason earlier EPERM",
+  "next": "repeat only after normal reference/user readiness; decide enable scope after repeatability; no extra physical action during CI fix",
+  "sleep_seconds_clock_difference": 19.349531549999938
+}
