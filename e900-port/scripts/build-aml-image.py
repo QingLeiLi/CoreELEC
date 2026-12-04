@@ -332,6 +332,12 @@ def build(args):
                   bootloader_policy='fixed Android base; does NOT include experimental WOL patch',
                   key_policy='no keys.conf, license files, device environment or credentials included',
                   ota_policy='upstream update disabled for raw boot-slot installation', artifacts=[])
+    burner = module('aml_burner', 'prepare-aml-burner.py')
+    project = PORT.parent.parent
+    gxlimg = project/'tools/aml-native/gxlimg'
+    if not gxlimg.is_file():
+        gxlimg = project/'tools/gxlimg/gxlimg'
+    report['usb_loader_derivation'] = burner.prepare(components, gxlimg, args.dtc)
     report['init_script_sha256'] = init_sha
     report['layout_contract_sha256'] = inputs.digest(args.layout)
     if args.wol_candidate:
@@ -345,7 +351,7 @@ def build(args):
         report['poweroff_wol_hardware_validated'] = False
     report['packager_sources'] = {name: inputs.digest(Path(__file__).with_name(name)) for name in
         ['build-aml-image.py', 'android-sparse.py', 'aml-inputs.py', 'plan-emmc-boot.py',
-         'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py']}
+         'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py', 'prepare-aml-burner.py']}
     report['tools'] = {name: dict(path=str(getattr(args, name)), sha256=inputs.digest(getattr(args, name)))
                        for name in ['dtc','mformat','mcopy','mke2fs','packer']}
     with tempfile.TemporaryDirectory(prefix='construct-', dir=output) as temporary:
