@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**按用户要求默认启用旧电视PHY预关闭（2026-12-04）**：用户明确要求，0062初始化true已落实；保持GXLX2/directHDMI/GXL guard、关闭开关及0061 off。真实源默认值/关闭行为与64组合调度测试通过，CI蓝牙测试VDIN1环境再次通过，0674d81a32修复不可遗漏。新默认ARM/镜像和连续重复仍待验，未追加实机动作。[实现与回退](HDMI-PHY-PREOFF-20261203.md)。
+
 **CI环境误报已修，0062旧电视对照单轮通过（2026-12-04）**：check-bt-att-mtu跨profile局部隔离诊断环境，并实测保护仍拒非decoder，1/0、0/1、1/1、0/0完整检查通过，修复提交0674d81a32。用户确认0062=Y真实休眠后菜单正常，preoff回调实际命中、睡19.349秒，仍只一次/默认未改。完整raw下载因自动审批额度不可用未执行，raw仍设备/run，工具输出转录摘要已保存；下一先取证再复验，不擅自继续挂起。[结果](evidence/todo-onsite-20261204/wol-preoff/summary.json)。
 
 **旧电视默认休眠锁黑再现，0062单变量对照执行中（2026-12-04）**：默认preoffN真实睡19.280秒后系统/双网/DDR8恢复，TV黑；只读HPD1 ready1 AVMUTE0、KodiHome不能证明像素。用户只断电视恢复正常后，0062=Y/0061=N读回，直接mem/Magic同时间对照、不做manual legacy；当前等返回和画面。SCPI reasonEPERM，未虚报独立reason10。[证据](evidence/todo-onsite-20261204/README.md)。

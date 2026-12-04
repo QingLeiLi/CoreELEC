@@ -1,6 +1,6 @@
-Subject: [DIAGNOSTIC] GXLX2 PHY pre-off before the full legacy handler group
+Subject: [PATCH] enable guarded GXLX2 PHY pre-off before legacy suspend
 
-Matches the successful 2026-12-03 local sysfs trial boundary. Default off.
+Enabled after the 2026-12-04 old-TV real suspend/WOL comparison passed.
 0061 remains a separate, later isolation; keep it off when testing this one.
 
 --- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
@@ -13,12 +13,12 @@ Matches the successful 2026-12-03 local sysfs trial boundary. Default off.
 + * The successful local trial disabled PHY before the ENTIRE legacy group,
 + * including AVMUTE and video/OSD callbacks. Keep normal resume unchanged:
 + * its mode-set restores PHY; enabling it here would expose an incomplete link.
-+ * Default off until repeated suspend and real mem/WOL pass on the old TV.
++ * Default on for the guarded GXLX2 direct-HDMI path; runtime opt-out remains.
 + */
-+static bool gxlx2_suspend_phy_preoff;
++static bool gxlx2_suspend_phy_preoff = true;
 +module_param(gxlx2_suspend_phy_preoff, bool, 0644);
 +MODULE_PARM_DESC(gxlx2_suspend_phy_preoff,
-+	"Disable GXLX2 HDMI PHY before all legacy suspend handlers (diagnostic)");
++	"Disable GXLX2 HDMI PHY before all legacy suspend handlers (receiver compatibility)");
 +static bool e900_phy_preoff_registered;
 +
 +static void e900_hdmi_phy_preoff(struct early_suspend *h)

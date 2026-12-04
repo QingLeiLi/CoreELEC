@@ -26,7 +26,8 @@ with tempfile.TemporaryDirectory(prefix='e900-hdmi-preoff-') as tmp:
     s = f.read_text(); dispatcher = fixture(pm).decode()
     for name in ['hdmitx_early_suspend', 'hdmitx_late_resume']:
         assert function(s, name) == function(fixture(path).decode(), name), name
-    assert 'static bool gxlx2_suspend_phy_preoff;' in s
+    policy_decl = 'static bool gxlx2_suspend_phy_preoff = true;'
+    assert s.count(policy_decl) == 1
     start = s.index('static struct early_suspend e900_phy_preoff_handler')
     decl = s[start:s.index('\n};', start)+3]
     assert '.level = INT_MIN' in decl and '.resume' not in decl
@@ -61,13 +62,14 @@ struct hdmitx_dev {int chip_type,gxlx2_direct_hdmi;struct {int (*cntlmisc)(struc
 static struct hdmitx_dev hdmitx_device;
 static struct list_head early_suspend_handlers={&early_suspend_handlers,&early_suspend_handlers};
 static unsigned already_early_suspend;
-static bool gxlx2_suspend_phy_preoff;
+/* E900_POLICY_DECL */
 static int family,n,events[16];
 static int is_meson_gxlx2_cpu(void){return family;}
 static int phy(struct hdmitx_dev *h,int cmd,int val){assert(h==&hdmitx_device);assert(cmd==MISC_TMDS_PHY_OP&&val==TMDS_PHY_DISABLE);events[n++]=1;return 0;}
 static void susp(struct early_suspend *h){events[n++]=h->level;}
 static void resume(struct early_suspend *h){events[n++]=-h->level;}
 '''
+    program = program.replace('/* E900_POLICY_DECL */', policy_decl)
     program += '\n'.join(function(dispatcher, name) for name in ['register_early_suspend','unregister_early_suspend','early_suspend','late_resume'])
     program += '\n'+function(s, 'e900_hdmi_phy_preoff')+'\n'+decl+r'''
 int main(void){
@@ -78,6 +80,13 @@ int main(void){
  for(i=0;i<3;i++)register_early_suspend(&normal[i]);
  register_early_suspend(&e900_phy_preoff_handler);
  assert(early_suspend_handlers.next==&e900_phy_preoff_handler.link);
+ /* Use the actual source initializer, then prove the runtime opt-out. */
+ assert(gxlx2_suspend_phy_preoff);
+ family=1;hdmitx_device.gxlx2_direct_hdmi=1;hdmitx_device.chip_type=MESON_CPU_ID_GXL;
+ n=0;early_suspend();assert(n==4&&events[0]==1);late_resume();assert(n==7);
+ gxlx2_suspend_phy_preoff=false;
+ n=0;early_suspend();assert(n==3&&events[0]==40);late_resume();assert(n==6);
+
  for(f=0;f<2;f++)for(d=0;d<2;d++)for(c=0;c<8;c++)for(on=0;on<2;on++){
   family=f;hdmitx_device.gxlx2_direct_hdmi=d;hdmitx_device.chip_type=c;gxlx2_suspend_phy_preoff=on;
   expected=f&&d&&c==MESON_CPU_ID_GXL&&on;
@@ -102,5 +111,5 @@ int main(void){
     for std in ['gnu89','gnu99']:
         subprocess.run([shutil.which('clang') or 'cc', '-std='+std, '-Wall', '-Wextra', '-Werror', str(cfile), '-o', str(root/'test')], check=True)
         subprocess.run([str(root/'test')], check=True)
-print('PASS: actual preoff/dispatcher 64 guard combinations x 2 cycles; PHY precedes all handlers, default/non-target no write, duplicate suppression, reverse resume, unregister; original HDMI suspend/resume unchanged')
-print('PENDING: full ARM build and physical repeated legacy/mem/WOL validation; local sysfs trial was one success only')
+print('PASS: actual preoff/dispatcher 64 guard combinations x 2 cycles; PHY precedes all handlers, actual default enabled, opt-out/non-target no write, duplicate suppression, reverse resume, unregister; original HDMI suspend/resume unchanged')
+print('PENDING: default-enabled ARM image and repeated physical validation; runtime-enabled real mem/old-TV recovery passed once')
