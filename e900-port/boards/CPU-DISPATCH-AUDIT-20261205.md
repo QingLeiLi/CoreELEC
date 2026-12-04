@@ -1,5 +1,7 @@
 # CPU 代际判断审计：第一阶段（2026-12-05）
 
+详细资料已归入[SoC兼容性档案](soc-gxlx2/README.md)；构建期间的只读白盒结果见[VPP/MIF/PPS记录](soc-gxlx2/VPP-MIF-PPS-NOTES.md)。本轮未增加固件行为修改。
+
 ## 已完成与范围
 
 新增0066，把已建立的55处VPP/CSC G12A边界例外收拢至公共头 `include/linux/amlogic/media/utils/meson_compat.h` 的 `meson_vpp_has_g12a_layout()`。这是等价重构，不再复制 `>=G12A && !GXLX2`。DI的能力等级也由此公共头提供 `meson_di_capability_id(legacy_gxlx2)`；真实SoC身份不变。
@@ -28,8 +30,8 @@
 | 优先级 | 入口 | 源码已证实的行为 | 尚缺什么 |
 |---|---|---|---|
 | 下一阶段 | video_hw.c两处last_line_fix | >=G12B将标志设true，随后写入VPP_SC_MISC/VD2_SC_MISC的VPP_PPS_LAST_LINE_FIX | GXLX2该位的实际能力/触发条件与对照，不能仅凭2a较大判定必须清除 |
-| 下一阶段 | video_hw.c VD1/VD2格式器 | TXLX或>=G12A时写fmt_ctrl bit29 | 位定义、硬件版本及当前实际值；与当前正常逐行播放参考对照 |
-| 下一阶段 | video_hw.c dummy data初始化 | >=G12A进入10bit dummy数据写入 | 与已建立的OSD/视频位深及默认表对齐；未更改 |
+| 已找回历史阴性 | video_hw.c VD1/VD2格式器 | TXLX或>=G12A时写fmt_ctrl bit29；191–194单独跳过仍黑 | 不再安排重复试验；新隔行场景若有证据再重开，位名未独立确认 |
+| 已追到默认有效写者 | video_hw.c dummy data初始化 | 默认GXLX2绕过原函数主体，延迟完成函数step4直接写0x4080200 | 如需修正必须审计有效写者/模式/后续写者；本轮不改数值 |
 | 后续独立阶段 | 外置h264_multi/vmh264.c | >=G12A额外写VDEC_ASSIST_CANVAS_BLK32，多处buffer配置 | 确认GXLX2解码块是否具备该能力与所用微码；已有H264成功不足以证明每个分支正确，也不支持盲删 |
 | 后续独立阶段 | h265/vh265.c、vp9/vvp9.c、vdec.c | 大量基于独立AM_MESON ID的寄存器/缓冲/固件选择 | 按已支持格式分组审计，不直接复用VPP的legacy函数 |
 | 待核查绑定 | di_multi / di_local | 顶层Makefile使用与legacy DI相同的CONFIG_AMLOGIC_MEDIA_DEINTERLACE | 不能因配置中无单独DI_MULTI=y就断言不编译；需核对后续CoreELEC补丁、注册/绑定与实际provider |
@@ -49,7 +51,7 @@ GNU89/GNU99已验证55个实际谓词在CPU0..255结果不变；真实video侧DI
 ## 分阶段收口
 
 1. **本阶段**：统一已知能力出处、两处DI下游修正、完整关键词盘点和前置门禁；提交，不再扩改。
-2. **下一阶段**：只查VPP格式器/PPS/dummy数据这三个入口，先查定义/调用与现有正常证据，再决定是否修。
+2. **只读白盒小阶段已完成**：PPS last_line_fix确认为bit24，默认dummy写者已定位，formatter bit29/PPS旁路历史阴性已找回。见[详细记录](soc-gxlx2/VPP-MIF-PPS-NOTES.md)。等正在构建的0065/0066默认DI结果后，按实际残留特征再选试验；不继续盲改下游。
 3. **再下一阶段**：单独审计外置解码模块get_cpu_major_id分发及DI_MULTI绑定；不与VPP批量切换混装。
 
 当前盒子未因本轮操作播放、重启或改配置；仍是旧内核。需要完整可部署产物时选decoder/image，source_trace关闭。先验证0065/0066默认DI能否完成隔行首帧、连续输出与Stop/replay，再扩大格式回归。

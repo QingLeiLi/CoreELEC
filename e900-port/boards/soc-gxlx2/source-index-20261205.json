@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-05",
+  "source_commit": "cd41cd4757",
+  "device_access": false,
+  "hardware_behavior_changes": false,
+  "source_build_pending": true,
+  "notes": [
+    {
+      "function": "vd1_set_dcu",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 1147,
+      "effective_end_line": 1663,
+      "function_sha256": "c6fc4b406f40ee4ee3412045fee7aa5010102bc1588ca5d97c79fa5a7b5acaa6"
+    },
+    {
+      "function": "vd2_set_dcu",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 1665,
+      "effective_end_line": 2050,
+      "function_sha256": "c4ccd53c423cdbe4ed7cff5c8c453a55932bb4f05bfd735be233b4f95d8aa9f3"
+    },
+    {
+      "function": "config_dvel_pps",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 4010,
+      "effective_end_line": 4035,
+      "function_sha256": "1e9ee77319d4b2deda90175a934e93448f1e09c68ae6a9deab16a525fcbe48a8"
+    },
+    {
+      "function": "config_vd_pps",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 4720,
+      "effective_end_line": 4767,
+      "function_sha256": "c56dbe011c5b02a8982c613876a38993f603b4934474b01ff1406d76a6a9b6d6"
+    },
+    {
+      "function": "vd1_scaler_setting",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 2584,
+      "effective_end_line": 3079,
+      "function_sha256": "a727514c1c503441e342a19b0e325ce4bf629f6705a3559f7564f0091d270aa6"
+    },
+    {
+      "function": "vd2_scaler_setting",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 3081,
+      "effective_end_line": 3435,
+      "function_sha256": "19a069a562a4bc79040f296c98e38bf1b37feb6d3175b9e3b3650e3d1a1eec78"
+    },
+    {
+      "function": "vd_scaler_setting",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 4948,
+      "effective_end_line": 4970,
+      "function_sha256": "89d4da5caac18314013ca4cdc332d186b1b16d01139c483b79d14eb0e08a16cd"
+    },
+    {
+      "function": "video_hw_init",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 7293,
+      "effective_end_line": 7420,
+      "function_sha256": "4ddb239eb034d7efa13dcd328b1c7e5f0b223146784146b7b53574e16aa1ff4b"
+    },
+    {
+      "function": "gxlx2_video_hw_prepare",
+      "source": "drivers/amlogic/media/video_sink/video_hw.c",
+      "effective_start_line": 7273,
+      "effective_end_line": 7291,
+      "function_sha256": "2ec276bf1f0c98c03c926a120ab8522aea43a067b7b646937377fca9281bd5eb"
+    }
+  ],
+  "inputs": [
+    {
+      "local_path": "/tmp/e900-di-stack/drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b"
+    },
+    {
+      "local_path": "../coreelec-audit/research-20261121/linux-v6.18/meson_vpp.c",
+      "sha256": "10a690d460dc1461bafe9f1c6f433465bf164fd1265bdf364ba44c3b6df99985"
+    },
+    {
+      "local_path": "../coreelec-audit/research-20261121/linux-v6.18/meson_registers.h",
+      "sha256": "0a32801ad6f8157abff18e40e15e6b4f09ae01858dd4c84a47fc4edf0db813a3"
+    },
+    {
+      "local_path": "../coreelec-audit/research-20261123/tvbian/patches/meson-codecs/0001-vdec-gxlx2-is-g12a-class.patch",
+      "sha256": "3a18943f14b5a78dff79a81ba5883e5e4d90361010097f1b48ea561e9219b283"
+    },
+    {
+      "local_path": "../media_modules-aml/drivers/frame_provider/decoder/utils/vdec_feature.c",
+      "sha256": "26b1e26ab7aca16675958a473dc2679284d23d92e94f38304a56e1c3555c9c2f"
+    }
+  ],
+  "online_recheck": "Raw GitHub opens failed this round; community/mainline comparisons use existing local reference copies, not a new upstream support claim."
+}
