@@ -1,0 +1,28 @@
+{
+  "user_report": "Powered off using remote; requested wake",
+  "target_mac": "02:c9:28:d4:bc:8f",
+  "broadcast": "192.168.31.255",
+  "magic_packets": 5,
+  "send_finished_utc": "2026-12-04T16:03:55.033283+00:00",
+  "pre_send_network_state_measured": false,
+  "post_send_poll": "SSH closed/unreachable four attempts then .11 online",
+  "boot": "24903584-0b07-4ed1-9b87-8fbe73303967",
+  "boot_utc_estimate": "2026-12-04T16:03:58.003928+00:00",
+  "estimate_method": "device wall clock minus /proc/uptime after NTP",
+  "previous_boot_powerdown": true,
+  "previous_console_final_uptime_seconds": 333.845397,
+  "services": {
+    "kodi": "active",
+    "connman": "active",
+    "bluetooth": "active"
+  },
+  "cec_wakeup_reason_at_boot": "0x0",
+  "bootloader_component_sha256": "e5548c9f5387264b83e1e9a56966bfc9f8b5111356aad821c1aaec15a14eb7f3",
+  "bootloader_matches_234935_package": true,
+  "physical_confirmation": "pending",
+  "independent_ETH_reason_proven": false,
+  "no_packet_negative_control_done": false,
+  "additional_power_operations": false,
+  "kernel_poweroff_wol_after_boot": "N",
+  "kernel_poweroff_wol_before_user_off": "not recorded; runtime option resets across reboot"
+}

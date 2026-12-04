@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] **关机WOL受控复验（12-05最新）**：用户遥控关机后，一轮Magic5包随后新boot24903584/服务上线，pstore前次Powerdown，实读BL与234935匹配。无发前基线/无包负对照/独立ETH原因，画面待回复，不能勾验收；启动后参数N不反推关机前值。下一需要用户方便时再采明确关机前状态/静默窗/发包与新boot关联。[证据](evidence/manual-power-wake-20261205/README.md)。
+
 - [ ] **首次线刷env失败的修正版验收**：旧230237包实机env初始化失败已停用；boot/bootfiles/data校验已通过。逻辑DT声明env及USB完成读ENV两处修补已离线验证，新包233610待Windows握手/烧录/MPT/干净启动，不能将USB载荷加解密当ROM验收。[详情](evidence/aml-env-fix-20261204/README.md)。
 
 - [ ] **新完整AML线刷验收**：47279070941/6d778配实验关机WOL BL已由原builder无参数入口整合，容器/组件往返通过；最新包在Downloads/E900V21C-CoreELEC-AML-47279070941-20261204-230237，恢复安卓原包同目录独立保留。用户自行Windows导入/全刷，核对干净启动/网络/MPT与BL，再开启内核参数验证关机WOL；尚未标正式通过。[详情](evidence/aml-poweroff-47279070941-20261204/README.md)。
