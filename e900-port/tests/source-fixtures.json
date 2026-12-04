@@ -974,5 +974,21 @@
     "git_blob_sha1": "50fcb269be7ce6a0dd1008b11809f31f909d520a",
     "sha256": "183f106aac5d5b6ae6be0c211c9d7cc061bd7b951a8c21a3bab9d840640cbf86",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c",
+    "git_blob_sha1": "a36a76c92ef5aa0bae708a801a077e5b987fbc54",
+    "sha256": "5fb998164a65636961324317a87c02cd65d6d1a1a248f2f618b46ef900b59dcd",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/ethernet/phy/amlogic.c",
+    "git_blob_sha1": "bae9dfb288192dd42ec5a2593461f13e5cb1d2da",
+    "sha256": "a4c6bfae33ede8afc304fa58e2bdae1410f566fb2985151d05051368edcc2847",
+    "verified": true
   }
 ]

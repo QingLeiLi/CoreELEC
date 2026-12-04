@@ -1,0 +1,9 @@
+Executed 2026-12-04, no device access or flash.
+check-poweroff-wol.py: PASS actual C GNU89/99, 4096 guard combinations, DT failures, platform callback rejection, non-poweroff states and error logging.
+check-poweroff-wol-firmware.py: PASS baseline wired hashes unchanged; mode0 and nonzero responses preserve all but ETH bit9; real mode0/1 detect_key reaches WFI without event and returns reason10 after modeled slot arrival; repeated real source/arm/cleanup. NVIC/MMIO, UART helpers and spurious WFI return modeled.
+check-scp-receiver.py: PASS actual receiver/memcmp/task initialization; transport/hash/reset-clear modeled.
+check-scp-loader.py: PASS actual BL31 loader length/memcpy; mailbox/cache/hash modeled, not the BL31 poweroff restart path.
+pack-wol-offline.py: PASS encrypt/decrypt/FIP roundtrip, BL2/BL31/BL33 preserved.
+check-local.py: PASS sequential patches, board identity, installer and source overrides.
+check-build-cache.py: PASS compatible toolchain preservation and selective invalidation.
+PENDING: ARM build, new image, network teardown ordering, actual power rails, BL31 off/wake restart, silent-off negative control, real Magic Packet wake, old-TV HDMI, IR and subsequent normal suspend regression.

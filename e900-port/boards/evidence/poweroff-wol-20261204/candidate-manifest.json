@@ -1,0 +1,97 @@
+{
+  "status": "OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH",
+  "hardware_irq23_validated": false,
+  "hardware_execution_validated": false,
+  "wowlan_experimental": false,
+  "hardware_wifi_irq9_validated": false,
+  "poweroff_wol_experimental": true,
+  "hardware_poweroff_wol_validated": false,
+  "wowlan_gpio_saved_state": null,
+  "bl30_tail_execution_required": false,
+  "layout": "BL301 extension c600..c800; BL30 original length/vector/END retained",
+  "extension_receiver_and_task_init_test": "check-scp-receiver.py (run separately)",
+  "output_bytes": {
+    "bl30": 29696,
+    "bl301": 9216
+  },
+  "inputs": {
+    "bl30": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498",
+    "bl301": "88be586b27da016b6cb460c03d6c27e6e410bf28c34ecb2297190ef933e0c549"
+  },
+  "outputs": {
+    "bl30": "0cefd411f09661e102b33710805021497f2f33b232de1df2ff8b29492fb3323a",
+    "bl301": "d7b6342fccce452a1a57214f05dfb0ef0e56db2eb25b941544086c34dddeb995"
+  },
+  "patches": [
+    {
+      "component": "bl301",
+      "address": "0x1000c600",
+      "before": "000000000000000000000000000000000000000000000000000000000000",
+      "after": "704601b5f4f704f91720f4f73bf817200a21f7f771f8bde80140f4f777ba",
+      "purpose": "bl30-irq23.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c640",
+      "before": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "10b50446f7f72efb636813f4007f11d0094b4ff0ff321a60084b4ff400021a60074b084a1a60bff34f8fbff36f8f1720f3f7eaff10bd00bfa8d3001080e200e09c00001001c60010",
+      "purpose": "bl30-arm.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c6a0",
+      "before": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "10b5f7f7adf80c4b1b6813f4007f11d01720f3f7e7ff094b4ff400021a60084b4ff0ff321a60074b074a1a60bff34f8fbff36f8f10bd00bf5070001080e200e0a8d300109c0000106f010010",
+      "purpose": "bl30-disarm.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c700",
+      "before": "000000000000000000000000000000000000",
+      "after": "10b50446fef734f8636843f40073636010bd",
+      "purpose": "bl301-poweroff-sources.S"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000c740",
+      "before": "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "064b1a68172a05d14ff0ff321a600a26fff76eb8024b1a68fef7e7bfa8d3001098d30010",
+      "purpose": "bl301-poll.S"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10003d92",
+      "before": "fff787ff",
+      "after": "08f055fc",
+      "purpose": "wrap original wake configuration/cleanup"
+    },
+    {
+      "component": "bl30",
+      "address": "0x10003df4",
+      "before": "fff704fd",
+      "after": "08f054fc",
+      "purpose": "wrap original wake configuration/cleanup"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000aa5c",
+      "before": "71a70010",
+      "after": "01c70010",
+      "purpose": "registered wake-source callback"
+    },
+    {
+      "component": "bl301",
+      "address": "0x1000b726",
+      "before": "4a4b1a68",
+      "after": "01f00bb8",
+      "purpose": "prepend Ethernet poll, preserve vendor loop"
+    }
+  ],
+  "source_hashes": {
+    "bl30-irq23.S": "1f627b939cb838cd0b64507e421c33666163f9531d183944f88a1d327b1fd736",
+    "bl30-arm.S": "6792fa6f00b6a276384a4118abde5b53b7ea2deb2718942bc7e95e4758fc15c4",
+    "bl30-disarm.S": "3cdf0d21b0a0997fe83c1b04daaa2333fc5e98dd3507161bf17086602f078291",
+    "bl301-poweroff-sources.S": "fe0475816c7323ebc080ff3f9b1af1a580dc10e99f33d279f495ec8c4895902c",
+    "bl301-poll.S": "74438cb7ac9316edfe3eed667e3ee0c82011f209ad7a83726dc0b16a011a913f"
+  }
+}

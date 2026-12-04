@@ -1,0 +1,268 @@
+{
+  "bl31_plain_sha256": "75880bbed592248a891bbb0f86e7d4a73794cc4d20147920a869221593401b58",
+  "entry": "0x10101244",
+  "header_bytes": 512,
+  "scope": "Real sender instructions and memcpy; mocked remote commands/cache/hash. NOT proof of remote SRAM copy.",
+  "cases": [
+    {
+      "mode": 0,
+      "input_bytes": 0,
+      "accepted": false,
+      "result": 4294967295,
+      "chunks": 0,
+      "length_commands": [],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 1,
+      "accepted": true,
+      "result": 0,
+      "chunks": 0,
+      "length_commands": [
+        [
+          210,
+          1
+        ]
+      ],
+      "direct_pointer": [
+        20447232
+      ],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 29456,
+      "accepted": true,
+      "result": 0,
+      "chunks": 0,
+      "length_commands": [
+        [
+          210,
+          29456
+        ]
+      ],
+      "direct_pointer": [
+        20447232
+      ],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 29696,
+      "accepted": true,
+      "result": 0,
+      "chunks": 0,
+      "length_commands": [
+        [
+          210,
+          29696
+        ]
+      ],
+      "direct_pointer": [
+        20447232
+      ],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 30208,
+      "accepted": true,
+      "result": 0,
+      "chunks": 0,
+      "length_commands": [
+        [
+          210,
+          30208
+        ]
+      ],
+      "direct_pointer": [
+        20447232
+      ],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 57344,
+      "accepted": true,
+      "result": 0,
+      "chunks": 0,
+      "length_commands": [
+        [
+          210,
+          57344
+        ]
+      ],
+      "direct_pointer": [
+        20447232
+      ],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 0,
+      "input_bytes": 57345,
+      "accepted": false,
+      "result": 4294967294,
+      "chunks": 0,
+      "length_commands": [],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 1,
+      "input_bytes": 0,
+      "accepted": false,
+      "result": 4294967295,
+      "chunks": 0,
+      "length_commands": [],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": null
+    },
+    {
+      "mode": 1,
+      "input_bytes": 1,
+      "accepted": true,
+      "result": 0,
+      "chunks": 1,
+      "length_commands": [
+        [
+          210,
+          1
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 511,
+      "accepted": true,
+      "result": 0,
+      "chunks": 1,
+      "length_commands": [
+        [
+          210,
+          511
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 512,
+      "accepted": true,
+      "result": 0,
+      "chunks": 1,
+      "length_commands": [
+        [
+          210,
+          512
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 513,
+      "accepted": true,
+      "result": 0,
+      "chunks": 2,
+      "length_commands": [
+        [
+          210,
+          513
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 8520,
+      "accepted": true,
+      "result": 0,
+      "chunks": 17,
+      "length_commands": [
+        [
+          210,
+          8520
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 8704,
+      "accepted": true,
+      "result": 0,
+      "chunks": 17,
+      "length_commands": [
+        [
+          210,
+          8704
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 9216,
+      "accepted": true,
+      "result": 0,
+      "chunks": 18,
+      "length_commands": [
+        [
+          210,
+          9216
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 9728,
+      "accepted": true,
+      "result": 0,
+      "chunks": 19,
+      "length_commands": [
+        [
+          210,
+          9728
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 12288,
+      "accepted": true,
+      "result": 0,
+      "chunks": 24,
+      "length_commands": [
+        [
+          210,
+          12288
+        ]
+      ],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": true
+    },
+    {
+      "mode": 1,
+      "input_bytes": 12289,
+      "accepted": false,
+      "result": 4294967294,
+      "chunks": 0,
+      "length_commands": [],
+      "direct_pointer": [],
+      "bytes_transmitted_exact": null
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+Subject: [EXPERIMENTAL] preserve E900 internal PHY for poweroff WOL
+
+Off by default; requires the separate experimental poweroff BL payload.
+Guard CPU, exact board, internal PHY identity and currently armed Magic wake.
+Normal suspend and the default shutdown body are unchanged.
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c
+@@ -21,6 +21,8 @@
+ #ifdef CONFIG_AMLOGIC_ETH_PRIVE
+ #include <linux/bitops.h>
+ #include <linux/of_device.h>
++#include <linux/of.h>
++#include <linux/string.h>
+ #include <linux/gpio/consumer.h>
+ #include "dwmac1000.h"
+ #include "dwmac_dma.h"
+@@ -132,6 +134,43 @@
+ extern unsigned int support_internal_phy_wol;
+ extern unsigned int support_external_phy_wol;
+ static unsigned int support_mac_wol;
++
++/* Requires the matching experimental BL30/BL301 poweroff payload.  Keep off
++ * until explicitly requested; normal suspend and other boards stay unchanged.
++ */
++static bool e900_poweroff_wol;
++module_param(e900_poweroff_wol, bool, 0644);
++MODULE_PARM_DESC(e900_poweroff_wol,
++	"Experimental E900 shutdown PHY retention; requires matching BL");
++
++static bool e900_poweroff_wol_ready(struct platform_device *pdev,
++		struct net_device *ndev, struct stmmac_priv *priv)
++{
++	struct device_node *root;
++	const char *board;
++	bool matched;
++	u32 internal;
++
++	if (!e900_poweroff_wol || system_state != SYSTEM_POWER_OFF ||
++	    !is_meson_gxlx2_cpu())
++		return false;
++	root = of_find_node_by_path("/");
++	if (!root)
++		return false;
++	matched = !of_property_read_string(root, "coreelec-dt-id", &board) &&
++		!strcmp(board, "gxlx2_p291_1g_e900v21c");
++	of_node_put(root);
++	if (!matched ||
++	    of_property_read_u32(pdev->dev.of_node, "internal_phy", &internal) ||
++	    internal != 1 || !support_internal_phy_wol ||
++	    !priv->phydev || !priv->phydev->drv ||
++	    (priv->phydev->phy_id & 0x0fffffff) != 0x01814400 ||
++	    !netif_running(ndev) || !device_may_wakeup(priv->device) ||
++	    !(priv->wolopts & WAKE_MAGIC) ||
++	    priv->plat->suspend || priv->plat->exit)
++		return false;
++	return true;
++}
+ static void __iomem *network_interface_setup(struct platform_device *pdev)
+ {
+ 	struct device_node *np = pdev->dev.of_node;
+@@ -620,6 +659,21 @@
+ 	struct pinctrl *pin_ctrl;
+ 	struct pinctrl_state *turnoff_tes = NULL;
+ 
++	/* The original remove callback powers the PHY down even with WOL armed.
++	 * Reuse suspend quiesce to stop DMA/queues while preserving wake clocks
++	 * and PHY configuration. The guard excludes platform power-off callbacks.
++	 */
++	if (e900_poweroff_wol_ready(pdev, ndev, priv)) {
++		int ret = stmmac_pltfr_suspend(&pdev->dev);
++
++		dev_info(&pdev->dev,
++			 "E900 poweroff WOL: skip PHY poweroff, quiesce ret=%d\n", ret);
++		return;
++	}
++	if (e900_poweroff_wol)
++		dev_info(&pdev->dev,
++			 "E900 poweroff WOL: guard rejected; original shutdown\n");
++
+ 	/*shudown internal phy analog*/
+ 	if (is_internal_phy) {
+ 		pin_ctrl = devm_pinctrl_get(&pdev->dev);

@@ -252,6 +252,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-hdmi-resume-reset.py"
           python3 "$PORT_ROOT/tests/check-hdmi-suspend-order.py"
           python3 "$PORT_ROOT/tests/check-hdmi-preoff.py"
+          python3 "$PORT_ROOT/tests/check-poweroff-wol.py"
           python3 "$PORT_ROOT/tests/check-emmc-probe.py"
           python3 "$PORT_ROOT/tests/check-emmc-mpt.py"
           python3 "$PORT_ROOT/tests/check-emmc-resume.py"

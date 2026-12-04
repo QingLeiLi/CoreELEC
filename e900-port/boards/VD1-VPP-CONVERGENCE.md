@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**关机WOL候选已实现，未部署（2026-12-04）**：用户要求适配；0064默认off，仅本板/CPU/匹配内PHY/已armedMagic且SYSTEM_POWER_OFF时复用suspend停DMA，跳过PHY remove/analog关闭。单独BL参数给mode0增加ETH bit9，原有线hash不变，拒与实验WoWLAN混装。实际C4096组合/GNU89与99、真实mode0/1 detector等待与reason10、重复arm/cleanup、loader/receiver和FIP回读通过，BL2/31/33保留；非实机保电/重启证明。未访问设备，未写BL。下一配套ARM构建、默认回归、恢复条件就绪后的受控关机负对照与Magic验收。[实现与完整实验顺序](POWEROFF-WOL-IMPLEMENTATION-20261204.md)。
+
 **按用户要求默认启用旧电视PHY预关闭（2026-12-04）**：用户明确要求，0062初始化true已落实；保持GXLX2/directHDMI/GXL guard、关闭开关及0061 off。真实源默认值/关闭行为与64组合调度测试通过，CI蓝牙测试VDIN1环境再次通过，0674d81a32修复不可遗漏。新默认ARM/镜像和连续重复仍待验，未追加实机动作。[实现与回退](HDMI-PHY-PREOFF-20261203.md)。
 
 **CI环境误报已修，0062旧电视对照单轮通过（2026-12-04）**：check-bt-att-mtu跨profile局部隔离诊断环境，并实测保护仍拒非decoder，1/0、0/1、1/1、0/0完整检查通过，修复提交0674d81a32。用户确认0062=Y真实休眠后菜单正常，preoff回调实际命中、睡19.349秒，仍只一次/默认未改。完整raw下载因自动审批额度不可用未执行，raw仍设备/run，工具输出转录摘要已保存；下一先取证再复验，不擅自继续挂起。[结果](evidence/todo-onsite-20261204/wol-preoff/summary.json)。

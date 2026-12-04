@@ -77,7 +77,9 @@ def expected_hashes():
     return found
 
 
-def prepare(inputs, output, wowlan=False):
+def prepare(inputs, output, wowlan=False, poweroff_wol=False):
+    if wowlan and poweroff_wol:
+        raise ValueError('Poweroff WOL and WoWLAN are separate unvalidated experiments')
     hashes = expected_hashes()
     original = {n: (inputs / (n+'.bin')).read_bytes() for n in BASE}
     for n, data in original.items():
@@ -94,7 +96,9 @@ def prepare(inputs, output, wowlan=False):
         raise ValueError('BL301 BSS bounds mismatch')
     patched = {n: bytearray(d) for n, d in original.items()}
     patched['bl301'].extend(bytes(1024 if wowlan else 512))
-    blocks = BLOCKS + (WOWLAN_BLOCKS if wowlan else [])
+    blocks = [(n, start, end,
+               'bl301-poweroff-sources.S' if poweroff_wol and name == 'bl301-sources.S' else name)
+              for n, start, end, name in BLOCKS] + (WOWLAN_BLOCKS if wowlan else [])
     patches = []
 
     def change(n, address, before, after, purpose):
@@ -138,6 +142,8 @@ def prepare(inputs, output, wowlan=False):
     manifest = dict(status='OFFLINE_RESEARCH_ONLY_NOT_FOR_FLASH',
                     hardware_irq23_validated=False, hardware_execution_validated=False,
                     wowlan_experimental=bool(wowlan), hardware_wifi_irq9_validated=False,
+                    poweroff_wol_experimental=bool(poweroff_wol),
+                    hardware_poweroff_wol_validated=False,
                     wowlan_gpio_saved_state=('c9f0..ca00 (EDGE_POL/FILTER)' if wowlan else None),
                     bl30_tail_execution_required=False,
                     layout=('BL301 extension c600..ca00' if wowlan else 'BL301 extension c600..c800') + '; BL30 original length/vector/END retained',
@@ -165,6 +171,9 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--wowlan-experimental', action='store_true',
                         help='Opt-in offline P291 GPIOX7/IRQ9 candidate; not hardware validated')
+    parser.add_argument('--poweroff-wol-experimental', action='store_true',
+                        help='Opt-in Ethernet source in poweroff; requires matching kernel policy, not hardware validated')
     args = parser.parse_args()
-    prepare(args.input.resolve(), args.output.resolve(), args.wowlan_experimental)
+    prepare(args.input.resolve(), args.output.resolve(), args.wowlan_experimental,
+            args.poweroff_wol_experimental)
     print('Prepared offline payloads only; hardware routing and deployment remain unvalidated.')

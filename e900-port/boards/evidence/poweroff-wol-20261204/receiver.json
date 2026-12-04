@@ -1,0 +1,1523 @@
+{
+  "receiver_cases": [
+    {
+      "bytes": 9216,
+      "digest_corrupt": false,
+      "received_exact": true,
+      "accepted": true,
+      "acks": [
+        210,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        208,
+        209,
+        213
+      ]
+    },
+    {
+      "bytes": 9216,
+      "digest_corrupt": true,
+      "received_exact": true,
+      "accepted": false,
+      "acks": [
+        210,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        208,
+        209,
+        213
+      ]
+    },
+    {
+      "bytes": 9728,
+      "digest_corrupt": false,
+      "received_exact": true,
+      "accepted": true,
+      "acks": [
+        210,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        208,
+        209,
+        213
+      ]
+    },
+    {
+      "bytes": 9216,
+      "digest_corrupt": false,
+      "received_exact": true,
+      "accepted": true,
+      "acks": [
+        210,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        212,
+        208,
+        209,
+        213
+      ]
+    }
+  ],
+  "task_setup_returned": true,
+  "extension_unchanged": true,
+  "extension_end": "0x1000c800",
+  "task_setup_writes": [
+    {
+      "address": "0x1000cf60",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf74",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf78",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf7c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd80",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd84",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd88",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd8c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd90",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd94",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd98",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cd9c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cda0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cda4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cda8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdb0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdb4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdb8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdbc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdc0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdc4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdc8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdcc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdd0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdd4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdd8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cddc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cde0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cde4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cde8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdf0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdf4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdf8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cdfc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce00",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce04",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce08",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce0c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce10",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce14",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce18",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce1c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce20",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce24",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce28",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce2c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce30",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce34",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce38",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce3c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce40",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce44",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce48",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce4c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce50",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce54",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce58",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce5c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce60",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce64",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce68",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce6c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce70",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce74",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce78",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce7c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce80",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce84",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce88",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce8c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce90",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce94",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce98",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ce9c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cea0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cea4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cea8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ceac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ceb0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ceb4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ceb8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cebc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cec0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cec4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cec8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cecc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ced0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ced4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ced8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cedc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cee0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cee4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cee8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000ceec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cef0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cef4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cef8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cefc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf00",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf04",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf08",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf0c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf10",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf14",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf18",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf1c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf20",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf24",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf28",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf2c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf30",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf34",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf38",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf3c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d160",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d174",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d178",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d17c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf80",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf84",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf88",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf8c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf90",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf94",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf98",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cf9c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfa0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfa4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfa8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfb0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfb4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfb8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfbc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfc0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfc4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfc8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfcc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfd0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfd4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfd8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfdc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfe0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfe4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfe8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cfec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cff0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cff4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cff8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000cffc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d000",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d004",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d008",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d00c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d010",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d014",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d018",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d01c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d020",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d024",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d028",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d02c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d030",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d034",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d038",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d03c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d040",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d044",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d048",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d04c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d050",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d054",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d058",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d05c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d060",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d064",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d068",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d06c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d070",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d074",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d078",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d07c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d080",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d084",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d088",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d08c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d090",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d094",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d098",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d09c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0a0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0a4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0a8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0ac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0b0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0b4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0b8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0bc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0c0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0c4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0c8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0cc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0d0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0d4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0d8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0dc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0e0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0e4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0e8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0ec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0f0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0f4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0f8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d0fc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d100",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d104",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d108",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d10c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d110",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d114",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d118",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d11c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d120",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d124",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d128",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d12c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d130",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d134",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d138",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d13c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d360",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d374",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d378",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d37c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d180",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d184",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d188",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d18c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d190",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d194",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d198",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d19c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1a0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1a4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1a8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1ac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1b0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1b4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1b8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1bc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1c0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1c4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1c8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1cc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1d0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1d4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1d8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1dc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1e0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1e4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1e8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1ec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1f0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1f4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1f8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d1fc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d200",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d204",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d208",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d20c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d210",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d214",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d218",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d21c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d220",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d224",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d228",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d22c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d230",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d234",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d238",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d23c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d240",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d244",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d248",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d24c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d250",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d254",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d258",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d25c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d260",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d264",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d268",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d26c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d270",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d274",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d278",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d27c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d280",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d284",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d288",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d28c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d290",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d294",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d298",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d29c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2a0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2a4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2a8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2ac",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2b0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2b4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2b8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2bc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2c0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2c4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2c8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2cc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2d0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2d4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2d8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2dc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2e0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2e4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2e8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2ec",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2f0",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2f4",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2f8",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d2fc",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d300",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d304",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d308",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d30c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d310",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d314",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d318",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d31c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d320",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d324",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d328",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d32c",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d330",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d334",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d338",
+      "bytes": 4
+    },
+    {
+      "address": "0x1000d33c",
+      "bytes": 4
+    }
+  ],
+  "scope": "Real M3 receiver memcpy/memcmp and task-stack fills; modeled command transport/hash/reset-clear. No hardware IRQ/authentication proof."
+}
