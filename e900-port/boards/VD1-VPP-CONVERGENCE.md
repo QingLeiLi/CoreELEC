@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**普通插件阿里云与IPTV离线安装完成（2026-12-05）**：用户授权换源，南大/阿里旧xbmc缺校验接口，实际采用Aliyun osmc/download/kodi/addons/omega；repo9.9.1真实刷新md5/DB记录通过，专用CoreELEC仓库不变。电脑下载官方匹配ARM四ZIP并离线启用，PVR客户端已加载但未配M3U；不是频道播放验收。镜像配置进入decoder SYSTEM overlay，复制测试通过，新镜像待构建。[记录](evidence/addon-mirror-20261205/README.md)。
+
 **Wi-Fi源码两项修复完成，硬件待验（2026-12-05）**：W1 ConnMan1.43热点关闭仅撤网桥，新增E900 opt-in Disconnect→成功后scan，含15秒超时、取消/引用、快速切换保护；W2 AML模块exit复用保卡路径跳过unregister，新增成功注册跟踪、线程/IRQ/注销先于释放。真实函数GNU89/99与全补丁、无线/镜像/缓存相关检查通过，CI前置测试已接入。未ARM构建/部署，不再热重载旧模块；RF1155断言与早先DMA转储警告仍单列未证根因。[台账与下一轮](evidence/wifi-ap-recovery-20261205/SOURCE-FIXES.md)。
 
 **Wi-Fi列表恢复，AP/热重载故障待修（2026-12-05）**：6428952f仍AP且WCN RF1155断言，scan空；热重载触发sdiohal重复注册与后续dev_uevent Oops，系统自动重启（没有执行计划的reboot）。新bootb20a456f恢复managed并enable/scan成功，BT与服务恢复、临时mask清除。有线仍11，等用户连家庭Wi-Fi后核对IP再换IPTV线；不重复热重载。[记录](evidence/wifi-ap-recovery-20261205/README.md)。

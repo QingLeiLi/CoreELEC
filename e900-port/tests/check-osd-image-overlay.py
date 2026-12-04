@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from unittest import mock
 
 PORT=Path(__file__).resolve().parents[1]
@@ -27,6 +28,16 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   installer.install(checkout,'decoder')
   state=json.loads((checkout/'.e900-profile.json').read_text())
   assert any(e['destination'].endswith('/addons/resource.language.zh_cn/addon.xml') for e in state['image_files'])
+  generic = ET.fromstring(installer.image_overlay_files('decoder')[
+   'projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/share/kodi/addons/repository.xbmc.org/addon.xml'])
+  assert generic.get('id') == 'repository.xbmc.org' and generic.get('version') == '9.9.1'
+  directory = generic.find("extension[@point='xbmc.addon.repository']/dir")
+  base = 'https://mirrors.aliyun.com/osmc/osmc/download/kodi/addons/omega'
+  assert directory.findtext('info') == base + '/addons.xml.gz'
+  assert directory.findtext('checksum') == base + '/addons.xml.gz.md5'
+  assert directory.find('checksum').get('verify') == 'md5'
+  assert directory.findtext('datadir') == base and directory.findtext('artdir') == base
+  assert not any(e['destination'].endswith('/repository.coreelec/addon.xml') for e in state['image_files'])
   # Run the pinned CE functions, rather than reimplementing their copy behavior.
   functions=(REF/'config/functions').read_text();a=functions.index('enable_service() {');b=functions.index('### MULTI-THREADED',a)
   image=(REF/'scripts/image').read_text();a=image.index('# Copy DEVICE related files');b=image.index('# Replace placeholders',a)

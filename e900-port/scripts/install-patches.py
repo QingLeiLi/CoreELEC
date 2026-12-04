@@ -533,6 +533,7 @@ def image_overlay_files(profile):
     prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
     files = {
         **language.overlay(PORT),
+        "usr/share/kodi/addons/repository.xbmc.org/addon.xml": (PORT / "config/repository.xbmc.org/addon.xml").read_bytes(),
         # build.sh starts from pinned upstream, not this repository's projects/.
         # Explicitly export the backup-derived keymap and its selection rule.
         "usr/lib/e900-boot/e900-boot-mark.sh": (PORT / "scripts/e900-boot-mark.sh").read_bytes(),
