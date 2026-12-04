@@ -140,6 +140,41 @@ def require_mpt_kernel(path):
         raise ValueError('Matching Image lacks 0059; never combine the MPT DT with build297/old kernel')
 
 
+def verify_poweroff_prefix(base, candidate):
+    """gxlimg uses fresh AES keys/IVs: pin code, not ciphertext randomness."""
+    project = PORT.parent.parent
+    tool = project/'tools/aml-native/gxlimg'
+    if not tool.is_file():
+        tool = project/'tools/gxlimg/gxlimg'
+    if not tool.is_file():
+        raise ValueError('Need local gxlimg to verify freshly encrypted BL')
+    with tempfile.TemporaryDirectory(prefix='e900-check-poweroff-bl-') as directory:
+        root = Path(directory)
+        for name, image in [('base', base), ('candidate', candidate)]:
+            target = root/name
+            target.mkdir()
+            try:
+                subprocess.run([str(tool), '--extract', str(image), str(target)], check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except subprocess.CalledProcessError as error:
+                raise ValueError('Invalid BL container') from error
+        if {p.name for p in (root/'base').iterdir()} != {p.name for p in (root/'candidate').iterdir()}:
+            raise ValueError('BL stage set changed')
+        for name in ['bl2.sign', 'bl31.enc', 'bl33.enc']:
+            if (root/'base'/name).read_bytes() != (root/'candidate'/name).read_bytes():
+                raise ValueError('Unmodified BL stage changed: '+name)
+        for name, digest in [('bl30','0cefd411f09661e102b33710805021497f2f33b232de1df2ff8b29492fb3323a'),
+                             ('bl301','d7b6342fccce452a1a57214f05dfb0ef0e56db2eb25b941544086c34dddeb995')]:
+            plain = root/(name+'.plain')
+            try:
+                subprocess.run([str(tool), '-t', 'bl3x', '-d', str(root/'candidate'/(name+'.enc')), str(plain)],
+                               check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except subprocess.CalledProcessError as error:
+                raise ValueError('Invalid encrypted BL stage') from error
+            if inputs.digest(plain) != digest:
+                raise ValueError('Not the reviewed poweroff code: '+name)
+
+
 def wol_component(base, candidate):
     """Accept only reviewed FIP bytes and immutable original component tail."""
     original = sparse.regular(base).read_bytes()
@@ -148,15 +183,17 @@ def wol_component(base, candidate):
         raise ValueError('Not the immutable bootloader base')
     prefix = sparse.regular(candidate).read_bytes()
     prefix_sha = hashlib.sha256(prefix).hexdigest()
-    poweroff = prefix_sha == POWEROFF_WOL_PREFIX_SHA
+    poweroff = prefix_sha != WOL_PREFIX_SHA
     expected_prefix = POWEROFF_WOL_PREFIX_SHA if poweroff else WOL_PREFIX_SHA
     expected_component = POWEROFF_WOL_COMPONENT_SHA if poweroff else WOL_COMPONENT_SHA
-    if len(prefix) != 733184 or hashlib.sha256(prefix).hexdigest() != expected_prefix:
+    if len(prefix) != 733184 or prefix[:49152] != original[:49152]:
         raise ValueError('Not the reviewed '+('poweroff' if poweroff else 'v4')+' WOL candidate')
+    if poweroff and prefix_sha != POWEROFF_WOL_PREFIX_SHA:
+        verify_poweroff_prefix(base, candidate)
     combined = prefix + original[len(prefix):]
-    if hashlib.sha256(combined).hexdigest() != expected_component:
+    if prefix_sha == expected_prefix and hashlib.sha256(combined).hexdigest() != expected_component:
         raise ValueError('WOL component differs from reviewed composite')
-    return combined, expected_prefix, poweroff
+    return combined, prefix_sha, poweroff
 
 
 def require_update_hook(path):
