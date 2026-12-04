@@ -1,0 +1,10 @@
+{"utc": "2026-12-04T16:17:51.821618+00:00", "monotonic": 343292.550252644, "kind": "baseline", "ssh": true}
+{"utc": "2026-12-04T16:18:33.730664+00:00", "monotonic": 343334.381216508, "kind": "poweroff_requested"}
+{"utc": "2026-12-04T16:18:44.073356+00:00", "monotonic": 343344.723933264, "kind": "ssh_unreachable"}
+{"utc": "2026-12-04T16:19:45.624627+00:00", "monotonic": 343406.276419316, "kind": "silent_window_complete", "seconds": 61.55247339501511}
+{"utc": "2026-12-04T16:19:45.625107+00:00", "monotonic": 343406.276881328, "kind": "magic_send", "index": 1}
+{"utc": "2026-12-04T16:19:45.930586+00:00", "monotonic": 343406.582373402, "kind": "magic_send", "index": 2}
+{"utc": "2026-12-04T16:19:46.235766+00:00", "monotonic": 343406.887663537, "kind": "magic_send", "index": 3}
+{"utc": "2026-12-04T16:19:46.536927+00:00", "monotonic": 343407.188765704, "kind": "magic_send", "index": 4}
+{"utc": "2026-12-04T16:19:46.841247+00:00", "monotonic": 343407.493047375, "kind": "magic_send", "index": 5}
+{"utc": "2026-12-04T16:20:03.445173+00:00", "monotonic": 343424.097150163, "kind": "ssh_return_after_magic"}

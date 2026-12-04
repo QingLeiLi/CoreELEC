@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**关机无包对照完成（2026-12-05）**：24903584经systemctl poweroff后SSH离线61.55秒无自行返回，单轮Magic后约18秒新boot6428952f上线，Kodi/网络/BT active。pstore确实Power down，属于软件关机再开机而非休眠恢复；但实验PHY保留guard rejected，未走quiesce；CEC原因仍0，未测DDR/供电轨/功耗，屏幕待反馈，不宣布稳定关机WOL通过。不追加PM。[原始对照](evidence/poweroff-control-20261205/README.md)。
+
 **遥控关机后发包出现新启动，因果验收仍待对照（2026-12-05）**：用户说已关机并请求唤醒；一轮有线Magic5包后SSH恢复，新boot24903584，Kodi/网络/BT active。pstore前次确实Powerdown，当前不是mem恢复；eMMC只读BL组件SHA与234935包完全相同，候选BL已实际写入。启动估算UTC16:03:58接近发包结束16:03:55，但无发前端口基线/无包负对照/独立ETH原因（CEC reason0），不宣布稳定关机WOL通过。当前参数N不能反推关机前值。已询问绿灯/菜单，等待物理反馈，不追加电源动作。[完整记录](evidence/manual-power-wake-20261205/README.md)。
 
 **233610冷断电仍状态切换失败，LZ4C修正版待验（2026-12-04）**：用户报DDR后0x10303004且冷断电同样；片段无UBOOT下载，不断言根因。上一临时USB raw BL33改动不必要，现恢复原LZ4C/HC12及原503808字节stage，保留ENV完成11字节修补和逻辑env声明；头hash/加解密/解压代码、stage外全部原字节和AML往返通过。新Downloads包234935，文件含ENVFIX-LZ4；旧233610已停用。尚未实机验证，不再让用户重复供电试错。[最新证据](evidence/aml-env-fix-20261204/README.md)。

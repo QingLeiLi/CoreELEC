@@ -1,0 +1,33 @@
+Fri Dec  4 16:20:51 UTC 2026
+6428952f-8eb3-48af-ade7-f8270aed0fb0
+61.73 208.25
+active
+active
+active
+N
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP8000> mtu 1500 qdisc fq_codel qlen 1000
+    inet 192.168.31.11/24 brd 192.168.31.255 scope global eth0
+       valid_lft forever preferred_lft forever
+Settings for eth0:
+	Supported ports: [ AUI ]
+	Supported link modes:   10baseT/Half 10baseT/Full 
+	                        100baseT/Half 100baseT/Full 
+	Supported pause frame use: No
+	Supports auto-negotiation: No
+	Supported FEC modes: Not reported
+	Advertised link modes:  10baseT/Half 10baseT/Full 
+	                        100baseT/Half 100baseT/Full 
+	Advertised pause frame use: No
+	Advertised auto-negotiation: No
+	Advertised FEC modes: Not reported
+	Speed: 100Mb/s
+	Duplex: Full
+	Port: MII
+	PHYAD: 8
+	Transceiver: external
+	Auto-negotiation: on
+	Supports Wake-on: ug
+	Wake-on: g
+	Current message level: 0x0000003f (63)
+			       drv probe link timer ifdown ifup
+	Link detected: yes
