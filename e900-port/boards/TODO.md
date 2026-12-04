@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] Wi-Fi热点关闭后仍AP/扫描空：RF固件assert pri20_offset==NO_OFFSET；热卸载重载遇sdiohal重复注册并出现dev_uevent Oops自动重启，禁止重复热重载。重启后managed扫描恢复，家庭Wi-Fi关联/IP待确认。[证据](evidence/wifi-ap-recovery-20261205/README.md)。
+
 - [ ] 首次初始化向导中文：已定位固定列表漏项，源码0002/真实回调测试通过，首次默认中文/Arial字体/上海时区/12h已落地且保留既有偏好，待新镜像首启验收；现机Arial解决中文方块、用户已确认恢复，zh_cn与Shanghai已设置。[记录](evidence/wizard-chinese-20261205/README.md)。
 
 - [ ] 关机WOL：本轮无包61.55秒+Magic后新boot已观察，但0064 PHY保留guard被拒绝；白盒已发现正常先close清PHY与晚guard要求冲突、legacy原关机未必关闭analog；新增拒绝字段待下一构建确认，补独立ETH原因和重复对照；供电轨/功耗未测、画面待确认。[证据](evidence/poweroff-control-20261205/README.md)。
