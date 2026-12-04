@@ -16,6 +16,8 @@ import struct
 import subprocess
 import tempfile
 import uuid
+import sys
+import datetime
 import zlib
 
 PORT = Path(__file__).resolve().parents[1]
@@ -23,6 +25,8 @@ BOOT_LABEL, DATA_LABEL = 'CE_E900BOOT', 'CE_E900DATA'
 UBOOT_SHA = '70599849681cd299913482d60398ffcc8165aba71504d6c293080def95b56d66'
 WOL_PREFIX_SHA = '74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708'
 WOL_COMPONENT_SHA = '4baa3cba636fd7a901132d4f59e565b2a7c4db4742625a6242ab2b35bcef9788'
+POWEROFF_WOL_PREFIX_SHA = '5bca19b9bba2301b089b45d74fb0545d4f30ca78b36c74cc3b4e0df349fe7121'
+POWEROFF_WOL_COMPONENT_SHA = '8534dbebc2f40bd6c71a74fddbced2d5b1688145ddfff13cb245ee1773e3b688'
 LEGACY_EXT4 = ('none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,'
                'flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize')
 CONTRACT = PORT/'firmware/aml/E900V21C-GXLX2.json'
@@ -134,6 +138,25 @@ def require_mpt_kernel(path):
     image = sparse.regular(path).read_bytes()
     if image[56:60] != b'ARMd' or b'e900_emmc_mpt=' not in image or b'e900-emmc-mpt: existing MPT' not in image:
         raise ValueError('Matching Image lacks 0059; never combine the MPT DT with build297/old kernel')
+
+
+def wol_component(base, candidate):
+    """Accept only reviewed FIP bytes and immutable original component tail."""
+    original = sparse.regular(base).read_bytes()
+    contract = json.loads(CONTRACT.read_text())['base_components']['bootloader.PARTITION']
+    if len(original) != contract['bytes'] or hashlib.sha256(original).hexdigest() != contract['sha256']:
+        raise ValueError('Not the immutable bootloader base')
+    prefix = sparse.regular(candidate).read_bytes()
+    prefix_sha = hashlib.sha256(prefix).hexdigest()
+    poweroff = prefix_sha == POWEROFF_WOL_PREFIX_SHA
+    expected_prefix = POWEROFF_WOL_PREFIX_SHA if poweroff else WOL_PREFIX_SHA
+    expected_component = POWEROFF_WOL_COMPONENT_SHA if poweroff else WOL_COMPONENT_SHA
+    if len(prefix) != 733184 or hashlib.sha256(prefix).hexdigest() != expected_prefix:
+        raise ValueError('Not the reviewed '+('poweroff' if poweroff else 'v4')+' WOL candidate')
+    combined = prefix + original[len(prefix):]
+    if hashlib.sha256(combined).hexdigest() != expected_component:
+        raise ValueError('WOL component differs from reviewed composite')
+    return combined, expected_prefix, poweroff
 
 
 def require_update_hook(path):
@@ -275,16 +298,14 @@ def build(args):
     report['init_script_sha256'] = init_sha
     report['layout_contract_sha256'] = inputs.digest(args.layout)
     if args.wol_candidate:
-        prefix = sparse.regular(args.wol_candidate).read_bytes()
-        if len(prefix) != 733184 or hashlib.sha256(prefix).hexdigest() != WOL_PREFIX_SHA:
-            raise ValueError('Not the reviewed v4 WOL candidate')
-        original = (components/'bootloader.PARTITION').read_bytes()
-        combined = prefix + original[len(prefix):]
-        if hashlib.sha256(combined).hexdigest() != WOL_COMPONENT_SHA:
-            raise ValueError('WOL component differs from current-device saved readback')
+        combined, prefix_sha, poweroff = wol_component(components/'bootloader.PARTITION', args.wol_candidate)
         (components/'bootloader.PARTITION').write_bytes(combined)
-        report['bootloader_policy'] = 'v4 WOL prefix + immutable base tail; matches current-device full component; final WOL acceptance pending'
-        report['wol_prefix_sha256'] = WOL_PREFIX_SHA
+        report['bootloader_policy'] = ('experimental poweroff WOL prefix + immutable base tail; physical poweroff/wake NOT validated; kernel opt-in remains off'
+                                      if poweroff else
+                                      'v4 WOL prefix + immutable base tail; matches current-device full component; final WOL acceptance pending')
+        report['wol_prefix_sha256'] = prefix_sha
+        report['poweroff_wol_experimental'] = poweroff
+        report['poweroff_wol_hardware_validated'] = False
     report['packager_sources'] = {name: inputs.digest(Path(__file__).with_name(name)) for name in
         ['build-aml-image.py', 'android-sparse.py', 'aml-inputs.py', 'plan-emmc-boot.py',
          'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py']}
@@ -331,7 +352,137 @@ def build(args):
     print('Prepared candidate container; hardware validation remains mandatory:', image_path)
 
 
+def integrate_latest():
+    """No-option local entry: reuse the existing extractor, BL and AML builders.
+
+    Input is the newest complete downloaded Actions artifact, never a device.
+    Fixed native tools/base stay under the existing project workspace.
+    """
+    project = PORT.parent.parent
+    python = project/'tools/aml-python/bin/python'
+    if importlib.util.find_spec('keystone') is None:
+        if not python.is_file():
+            old = Path('/tmp/e900-factory-bl-venv')
+            if not (old/'bin/python').is_file():
+                raise ValueError('Missing local AML Python environment (keystone/capstone); see firmware/aml/README.md')
+            shutil.copytree(old, python.parent.parent, symlinks=True)
+        # Keep the same single entry, without adding caller options.
+        import os
+        os.execv(str(python), [str(python), str(Path(__file__).resolve())])
+    candidates = []
+    for path in (project/'cloud-artifacts').glob('*/unpacked/export/decoder/build-metadata.json'):
+        state = json.loads(path.read_text())
+        meta = state.get('usb_image', {})
+        if (state.get('last_action') != 'image' or state.get('last_action_exit_code') != 0 or
+                state.get('usb_image_prepared') is not True):
+            continue
+        run_id = str(meta.get('run_id', ''))
+        if not run_id.isdigit() or path.parents[3].name != run_id:
+            raise ValueError('Build run provenance mismatch: '+str(path))
+        image_relative = Path(meta.get('image', ''))
+        if image_relative.is_absolute() or '..' in image_relative.parts:
+            raise ValueError('Unsafe artifact image path')
+        image = path.parent/image_relative
+        if image.is_file():
+            candidates.append((int(run_id), path, meta, image))
+    if not candidates:
+        raise ValueError('No complete local decoder/image artifact in cloud-artifacts/<run>/unpacked')
+    run_id, metadata_path, meta, image = max(candidates, key=lambda row: row[0])
+    print('Integrating downloaded Actions run', run_id, meta['port_source_commit'], flush=True)
+    native = project/'tools/aml-native'
+    native.mkdir(parents=True, exist_ok=True)
+    archived = project/'E900V21C-交付归档/20261202-c8586ba37d/04-已用工具和底包'
+    origins = dict(dtc=Path('/private/tmp/e900-managed-dtc/dtc'),
+                   mformat=project/'aml-burn-work/tools/mtools-source/src/mformat',
+                   mcopy=project/'aml-burn-work/tools/mtools-source/src/mcopy',
+                   mke2fs=archived/'Mac-platform-tools-37.0.2/mke2fs',
+                   packer=project/'aml-burn-work/tools/aml_image_v2_packer',
+                   gxlimg=project/'tools/gxlimg/gxlimg')
+    tools = {}
+    for name, origin in origins.items():
+        dest = native/name
+        if not dest.exists():
+            if not origin.is_file():
+                raise ValueError('Missing native tool: '+str(origin))
+            shutil.copyfile(origin, dest)
+            dest.chmod(0o755)
+        tools[name] = dest
+    config = native/'mke2fs.conf'
+    if not config.exists():
+        shutil.copyfile(archived/'Mac-platform-tools-37.0.2/mke2fs.conf', config)
+    import os
+    os.environ['MKE2FS_CONFIG'] = str(config)
+    work_root = project/'aml-burn-work'
+    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    work = work_root/('integration-'+str(run_id)+'-'+stamp)
+    work.mkdir()
+    base = work_root/'android-base'
+    input_dir = work_root/('inputs-'+str(run_id))
+    if not input_dir.exists():
+        metadata = work/'usb-metadata.json'
+        metadata.write_text(json.dumps(meta, indent=2)+'\n')
+        extractor = module('aml_extract', 'extract-aml-inputs.py')
+        extractor.extract(image, metadata, tools['mcopy'], input_dir)
+    source, unused_files = inputs.load(input_dir/'inputs.json')
+    if (source['source']['run'] != str(run_id) or
+            source['source']['commit'] != meta['port_source_commit'] or
+            source['source']['usb_image_sha256'] != meta['sha256']):
+        raise ValueError('Cached inputs differ from selected build')
+    original = work/'original-bl'
+    original.mkdir()
+    subprocess.run([str(tools['gxlimg']), '--extract', str(base/'bootloader.PARTITION'), str(original)], check=True)
+    plain = work/'plain-bl'
+    plain.mkdir()
+    for name in ['bl30', 'bl301']:
+        subprocess.run([str(tools['gxlimg']), '-t', 'bl3x', '-d', str(original/(name+'.enc')), str(plain/(name+'.bin'))], check=True)
+    firmware = module('wol_fixed', 'prepare-wol-firmware.py')
+    firmware.prepare(plain, work/'poweroff-wol', poweroff_wol=True)
+    pack = module('wol_pack_fixed', 'pack-wol-offline.py')
+    pack.pack(base/'bootloader.PARTITION', work/'poweroff-wol', tools['gxlimg'], work/'poweroff-wol-packed')
+    prefix = work/'poweroff-wol-packed/bootloader.research-not-for-flash.bin'
+    wol_component(base/'bootloader.PARTITION', prefix)
+    # Extract generic BL33 from the fixed base; no live device environment.
+    boot = module('aml_bl33_fixed', 'extract-aml-uboot.py')
+    boot.extract(base/'bootloader.PARTITION', tools['gxlimg'], work/'bl33.bin')
+    args = argparse.Namespace(inputs=input_dir/'inputs.json', base_components=base,
+                              uboot_payload=work/'bl33.bin', layout=CONTRACT,
+                              capacity=None, backup=None, wol_candidate=prefix,
+                              output=work/'aml', **{n:tools[n] for n in ['dtc','mformat','mcopy','mke2fs','packer']})
+    print('Building AML container with matching poweroff BL; no device writes', flush=True)
+    build(args)
+    built = json.loads((args.output/'manifest.json').read_text())
+    downloads = project.parents[1]
+    output = downloads/('E900V21C-CoreELEC-AML-'+str(run_id)+'-'+stamp)
+    output.mkdir()
+    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+'-POWEROFF-WOL-TEST.img'
+    shutil.copyfile(args.output/built['image'], output/filename)
+    shutil.copyfile(args.output/'manifest.json', output/'build-manifest.json')
+    shutil.copyfile(archived/'USB_Burning_Tool_v2.1.2.zip', output/'USB_Burning_Tool_v2.1.2.zip')
+    (output/'恢复用').mkdir()
+    shutil.copyfile(archived/'android_tv_e900v22e_e900v22d_s905l3b.tar.xz', output/'恢复用/已用安卓恢复底包.tar.xz')
+    readme = (PORT/'firmware/aml/线刷测试说明.md').read_text().replace('@IMAGE@', filename).replace('@RUN@', str(run_id)).replace('@COMMIT@', meta['port_source_commit'])
+    (output/'先读说明.md').write_text(readme)
+    commit = subprocess.check_output(['git', '-C', str(PORT.parent), 'rev-parse', 'HEAD'], universal_newlines=True).strip()
+    subprocess.run(['git', '-C', str(PORT.parent), 'archive', '--format=tar.gz', '--output='+str(output/('CoreELEC-source-'+commit[:12]+'.tar.gz')), 'HEAD'], check=True)
+    inventory = []
+    for path in sorted(output.rglob('*')):
+        if path.is_file():
+            inventory.append(dict(path=str(path.relative_to(output)), bytes=path.stat().st_size, sha256=inputs.digest(path)))
+    report = dict(schema=1, source=source['source'], packager_commit=commit,
+                  packager_sha256=inputs.digest(Path(__file__)), work=str(work), image=filename,
+                  hardware_flash_validated=False, poweroff_wol_validated=False,
+                  kernel_poweroff_wol_default=False, experimental_bl_included=True,
+                  files=inventory)
+    (output/'delivery-manifest.json').write_text(json.dumps(report, indent=2, ensure_ascii=False)+'\n')
+    (output/'SHA256SUMS').write_text(''.join(row['sha256']+'  '+row['path']+'\n' for row in inventory))
+    (work/'delivery.json').write_text(json.dumps(dict(output=str(output)), indent=2)+'\n')
+    print('READY FOR MANUAL EXPERIMENT; NOT HARDWARE VALIDATED:', output, flush=True)
+
+
 if __name__ == '__main__':
+    if len(sys.argv) == 1:
+        integrate_latest()
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('inputs', 'base-components', 'uboot-payload', 'dtc', 'mformat', 'mcopy', 'mke2fs', 'packer', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)

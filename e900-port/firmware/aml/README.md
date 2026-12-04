@@ -2,6 +2,20 @@
 
 新用户交付目标仍是对应源码＋已验证AML＋简短线刷说明；这里是生成固件的方法，用户不必重走Android/ADB/Armbian探索过程。
 
+## 本机固定整合入口（2026-12-04）
+
+已有 `build-aml-image.py` 现支持直接无参数运行，不另建一套打包器、不增加 Actions 选项：
+
+```sh
+python3 e900-port/scripts/build-aml-image.py
+```
+
+它选择项目旁 `cloud-artifacts/<run>/unpacked/export/decoder` 中最新完整成功 image，复用现有 inputs 提取、固定 Android 基底、BL30/301 源码补丁、FIP 封装和 AML builder。当前固定策略为**实验关机 WOL BL + 同次系统构建**，内核关机 WOL 参数仍默认 off；不将候选当实机通过。普通原 BL 和旧 v4 WOL 的历史有参调用仍保留，没有新增选择开关。
+
+首次使用本机已用工具和 keystone/capstone 环境，复制到项目 `tools/aml-native`、`tools/aml-python`，随后无需临时目录。固定基底为 `aml-burn-work/android-base`，不读取盒子、不克隆私有ENV；BL33从该底包重新提取。构建产物必须已下载解包，脚本不联网拉取或自动刷写。输出到 Downloads 的独立时间戳目录，包含 AML、对应源码快照、manifest、SHA256、已有Windows工具与恢复底包。[线刷测试说明模板](线刷测试说明.md)。
+
+最新系统已在本机 eMMC 软启动：run47279070941 / 6d778b770a，V3/8-bit DDR/50MHz；下面旧685/4-bit等内容是历史，不能覆盖本段的最新策略。完整新 AML 的 Windows 烧录及关机 WOL 实测仍待完成。
+
 ## 当前版本
 
 内核来源68570169b9e64f224c8eddcce1330458ca454edd / Actions46845869682，包含受控MPT补丁0059。之后新增的打包脚本无需重新编译内核。首个完整候选已离线生成并逐组件解包比对；受控MPT只读实机枚举/挂载也已通过；内部启动和Windows线刷未验，不能放入正式交付。
@@ -34,7 +48,7 @@ python3 e900-port/scripts/build-aml-image.py \
   --mcopy "$MCOPY" --mke2fs "$MKE2FS" --packer "$PACKER" --output "$OUTPUT"
 ```
 
-默认采用固定底包原BL，明确不含WOL修改。与当前测试盒一致的WOL版本需额外传`--wol-candidate`，仅接受经过审阅的v4/733184字节前缀，随后还校验完整2096640字节BL。不得将任意社区BL替换进来。最终发布应明确选定BL策略并独立验收，不能静默改变WOL行为。
+历史有参构建默认采用固定底包原BL；既有`--wol-candidate`仅接受已审阅的v4或本次关机WOL精确摘要/733184字节前缀，随后校验完整2096640字节BL。无参数入口固定选择关机WOL候选，不需手动传选项。不得替换任意社区BL；最终发布仍须独立验收。
 
 ## 内部格式和启动路径
 
