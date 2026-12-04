@@ -1,0 +1,9 @@
+2026-12-04: no-argument existing build-aml-image.py invoked on complete run47279070941.
+PASS: existing sparse/env/raw-boot component regressions.
+PASS: exact real poweroff composite accepted.
+PASS: freshly encrypted same pinned BL30/BL301 accepted after actual gxlimg extraction/decryption.
+PASS: mutations inside actual bl30.enc, bl301.enc, bl31.enc and bl33.enc each rejected.
+Note: a prior test mutated FIP header padding instead of an executable stage and was not a valid code-mutation test; it was replaced by locating the actual encrypted stages.
+PASS: complete AML pack/check/unpack compares every component.
+PASS: FAT readback, ext4 legacy features, sparse FILL expansion and raw kernel/initrd/DT slots checked by builder.
+PENDING: Windows import and actual flash, clean first boot/public ENV, recovery, physical poweroff/WOL/HDMI/Bluetooth input.
