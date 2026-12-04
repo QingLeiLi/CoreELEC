@@ -1,0 +1,17 @@
+{
+  "seconds": 8,
+  "rtp_packets": 6687,
+  "observed_sequence_gaps": 0,
+  "reordered_or_duplicate": 0,
+  "ts_sync_errors": 0,
+  "payload_continuity_discontinuities": 0,
+  "pids": {
+    "4113": 44774,
+    "4352": 1675,
+    "17": 16,
+    "0": 24,
+    "256": 24,
+    "8191": 296
+  },
+  "sample_bytes": 8800092
+}

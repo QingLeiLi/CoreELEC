@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] IPTV业务接入：IPTV Simple及三个CoreELEC ARM依赖已离线装好/启用且PVR加载；普通Kodi仓库切阿里云、真实索引刷新成功，源码镜像配置已落地。家庭Wi-Fi管理连通、IPTV专口DHCP/认证、M3U/EPG和播放待验。[记录](evidence/addon-mirror-20261205/README.md)。
+- [ ] IPTV业务接入：IPTV Simple及三个CoreELEC ARM依赖已离线装好/启用且PVR加载；普通Kodi仓库切阿里云、真实索引刷新成功，源码镜像配置已落地。Wi-Fi管理102/IPTV口DHCP1.5已通，三路组播收到；CCTV14首次绿闪黑屏，采样连续/电脑画面正常而DI pre持续超时，待DI旁路单变量；M3U/EPG未配。[播放证据](evidence/iptv-first-20261205/README.md)。[记录](evidence/addon-mirror-20261205/README.md)。
 
 - [ ] **Wi-Fi W1 / 热点关闭残留AP**：ConnMan只撤网桥、未结束AP；源码connman/0001已补异步Disconnect/超时/取消/扫描隔离，host通过，待ARM镜像/真实AP→STA回归。
 - [ ] **Wi-Fi W2 / SDIO卸载悬挂注册**：AML保卡早返回被exit复用；源码wireless/0009已分离最终注销与普通保卡，host复现旧缺陷并通过新清理顺序，待新模块实测。旧模块禁止热重载。

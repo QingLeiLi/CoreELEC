@@ -1,0 +1,82 @@
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 1 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+[h264 @ 0x7f9991805240] no frame!
+[h264 @ 0x7f9991805240] non-existing PPS 0 referenced
+    Last message repeated 1 times
+[h264 @ 0x7f9991805240] no frame!
+Input #0, mpegts, from '/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/iptv-setup-20261205/e900-iptv-20261205/cctv14-sample.ts':
+  Duration: 00:00:08.05, start: 1167.471111, bitrate: 8743 kb/s
+  Program 1 
+    Metadata:
+      service_name    : 
+      service_provider: 
+  Stream #0:0[0x1011]: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p(top first), 1920x1080 [SAR 1:1 DAR 16:9], 25 fps, 50 tbr, 90k tbn, start 1167.503111
+  Stream #0:1[0x1100]: Audio: mp2 (mp3float) ([3][0][0][0] / 0x0003), 48000 Hz, stereo, fltp, 256 kb/s, start 1167.471111
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> png (native))
+Press [q] to stop, [?] for help
+Output #0, image2, to '/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/iptv-setup-20261205/cctv14-decoded.png':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown, bottom coded first (swapped)), 640x360 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc63.1.102 png
+[image2 @ 0x7f9991916000] The specified filename '/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/iptv-setup-20261205/cctv14-decoded.png' does not contain an image sequence pattern or a pattern is invalid.
+[image2 @ 0x7f9991916000] Use a pattern such as %03d for an image sequence or use the -update option (with -frames:v 1 if needed) to write a single image.
+[out#0/image2 @ 0x7f9991916bc0] video:214KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=    1 fps=0.0 q=-0.0 Lsize=N/A time=00:00:00.04 bitrate=N/A dup=37 drop=0 speed=0.164x elapsed=0:00:00.24    

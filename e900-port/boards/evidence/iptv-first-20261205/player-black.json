@@ -1,0 +1,1 @@
+{"id":1,"jsonrpc":"2.0","result":{"cachepercentage":100.0,"currentaudiostream":{"bitrate":256000,"channels":2,"codec":"mp2","index":0,"isdefault":false,"isimpaired":false,"isoriginal":false,"language":"","name":"MP2 stereo","samplerate":0},"currentvideostream":null,"speed":1,"time":{"hours":0,"milliseconds":770,"minutes":4,"seconds":25}}}

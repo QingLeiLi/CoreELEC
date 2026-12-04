@@ -1,0 +1,44 @@
+[
+  {
+    "label": "CCTV1",
+    "group": "239.3.1.129",
+    "expected_port": 8008,
+    "interface": "eth0",
+    "local_ipv4": "192.168.1.5",
+    "seconds": 5,
+    "packets": 4098,
+    "bytes": 5442144,
+    "endpoints": {
+      "61.135.101.91:8054->8008": 4098
+    },
+    "sample_hex": "8021838b27d8fce10000000047101116429d4a86f226dae213be0e69013f05a1720feafc82275303c774f070801ee290367efa570687a10756828fd5abc91927"
+  },
+  {
+    "label": "CCTV14",
+    "group": "239.3.1.65",
+    "expected_port": 8132,
+    "interface": "eth0",
+    "local_ipv4": "192.168.1.5",
+    "seconds": 5,
+    "packets": 4170,
+    "bytes": 5537760,
+    "endpoints": {
+      "61.135.101.93:8042->8132": 4170
+    },
+    "sample_hex": "8021773d6cb0f92500000000471011192fbfc08c7c642d782deef8b705f0b77581e476519c3925de5f516a73c8cfcee1c95c99ee1a114e28bc5082e94f305c8c"
+  },
+  {
+    "label": "KAKU",
+    "group": "239.3.1.189",
+    "expected_port": 8000,
+    "interface": "eth0",
+    "local_ipv4": "192.168.1.5",
+    "seconds": 5,
+    "packets": 3749,
+    "bytes": 4978672,
+    "endpoints": {
+      "61.135.101.91:8052->8000": 3749
+    },
+    "sample_hex": "8021614527e6c00f0000000047101117be209429f902baac767016c50a61de704e5fe530e987eaf0611df58225819cbf30f51f0e209d8b32449e820a113540c9"
+  }
+]
