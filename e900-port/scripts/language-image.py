@@ -13,6 +13,12 @@ ARCHIVE = f'{ADDON}-{VERSION}.zip'
 SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
+REGIONAL_DEFAULTS = {
+    'locale.language': ADDON,
+    'locale.country': 'Beijing (24h)',
+    'locale.timezonecountry': 'China',
+    'locale.timezone': 'Asia/Shanghai',
+}
 
 
 def overlay(port):
@@ -28,6 +34,10 @@ def overlay(port):
     metadata = dict(addon=ADDON, version=VERSION, source=SOURCE, archive_sha256=SHA256,
                     files={n: hashlib.sha256(b).hexdigest() for n, b in files.items()})
     files['usr/share/e900/language-zh-cn.json'] = (json.dumps(metadata, indent=2) + '\n').encode()
+    # EnvironmentFile=/storage/.cache/timezone in the original service takes
+    # precedence over Environment=, so later user timezone choices still win.
+    files['usr/lib/systemd/system/tz-data.service.d/20-e900-region.conf'] = (
+        '[Service]\nEnvironment=TIMEZONE=' + REGIONAL_DEFAULTS['locale.timezone'] + '\n').encode()
     return files
 
 
@@ -59,6 +69,19 @@ def prepare(image):
     font = image / 'usr/share/kodi/media/Fonts/arial.ttf'
     if not font.is_file() or font.stat().st_size < 1024:
         raise ValueError('Missing bundled Unicode font arial.ttf')
+    # kodi-config copies this template only when the user's guisettings.xml
+    # does not exist. Never edit /storage or reset an existing user profile.
+    defaults = image / 'usr/share/kodi/config/guisettings.xml'
+    default_tree = ET.parse(defaults)
+    if default_tree.getroot().tag != 'settings':
+        raise ValueError('Unexpected Kodi default settings')
+    for ident, value in REGIONAL_DEFAULTS.items():
+        entries = default_tree.getroot().findall("setting[@id='" + ident + "']")
+        if len(entries) > 1:
+            raise ValueError('Duplicate regional default: ' + ident)
+        entry = entries[0] if entries else ET.SubElement(default_tree.getroot(), 'setting', id=ident)
+        entry.attrib.pop('default', None)
+        entry.text = value
     manifest = image / 'usr/share/kodi/system/addon-manifest.xml'
     tree = ET.parse(manifest)
     if tree.getroot().tag != 'addons':
@@ -69,6 +92,7 @@ def prepare(image):
         tree.write(manifest, encoding='utf-8', xml_declaration=True)
     elif len(entries) != 1:
         raise ValueError('Duplicate Chinese addon manifest entry')
+    default_tree.write(defaults, encoding='utf-8', xml_declaration=True)
     print('Chinese (Simple) language bundled and registered; existing user preferences preserved')
 
 

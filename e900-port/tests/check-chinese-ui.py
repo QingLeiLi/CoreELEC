@@ -52,10 +52,28 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     manifest = root / 'usr/share/kodi/system/addon-manifest.xml'
     manifest.parent.mkdir(parents=True)
     manifest.write_text('<addons><addon>resource.language.en_gb</addon><addon>service.coreelec.settings</addon></addons>')
+    defaults = root / 'usr/share/kodi/config/guisettings.xml'
+    defaults.parent.mkdir(parents=True)
+    defaults.write_text('<settings version="2"><general><settinglevel>2</settinglevel></general>'
+                        '<setting id="locale.language" default="true">resource.language.en_gb</setting></settings>')
+    user = root / 'storage/.kodi/userdata/guisettings.xml'
+    user.parent.mkdir(parents=True)
+    user.write_text('<settings><setting id="locale.language">resource.language.de_de</setting></settings>')
+    user_before = user.read_bytes()
     language.prepare(root)
     once = manifest.read_bytes()
+    defaults_once = defaults.read_bytes()
     language.prepare(root)
     assert manifest.read_bytes() == once
+    assert defaults.read_bytes() == defaults_once
+    assert user.read_bytes() == user_before
+    tree = ET.parse(defaults)
+    assert tree.findtext('general/settinglevel') == '2'
+    for ident, value in language.REGIONAL_DEFAULTS.items():
+        entries = tree.getroot().findall("setting[@id='" + ident + "']")
+        assert len(entries) == 1 and entries[0].text == value and 'default' not in entries[0].attrib
+    timezone = root / 'usr/lib/systemd/system/tz-data.service.d/20-e900-region.conf'
+    assert timezone.read_text() == '[Service]\nEnvironment=TIMEZONE=Asia/Shanghai\n'
     assert [n.text for n in ET.parse(manifest).getroot()] == [
         'resource.language.en_gb', 'service.coreelec.settings', 'resource.language.zh_cn']
     resource = root / 'usr/share/kodi/addons/resource.language.zh_cn/resources/strings.po'

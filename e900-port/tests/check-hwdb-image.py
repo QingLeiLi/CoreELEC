@@ -134,6 +134,9 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
     manifest = image / 'usr/share/kodi/system/addon-manifest.xml'
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text('<addons><addon>resource.language.en_gb</addon></addons>')
+    defaults = image / 'usr/share/kodi/config/guisettings.xml'
+    defaults.parent.mkdir(parents=True, exist_ok=True)
+    defaults.write_text('<settings version="2"/>')
     # Execute the entire unmodified shell hook on every host. Only the external
     # Linux hwdb generator is replaced here, not either actual image helper.
     fake_bin = root / 'fake-bin'
