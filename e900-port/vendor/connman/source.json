@@ -1,0 +1,7 @@
+{
+  "version": "1.43",
+  "url": "https://mirrors.edge.kernel.org/pub/linux/network/connman/connman-1.43.tar.gz",
+  "archive_sha256": "b8f5ab5d109d033edebe5b0564d20c9b7b9546a607195cdadc6754eb328b6f6e",
+  "path": "plugins/wifi.c",
+  "sha256": "f75afd4776adab837e2b6c1ac3e142ec746784b930787451b41d72b247167057"
+}

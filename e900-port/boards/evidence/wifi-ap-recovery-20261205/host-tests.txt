@@ -1,0 +1,23 @@
+PASS: real old exit reproduces dangling registration; fixed AML exit stops workers/unregisters before free; repeated cycles, failed/duplicate register, no-card/error cleanup and non-AML baseline; GNU89/99
+PENDING: full ARM module build, real unload IRQ/work races and source-patched hardware; do not hot-reload the old module
+PASS: actual old path omits AP stop; opt-in disconnect precedes scan, completion/retry/cancel/timeout/refcounts, rapid toggle, failure/OOM and disabled modes; GNU89/99; connman-only cache invalidation
+PENDING: ARM ConnMan build, real supplicant/driver AP-to-STA transition and repeated radio/BT hardware validation
+
+PASS: all source patches apply sequentially to verified pinned source files
+PASS: actual sequentially patched board matches maintained DTS byte-for-byte
+PASS: real patched CPU header distinguishes GXLX2, GXL and G12A
+PASS: extracted patched HDMI map/dispatch preserves GXL buses and existing routes
+Profile identify: 2 candidate patches installed; board DTB: none.
+Profile identify: 2 candidate patches installed; board DTB: none.
+PASS: installer is repeatable and refuses local edits/unpinned revisions
+Profile decoder: 72 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+Profile decoder: 72 candidate patches installed; board DTB: gxlx2_p291_1g_e900v21c.
+PASS: decoder installs board patch/options and protects local options
+PASS: keyutils mirror keeps the pinned checksum/cache filename and rejects version drift
+PASS: usbutils mirror keeps the pinned checksum/cache filename and rejects source drift
+PASS: ConnMan release override pins version/checksum and isolates its cache filename
+PASS: WireGuard mirror preserves version/checksum/cache filename and rejects source drift
+PASS: WireGuard tools pins Buildroot archive checksum and distinct cache filename
+PASS: Amlogic u-boot-tools mirror keeps the original version/checksum/cache filename
+PASS: megatools mirror preserves version/checksum/cache filename and rejects source drift
+HOST CHECKS PASSED. Full ARM64 kernel/module compilation and hardware tests remain pending.

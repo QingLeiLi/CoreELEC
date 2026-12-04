@@ -1,0 +1,22 @@
+{
+  "connman_release": {
+    "version": "1.43",
+    "sha256": "b8f5ab5d109d033edebe5b0564d20c9b7b9546a607195cdadc6754eb328b6f6e"
+  },
+  "wpa_release": {
+    "version": "2.10",
+    "sha256": "20df7ae5154b3830355f8ab4269123a87affdea59fe74fe9292a91d0d7e17b2f"
+  },
+  "inspected_files": {
+    "wpa-wpa_supplicant__events.c": "1ae8a096055019f03c788aa8c5a70070b7c6020327f4301866cab7ebd192de50",
+    "gsupplicant__supplicant.c": "e8472fb49820b7c7dfa13d69f4bb117188617dbb5658b830809f923f1a5da7db",
+    "plugins__wifi.c": "f75afd4776adab837e2b6c1ac3e142ec746784b930787451b41d72b247167057",
+    "wpa-wpa_supplicant__ctrl_iface.c": "970b4bfc19af5af1868f344c76b14067383aa92402b6eed79ee476531f9cc1ca",
+    "wpa-wpa_supplicant__dbus__dbus_new_handlers.c": "b7b274b2fec57fc14b8c822d383734f73ca6aa03240d8a2f6b7f85300571de0b",
+    "wpa-wpa_supplicant__wpa_supplicant.c": "da9c26261260d45909bfcacfae3bcdb77cb94cb32dccc6cac2cb6f907b53eb4c",
+    "wpa-src__drivers__driver_nl80211.c": "52cb4465135d5e40daa0c1cd67c4f04b3cd41c2fb2c1c069b097b1ff375adb3b",
+    "wpa-wpa_supplicant__ap.c": "0dc2f7d814c849fadbd785fa170b953225349158f047399e65477f26f9cc710d",
+    "src__technology.c": "e8816fe3b8c74fb78d727923006e25ecc126e55b1118d36c35cead712a37833c",
+    "src__device.c": "ad7e177165de6adbe98f7b50490eefd9e1f2a6f8986dd7aea3dbce71d162a6f6"
+  }
+}

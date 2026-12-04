@@ -1,0 +1,178 @@
+Subject: [PATCH] opt-in explicit AP Disconnect before station scans
+
+Sharing bridge teardown does not stop supplicant AP mode. Preserve scan
+exclusion until completion and balance request ownership on cancellation.
+
+--- a/plugins/wifi.c
++++ b/plugins/wifi.c
+@@ -137,6 +137,8 @@
+ 	bool connected;
+ 	bool disconnecting;
+ 	bool tethering;
++	bool e900_tether_stopping;
++	guint e900_tether_stop_timeout;
+ 	enum wifi_ap_capability ap_supported;
+ 	bool bridged;
+ 	bool interface_ready;
+@@ -182,6 +184,7 @@
+ static bool wfd_service_registered = false;
+ 
+ static void start_autoscan(struct connman_device *device);
++static void e900_cancel_tether_stop(struct wifi_data *wifi);
+ static int tech_set_tethering(struct connman_technology *technology,
+ 				const char *bridge, bool enabled);
+ 
+@@ -935,6 +938,7 @@
+ 
+ 	g_supplicant_interface_set_data(wifi->interface, NULL);
+ 
++	e900_cancel_tether_stop(wifi);
+ 	g_supplicant_interface_cancel(wifi->interface);
+ 
+ 	if (wifi->scan_params)
+@@ -1621,6 +1625,8 @@
+ 
+ 	if (!wifi)
+ 		return -ENODEV;
++
++	e900_cancel_tether_stop(wifi);
+ 
+ 	wifi->connected = false;
+ 	wifi->disconnecting = false;
+@@ -3600,6 +3606,108 @@
+ 	return -EOPNOTSUPP;
+ }
+ 
++/* E900 image opt-in: removing the sharing bridge does not terminate the
++ * supplicant AP. Keep scan blocked until Disconnect/RemoveNetwork completes.
++ * No driver unload, interface power cycle, or network credentials are needed.
++ */
++static void e900_tether_stopped(int result, GSupplicantInterface *interface,
++				void *user_data)
++{
++	struct connman_device *device = user_data;
++	struct wifi_data *wifi = connman_device_get_data(device);
++
++	if (!wifi || !wifi->e900_tether_stopping)
++		goto done;
++	wifi->e900_tether_stopping = false;
++	if (wifi->e900_tether_stop_timeout)
++		g_source_remove(wifi->e900_tether_stop_timeout);
++	wifi->e900_tether_stop_timeout = 0;
++	if (result < 0 || wifi->interface != interface) {
++		connman_error("E900 AP stop incomplete: result=%d interface_match=%d",
++			result, wifi->interface == interface);
++		/* Do not permit a station scan on a still-live AP on failure. */
++		goto done;
++	}
++	wifi->tethering = false;
++	wifi->connected = false;
++	wifi_data_free_tethering_info(wifi);
++	connman_info("E900 AP Disconnect completed; restoring station scans");
++	start_autoscan(device);
++done:
++	connman_device_unref(device);
++}
++
++static void e900_cancel_tether_stop(struct wifi_data *wifi)
++{
++	if (!wifi->e900_tether_stopping) {
++		/* Explicit device power-off/remove also retires a failed AP stop. */
++		if (!g_strcmp0(g_getenv("E900_WIFI_TETHER_RECOVERY"), "1"))
++			wifi->tethering = false;
++		return;
++	}
++	/* The gsupplicant cancel API synchronously cancels pending callbacks.
++	 * Device removal/power-off must release the extra request reference.
++	 */
++	if (wifi->e900_tether_stop_timeout)
++		g_source_remove(wifi->e900_tether_stop_timeout);
++	wifi->e900_tether_stop_timeout = 0;
++	if (wifi->interface)
++		g_supplicant_interface_cancel(wifi->interface);
++	wifi->e900_tether_stopping = false;
++	wifi->tethering = false;
++	connman_device_unref(wifi->device);
++}
++
++static gboolean e900_tether_stop_timeout(gpointer user_data)
++{
++	struct connman_device *device = user_data;
++	struct wifi_data *wifi = connman_device_get_data(device);
++
++	if (wifi && wifi->e900_tether_stopping) {
++		wifi->e900_tether_stop_timeout = 0;
++		if (wifi->interface)
++			g_supplicant_interface_cancel(wifi->interface);
++		wifi->e900_tether_stopping = false;
++		/* Keep tethering true: a lost callback must not allow AP scans. */
++		connman_error("E900 AP stop timed out; station scanning remains blocked");
++	}
++	connman_device_unref(device);
++	return FALSE;
++}
++
++static int e900_stop_tether(struct wifi_data *wifi, const char *bridge)
++{
++	int err;
++
++	if (wifi->e900_tether_stopping)
++		return 0;
++	/* Do not race an in-flight STA removal/AP creation callback. */
++	if (wifi->tethering_param)
++		return -EBUSY;
++	if (!wifi->interface)
++		return -ENODEV;
++	wifi->e900_tether_stopping = true;
++	connman_device_ref(wifi->device);
++	err = g_supplicant_interface_disconnect(wifi->interface,
++						e900_tether_stopped, wifi->device);
++	if (err < 0) {
++		wifi->e900_tether_stopping = false;
++		connman_device_unref(wifi->device);
++		return err;
++	}
++	wifi->e900_tether_stop_timeout = g_timeout_add_seconds(15,
++					e900_tether_stop_timeout, wifi->device);
++	if (!wifi->e900_tether_stop_timeout) {
++		g_supplicant_interface_cancel(wifi->interface);
++		wifi->e900_tether_stopping = false;
++		connman_device_unref(wifi->device);
++		return -ENOMEM;
++	}
++	connman_inet_remove_from_bridge(wifi->index, bridge);
++	wifi->bridged = false;
++	return 0;
++}
++
+ static int tech_set_tethering(struct connman_technology *technology,
+ 				const char *bridge, bool enabled)
+ {
+@@ -3613,6 +3721,13 @@
+ 		for (list = iface_list; list; list = list->next) {
+ 			wifi = list->data;
+ 
++			if (wifi->tethering &&
++				!g_strcmp0(g_getenv("E900_WIFI_TETHER_RECOVERY"), "1")) {
++				err = e900_stop_tether(wifi, bridge);
++				if (err < 0)
++					return err;
++				continue;
++			}
+ 			if (wifi->tethering) {
+ 				wifi->tethering = false;
+ 
+@@ -3625,6 +3740,13 @@
+ 		connman_technology_tethering_notify(technology, false);
+ 
+ 		return 0;
++	}
++
++	/* Avoid re-entering AP while its asynchronous shutdown still owns it. */
++	for (list = iface_list; list; list = list->next) {
++		wifi = list->data;
++		if (wifi->e900_tether_stopping)
++			return -EBUSY;
+ 	}
+ 
+ 	DBG("trying tethering for available devices");

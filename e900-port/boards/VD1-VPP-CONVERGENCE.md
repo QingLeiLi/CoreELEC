@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**Wi-Fi源码两项修复完成，硬件待验（2026-12-05）**：W1 ConnMan1.43热点关闭仅撤网桥，新增E900 opt-in Disconnect→成功后scan，含15秒超时、取消/引用、快速切换保护；W2 AML模块exit复用保卡路径跳过unregister，新增成功注册跟踪、线程/IRQ/注销先于释放。真实函数GNU89/99与全补丁、无线/镜像/缓存相关检查通过，CI前置测试已接入。未ARM构建/部署，不再热重载旧模块；RF1155断言与早先DMA转储警告仍单列未证根因。[台账与下一轮](evidence/wifi-ap-recovery-20261205/SOURCE-FIXES.md)。
+
 **Wi-Fi列表恢复，AP/热重载故障待修（2026-12-05）**：6428952f仍AP且WCN RF1155断言，scan空；热重载触发sdiohal重复注册与后续dev_uevent Oops，系统自动重启（没有执行计划的reboot）。新bootb20a456f恢复managed并enable/scan成功，BT与服务恢复、临时mask清除。有线仍11，等用户连家庭Wi-Fi后核对IP再换IPTV线；不重复热重载。[记录](evidence/wifi-ap-recovery-20261205/README.md)。
 
 **初始化中文遗漏已定位修复（2026-12-05）**：中文包已内置启用，但settings首次向导固定langCodes漏中文。新增0002加入Chinese (Simple) / 简体中文并补预选fallback，真实回调测试通过；下一构建生效。按用户要求首次默认中文/Beijing12h/China/Asia-Shanghai，image模板与系统tz默认同源，既有用户选择保留；组合hook测试通过。现机zh_cn加载且Kodi正式接口已设Shanghai，系统CST/readlink确认；用户随后反馈中文方块，定位zh_cn已加载但fontset仍Default；正式接口切Arial后用户确认恢复。源码新用户默认补Arial，中文/12h/Shanghai及组合hook测试通过，待新镜像首启验收。[记录](evidence/wizard-chinese-20261205/README.md)。

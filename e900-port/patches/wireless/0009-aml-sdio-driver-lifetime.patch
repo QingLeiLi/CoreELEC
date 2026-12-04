@@ -1,0 +1,104 @@
+Subject: [PATCH] detach AML SDIO callbacks before module teardown
+
+Keep the physical card during ordinary power cycles, not a registered driver
+after final exit. Track successful registration and balance scan wake locks.
+
+--- a/BSP/sdio/sdiohal_main.c
++++ b/BSP/sdio/sdiohal_main.c
+@@ -2229,6 +2229,35 @@
+ 	},
+ };
+ 
++/* Card retention is a runtime AML power-cycle policy, not permission to
++ * leave driver callbacks registered after the module data has been freed.
++ * Scan/power operations are serialized by the platform power lock.
++ */
++#ifdef CONFIG_AML_BOARD
++static bool sdiohal_driver_registered;
++#endif
++
++static int sdiohal_register_bus_driver(void)
++{
++	int ret = sdio_register_driver(&sdiohal_driver);
++
++#ifdef CONFIG_AML_BOARD
++	if (!ret)
++		sdiohal_driver_registered = true;
++#endif
++	return ret;
++}
++
++static void sdiohal_unregister_bus_driver(void)
++{
++#ifdef CONFIG_AML_BOARD
++	if (!sdiohal_driver_registered)
++		return;
++	sdiohal_driver_registered = false;
++#endif
++	sdio_unregister_driver(&sdiohal_driver);
++}
++
+ #define WCN_SDIO_CARD_REMOVED	BIT(4)
+ void sdiohal_remove_card(void)
+ {
+@@ -2276,7 +2305,7 @@
+ 	else
+ 		sdiohal_info("remove card end\n");
+ 
+-	sdio_unregister_driver(&sdiohal_driver);
++	sdiohal_unregister_bus_driver();
+ 	sdiohal_unlock_scan_ws();
+ }
+ 
+@@ -2374,21 +2403,22 @@
+ 	sdiohal_lock_scan_ws();
+ 	sdiohal_resume_check();
+ 	init_completion(&p_data->scan_done);
+-	ret = sdio_register_driver(&sdiohal_driver);
++	ret = sdiohal_register_bus_driver();
+ 	if (ret != 0) {
+ 		sdiohal_err("sdio_register_driver error :%d\n", ret);
++		sdiohal_unlock_scan_ws();
+ 		return ret;
+ 	}
+ 	if (wait_for_completion_timeout(&p_data->scan_done,
+ 		msecs_to_jiffies(2500)) == 0) {
+ 		sdiohal_unlock_scan_ws();
+-		sdio_unregister_driver(&sdiohal_driver);
++		sdiohal_unregister_bus_driver();
+ 		sdiohal_err("wait scan card time out\n");
+ 		return -ENODEV;
+ 	}
+ 	if (!p_data->sdio_dev_host) {
+ 		sdiohal_unlock_scan_ws();
+-		sdio_unregister_driver(&sdiohal_driver);
++		sdiohal_unregister_bus_driver();
+ 		sdiohal_err("sdio_dev_host is NULL!\n");
+ 		return -ENODEV;
+ 	}
+@@ -2456,14 +2486,25 @@
+ #ifdef CONFIG_DEBUG_FS
+ 	sdiohal_debug_deinit();
+ #endif
++#ifdef CONFIG_AML_BOARD
++	/* Drain workers while their SDIO function and IRQ are still valid, then
++	 * synchronously detach the driver before GPIO/data teardown. Do not use
++	 * remove_card(): its AML branch deliberately retains the physical card.
++	 */
++	sdiohal_stop_thread();
++	sdiohal_unregister_bus_driver();
++#else
+ 	if (WCN_CARD_EXIST(&p_data->xmit_cnt)) {
+ 		sdiohal_info("Already exist card!\n");
+ 		sdiohal_remove_card();
+ 	}
++#endif
+ 	if ((p_data->irq_type == SDIOHAL_RX_EXTERNAL_IRQ) &&
+ 		(p_data->irq_num > 0))
+ 		gpio_free(p_data->gpio_num);
++#ifndef CONFIG_AML_BOARD
+ 	sdiohal_stop_thread();
++#endif
+ 	sdiohal_misc_deinit();
+ 	if (sdiohal_data) {
+ 		sdiohal_data->sdio_dev_host = NULL;

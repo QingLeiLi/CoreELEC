@@ -1,6 +1,8 @@
 # E900V21C 当前待办
 
-- [ ] Wi-Fi热点关闭后仍AP/扫描空：RF固件assert pri20_offset==NO_OFFSET；热卸载重载遇sdiohal重复注册并出现dev_uevent Oops自动重启，禁止重复热重载。重启后managed扫描恢复，家庭Wi-Fi关联/IP待确认。[证据](evidence/wifi-ap-recovery-20261205/README.md)。
+- [ ] **Wi-Fi W1 / 热点关闭残留AP**：ConnMan只撤网桥、未结束AP；源码connman/0001已补异步Disconnect/超时/取消/扫描隔离，host通过，待ARM镜像/真实AP→STA回归。
+- [ ] **Wi-Fi W2 / SDIO卸载悬挂注册**：AML保卡早返回被exit复用；源码wireless/0009已分离最终注销与普通保卡，host复现旧缺陷并通过新清理顺序，待新模块实测。旧模块禁止热重载。
+- [ ] **Wi-Fi W3/W4 / RF固件断言及故障转储DMA警告**：根因仍未完全确认，不能用W1/W2修复候选替代验收。家庭Wi-Fi关联/IP亦待用户连接后确认。[完整修复/验收计划](evidence/wifi-ap-recovery-20261205/SOURCE-FIXES.md)。
 
 - [ ] 首次初始化向导中文：已定位固定列表漏项，源码0002/真实回调测试通过，首次默认中文/Arial字体/上海时区/12h已落地且保留既有偏好，待新镜像首启验收；现机Arial解决中文方块、用户已确认恢复，zh_cn与Shanghai已设置。[记录](evidence/wizard-chinese-20261205/README.md)。
 

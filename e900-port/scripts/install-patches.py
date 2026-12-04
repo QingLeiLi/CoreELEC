@@ -15,6 +15,7 @@ LINUX_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/linux"
 WIRELESS_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/patches"
 SETTINGS_DIR = "projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches"
 BLUEZ_DIR = "packages/network/bluez/patches"
+CONNMAN_DIR = "packages/network/connman/patches"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
 PROFILES = {
     "baseline": [],
@@ -86,6 +87,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0006-bt-rx-batch-delivery.patch",
                                          "wireless/0007-p291-wowlan-opt-in.patch",
                                          "wireless/0008-gxlx2-disconnect-filter-lifetime.patch",
+                                         "wireless/0009-aml-sdio-driver-lifetime.patch",
+                                         "connman/0001-e900-close-ap-before-station-scan.patch",
                                          "settings/0001-bluetooth-localized-prompts.patch",
                                          "settings/0002-wizard-offline-chinese.patch",
                                          "bluez/0001-opt-in-att-mtu23.patch"]
@@ -189,6 +192,8 @@ def invalidated_packages(previous, state):
         packages.add("bluez")
     if any(name.startswith("settings/") for name in changed):
         packages.add("CoreELEC-settings")
+    if any(name.startswith("connman/") for name in changed):
+        packages.add("connman")
     old_sources = {entry["package"]: entry for entry in previous.get("source_downloads", [])}
     new_sources = {entry["package"]: entry for entry in state.get("source_downloads", [])}
     changed_sources = {name for name in old_sources.keys() | new_sources.keys()
@@ -538,6 +543,7 @@ def image_overlay_files(profile):
         "usr/lib/udev/rules.d/99-e900-unicom-ble-remote.rules": (PORT / "config/99-e900-unicom-ble-remote.rules").read_bytes(),
         "usr/lib/e900-boot/e900-bt-att-policy.sh": (PORT / "scripts/e900-bt-att-policy.sh").read_bytes(),
         "usr/lib/systemd/system/bluetooth.service.d/30-e900-att-mtu.conf": (PORT / "config/30-e900-att-mtu.conf").read_bytes(),
+        "usr/lib/systemd/system/connman.service.d/30-e900-tether-recovery.conf": (PORT / "config/30-e900-tether-recovery.conf").read_bytes(),
         "usr/lib/udev/rc_keymaps/e900v21c.toml": (PORT / "config/e900v21c.toml").read_bytes(),
         "usr/lib/sysctl.d/90-e900-linkdown-routes.conf": (PORT / "config/90-e900-linkdown-routes.conf").read_bytes(),
         "usr/lib/modules-load.d/e900-unisoc.conf": (PORT / "config/e900-unisoc.conf").read_bytes(),
@@ -589,7 +595,8 @@ def install(repo, profile):
     for relative in selected:
         source = PORT / "patches" / relative
         dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
-                    "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR, "bluez": BLUEZ_DIR}[relative.split("/", 1)[0]]
+                    "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR, "bluez": BLUEZ_DIR,
+                    "connman": CONNMAN_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
                             sha256=hashlib.sha256(patch_content(relative)).hexdigest()))

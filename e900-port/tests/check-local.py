@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Host checks only: patch application, CPU identity, HDMI routing, installer guards."""
 import hashlib
+import gzip
 import importlib.util
 import json
 import os
@@ -39,7 +40,7 @@ def function(source, name):
 with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
     work = pathlib.Path(directory)
     fixtures = {}
-    for row in json.loads((AUDIT / "source-manifest.json").read_text()):
+    for row in json.loads((ROOT / "tests/source-fixtures.json").read_text()):
         if row["path"] == "firmware/video_ucode.bin":
             continue
         package = ("bluez" if row["repo"] == "bluez/bluez" else
@@ -52,7 +53,14 @@ with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
         assert hashlib.sha256(source.read_bytes()).hexdigest() == row["sha256"]
         shutil.copy2(source, dest)
         fixtures[package] = work / package
-    for package in ["linux", "media", "wireless", "settings", "bluez"]:
+    connman = gzip.decompress((ROOT / 'vendor/connman/wifi-1.43.c.gz').read_bytes())
+    assert hashlib.sha256(connman).hexdigest() == json.loads(
+        (ROOT / 'vendor/connman/source.json').read_text())['sha256']
+    destination = work / 'connman/plugins/wifi.c'
+    destination.parent.mkdir(parents=True)
+    destination.write_bytes(connman)
+    fixtures['connman'] = work / 'connman'
+    for package in ["linux", "media", "wireless", "settings", "bluez", "connman"]:
         # Isolate fixture roots even when CI's temp path is inside a checkout.
         run(["git", "init", "--quiet"], fixtures[package])
         for patch in sorted((ROOT / "patches" / package).glob("*.patch")):
