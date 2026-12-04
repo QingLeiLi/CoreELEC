@@ -97,3 +97,9 @@ SCPI suspend_reason读EPERM、CEC记录0，**本轮有线Magic发出与提前返
 用户反馈旧电视黑屏。只读状态：HPD1/ready1/VIC16/AVMUTE0、Kodi Home10000无播放器。使能/配置不证明有效像素，不能据此宣称HDMI输出完整无故障。停止追加动作，按用户确认仅电视断电重启后菜单恢复，与已知旧电视接收端兼容现象一致。
 
 下一单变量为已编译0062 gxlx2_suspend_phy_preoff=Y，0061仍N，直接真实mem/WOL而不触发manual legacy，避免sysfs_trigger sticky。实际开关已读回，guard/回调日志必须命中；旧电视正常参考由用户刚确认，20秒Magic/45秒退出、原视频模式均不改。新独立token/端口/目录/run/e900-onsite-wol-preoff，当前对照执行中，等待系统返回及用户画面，不能提前宣布修复。
+
+## CI前置测试环境误报修正
+
+云端E900_VDIN_CAPTURE=1/E900_SOURCE_TRACE=0下，check-bt-att-mtu.py访问baseline/identify/hdmi时继承decoder专用诊断设置，触发installer的正确拒绝。以相同环境本地复现相同RuntimeError后修复：仅跨profile比较用mock.patch.dict局部设两诊断0；另外覆盖VDIN-only/source-only/both，要求decoder保留BlueZ补丁、其他profile仍抛含decoder board profile的错误。生产selected_patches和运行补丁不改，不让CI通过而放松guard。
+
+外部环境1/0、0/1、1/1下完整真实BlueZ函数/板型/镜像接线/缓存失效检查均通过；此前缺省检查已过，修复后再验缺省。该修正不改变固件二进制、不清工具链缓存；ARM构建和正式源码镜像硬件仍待验。重新构建需要包含新测试提交，不仅重跑仍指向旧提交的任务。

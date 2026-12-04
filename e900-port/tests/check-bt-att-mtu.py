@@ -3,6 +3,7 @@
 from pathlib import Path
 import hashlib,json,subprocess,shutil,tempfile,sys
 import os,importlib.util
+from unittest import mock
 PORT=Path(__file__).resolve().parents[1]
 P=PORT/'patches/bluez'
 meta=next(x for x in json.loads((PORT/'tests/source-fixtures.json').read_text()) if x['repo']=='bluez/bluez' and x['path']=='src/shared/gatt-helpers.c')
@@ -75,7 +76,7 @@ int main(void){
   subprocess.run([shutil.which('clang') or 'cc','-std='+standard,'-Wall','-Wextra','-Werror',str(c),'-o',str(r/'test')],check=True)
   subprocess.run([str(r/'test')],check=True)
  print('PASS: actual exchange emits/stores same limit; response min calculation; opt-in exact1; absent/other modes and BR/EDR unchanged; invalid input, malformed response, failed-send and lifecycle')
- print('PENDING: ARM BlueZ build, source-patched hardware and reconnect; current device still runs distinct binary workaround')
+ print('PENDING: ARM BlueZ build and source-patched hardware/reconnect; prior temporary-binary evidence is separate')
 
 # The service policy never changes socket configuration and is scoped by board.
 with tempfile.TemporaryDirectory(prefix='e900-bt-policy-') as tmp:
@@ -95,8 +96,19 @@ with tempfile.TemporaryDirectory(prefix='e900-bt-policy-') as tmp:
    assert not list((r/'run').glob('*.tmp.*'))
  spec=importlib.util.spec_from_file_location('att_installer',PORT/'scripts/install-patches.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
  patch='bluez/0001-opt-in-att-mtu23.patch'
- assert patch in m.selected_patches('decoder')
- for profile in ['baseline','identify','hdmi']:assert patch not in m.selected_patches(profile)
+ # This comparison intentionally visits non-decoder profiles. Do not inherit
+ # the active workflow's decoder-only diagnostics into those fixture cases.
+ with mock.patch.dict(os.environ,{'E900_VDIN_CAPTURE':'0','E900_SOURCE_TRACE':'0'}):
+  assert patch in m.selected_patches('decoder')
+  for profile in ['baseline','identify','hdmi']:assert patch not in m.selected_patches(profile)
+ # Keep production guards exercised rather than silently bypassing them.
+ for capture,trace in [('1','0'),('0','1'),('1','1')]:
+  with mock.patch.dict(os.environ,{'E900_VDIN_CAPTURE':capture,'E900_SOURCE_TRACE':trace}):
+   assert patch in m.selected_patches('decoder')
+   for profile in ['baseline','identify','hdmi']:
+    try:m.selected_patches(profile)
+    except RuntimeError as exc:assert 'decoder board profile' in str(exc)
+    else:raise AssertionError('Non-decoder diagnostic request accepted: '+profile)
  before=dict(pins=m.PINS,profile='decoder',patches=[])
  after=dict(before,patches=[dict(source=patch,sha256='new')])
  assert m.invalidated_packages(before,after)==['bluez']
@@ -104,4 +116,5 @@ with tempfile.TemporaryDirectory(prefix='e900-bt-policy-') as tmp:
  files=m.image_overlay_files('decoder')
  for destination,source in [('usr/lib/e900-boot/e900-bt-att-policy.sh','scripts/e900-bt-att-policy.sh'),('usr/lib/systemd/system/bluetooth.service.d/30-e900-att-mtu.conf','config/30-e900-att-mtu.conf')]:
   assert files[prefix+destination]==(PORT/source).read_bytes()
+ print('PASS: workflow diagnostic environment isolated for cross-profile comparison; production guards preserved for VDIN/source/both')
  print('PASS: exact board, missing/wrong board, opt-out/invalid config, atomic policy output, decoder-only image wiring and bluez-only invalidation')
