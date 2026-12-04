@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**233610冷断电仍状态切换失败，LZ4C修正版待验（2026-12-04）**：用户报DDR后0x10303004且冷断电同样；片段无UBOOT下载，不断言根因。上一临时USB raw BL33改动不必要，现恢复原LZ4C/HC12及原503808字节stage，保留ENV完成11字节修补和逻辑env声明；头hash/加解密/解压代码、stage外全部原字节和AML往返通过。新Downloads包234935，文件含ENVFIX-LZ4；旧233610已停用。尚未实机验证，不再让用户重复供电试错。[最新证据](evidence/aml-env-fix-20261204/README.md)。
+
 **完整线刷env初始化失败，修正版已生成待实测（2026-12-04）**：用户日志boot/bootfiles/data写入与校验通过，env下载初始化即拒绝0x30402004。旧230237交付已停用。原DT逻辑表不含固有env，新增声明后真实校验/compose函数对照通过且17项输入不变；同时修临时USB加载器完成阶段恢复Android默认ENV的缺陷。真实BL33完成函数模拟、USB载荷加解密及新AML往返通过；临时USB raw BL33握手/认证仍待验，不把离线结果当烧录成功。新Downloads包后缀233610，原系统不重编，持久BL33未改。[诊断与边界](evidence/aml-env-fix-20261204/README.md)。
 
 **最新完整关机WOL AML已生成，待用户线刷（2026-12-04）**：按用户要求复用旧build-aml-image.py补无参数整合，不加Actions/CLI选项。已实际自动选择47279070941/6d778系统，固定基底提取并生成关机WOL BL，明文和保留BL2/31/33验证、真实加密stage变异拒绝、AML/FAT/sparse/raw槽往返通过。Downloads/E900V21C-CoreELEC-AML-47279070941-20261204-230237含277MiB TEST.img、源码/工具/说明/恢复原包。未动盒子；Windows导入/全刷/公共ENV首次启动与关机WOL仍未验，参数默认N待普通启动后开启。[交付与证据](evidence/aml-poweroff-47279070941-20261204/README.md)。

@@ -1,0 +1,11 @@
+{
+  "user_cold_retry_same": true,
+  "error": "0x10303004",
+  "stage": "RunInRam DDR then Detect Device remove timeout / CheckFileRunState failed",
+  "log_start": "23:42:28",
+  "log_end": "23:42:51",
+  "uboot_download_visible_in_excerpt": false,
+  "ddr_and_platform_byte_identical_to_first_package": true,
+  "root_cause_proven": false,
+  "action": "Retain original LZ4C format, encrypted BL33 stage length503808 and all other USB stage/tail bytes; keep11-byte ENV completion fix"
+}
