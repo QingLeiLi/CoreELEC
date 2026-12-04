@@ -1,0 +1,1560 @@
+{
+  "schema": 1,
+  "meaning": "Existing selector debt baseline plus centralized DI/VPP change. Presence is not hardware validation. New or changed CPU dispatch requires review; see CPU-DISPATCH-AUDIT-20261205.md.",
+  "entries": [
+    {
+      "patch": "linux/0001-gxlx2-identity.patch",
+      "path": "include/linux/amlogic/cpu_version.h",
+      "code": "#defineMESON_CPU_MAJOR_ID_GXLX20x2A",
+      "count": 1
+    },
+    {
+      "patch": "linux/0001-gxlx2-identity.patch",
+      "path": "include/linux/amlogic/cpu_version.h",
+      "code": "returnget_cpu_type()==MESON_CPU_MAJOR_ID_GXLX2;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0001-gxlx2-identity.patch",
+      "path": "include/linux/amlogic/cpu_version.h",
+      "code": "staticinlineboolis_meson_gxlx2_cpu(void)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0002-gxlx2-opt-in-hdmi-transport.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "hdmitx_device.chip_type!=MESON_CPU_ID_GXL){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0002-gxlx2-opt-in-hdmi-transport.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "if(!is_meson_gxlx2_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0002-gxlx2-opt-in-hdmi-transport.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+      "code": "if(hdev->gxlx2_direct_hdmi||hdev->chip_type>=MESON_CPU_ID_G12A)",
+      "count": 2
+    },
+    {
+      "patch": "linux/0005-gxlx2-optional-di-clock.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(is_meson_gxlx2_cpu()&&PTR_ERR(pdev->vpu_clkb)==-ENOENT)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0006-gxlx2-direct-media-register-buses.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0006-gxlx2-direct-media-register-buses.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0006-gxlx2-direct-media-register-buses.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+      "code": "returnregister_reg_ops_per_cpu(MESON_CPU_MAJOR_ID_GXLX2,",
+      "count": 1
+    },
+    {
+      "patch": "linux/0007-gxlx2-post2-matrix-guard.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+      "code": "if(is_meson_gxlx2_cpu()&&mtx_sel==POST2_MTX)",
+      "count": 2
+    },
+    {
+      "patch": "linux/0008-gxlx2-legacy-video-pipeline.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0008-gxlx2-legacy-video-pipeline.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "!is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0008-gxlx2-legacy-video-pipeline.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&",
+      "count": 2
+    },
+    {
+      "patch": "linux/0009-gxlx2-mif-selection-probe.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "(!is_meson_gxlx2_cpu()||gxlx2_g12_mif)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0009-gxlx2-mif-selection-probe.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0011-gxlx2-synchronous-frame-capture.patch",
+      "path": "drivers/amlogic/media/video_sink/amvideocap.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "!is_meson_gxlx2_cpu())",
+      "count": 2
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "if(cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&",
+      "count": 2
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "if(is_meson_gxlx2_cpu()&&port==TVIN_PORT_VIU1)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 8
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "elseif(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "is_meson_txhd_cpu()||is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "!is_meson_gxlx2_cpu()))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "!is_meson_gxlx2_cpu())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "if((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&",
+      "count": 3
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "if(is_meson_gxbb_cpu()||is_meson_gxm_cpu()||is_meson_gxl_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "if(is_meson_gxlx2_cpu()&&port!=TVIN_PORT_VIU1)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0012-gxlx2-vdin-routing.patch",
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "code": "is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_canvas.c",
+      "code": "if(!is_meson_gxlx2_cpu()||devp->index!=1)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_canvas.c",
+      "code": "if(!is_meson_gxlx2_cpu()||devp->index!=1||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_debug.c",
+      "code": "if(is_meson_gxlx2_cpu()&&e900_result){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&!(devp->flags&VDIN_FLAG_ISR_REQ)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&ret)",
+      "count": 3
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0013-gxlx2-vdin-dma-lifecycle.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "}elseif(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0014-gxlx2-vdin-ready-snapshot.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_debug.c",
+      "code": "if(!is_meson_gxlx2_cpu()||devp->index!=1)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0014-gxlx2-vdin-ready-snapshot.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&devp&&devp->e900_capture_pinned)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0014-gxlx2-vdin-ready-snapshot.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0017-gxlx2-display-stage-hooks.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+      "code": "if(bus_type>=BUS_MAX||!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0017-gxlx2-display-stage-hooks.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0017-gxlx2-display-stage-hooks.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 2
+    },
+    {
+      "patch": "linux/0018-gxlx2-vdin-observe-before-ack.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_ctl.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0019-gxlx2-deferred-video-register-init.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0019-gxlx2-deferred-video-register-init.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(!is_meson_gxlx2_cpu()||!gxlx2_hw_init)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0019-gxlx2-deferred-video-register-init.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(!is_meson_gxlx2_cpu()||!gxlx2_hw_init||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0019-gxlx2-deferred-video-register-init.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(is_meson_gxlx2_cpu()&&gxlx2_hw_init)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0019-gxlx2-deferred-video-register-init.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(is_meson_gxlx2_cpu()&&gxlx2_hw_init){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0020-gxlx2-netpoll-no-sleep.patch",
+      "path": "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0021-gxlx2-sr0-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "(!is_meson_gxlx2_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0021-gxlx2-sr0-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "}elseif(cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0022-gxlx2-debug-foundation.patch",
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0022-gxlx2-debug-foundation.patch",
+      "path": "include/linux/amlogic/media/registers/e900_debug.h",
+      "code": "if(!is_meson_gxlx2_cpu())return;\\",
+      "count": 1
+    },
+    {
+      "patch": "linux/0023-gxlx2-gen3-source-experiment.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(!is_meson_gxlx2_cpu()||!legacy_vpp||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0024-gxlx2-rmw-and-osd-diagnostics.patch",
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "code": "__MESON_CPU_MAJOR_ID_G12B)&&!e900_keep_osd_fetch(index))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0024-gxlx2-rmw-and-osd-diagnostics.patch",
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "code": "returnis_meson_gxlx2_cpu()&&READ_ONCE(gxlx2_osd_blender_only)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0024-gxlx2-rmw-and-osd-diagnostics.patch",
+      "path": "include/linux/amlogic/media/registers/e900_gen3_debug.h",
+      "code": "if(!is_meson_gxlx2_cpu()||reg!=0x1aa7)return;\\",
+      "count": 1
+    },
+    {
+      "patch": "linux/0027-gxlx2-intermediate-pixel-probes.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_pixel_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0027-gxlx2-intermediate-pixel-probes.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_pixel_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu())e900_pixel_guard|=1;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0027-gxlx2-intermediate-pixel-probes.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_pixel_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu())return-ENODEV;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0027-gxlx2-intermediate-pixel-probes.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_pixel_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu()||(layer_id&&layer_id!=0xff)||on)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0028-gxlx2-blend-boundary-experiment.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(!hold||hold>3||!is_meson_gxlx2_cpu()||!legacy_vpp||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0029-gxlx2-blend-transition-recorder.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_edge_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu())e900_edge_guard|=1;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0029-gxlx2-blend-transition-recorder.patch",
+      "path": "drivers/amlogic/media/video_sink/e900_edge_probe.h",
+      "code": "if(!is_meson_gxlx2_cpu())return-ENODEV;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0030-gxlx2-runtime-sr-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "code": "if(!is_meson_gxlx2_cpu()||(sr->sr_support&SUPER_CORE0_SUPPORT))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0030-gxlx2-runtime-sr-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "code": "if(!is_meson_gxlx2_cpu()||(sr->sr_support&SUPER_CORE0_SUPPORT)){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0030-gxlx2-runtime-sr-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "code": "if(!is_meson_gxlx2_cpu()||(sr->sr_support&SUPER_CORE1_SUPPORT))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0030-gxlx2-runtime-sr-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "code": "if(!is_meson_gxlx2_cpu()||(sr->sr_support&SUPER_CORE1_SUPPORT)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0030-gxlx2-runtime-sr-capability-guard.patch",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "code": "if(is_meson_txlx_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0031-gxlx2-pps-csc-transition-evidence.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "(get_cpu_type()!=MESON_CPU_MAJOR_ID_TL1)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0032-gxlx2-independent-video-rdma-watchdog.patch",
+      "path": "drivers/amlogic/media/common/rdma/rdma.c",
+      "code": "if(!is_meson_gxlx2_cpu()||type!=VSYNC_RDMA)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0035-gxlx2-pps-hdr-submission-tables.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_submit_trace.h",
+      "code": "if(!is_meson_gxlx2_cpu())return-ENODEV;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0035-gxlx2-pps-hdr-submission-tables.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_submit_trace.h",
+      "code": "if(!is_meson_gxlx2_cpu()||READ_ONCE(e900_submit_status)!=1||",
+      "count": 2
+    },
+    {
+      "patch": "linux/0037-gxlx2-force-hdr2-reconfig-on-global-output-recovery.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(!is_meson_gxlx2_cpu()||!READ_ONCE(gxlx2_hdr_recovery)||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0037-gxlx2-force-hdr2-reconfig-on-global-output-recovery.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(vd_path!=VD1_PATH||!is_meson_gxlx2_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0038-gxlx2-playback-timeline.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 2
+    },
+    {
+      "patch": "linux/0038-gxlx2-playback-timeline.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "if(!is_meson_gxlx2_cpu()||READ_ONCE(e900_playback_status)!=1)",
+      "count": 2
+    },
+    {
+      "patch": "linux/0038-gxlx2-playback-timeline.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "if(!is_meson_gxlx2_cpu()||READ_ONCE(e900_playback_status)!=1||",
+      "count": 2
+    },
+    {
+      "patch": "linux/0038-gxlx2-playback-timeline.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "returnis_meson_gxlx2_cpu()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0038-gxlx2-playback-timeline.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0039-gxlx2-vdin-slot-completion-evidence.patch",
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_drv.c",
+      "code": "if(is_meson_gxlx2_cpu()&&devp->index==1&&",
+      "count": 2
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "!is_meson_gxlx2_cpu()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "!is_meson_gxlx2_cpu()){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&",
+      "count": 2
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0044-gxlx2-legacy-sdr-csc-routing.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "code": "MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu()))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "code": "if((get_cpu_type()>=",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "(!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)||is_meson_gxlx2_cpu())&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "(!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)||is_meson_gxlx2_cpu())))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "elseif((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&!is_meson_gxlx2_cpu()))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu()))&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&!is_meson_gxlx2_cpu())&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&!is_meson_gxlx2_cpu())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu())){",
+      "count": 6
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu()))",
+      "count": 3
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu())){",
+      "count": 5
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "elseif((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu()))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&!is_meson_gxlx2_cpu())){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu()))",
+      "count": 12
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu())){",
+      "count": 7
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "}elseif((get_cpu_type()>=MESON_CPU_MAJOR_ID_G12A&&!is_meson_gxlx2_cpu())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0045-gxlx2-all-output-legacy-csc-pq.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 14
+    },
+    {
+      "patch": "linux/0046-gxlx2-idle-diagnostic-fast-paths.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "if(READ_ONCE(e900_playback_status)!=1||!is_meson_gxlx2_cpu())",
+      "count": 2
+    },
+    {
+      "patch": "linux/0046-gxlx2-idle-diagnostic-fast-paths.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "if(READ_ONCE(e900_playback_status)!=1||!is_meson_gxlx2_cpu()||",
+      "count": 2
+    },
+    {
+      "patch": "linux/0046-gxlx2-idle-diagnostic-fast-paths.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_playback_trace.h",
+      "code": "is_meson_gxlx2_cpu();",
+      "count": 1
+    },
+    {
+      "patch": "linux/0046-gxlx2-idle-diagnostic-fast-paths.patch",
+      "path": "drivers/amlogic/media/common/rdma/e900_submit_trace.h",
+      "code": "if(READ_ONCE(e900_submit_status)!=1||!is_meson_gxlx2_cpu()||",
+      "count": 2
+    },
+    {
+      "patch": "linux/0046-gxlx2-idle-diagnostic-fast-paths.patch",
+      "path": "include/linux/amlogic/media/registers/e900_debug.h",
+      "code": "if(!n||!is_meson_gxlx2_cpu())return;\\",
+      "count": 1
+    },
+    {
+      "patch": "linux/0048-gxlx2-osd-bus-ready-rearm.patch",
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "code": "if(unlikely(waited==0)&&is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0048-gxlx2-osd-bus-ready-rearm.patch",
+      "path": "drivers/amlogic/media/osd/osd_rdma.c",
+      "code": "if(is_meson_gxlx2_cpu()&&gxlx2_osd_boot_rearm)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0048-gxlx2-osd-bus-ready-rearm.patch",
+      "path": "drivers/amlogic/media/osd/osd_rdma.c",
+      "code": "if(is_meson_gxlx2_cpu()&&gxlx2_osd_boot_rearm){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0051-gxlx2-sdio-bounded-tuning.patch",
+      "path": "drivers/amlogic/mmc/aml_sd_emmc.c",
+      "code": "boolgxlx2_sdio=is_meson_gxlx2_cpu()&&aml_card_type_sdio(pdata);",
+      "count": 1
+    },
+    {
+      "patch": "linux/0053-gxlx2-emmc-readonly-probe.patch",
+      "path": "drivers/amlogic/mmc/emmc_partitions.c",
+      "code": "get_cpu_type()==MESON_CPU_MAJOR_ID_GXLX2&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0054-gxlx2-sdio-lower-uhs-modes.patch",
+      "path": "drivers/mmc/core/sdio.c",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0054-gxlx2-sdio-lower-uhs-modes.patch",
+      "path": "drivers/mmc/core/sdio.c",
+      "code": "||(is_meson_gxlx2_cpu()&&timing==MMC_TIMING_UHS_SDR12&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0055-gxlx2-suspend-result.patch",
+      "path": "drivers/amlogic/pm/gx_pm.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0056-gxlx2-hdmi-resume-reset-isolation.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "booltarget=is_meson_gxlx2_cpu()&&hdev->gxlx2_direct_hdmi&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0056-gxlx2-hdmi-resume-reset-isolation.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "hdev->chip_type==MESON_CPU_ID_GXL;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0057-gxlx2-pm-timeout-diagnostics.patch",
+      "path": "drivers/amlogic/pm/gx_pm.c",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0058-gxlx2-one-shot-wake-deadline.patch",
+      "path": "drivers/amlogic/pm/gx_pm.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0058-gxlx2-one-shot-wake-deadline.patch",
+      "path": "drivers/amlogic/pm/gx_pm.c",
+      "code": "if(sys_time_out||is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0059-gxlx2-controlled-emmc-mpt.patch",
+      "path": "drivers/amlogic/mmc/emmc_partitions.c",
+      "code": "get_cpu_type()==MESON_CPU_MAJOR_ID_GXLX2&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0060-gxlx2-emmc-resume-result.patch",
+      "path": "drivers/amlogic/mmc/aml_sd_emmc.c",
+      "code": "if(is_meson_gxlx2_cpu()&&aml_card_type_mmc(pdata))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0060-gxlx2-emmc-resume-result.patch",
+      "path": "drivers/mmc/core/mmc.c",
+      "code": "if(!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0060-gxlx2-emmc-resume-result.patch",
+      "path": "drivers/mmc/core/mmc.c",
+      "code": "if(!is_meson_gxlx2_cpu()||!err){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0060-gxlx2-emmc-resume-result.patch",
+      "path": "drivers/mmc/core/mmc.c",
+      "code": "if(is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0061-gxlx2-hdmi-suspend-phy-order.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "boolphy_first=is_meson_gxlx2_cpu()&&hdev->gxlx2_direct_hdmi&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0061-gxlx2-hdmi-suspend-phy-order.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "hdev->chip_type==MESON_CPU_ID_GXL&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0061-gxlx2-hdmi-suspend-phy-order.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "if(hdev->chip_type>=MESON_CPU_ID_G12A){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0061-gxlx2-hdmi-suspend-phy-order.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "code": "if(hdev->chip_type>=MESON_CPU_ID_SC2)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0062-gxlx2-hdmi-before-legacy-phy-off.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "!is_meson_gxlx2_cpu()||!hdev->gxlx2_direct_hdmi||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0062-gxlx2-hdmi-before-legacy-phy-off.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "hdev->chip_type!=MESON_CPU_ID_GXL)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0062-gxlx2-hdmi-before-legacy-phy-off.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "hdmitx_device.chip_type==MESON_CPU_ID_GXL){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0062-gxlx2-hdmi-before-legacy-phy-off.patch",
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "code": "if(is_meson_gxlx2_cpu()&&hdmitx_device.gxlx2_direct_hdmi&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0064-e900-poweroff-wol-opt-in.patch",
+      "path": "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c",
+      "code": "!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0064-e900-poweroff-wol-opt-in.patch",
+      "path": "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c",
+      "code": "system_state,is_meson_gxlx2_cpu(),netif_running(ndev),",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXL))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SM1))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TM2))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "get_cpu_type(),e900_di_cpu_type(),e900_di_legacy,",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(!e900_di_is_gxl_cpu()&&!is_meson_gxm_cpu()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(!e900_di_trace||!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+      "count": 5
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXM)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))",
+      "count": 5
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_dbg.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)){",
+      "count": 7
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "elseif(e900_di_is_gxl_cpu()||is_meson_gxm_cpu()",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&di_ddr_en)",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+      "count": 5
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)){",
+      "count": 15
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 3
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TM2)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)&&((post_wr&0x3)==0x3))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))",
+      "count": 7
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_mtn.c",
+      "code": "e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_mtn.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_mtn.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXTVBB))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/detect3d.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "(e900_di_legacy&&is_meson_gxlx2_cpu());",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "MESON_CPU_MAJOR_ID_GXL:cpu;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "returne900_di_legacy&&is_meson_gxlx2_cpu()?",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "returnis_meson_gxl_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "staticinlineboole900_di_cpu_after_eq(unsignedintid)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "unsignedintcpu=get_cpu_type();",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)))//fromvlsifeijun",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXBB))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_SC2)&&",
+      "count": 5
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "if(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12B)){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0065-gxlx2-legacy-di-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)||",
+      "count": 2
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "EXPORT_SYMBOL_GPL(di_get_capability_id);",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "returnmeson_di_capability_id(e900_di_legacy);",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "unsignedintdi_get_capability_id(void)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "returnmeson_di_capability_id(e900_di_legacy);",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "code": "if((meson_vpp_has_g12a_layout()))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "code": "if((meson_vpp_has_g12a_layout())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "(!meson_vpp_has_g12a_layout())&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "(!meson_vpp_has_g12a_layout())))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "elseif((meson_vpp_has_g12a_layout()))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(!meson_vpp_has_g12a_layout())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(((meson_vpp_has_g12a_layout()))&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if((meson_vpp_has_g12a_layout())&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if((meson_vpp_has_g12a_layout())){",
+      "count": 8
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(meson_vpp_has_g12a_layout()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "code": "if(meson_vpp_has_g12a_layout()){",
+      "count": 3
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if((meson_vpp_has_g12a_layout()))",
+      "count": 3
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if((meson_vpp_has_g12a_layout())){",
+      "count": 5
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "elseif((meson_vpp_has_g12a_layout()))",
+      "count": 2
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if((meson_vpp_has_g12a_layout()))",
+      "count": 12
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "if((meson_vpp_has_g12a_layout())){",
+      "count": 8
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "code": "}elseif((meson_vpp_has_g12a_layout())){",
+      "count": 2
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if((di_get_capability_id()>=MESON_CPU_MAJOR_ID_G12A))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if((di_get_capability_id()>=MESON_CPU_MAJOR_ID_TXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(meson_vpp_has_g12a_layout())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "!is_meson_gxlx2_cpu();",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "MESON_CPU_MAJOR_ID_GXL:actual;",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "returncpu_after_eq(MESON_CPU_MAJOR_ID_G12A)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "returnlegacy_gxlx2&&is_meson_gxlx2_cpu()?",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "staticinlineboolmeson_vpp_has_g12a_layout(void)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "staticinlineunsignedintmeson_di_capability_id(boollegacy_gxlx2)",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "unsignedintactual=get_cpu_type();",
+      "count": 1
+    },
+    {
+      "patch": "linux/0066-gxlx2-central-media-capabilities.patch",
+      "path": "include/linux/amlogic/media/video_sink/video.h",
+      "code": "unsignedintdi_get_capability_id(void);",
+      "count": 1
+    },
+    {
+      "patch": "media/0001-gxlx2-identity-and-firmware-trace.patch",
+      "path": "drivers/common/chips/chips.c",
+      "code": "{AM_MESON_CPU_MAJOR_ID_GXLX2,\"gxlx2\"},",
+      "count": 1
+    },
+    {
+      "patch": "media/0001-gxlx2-identity-and-firmware-trace.patch",
+      "path": "drivers/common/chips/decoder_cpu_ver_info.c",
+      "code": ".data=&cpu_ver_info[AM_MESON_CPU_MAJOR_ID_GXLX2-MAJOR_ID_START],",
+      "count": 1
+    },
+    {
+      "patch": "media/0001-gxlx2-identity-and-firmware-trace.patch",
+      "path": "drivers/common/firmware/firmware_drv.c",
+      "code": "if(get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_GXLX2)",
+      "count": 1
+    },
+    {
+      "patch": "media/0002-gxlx2-experimental-clock-registration.patch",
+      "path": "drivers/common/media_clock/clk/clkg12.c",
+      "code": "AM_MESON_CPU_MAJOR_ID_GXLX2,\\",
+      "count": 1
+    },
+    {
+      "patch": "media/0003-gxlx2-vld-dmc-channel.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "get_cpu_major_id()!=AM_MESON_CPU_MAJOR_ID_GXLX2)",
+      "count": 1
+    },
+    {
+      "patch": "media/0003-gxlx2-vld-dmc-channel.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "if(get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_G12A&&",
+      "count": 1
+    },
+    {
+      "patch": "media/0004-gxlx2-hevc-dmc-vpu-port-isolation.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "get_cpu_major_id()!=AM_MESON_CPU_MAJOR_ID_GXLX2)",
+      "count": 2
+    },
+    {
+      "patch": "media/0004-gxlx2-hevc-dmc-vpu-port-isolation.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "if(get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_G12A&&",
+      "count": 2
+    }
+  ]
+}

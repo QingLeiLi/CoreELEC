@@ -25,6 +25,9 @@ with tempfile.TemporaryDirectory(prefix='e900-di-legacy-') as td:
  old={p.name:p.read_text() for p in (root/BASE).glob('*.c')}
  subprocess.run(['patch','--batch','--fuzz=0','-p1','-d',str(root),'-i',str(PATCH)],check=True,stdout=subprocess.PIPE)
  di=root/BASE
+ subprocess.run(['git','apply','--include='+BASE+'e900_di_cpu.h',
+                 '--include=include/linux/amlogic/media/utils/meson_compat.h',
+                 str(P/'patches/linux/0066-gxlx2-central-media-capabilities.patch')],cwd=root,check=True)
  new={p.name:p.read_text() for p in di.glob('*.c')}
  touched=[name for name in old if 'cpu_after_eq(' in old[name] or 'is_meson_gxl_cpu(' in old[name]]
  assert len(touched)==7
@@ -54,6 +57,7 @@ static unsigned int cpu;
 static unsigned int get_cpu_type(void){return cpu;}
 static bool is_meson_gxlx2_cpu(void){return cpu==0x2a;}
 static bool is_meson_gxl_cpu(void){return cpu==0x21;}
+static bool cpu_after_eq(unsigned x){return cpu>=x;}
 #endif
 ''')
  # Actual functions and register definitions previously audited against pin.
@@ -80,7 +84,6 @@ static bool is_meson_gxl_cpu(void){return cpu==0x21;}
 bool e900_di_legacy=true;
 static uint32_t registers[0x4000],trace_hash;
 static unsigned short line_num_pre_frst=5;
-static bool cpu_after_eq(unsigned x){return cpu>=x;}
 static bool is_meson_txlx_cpu(void){return cpu==0x24;}
 static void wr(unsigned r,unsigned v){assert(r<0x4000);registers[r]=v;trace_hash=(trace_hash*16777619U)^r;trace_hash=(trace_hash*16777619U)^v;}
 static void bits(unsigned r,unsigned v,unsigned start,unsigned len){unsigned m;assert(len>0&&len<=32&&start+len<=32);m=(0xffffffffU>>(32-len))<<start;wr(r,(registers[r]&~m)|((v<<start)&m));}
@@ -108,7 +111,7 @@ int main(void){unsigned actual,mode,input,seed,id;uint32_t expected[0x4000],hash
  src=root/'test.c';src.write_text(code)
  for std in ['gnu89','gnu99']:
   exe=root/std
-  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(root),'-I'+str(di),str(src),'-o',str(exe)],check=True)
+  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(root),'-I'+str(root/'include'),'-I'+str(di),str(src),'-o',str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
  diag=r"""
 #include <stdbool.h>
@@ -144,7 +147,7 @@ int main(void){
  src.write_text(diag)
  for std in ['gnu89','gnu99']:
   exe=root/('diag-'+std)
-  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(root),'-I'+str(di),str(src),'-o',str(exe)],check=True)
+  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(root),'-I'+str(root/'include'),'-I'+str(di),str(src),'-o',str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
  print('PASS: seven DI translation units share policy; real header compiles; boot-only opt-out, trace default off')
  print('PENDING: full ARM build, pre IRQ, default-DI playback/Stop/replay and non-interlaced regression')

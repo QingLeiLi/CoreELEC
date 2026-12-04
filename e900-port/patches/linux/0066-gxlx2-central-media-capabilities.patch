@@ -1,0 +1,658 @@
+Subject: [E900] centralize existing DI and VPP/CSC generation capabilities
+
+Centralize existing guards; align two video-side DI post writers with DI policy.
+No global CPU aliases.
+
+diff --git a/drivers/amlogic/media/enhancement/amvecm/amcm.c b/drivers/amlogic/media/enhancement/amvecm/amcm.c
+--- a/drivers/amlogic/media/enhancement/amvecm/amcm.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amcm.c
+@@ -15,7 +15,8 @@
+  *
+  */
+ 
+-/* #include <mach/am_regs.h> */
++/* #include <linux/amlogic/media/utils/meson_compat.h>
++#include <mach/am_regs.h> */
+ #include <linux/module.h>
+ #include <linux/amlogic/cpu_version.h>
+ #include <linux/kernel.h>
+@@ -173,8 +174,7 @@
+ 
+ 			if (!cm_en) {
+ 				if (p->am_reg[i].addr == 0x208) {
+-					if ((get_cpu_type() >=
+-						MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++					if ((meson_vpp_has_g12a_layout()))
+ 						p->am_reg[i].val =
+ 						p->am_reg[i].val & 0xfffffffc;
+ 					else
+@@ -184,8 +184,7 @@
+ 				pr_amcm_dbg("[amcm]:%s REG_TYPE_INDEX_VPPCHROMA addr:0x%x",
+ 					    __func__, p->am_reg[i].addr);
+ 			} else if (p->am_reg[i].addr == 0x208) {
+-				if ((get_cpu_type() >=
+-					MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++				if ((meson_vpp_has_g12a_layout()))
+ 					p->am_reg[i].val =
+ 						p->am_reg[i].val & 0xfffffffd;
+ 				else
+@@ -337,7 +336,7 @@
+ 
+ 	WRITE_VPP_REG(VPP_CHROMA_ADDR_PORT, 0x208);
+ 	temp = READ_VPP_REG(VPP_CHROMA_DATA_PORT);
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		if (temp & 0x1) {
+ 			VSYNC_WRITE_VPP_REG(VPP_CHROMA_ADDR_PORT,
+ 					    0x208);
+@@ -364,7 +363,7 @@
+ 		WRITE_VPP_REG_BITS(VPP_MISC, 1, 28, 1);
+ 	WRITE_VPP_REG(VPP_CHROMA_ADDR_PORT, 0x208);
+ 	temp = READ_VPP_REG(VPP_CHROMA_DATA_PORT);
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		if (!(temp & 0x1)) {
+ 			VSYNC_WRITE_VPP_REG(VPP_CHROMA_ADDR_PORT,
+ 					    0x208);
+diff --git a/drivers/amlogic/media/enhancement/amvecm/amcsc.c b/drivers/amlogic/media/enhancement/amvecm/amcsc.c
+--- a/drivers/amlogic/media/enhancement/amvecm/amcsc.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amcsc.c
+@@ -16,6 +16,7 @@
+  */
+ 
+ /* Standard Linux headers */
++#include <linux/amlogic/media/utils/meson_compat.h>
+ #include <linux/types.h>
+ #include <linux/init.h>
+ #include <linux/module.h>
+@@ -5079,7 +5080,7 @@
+ 	};
+ 	int i, j;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		gamut_convert_process(vinfo, source_type, vd_path, &m, 8);
+ 		eo_clip_proc(master_info, 0);
+ 		hdr_func(OSD1_HDR, HDR_BYPASS | hdr_ex, vinfo, NULL);
+@@ -5315,7 +5316,7 @@
+ 		1
+ 	};
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		gamut_convert_process(vinfo, source_type, vd_path, &m, 8);
+ 		hdr_func(OSD1_HDR, HDR_BYPASS | hdr_ex, vinfo, NULL);
+ 		if (vd_path == VD1_PATH)
+@@ -5380,7 +5381,7 @@
+ 	};
+ 	int i, j;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		gamut_convert_process(vinfo, source_type, vd_path, &m, 8);
+ 		if (vd_path == VD1_PATH)
+ 			hdr_func(VD1_HDR, HLG_SDR | hdr_ex, vinfo, &m);
+@@ -5615,8 +5616,7 @@
+ 	};
+ 	int i, j, p_sel;
+ 
+-	if (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A &&
+-	    !is_meson_gxlx2_cpu()) {
++	if (meson_vpp_has_g12a_layout()) {
+ 		if (gamut_conv_enable)
+ 			gamut_convert_process(
+ 				vinfo, source_type,
+@@ -6303,7 +6303,7 @@
+ 	};
+ 	int i, j;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		if (vd_path == VD1_PATH)
+ 			hdr_func(VD1_HDR, HLG_HDR | hdr_ex, vinfo, NULL);
+ 		else if (vd_path == VD2_PATH)
+@@ -6551,7 +6551,7 @@
+ 	enum hdr_type_e *source_type)
+ {
+ 	if (!vinfo_lcd_support()) {
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++		if ((meson_vpp_has_g12a_layout())) {
+ 			if (vd_path == VD1_PATH)
+ 				hdr_func(VD1_HDR,
+ 					 SDR_HDR | hdr_ex, vinfo, NULL);
+@@ -7828,7 +7828,7 @@
+ 		}
+ 	}
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		if (!vinfo_lcd_support())
+ 			mtx_setting(POST2_MTX, MATRIX_NULL, MTX_OFF);
+ 		else {
+@@ -8157,8 +8157,7 @@
+ 	memcpy(&receiver_hdr_info, &vinfo->hdr_info,
+ 			sizeof(struct hdr_info));
+ 
+-	if (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) ||
+-	    is_meson_gxlx2_cpu())
++	if (!meson_vpp_has_g12a_layout())
+ 		hdr_support_process(vinfo, vd_path);
+ 
+ 	if (vf && vinfo)
+@@ -8205,7 +8204,7 @@
+ 
+ 	if (is_dolby_vision_on() &&
+ 	    ((vd_path == VD1_PATH) ||
+-	    (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) || is_meson_gxlx2_cpu())))
++	    (!meson_vpp_has_g12a_layout())))
+ 		{ /* e900-csc-return 3 */
+ 			if (vd_path == VD1_PATH)
+ 				e900_playback_note(1, 2, e900_hdr_recovery_video_session(),
+@@ -8213,8 +8212,7 @@
+ 			return 0;
+ 		}
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&
+-	    !is_meson_gxlx2_cpu()) {
++	if (meson_vpp_has_g12a_layout()) {
+ 		enum vd_path_e oth_path =
+ 			(vd_path == VD1_PATH) ? VD2_PATH : VD1_PATH;
+ 
+@@ -8267,13 +8265,12 @@
+ 		    (csc_type == VPP_MATRIX_BT2020YUV_BT2020RGB_CUVA)) {
+ 			if (cpu_after_eq(MESON_CPU_MAJOR_ID_TM2))
+ 				get_hist(vd_path, HIST_E_RGBMAX);
+-			else if ((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && !is_meson_gxlx2_cpu()))
++			else if ((meson_vpp_has_g12a_layout()))
+ 				get_hist(vd_path, HIST_E_RGBMAX);
+ 		}
+ 	}
+ 
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&
+-	    !is_meson_gxlx2_cpu()) {
++	if (meson_vpp_has_g12a_layout()) {
+ 		if ((vd_path == VD1_PATH)
+ 		|| ((vd_path == VD2_PATH)
+ 		&& !is_video_layer_on(VD1_PATH)
+@@ -8331,8 +8328,7 @@
+ 		SIG_SRC_OUTPUT_CHG | SIG_HDR10_PLUS_MODE |
+ 		SIG_SRC_CHG | SIG_HDR_OOTF_CHG | SIG_FORCE_CHG | SIG_RANGE_CHG |
+ 		SIG_CUVA_HDR_MODE))) {
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&
+-		!is_meson_gxlx2_cpu() &&
++		if (meson_vpp_has_g12a_layout() &&
+ 		(get_cpu_type() != MESON_CPU_MAJOR_ID_TL1)) {
+ 			if (vd_path == VD1_PATH && e900_edge_tracking()) {
+ 				e900_csc_last_branch = 1; e900_csc_post_count++;
+@@ -8361,7 +8357,7 @@
+ 		cur_primary_policy = get_primary_policy();
+ 	}
+ 
+-	if ((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		if ((hdr_process_mode[vd_path] == PROC_HDR_TO_SDR) &&
+ 		    (csc_type == VPP_MATRIX_BT2020YUV_BT2020RGB) &&
+ 			!(get_hdr_type() & HLG_FLAG))
+@@ -8372,12 +8368,12 @@
+ 			hdr10_plus_process_update(0, vd_path);
+ 	}
+ 
+-	if ((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && !is_meson_gxlx2_cpu()) &&
++	if ((meson_vpp_has_g12a_layout()) &&
+ 		(csc_type == VPP_MATRIX_BT2020YUV_BT2020RGB_CUVA) &&
+ 		(cuva_hdr_process_mode[vd_path] == PROC_CUVA_TO_SDR))
+ 		cuva_hdr_process_update(vd_path);
+ 
+-	if (((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) &&
++	if (((meson_vpp_has_g12a_layout())) &&
+ 	    (signal_change_flag & (SIG_RANGE_CHG | SIG_BS_CHG))) {
+ 		if (vinfo->mode != VMODE_LCD) {
+ 			mtx_setting(POST2_MTX, MATRIX_NULL, MTX_OFF);
+@@ -8699,7 +8695,7 @@
+ 
+ 		/* gxl handle sdr_mode change bug fix. */
+ 		if ((sink_hdr_support(vinfo) & HDR_SUPPORT) &&
+-		    (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) || is_meson_gxlx2_cpu()) &&
++		    (!meson_vpp_has_g12a_layout()) &&
+ 		    !vinfo_lcd_support()) {
+ 			if (sdr_mode != cur_sdr_mode) {
+ 				force_fake = true;
+@@ -8714,7 +8710,7 @@
+ 		    (sink_hdr_support(vinfo) & HDR_SUPPORT) &&
+ 		    ((cpu_after_eq(MESON_CPU_MAJOR_ID_GXL)) &&
+ 		     (!vinfo_lcd_support()))) {
+-			if ((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && !is_meson_gxlx2_cpu())) {
++			if ((meson_vpp_has_g12a_layout())) {
+ 				if (sdr_mode != cur_sdr_mode) {
+ 					null_vf_cnt[vd_path] = 0;
+ 					cur_sdr_mode = sdr_mode;
+diff --git a/drivers/amlogic/media/enhancement/amvecm/amve.c b/drivers/amlogic/media/enhancement/amvecm/amve.c
+--- a/drivers/amlogic/media/enhancement/amvecm/amve.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amve.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include <linux/amlogic/media/utils/meson_compat.h>
+ #include <linux/string.h>
+ #include <linux/spinlock.h>
+ #include <linux/module.h>
+@@ -546,7 +547,7 @@
+ 				m[i] = -1024;
+ 		}
+ 
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++		if ((meson_vpp_has_g12a_layout())) {
+ 			WRITE_VPP_REG_BITS(VPP_POST_MATRIX_EN_CTRL,
+ 					   p->en, 0, 1);
+ 			WRITE_VPP_REG(VPP_POST_MATRIX_PRE_OFFSET0_1,
+@@ -1201,7 +1202,7 @@
+ 				VSYNC_WRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 1, 1);
+ 		}
+ 	}
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		vd1_contrast = (READ_VPP_REG(VPP_VADJ1_Y_2) & 0x7ff00) |
+ 						(cont_val << 0);
+ 		//VSYNC_WRITE_VPP_REG(VPP_VADJ1_Y_2, vd1_contrast);
+@@ -1236,7 +1237,7 @@
+ 	if (bri_val > 1023 || bri_val < -1024)
+ 		return;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		vd1_brightness = (READ_VPP_REG(VPP_VADJ1_Y_2) & 0xff) |
+ 			(bri_val << 8);
+ 
+@@ -2213,7 +2214,7 @@
+ 		cm_en = 0;
+ 	}
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		VSYNC_WRITE_VPP_REG_BITS(
+ 			VPP_VADJ1_MISC,
+ 			pq_cfg.vadj1_en, 0, 1);
+@@ -2226,7 +2227,7 @@
+ 		VPP_VD1_RGB_CTRST,
+ 		pq_cfg.vd1_ctrst_en, 1, 1);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		VSYNC_WRITE_VPP_REG_BITS(
+ 			VPP_VADJ2_MISC,
+ 			pq_cfg.vadj2_en, 0, 1);
+@@ -2298,7 +2299,7 @@
+ 
+ 	if (!cfg.cm_en) {
+ 		if (p->addr == 0x208) {
+-			if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++			if ((meson_vpp_has_g12a_layout()))
+ 				ret |= 1 << 0;
+ 			else
+ 				ret |= 1 << 1;
+@@ -2307,7 +2308,7 @@
+ 	}
+ 
+ 	if (!cfg.vadj1_en) {
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++		if ((meson_vpp_has_g12a_layout())) {
+ 			if (p->addr == VPP_VADJ1_MISC) {
+ 				ret |= 1 << 0;
+ 				return ret;
+@@ -2328,7 +2329,7 @@
+ 	}
+ 
+ 	if (!cfg.vadj2_en) {
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++		if ((meson_vpp_has_g12a_layout())) {
+ 			if (p->addr == VPP_VADJ2_MISC) {
+ 				ret |= 1 << 0;
+ 				return ret;
+diff --git a/drivers/amlogic/media/enhancement/amvecm/amvecm.c b/drivers/amlogic/media/enhancement/amvecm/amvecm.c
+--- a/drivers/amlogic/media/enhancement/amvecm/amvecm.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amvecm.c
+@@ -16,6 +16,7 @@
+  */
+ 
+ /* Standard Linux headers */
++#include <linux/amlogic/media/utils/meson_compat.h>
+ #include <linux/types.h>
+ #include <linux/init.h>
+ #include <linux/module.h>
+@@ -381,7 +382,7 @@
+ 
+ 	if (vecm_latch_flag & FLAG_VADJ_EN) {
+ 		vecm_latch_flag &= ~FLAG_VADJ_EN;
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++		if ((meson_vpp_has_g12a_layout())) {
+ 			cur_vadj1_en = READ_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 1);
+ 			cur_vadj2_en = READ_VPP_REG_BITS(VPP_VADJ2_MISC, 0, 1);
+ 			if (cur_vadj1_en != vadj1_en) {
+@@ -429,7 +430,7 @@
+ static int amvecm_set_contrast2(int val)
+ {
+ 	val += 0x80;
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		WRITE_VPP_REG_BITS(
+ 			VPP_VADJ2_Y_2,
+ 			val, 0, 8);
+@@ -450,7 +451,7 @@
+ 		WRITE_VPP_REG_BITS(
+ 			VPP_VADJ2_Y,
+ 			val, 8, 9);
+-	else if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	else if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG_BITS(
+ 			VPP_VADJ2_Y_2,
+ 			val, 8, 11);
+@@ -459,7 +460,7 @@
+ 			VPP_VADJ2_Y,
+ 			val >> 1, 8, 10);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);
+ 	else
+ 		WRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);
+@@ -493,7 +494,7 @@
+ 		val = (val << 23) >> 23;
+ 
+ 		return sprintf(buf, "%d\n", val);
+-	} else if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	} else if ((meson_vpp_has_g12a_layout())) {
+ 		val = (READ_VPP_REG(VPP_VADJ1_Y_2) >> 8) & 0x7ff;
+ 		val = (val << 21) >> 21;
+ 
+@@ -518,12 +519,12 @@
+ 
+ 	if (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB)
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_Y, val, 8, 9);
+-	else if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	else if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 8, 11);
+ 	else
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_Y, val >> 1, 8, 10);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 	else
+ 		WRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);
+@@ -534,7 +535,7 @@
+ static ssize_t video_adj1_contrast_show(struct class *cla,
+ 			struct class_attribute *attr, char *buf)
+ {
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		return sprintf(buf, "%d\n",
+ 			(int)(READ_VPP_REG(VPP_VADJ1_Y_2) & 0xff) - 0x80);
+ 	else
+@@ -555,7 +556,7 @@
+ 
+ 	val += 0x80;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 0, 8);
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 	} else {
+@@ -577,7 +578,7 @@
+ 		val = (val << 23) >> 23;
+ 
+ 		return sprintf(buf, "%d\n", val);
+-	} else if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	} else if ((meson_vpp_has_g12a_layout())) {
+ 		val = (READ_VPP_REG(VPP_VADJ2_Y_2) >> 8) & 0x7ff;
+ 		val = (val << 21) >> 21;
+ 
+@@ -606,7 +607,7 @@
+ static ssize_t video_adj2_contrast_show(struct class *cla,
+ 			struct class_attribute *attr, char *buf)
+ {
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		return sprintf(buf, "%d\n",
+ 			(int)(READ_VPP_REG(VPP_VADJ2_Y_2) & 0xff) - 0x80);
+ 	else
+@@ -862,7 +863,7 @@
+ 	unsigned int hist_height, hist_width, i;
+ 	u64 divid;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		/*TL1 remove VPP_IN_H_V_SIZE register*/
+ 		hist_width = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 0, 13);
+ 		hist_height = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 16, 13);
+@@ -1639,7 +1640,7 @@
+ 		mb = -512;
+ 	mab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);
+ 	else
+ 		WRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);
+@@ -1653,7 +1654,7 @@
+ 	md = (s16)((mab<<6)>>22);  /* md =  ma; */
+ 	mab = ((mc&0x3ff)<<16)|(md&0x3ff);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		WRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 	} else {
+@@ -1707,7 +1708,7 @@
+ 	mab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);
+ 	pr_info("\n[amvideo..] saturation_post:%d hue_post:%d mab:%x\n",
+ 			saturation_post, hue_post, mab);
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG(VPP_VADJ2_MA_MB_2, mab);
+ 	else
+ 		WRITE_VPP_REG(VPP_VADJ2_MA_MB, mab);
+@@ -1719,7 +1720,7 @@
+ 		mc = -512;
+ 	md = (s16)((mab<<6)>>22);  /* md =	ma; */
+ 	mab = ((mc&0x3ff)<<16)|(md&0x3ff);
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		WRITE_VPP_REG(VPP_VADJ2_MC_MD_2, mab);
+ 		WRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);
+ 	} else {
+@@ -3446,7 +3447,7 @@
+ static ssize_t amvecm_saturation_hue_show(struct class *cla,
+ 		struct class_attribute *attr, char *buf)
+ {
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		return sprintf(buf, "0x%x\n",
+ 			READ_VPP_REG(VPP_VADJ1_MA_MB_2));
+ 	else
+@@ -3507,7 +3508,7 @@
+ 	if (mb < -512)
+ 		mb = -512;
+ 	mab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		VSYNC_WRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);
+ 	else
+ 		VSYNC_WRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);
+@@ -3520,7 +3521,7 @@
+ 	md = (s16)((mab<<6)>>22);  /* md =	ma; */
+ 	mab = ((mc&0x3ff)<<16)|(md&0x3ff);
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		VSYNC_WRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);
+ 		VSYNC_WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 	} else {
+@@ -4454,7 +4455,7 @@
+ 	int len = 0, val1 = 0, val2 = 0;
+ 
+ 	val1 = READ_VPP_REG(VPP_MATRIX_PROBE_COLOR);
+-	if ((cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) && !is_meson_gxlx2_cpu())) {
++	if ((meson_vpp_has_g12a_layout())) {
+ 		len += sprintf(buf+len,
+ 		"VPP_MATRIX_PROBE_COLOR %d, %d, %d\n",
+ 		(val1 >> 20) & 0x3ff,
+@@ -5718,7 +5719,7 @@
+ 		white_balance_adjust(0, 1);
+ 
+ 		vecm_latch_flag |= FLAG_GAMMA_TABLE_EN;
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++		if ((meson_vpp_has_g12a_layout()))
+ 			WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 		else
+ 			WRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);
+@@ -5842,7 +5843,7 @@
+ 
+ 		vecm_latch_flag |= FLAG_GAMMA_TABLE_DIS;
+ 
+-		if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++		if ((meson_vpp_has_g12a_layout()))
+ 			WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);
+ 		else
+ 			WRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 0, 1);
+@@ -6390,7 +6391,7 @@
+ {
+ 	int i, j, reg;
+ 
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		am_set_regmap(&cm_default);
+ 	else
+ 		am_set_regmap(&cm_default_legacy);
+@@ -8423,7 +8424,7 @@
+ 	}
+ 
+ 	/* enable vadj1 by default */
+-	if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A && !is_meson_gxlx2_cpu()))
++	if ((meson_vpp_has_g12a_layout()))
+ 		WRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);
+ 	else
+ 		VSYNC_WRITE_VPP_REG(VPP_VADJ_CTRL, 0xd);
+diff --git a/drivers/amlogic/media/video_sink/video_hw.c b/drivers/amlogic/media/video_sink/video_hw.c
+--- a/drivers/amlogic/media/video_sink/video_hw.c
++++ b/drivers/amlogic/media/video_sink/video_hw.c
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include <linux/amlogic/media/utils/meson_compat.h>
+ #include <linux/version.h>
+ #include <linux/kernel.h>
+ #include <linux/jiffies.h>
+@@ -1390,11 +1391,11 @@
+ 		DI_POST_WR_REG_BITS(
+ 			DI_IF1_GEN_REG3,
+ 			(bit_mode & 0x3), 8, 2);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))
++		if ((di_get_capability_id() >= MESON_CPU_MAJOR_ID_TXLX))
+ 			DI_POST_WR_REG_BITS(
+ 				DI_IF2_GEN_REG3,
+ 				(bit_mode & 0x3), 8, 2);
+-		if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
++		if ((di_get_capability_id() >= MESON_CPU_MAJOR_ID_G12A))
+ 			DI_POST_WR_REG_BITS(
+ 				DI_IF0_GEN_REG3,
+ 				(bit_mode & 0x3), 8, 2);
+@@ -7548,8 +7549,7 @@
+ 	int r = 0, i;
+ 
+ 	/* P291 uses the legacy VPP/OSD profile despite its numeric CPU ID. */
+-	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&
+-	    !is_meson_gxlx2_cpu())
++	if (meson_vpp_has_g12a_layout())
+ 		legacy_vpp = false;
+ 
+ 	/* check super scaler support status */
+diff --git a/drivers/amlogic/media/deinterlace/e900_di_cpu.h b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+--- a/drivers/amlogic/media/deinterlace/e900_di_cpu.h
++++ b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+@@ -1,8 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0 */
+ #ifndef E900_DI_CPU_H
+ #define E900_DI_CPU_H
+-#include <linux/types.h>
+-#include <linux/amlogic/cpu_version.h>
++#include <linux/amlogic/media/utils/meson_compat.h>
+ 
+ /* DI capability policy only: never change the global SoC identity.
+  * GXLX2 (0x2a) is numerically newer than G12B, but E900 uses the
+@@ -13,10 +12,7 @@
+ extern bool e900_di_legacy;
+ static inline unsigned int e900_di_cpu_type(void)
+ {
+-	unsigned int cpu = get_cpu_type();
+-
+-	return e900_di_legacy && is_meson_gxlx2_cpu() ?
+-		MESON_CPU_MAJOR_ID_GXL : cpu;
++	return meson_di_capability_id(e900_di_legacy);
+ }
+ 
+ static inline bool e900_di_cpu_after_eq(unsigned int id)
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace.c b/drivers/amlogic/media/deinterlace/deinterlace.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -92,6 +92,13 @@
+ bool e900_di_legacy = true;
+ module_param(e900_di_legacy, bool, 0444);
+ MODULE_PARM_DESC(e900_di_legacy, "GXLX2 legacy DI capabilities (boot only)");
++/* Export DI capabilities to video-side DI register writers as well. */
++unsigned int di_get_capability_id(void)
++{
++	return meson_di_capability_id(e900_di_legacy);
++}
++EXPORT_SYMBOL_GPL(di_get_capability_id);
++
+ static bool e900_di_trace;
+ module_param(e900_di_trace, bool, 0644);
+ MODULE_PARM_DESC(e900_di_trace, "Rate-limited GXLX2 DI submit/IRQ/timeout snapshots");
+diff --git a/include/linux/amlogic/media/video_sink/video.h b/include/linux/amlogic/media/video_sink/video.h
+--- a/include/linux/amlogic/media/video_sink/video.h
++++ b/include/linux/amlogic/media/video_sink/video.h
+@@ -291,6 +291,8 @@
+ void set_video_angle(u32 s_value);
+ u32 get_video_angle(void);
+ extern unsigned int DI_POST_REG_RD(unsigned int addr);
++/* DI register capabilities; never substitute the raw SoC ID here. */
++unsigned int di_get_capability_id(void);
+ extern int DI_POST_WR_REG_BITS(u32 adr, u32 val, u32 start, u32 len);
+ void DI_POST_UPDATE_MC(void);
+ 
+diff --git a/include/linux/amlogic/media/utils/meson_compat.h b/include/linux/amlogic/media/utils/meson_compat.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/amlogic/media/utils/meson_compat.h
+@@ -0,0 +1,29 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef MESON_MEDIA_COMPAT_H
++#define MESON_MEDIA_COMPAT_H
++#include <linux/types.h>
++#include <linux/amlogic/cpu_version.h>
++
++/* Capabilities are local to a hardware block, not a replacement SoC ID.
++ * GXLX2 0x2a is not a globally newer generation than G12A/G12B.
++ * Never use either helper to select HDMI transport, decoder microcode,
++ * clock tables, PHY, MMC, GPU or firmware/SMC interfaces.
++ */
++static inline unsigned int meson_di_capability_id(bool legacy_gxlx2)
++{
++	unsigned int actual = get_cpu_type();
++
++	return legacy_gxlx2 && is_meson_gxlx2_cpu() ?
++		MESON_CPU_MAJOR_ID_GXL : actual;
++}
++
++/* Shared G12A register-layout boundary for VPP and its CSC/PQ blocks.
++ * Preserves the established E900 per-call guards; does not classify every
++ * pre-G12 subfamily as GXL, nor implement every VPP capability query.
++ */
++static inline bool meson_vpp_has_g12a_layout(void)
++{
++	return cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&
++		!is_meson_gxlx2_cpu();
++}
++#endif

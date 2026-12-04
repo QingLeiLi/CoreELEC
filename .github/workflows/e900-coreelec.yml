@@ -194,6 +194,7 @@ jobs:
       - name: Test patch application and host C logic
         run: |
           export E900_CE_REFERENCE="$E900_WORK_ROOT/CoreELEC-$PROFILE"
+          python3 "$PORT_ROOT/tests/check-cpu-dispatch.py"
           python3 "$PORT_ROOT/tests/check-local.py"
           python3 "$PORT_ROOT/tests/check-board-source.py"
           python3 "$PORT_ROOT/tests/check-di-clock.py"
@@ -251,6 +252,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-sdio-driver-lifetime.py"
           python3 "$PORT_ROOT/tests/check-wifi-tether-recovery.py"
           python3 "$PORT_ROOT/tests/check-di-legacy.py"
+          python3 "$PORT_ROOT/tests/check-media-capabilities.py"
           python3 "$PORT_ROOT/tests/check-wowlan-host.py"
           python3 "$PORT_ROOT/tests/check-hdmi-resume-reset.py"
           python3 "$PORT_ROOT/tests/check-hdmi-suspend-order.py"

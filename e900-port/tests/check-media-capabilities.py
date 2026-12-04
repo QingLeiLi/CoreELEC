@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Central capability equivalence and real video-side DI consumer regression."""
+from pathlib import Path
+import os,json,re,hashlib,subprocess,tempfile,shutil
+P=Path(__file__).resolve().parents[1];A=Path(os.environ.get('E900_AUDIT_ROOT',P.parent/'coreelec-audit'))
+PATCH=P/'patches/linux/0066-gxlx2-central-media-capabilities.patch'
+RULES=[(r'cpu_after_eq\(MESON_CPU_MAJOR_ID_G12A\)\s*&&\s*!is_meson_gxlx2_cpu\(\)',False),(r'get_cpu_type\(\)\s*>=\s*MESON_CPU_MAJOR_ID_G12A\s*&&\s*!is_meson_gxlx2_cpu\(\)',False),(r'!cpu_after_eq\(MESON_CPU_MAJOR_ID_G12A\)\s*\|\|\s*is_meson_gxlx2_cpu\(\)',True)]
+def fn(s,name):
+ m=re.search(r'^(?:static )?(?:unsigned int|void|int) '+name+r'\([^;]*?\)\s*\{',s,re.M);assert m,name
+ a=s.index('{',m.start());b=a+1;d=1
+ while d:d+=(s[b]=='{')-(s[b]=='}');b+=1
+ return s[m.start():b]
+def consumer(s):
+ a=s.index('\tif (is_di_post_mode(vf)) {');b=s.index('\n\t}',a)+3;return s[a:b]
+with tempfile.TemporaryDirectory(prefix='e900-media-caps-') as td:
+ root=Path(td);old={}
+ for r in json.loads((P/'tests/source-fixtures.json').read_text()):
+  if r['repo']!='CoreELEC/linux-amlogic' or r['path']=='firmware/video_ucode.bin':continue
+  data=(A/'sources'/r['path'].replace('/','__')).read_bytes();assert hashlib.sha256(data).hexdigest()==r['sha256']
+  p=root/r['path'];p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ for patch in sorted((P/'patches/linux').glob('*.patch')):
+  if patch.name>=PATCH.name:break
+  if patch.name=='0003-e900v21c-usb-board.patch':
+   import importlib.util
+   spec=importlib.util.spec_from_file_location('g',P/'scripts/generate-board-patch.py');g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
+   temp=root/'generated.patch';temp.write_bytes(g.render(P));patch=temp
+  subprocess.run(['git','apply',str(patch)],cwd=root,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+ files=re.findall(r'^\+\+\+ b/(.+)$',PATCH.read_text(),re.M)
+ old={f:(root/f).read_text() for f in files if (root/f).exists()}
+ subprocess.run(['git','apply','--check',str(PATCH)],cwd=root,check=True)
+ subprocess.run(['git','apply',str(PATCH)],cwd=root,check=True)
+ predicates=[];count=0
+ for f,s in old.items():
+  new=(root/f).read_text()
+  if f.endswith(('/amcm.c','/amcsc.c','/amve.c','/amvecm.c','/video_hw.c')):
+   expected=s
+   for regex,neg in RULES:
+    for m in re.finditer(regex,s):
+     if neg:assert s[m.start()-1]=='(' and s[m.end()]==')',f
+     predicates.append(('!meson_vpp_has_g12a_layout()' if neg else 'meson_vpp_has_g12a_layout()',m[0]))
+    expected,n=re.subn(regex,'!meson_vpp_has_g12a_layout()' if neg else 'meson_vpp_has_g12a_layout()',expected);count+=n
+   if f.endswith('/video_hw.c'):
+    block=consumer(expected);assert block.count('cpu_after_eq(')==2
+    updated=block.replace('cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX)','(di_get_capability_id() >= MESON_CPU_MAJOR_ID_TXLX)').replace('cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)','(di_get_capability_id() >= MESON_CPU_MAJOR_ID_G12A)')
+    expected=expected.replace(block,updated,1)
+   new=new.replace('#include <linux/amlogic/media/utils/meson_compat.h>\n','',1)
+   assert new==expected, f
+ assert count==55,count
+ diag=(root/'drivers/amlogic/media/deinterlace/deinterlace.c').read_text()
+ assert 'EXPORT_SYMBOL_GPL(di_get_capability_id);' in diag
+ assert 'return meson_di_capability_id(e900_di_legacy);' in fn(diag,'di_get_capability_id')
+ public=(root/'include/linux/amlogic/media/video_sink/video.h').read_text();assert 'unsigned int di_get_capability_id(void);' in public
+ # Stub only CPU discovery, not the capability policy or consumer.
+ mock=root/'mock';(mock/'linux/amlogic').mkdir(parents=True)
+ (mock/'linux/types.h').write_text('#include <stdbool.h>\n')
+ (mock/'linux/amlogic/cpu_version.h').write_text('''#ifndef MOCK_CPU
+#define MOCK_CPU
+#define MESON_CPU_MAJOR_ID_GXL 0x21
+#define MESON_CPU_MAJOR_ID_TXLX 0x24
+#define MESON_CPU_MAJOR_ID_G12A 0x28
+static unsigned cpu;
+static unsigned get_cpu_type(void){return cpu;}
+static bool is_meson_gxlx2_cpu(void){return cpu==0x2a;}
+static bool cpu_after_eq(unsigned id){return cpu>=id;}
+#endif
+''')
+ checks='\n'.join('assert(!!('+oldexpr+')==!!('+newexpr+'));' for newexpr,oldexpr in predicates)
+ path='drivers/amlogic/media/video_sink/video_hw.c'
+ old_block=consumer(old[path]);new_block=consumer((root/path).read_text())
+ code='''#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <linux/amlogic/media/utils/meson_compat.h>
+bool e900_di_legacy=true;
+'''+fn(diag,'di_get_capability_id')+'''
+struct vframe_s {bool post;};
+static bool is_di_post_mode(struct vframe_s *vf){return vf->post;}
+static unsigned writes[4],n;
+#define DI_IF1_GEN_REG3 1
+#define DI_IF2_GEN_REG3 2
+#define DI_IF0_GEN_REG3 3
+static void DI_POST_WR_REG_BITS(unsigned r,unsigned value,unsigned start,unsigned len){assert(value<4&&start==8&&len==2);writes[n++]=r;}
+static void orig(struct vframe_s *vf,unsigned bit_mode){
+'''+old_block+'''\n}
+static void fixed(struct vframe_s *vf,unsigned bit_mode){
+'''+new_block+'''\n}
+int main(void){unsigned actual,mode,bits,post,i,expected[4],before,reference;struct vframe_s vf;
+ for(actual=0;actual<256;actual++){
+  cpu=actual;
+'''+checks+'''
+  for(mode=0;mode<2;mode++)for(bits=0;bits<4;bits++)for(post=0;post<2;post++){
+   e900_di_legacy=mode;reference=(actual==0x2a&&mode)?0x21:actual;
+   assert(di_get_capability_id()==reference);assert(get_cpu_type()==actual);
+   vf.post=post;cpu=reference;n=0;orig(&vf,bits);before=n;for(i=0;i<n;i++)expected[i]=writes[i];
+   cpu=actual;n=0;fixed(&vf,bits);assert(n==before);for(i=0;i<n;i++)assert(expected[i]==writes[i]);
+   if(actual==0x2a&&mode&&post)assert(n==1&&writes[0]==DI_IF1_GEN_REG3);
+   if(actual==0x2a&&!mode&&post)assert(n==3);
+  }
+ }
+ puts("PASS: 55 real predicates unchanged over CPU0..255; video-side DI writes share policy (4096 cases), opt-out and global identity preserved");return 0;
+}
+'''
+ src=root/'test.c';src.write_text(code)
+ for std in ['gnu89','gnu99']:
+  exe=root/std;subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(mock),'-I'+str(root/'include'),str(src),'-o',str(exe)],check=True);subprocess.run([str(exe)],check=True)
+ print('PENDING: ARM linkage/module modpost and physical default-DI interlaced playback')

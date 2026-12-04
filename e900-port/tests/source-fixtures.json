@@ -1046,5 +1046,13 @@
     "git_blob_sha1": "4ea2c5445758eae5e9e836049d812d56cbbc7608",
     "sha256": "06d9b4d107a8300d7bc790bbd9aa74e8c83369861186e7299c149847a451e27c",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/amlogic/media/video_sink/video.h",
+    "git_blob_sha1": "9120351ea5300350fe2bd0e8fcd7d20bd5d1c505",
+    "sha256": "40a5e2a60cb701a3fc6c3fb5fb366cb211715621498bb4da18fb01a5756279e4",
+    "verified": true
   }
 ]

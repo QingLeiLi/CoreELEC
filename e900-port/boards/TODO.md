@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] **CPU分发第一阶段收口（2026-12-05）**：0066集中55处现有VPP/CSC例外，DI内部及video侧两处post写者共享能力查询/回退；完整内核43,830及媒体203个C/头文件盘点完成，200个文件3116行关键词命中是待审清单，非缺陷计数。真实谓词/DI消费者及整套补丁检查通过，新增前置CPU分发门禁；ARM/实机待验。按用户要求分小阶段，下一只审VPP的格式器/PPS/dummy，不全局伪装CPU或扩改解码。[审计、边界与分阶段待办](CPU-DISPATCH-AUDIT-20261205.md)。
+
 - [ ] IPTV业务接入：IPTV Simple及三个CoreELEC ARM依赖已离线装好/启用且PVR加载；普通Kodi仓库切阿里云、真实索引刷新成功，源码镜像配置已落地。Wi-Fi管理102/IPTV口DHCP1.5已通，三路组播收到；CCTV14首次绿闪黑屏，采样连续/电脑画面正常而DI pre持续超时，DI白盒已定位pre无完成/IRQ0，ARB/HOLD/MTN与G12/G12B误分支吻合，旁路单轮视频可见/持续解码已通过但中央细节和电流声未通过，已Stop并恢复旁路0；换台CCTV1同临时旁路下用户确认画面/声音正常，收尾Stop及恢复0已确认，默认DI未验；0065 DI策略源码/开关/三阶段快照和主机检查已完成，待decoder/image构建后默认DI首播/重播、IRQ/ready及音画验收；详见[修复方案](DI-LEGACY-REPAIR-20261205.md)；M3U/EPG未配。[播放证据](evidence/iptv-first-20261205/README.md)。[记录](evidence/addon-mirror-20261205/README.md)。
 
 - [ ] **Wi-Fi W1 / 热点关闭残留AP**：ConnMan只撤网桥、未结束AP；源码connman/0001已补异步Disconnect/超时/取消/扫描隔离，host通过，待ARM镜像/真实AP→STA回归。
