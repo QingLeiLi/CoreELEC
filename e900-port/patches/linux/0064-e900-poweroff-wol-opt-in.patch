@@ -60,7 +60,7 @@ diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c b/drivers/net/eth
  static void __iomem *network_interface_setup(struct platform_device *pdev)
  {
  	struct device_node *np = pdev->dev.of_node;
-@@ -620,6 +659,21 @@
+@@ -620,6 +659,28 @@
  	struct pinctrl *pin_ctrl;
  	struct pinctrl_state *turnoff_tes = NULL;
  
@@ -77,7 +77,14 @@ diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c b/drivers/net/eth
 +	}
 +	if (e900_poweroff_wol)
 +		dev_info(&pdev->dev,
-+			 "E900 poweroff WOL: guard rejected; original shutdown\n");
++			 "E900 poweroff WOL: guard rejected; original shutdown "
++			 "state=%d cpu=%d running=%d phy=%d drv=%d "
++			 "wake=%d wol=0x%x internal_wol=%u callbacks=%d/%d\n",
++			 system_state, is_meson_gxlx2_cpu(), netif_running(ndev),
++			 !!priv->phydev, !!(priv->phydev && priv->phydev->drv),
++			 device_may_wakeup(priv->device), priv->wolopts,
++			 support_internal_phy_wol, !!priv->plat->suspend,
++			 !!priv->plat->exit);
 +
  	/*shudown internal phy analog*/
  	if (is_internal_phy) {

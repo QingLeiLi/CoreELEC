@@ -121,6 +121,16 @@ int main(void){int bits,k,expected[16],count,allow;
   assert(!e900_poweroff_wol_ready(&pdev,&net,&priv));assert(refs==0);
  }
  for(k=0;k<4;k++){reset();system_state=k;assert(!e900_poweroff_wol_ready(&pdev,&net,&priv));}
+ /* Normal userspace shutdown may close the interface before device_shutdown:
+  * stmmac_release clears priv->phydev. Reject without dereferencing it and
+  * report the actual lifecycle state rather than an unexplained rejection.
+  * Legacy GXL setup leaves is_internal_phy=0; this differs from the DT flag.
+  */
+ reset();running=0;priv.phydev=net.phydev=0;is_internal_phy=0;
+ meson6_dwmac_shutdown(&pdev);
+ assert(n==1&&events[0]==7); /* original platform suspend, no analog/remove */
+ assert(strstr(last_log,"running=0 phy=0 drv=0"));
+ assert(strstr(last_log,"wake=1 wol=0x20 internal_wol=1 callbacks=0/0"));
  reset();quiesce_ret=-5;meson6_dwmac_shutdown(&pdev);assert(n==1&&events[0]==7);assert(strstr(last_log,"ret=-5"));
  return 0;
 }
