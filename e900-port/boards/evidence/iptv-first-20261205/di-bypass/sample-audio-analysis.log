@@ -1,0 +1,146 @@
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 1 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 2 times
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+[h264 @ 0x7febc8204800] no frame!
+[h264 @ 0x7febc8204800] non-existing PPS 0 referenced
+    Last message repeated 1 times
+[h264 @ 0x7febc8204800] no frame!
+Input #0, mpegts, from '/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/iptv-setup-20261205/e900-iptv-20261205/cctv14-sample.ts':
+  Duration: 00:00:08.05, start: 1167.471111, bitrate: 8743 kb/s
+  Program 1 
+    Metadata:
+      service_name    : 
+      service_provider: 
+  Stream #0:0[0x1011]: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p(top first), 1920x1080 [SAR 1:1 DAR 16:9], 25 fps, 50 tbr, 90k tbn, start 1167.503111
+  Stream #0:1[0x1100]: Audio: mp2 (mp3float) ([3][0][0][0] / 0x0003), 48000 Hz, stereo, fltp, 256 kb/s, start 1167.471111
+Stream mapping:
+  Stream #0:1 -> #0:0 (mp2 (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Stream #0:0: Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+[Parsed_astats_0 @ 0x7febc8504d00] Channel: 1
+[Parsed_astats_0 @ 0x7febc8504d00] DC offset: -0.000020
+[Parsed_astats_0 @ 0x7febc8504d00] Min level: -2327.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max level: 3284.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Min difference: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max difference: 1275.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Mean difference: 65.406756
+[Parsed_astats_0 @ 0x7febc8504d00] RMS difference: 116.728593
+[Parsed_astats_0 @ 0x7febc8504d00] Peak level dB: -19.980671
+[Parsed_astats_0 @ 0x7febc8504d00] RMS level dB: -31.318572
+[Parsed_astats_0 @ 0x7febc8504d00] RMS peak dB: -26.552772
+[Parsed_astats_0 @ 0x7febc8504d00] RMS through dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Crest factor: 3.688885
+[Parsed_astats_0 @ 0x7febc8504d00] Flat factor: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Peak count: 2
+[Parsed_astats_0 @ 0x7febc8504d00] Abs Peak count: 1
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor count: 180877
+[Parsed_astats_0 @ 0x7febc8504d00] Entropy: 0.355468
+[Parsed_astats_0 @ 0x7febc8504d00] Bit depth: 12/16/16/16
+[Parsed_astats_0 @ 0x7febc8504d00] Dynamic range: 76.348663
+[Parsed_astats_0 @ 0x7febc8504d00] Zero crossings: 14304
+[Parsed_astats_0 @ 0x7febc8504d00] Zero crossings rate: 0.037065
+[Parsed_astats_0 @ 0x7febc8504d00] Channel: 2
+[Parsed_astats_0 @ 0x7febc8504d00] DC offset: -0.000032
+[Parsed_astats_0 @ 0x7febc8504d00] Min level: -5500.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max level: 6709.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Min difference: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max difference: 1551.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Mean difference: 107.397568
+[Parsed_astats_0 @ 0x7febc8504d00] RMS difference: 148.030446
+[Parsed_astats_0 @ 0x7febc8504d00] Peak level dB: -13.775578
+[Parsed_astats_0 @ 0x7febc8504d00] RMS level dB: -29.184102
+[Parsed_astats_0 @ 0x7febc8504d00] RMS peak dB: -25.665734
+[Parsed_astats_0 @ 0x7febc8504d00] RMS through dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Crest factor: 5.894218
+[Parsed_astats_0 @ 0x7febc8504d00] Flat factor: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Peak count: 2
+[Parsed_astats_0 @ 0x7febc8504d00] Abs Peak count: 1
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor count: 71844
+[Parsed_astats_0 @ 0x7febc8504d00] Entropy: 0.601855
+[Parsed_astats_0 @ 0x7febc8504d00] Bit depth: 13/16/16/16
+[Parsed_astats_0 @ 0x7febc8504d00] Dynamic range: 82.553756
+[Parsed_astats_0 @ 0x7febc8504d00] Zero crossings: 14272
+[Parsed_astats_0 @ 0x7febc8504d00] Zero crossings rate: 0.036982
+[Parsed_astats_0 @ 0x7febc8504d00] Overall
+[Parsed_astats_0 @ 0x7febc8504d00] DC offset: -0.000032
+[Parsed_astats_0 @ 0x7febc8504d00] Min level: -5500.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max level: 6709.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Min difference: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Max difference: 1551.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Mean difference: 86.402162
+[Parsed_astats_0 @ 0x7febc8504d00] RMS difference: 133.301495
+[Parsed_astats_0 @ 0x7febc8504d00] Peak level dB: -13.775578
+[Parsed_astats_0 @ 0x7febc8504d00] RMS level dB: -30.121505
+[Parsed_astats_0 @ 0x7febc8504d00] RMS peak dB: -25.665734
+[Parsed_astats_0 @ 0x7febc8504d00] RMS through dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Flat factor: 0.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Peak count: 2.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Abs Peak count: 1.000000
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor dB: -inf
+[Parsed_astats_0 @ 0x7febc8504d00] Noise floor count: 126360.500000
+[Parsed_astats_0 @ 0x7febc8504d00] Entropy: 0.478661
+[Parsed_astats_0 @ 0x7febc8504d00] Bit depth: 13/16/16/16
+[Parsed_astats_0 @ 0x7febc8504d00] Number of samples: 385920
+[out#0/null @ 0x7febc821d140] video:0KiB audio:1508KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:08.04 bitrate=N/A speed=84.2x elapsed=0:00:00.09    
