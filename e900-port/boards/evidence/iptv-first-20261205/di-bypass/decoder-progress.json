@@ -1,0 +1,16 @@
+[
+  {
+    "monotonic": 5093.455203894,
+    "decoder": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 1615\n   drop count : 26\nfra err count : 26\n hw err count : 26\n   total data : 0 KB\nratio_control : 9000\n\n",
+    "irq": [
+      " 42:          0          0          0          0     GIC-0  78 Edge      pre_di"
+    ]
+  },
+  {
+    "monotonic": 5096.457482476,
+    "decoder": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 1765\n   drop count : 26\nfra err count : 26\n hw err count : 26\n   total data : 0 KB\nratio_control : 9000\n\n",
+    "irq": [
+      " 42:          0          0          0          0     GIC-0  78 Edge      pre_di"
+    ]
+  }
+]

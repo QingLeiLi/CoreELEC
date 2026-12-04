@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**DI临时旁路已执行，等画面（2026-12-05）**：原值0保存后Stop旧直播→bypass_all1→同CCTV14播放，读回is_bypass1。3秒decoder1615→1765、error26不增，停帧解除；未取得画面反馈，暂不宣布输出恢复。当前仅运行时旁路1/音量0，测试后须Stop并恢复0，不追加操作。[本轮](evidence/iptv-first-20261205/di-bypass/README.md)。
+
 **IPTV DI已收敛到pre无完成及G12误分支（2026-12-05）**：只读DI状态in_seq1/ready0、prebusy1、timeout487、preIRQ0，输出队列空；ARB170f0/HOLD1733 0/MTN1740 202015与固定源码GXLX2误走G12/G12B的真实函数mock结果吻合。尚未证明唯一硬件根因，未旁路/重播/改寄存器，下一等用户观察单轮bypass_all隔离，不泛查HDMI。[白盒与原始快照](evidence/iptv-first-20261205/DI-WHITEBOX.md)。
 
 **IPTV直播黑屏优先指向隔行DI（2026-12-05）**：eth0光猫口1.5/Wi-Fi102，三路已知组播有效。用户观察CCTV14绿闪黑屏；1080i H264硬解计数16，DI pre持续60ms超时。同期8秒6687RTP包无观测丢序/TS连续异常，电脑可解正常1080/50I画面（首尾截断存在错误），优先DI链路。尚未改寄存器/旁路/重播，等用户同意下一次DI隔离。[证据](evidence/iptv-first-20261205/README.md)。
