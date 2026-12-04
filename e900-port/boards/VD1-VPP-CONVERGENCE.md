@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**完整线刷env初始化失败，修正版已生成待实测（2026-12-04）**：用户日志boot/bootfiles/data写入与校验通过，env下载初始化即拒绝0x30402004。旧230237交付已停用。原DT逻辑表不含固有env，新增声明后真实校验/compose函数对照通过且17项输入不变；同时修临时USB加载器完成阶段恢复Android默认ENV的缺陷。真实BL33完成函数模拟、USB载荷加解密及新AML往返通过；临时USB raw BL33握手/认证仍待验，不把离线结果当烧录成功。新Downloads包后缀233610，原系统不重编，持久BL33未改。[诊断与边界](evidence/aml-env-fix-20261204/README.md)。
+
 **最新完整关机WOL AML已生成，待用户线刷（2026-12-04）**：按用户要求复用旧build-aml-image.py补无参数整合，不加Actions/CLI选项。已实际自动选择47279070941/6d778系统，固定基底提取并生成关机WOL BL，明文和保留BL2/31/33验证、真实加密stage变异拒绝、AML/FAT/sparse/raw槽往返通过。Downloads/E900V21C-CoreELEC-AML-47279070941-20261204-230237含277MiB TEST.img、源码/工具/说明/恢复原包。未动盒子；Windows导入/全刷/公共ENV首次启动与关机WOL仍未验，参数默认N待普通启动后开启。[交付与证据](evidence/aml-poweroff-47279070941-20261204/README.md)。
 
 **最新6d778镜像已内部升级并软启（2026-12-04）**：用户要求部署，成功run47279070941/artifact15819271874，版本20261204061256，新boot59132d27。配套raw boot/FAT读回、ENV不变、旧回退组保留；BL/MPT/数据未写，USB救援优先不变。Kodi/ConnMan/BT/WOL active、failed0，RPC Home/pong，双网有地址/.11实际SSH，V3 DDR8/49.8MHz无本boot存储错误。源码ATT policy1、返回键规则在镜像，0062默认Y，0064参数N。实验关机BL未部署；无HDMI不验画面/PM，未播放/再休眠。下一按用户现场条件验蓝牙源码输入和后续关机WOL配套BL，不把服务启动当功能验收。[证据与回退](evidence/firmware-47279070941-20261204/README.md)。

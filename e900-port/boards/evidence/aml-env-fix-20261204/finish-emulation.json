@@ -1,0 +1,136 @@
+[
+  {
+    "fixed": false,
+    "tpl": 0,
+    "save_error": 0,
+    "bootcmd": "run storeboot",
+    "upgrade_step": "1",
+    "calls": [
+      "0x1049618",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": false,
+    "tpl": 0,
+    "save_error": 1,
+    "bootcmd": "run storeboot",
+    "upgrade_step": "1",
+    "calls": [
+      "0x1049618",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x1039e48",
+      "0x1039e48",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": false,
+    "tpl": 1,
+    "save_error": 0,
+    "bootcmd": "run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x103977c",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": false,
+    "tpl": 1,
+    "save_error": 1,
+    "bootcmd": "run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x103977c",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x1039e48",
+      "0x1039e48",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": true,
+    "tpl": 0,
+    "save_error": 0,
+    "bootcmd": "run start_autoscript; run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x100d070",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": true,
+    "tpl": 0,
+    "save_error": 1,
+    "bootcmd": "run start_autoscript; run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x100d070",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x1039e48",
+      "0x1039e48",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": true,
+    "tpl": 1,
+    "save_error": 0,
+    "bootcmd": "run start_autoscript; run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x100d070",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x10a1534"
+    ]
+  },
+  {
+    "fixed": true,
+    "tpl": 1,
+    "save_error": 1,
+    "bootcmd": "run start_autoscript; run storeboot",
+    "upgrade_step": "2",
+    "calls": [
+      "0x1049618",
+      "0x100d070",
+      "0x10390e4",
+      "0x1039e48",
+      "0x10390e4",
+      "0x103e7b0",
+      "0x1039e48",
+      "0x1039e48",
+      "0x10a1534"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+User supplied burn log: 2026-12-04 23:18:30..23:19:08, HUB2-11.
+meson1.dtb 133120 transfer passed. disk_initial 1 passed.
+boot normal 33554432 write + SHA1 passed.
+bootfiles sparse 208674048 write + SHA1 passed.
+data sparse 13702056 write + SHA1 passed.
+download store env normal 8388608 rejected before transfer, code0x30402004 at23:19:08.
+No successful full burn, env/bootloader completion not established.

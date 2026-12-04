@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source": {
+    "commit": "6d778b770a6be658b9300ca2c48d1243ded5b096",
+    "run": "47279070941",
+    "build_filename": "CoreELEC-Amlogic-ng.arm-21.3-Omega_devel_20261204061256",
+    "usb_image_sha256": "ad732fee92e7709da7d0e58b7f4f1b0ecd4d2cf1421be31a54f936f7bf4d71f9",
+    "provenance_sha256": "83102bd8a8569564cf7e08cf73213b7a81e5faa4df456a9287b0d275b8a201ae",
+    "usb_metadata_sha256": "c3b2eb6f34f594ed658cfe24d067c81c084599308a7b3def2d706340cee8c0bd"
+  },
+  "packager_commit": "6435e1ba735ae7f3c19512096c597df487dec78f",
+  "packager_sha256": "60187958513dfb06fb55468621a7ecb922d7c219f483fe7239ead796c267465f",
+  "work": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/aml-burn-work/integration-47279070941-20261204-233610",
+  "image": "CoreELEC-E900V21C-6d778b77-POWEROFF-WOL-TEST.img",
+  "hardware_flash_validated": false,
+  "poweroff_wol_validated": false,
+  "kernel_poweroff_wol_default": false,
+  "experimental_bl_included": true,
+  "files": [
+    {
+      "path": "CoreELEC-E900V21C-6d778b77-POWEROFF-WOL-TEST.img",
+      "bytes": 290629400,
+      "sha256": "3451066731cb985c07c4b807448f9dcc2683e93a64ae50c2409a401f68e78b33"
+    },
+    {
+      "path": "CoreELEC-source-6435e1ba735a.tar.gz",
+      "bytes": 27742741,
+      "sha256": "b8894469aaa71f16eb59d449ac686bea02d777c51e3fc029ed02c5f57606bd13"
+    },
+    {
+      "path": "USB_Burning_Tool_v2.1.2.zip",
+      "bytes": 8673055,
+      "sha256": "257dec64aca917927546f625933637a133f7291ae40f41b60231b39a002f593c"
+    },
+    {
+      "path": "build-manifest.json",
+      "bytes": 8946,
+      "sha256": "aeb8a7ae8d3a96bfa9ed8b0e3c32bde88b4f704f5dd70284804de58cfa293eb9"
+    },
+    {
+      "path": "先读说明.md",
+      "bytes": 4047,
+      "sha256": "fde8dfa69f4ecaa4ec83671528fa41ba874d85e922e6acd6c9c03efa8b7a2dbf"
+    },
+    {
+      "path": "恢复用/已用安卓恢复底包.tar.xz",
+      "bytes": 255099600,
+      "sha256": "a60c06428198f879e7ef1d1e81b0483ac910e491c67169f7785fda0d53abd9a4"
+    }
+  ]
+}
