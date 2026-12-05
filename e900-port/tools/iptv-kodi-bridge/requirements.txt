@@ -1,0 +1,2 @@
+# PyPI dpkt 1.9.8 universal wheel; BSD-3-Clause.
+dpkt==1.9.8 --hash=sha256:4da4d111d7bf67575b571f5c678c71bddd2d8a01a3d57d489faf0a92c748fbfd
