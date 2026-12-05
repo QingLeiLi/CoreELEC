@@ -32,6 +32,14 @@ with tempfile.TemporaryDirectory(prefix='e900-media-caps-') as td:
  predicates=[];count=0
  for f,s in old.items():
   new=(root/f).read_text()
+  if 'meson_vpp_has_g12a_layout()' in new:
+   # A textual include can be inside a comment: this caused the amcm ARM failure.
+   active=re.sub(r'/\*.*?\*/|//[^\n]*', '', new, flags=re.S)
+   include='#include <linux/amlogic/media/utils/meson_compat.h>'
+   assert re.search(r'^\s*'+re.escape(include)+r'\s*$',active,re.M),f+' has no active capability include'
+   prefix=active[:active.index(include)]
+   assert not re.search(r'^\s*#\s*(?:if|ifdef|ifndef)\b',prefix,re.M),f+' capability include is conditional'
+
   if f.endswith(('/amcm.c','/amcsc.c','/amve.c','/amvecm.c','/video_hw.c')):
    expected=s
    for regex,neg in RULES:

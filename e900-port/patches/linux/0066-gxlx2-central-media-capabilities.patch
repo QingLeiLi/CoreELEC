@@ -10,9 +10,8 @@ diff --git a/drivers/amlogic/media/enhancement/amvecm/amcm.c b/drivers/amlogic/m
   *
   */
  
--/* #include <mach/am_regs.h> */
-+/* #include <linux/amlogic/media/utils/meson_compat.h>
-+#include <mach/am_regs.h> */
++#include <linux/amlogic/media/utils/meson_compat.h>
+ /* #include <mach/am_regs.h> */
  #include <linux/module.h>
  #include <linux/amlogic/cpu_version.h>
  #include <linux/kernel.h>
