@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preinstall the pinned official Kodi 21 Chinese language resource, offline."""
+"""Offline Kodi 21 Chinese defaults and CoreELEC ARM32 IPTV dependency closure."""
 import hashlib
 import json
 from pathlib import Path
@@ -24,6 +24,102 @@ REGIONAL_DEFAULTS = {
 }
 
 
+# Official CoreELEC 21.3 Amlogic-ng ARM32 binaries, exercised on this image.
+# Keep the dependency closure together; the kernel itself remains ARM64.
+IPTV_PACKAGES = [
+    {
+        "addon": "inputstream.adaptive",
+        "version": "21.5.24.1",
+        "url": "https://addons.coreelec.org/Amlogic-ng/21.3/arm/inputstream.adaptive/inputstream.adaptive-21.5.24.1.zip",
+        "bytes": 1355701,
+        "sha256": "6c0eb6d2012e81f404cd233d4cf87210304387fdf120dad3bff860c2ae2ff5c8",
+        "zip": "inputstream.adaptive-21.5.24.1.zip"
+    },
+    {
+        "addon": "pvr.iptvsimple",
+        "version": "21.11.0.1",
+        "url": "https://addons.coreelec.org/Amlogic-ng/21.3/arm/pvr.iptvsimple/pvr.iptvsimple-21.11.0.1.zip",
+        "bytes": 1225690,
+        "sha256": "aebbbc4548b64d6aba45c9487cc30945343c6628d0c47740bb79e9cb81f73d98",
+        "zip": "pvr.iptvsimple-21.11.0.1.zip"
+    },
+    {
+        "addon": "inputstream.rtmp",
+        "version": "21.1.2.1",
+        "url": "https://addons.coreelec.org/Amlogic-ng/21.3/arm/inputstream.rtmp/inputstream.rtmp-21.1.2.1.zip",
+        "bytes": 269493,
+        "sha256": "2b2feffdf764a21c91759074608cb42d8080b598ef7a224e69f4c9604ee1a153",
+        "zip": "inputstream.rtmp-21.1.2.1.zip"
+    },
+    {
+        "addon": "inputstream.ffmpegdirect",
+        "version": "21.3.8.1",
+        "url": "https://addons.coreelec.org/Amlogic-ng/21.3/arm/inputstream.ffmpegdirect/inputstream.ffmpegdirect-21.3.8.1.zip",
+        "bytes": 541613,
+        "sha256": "8a1390b834eef2ae8bb52aa87a7499b28d9b16bd971428da8ef1c738ef4c0e4e",
+        "zip": "inputstream.ffmpegdirect-21.3.8.1.zip"
+    }
+]
+
+
+def iptv_overlay(port):
+    files, records = {}, []
+    for package in IPTV_PACKAGES:
+        archive = Path(port) / 'vendor/kodi' / package['zip']
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != package['sha256']:
+            raise ValueError('Changed IPTV archive: ' + package['addon'])
+        extracted = {}
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                name = Path(info.filename)
+                if (name.is_absolute() or '..' in name.parts or
+                        not name.parts or name.parts[0] != package['addon']):
+                    raise ValueError('Unexpected IPTV archive path')
+                if info.is_dir():
+                    continue
+                dest = 'usr/share/kodi/addons/' + info.filename
+                if dest in extracted:
+                    raise ValueError('Duplicate IPTV archive file')
+                extracted[dest] = z.read(info)
+        addon = ET.fromstring(extracted['usr/share/kodi/addons/' + package['addon'] + '/addon.xml'])
+        if addon.get('id') != package['addon'] or addon.get('version') != package['version']:
+            raise ValueError('Unexpected IPTV addon identity')
+        extension = next(n for n in addon.findall('extension') if n.get('library_linux'))
+        library = extracted['usr/share/kodi/addons/' + package['addon'] + '/' + extension.get('library_linux')]
+        if library[:6] != b'\x7fELF\x01\x01' or int.from_bytes(library[18:20], 'little') != 40:
+            raise ValueError('IPTV addon requires little-endian ARM32 ELF')
+        files.update(extracted)
+        records.append(dict(package, files={n: hashlib.sha256(b).hexdigest() for n, b in extracted.items()}))
+    files['usr/share/e900/iptv-addons.json'] = (json.dumps(records, indent=2) + '\n').encode()
+    return files
+
+
+def prepare_iptv(image, manifest_tree):
+    records = json.loads((image / 'usr/share/e900/iptv-addons.json').read_text())
+    if (len(records) != len(IPTV_PACKAGES) or
+            [{k: r[k] for k in p} for r, p in zip(records, IPTV_PACKAGES)] != IPTV_PACKAGES):
+        raise ValueError('Unexpected IPTV image provenance')
+    ids = {p['addon'] for p in IPTV_PACKAGES}
+    for record in records:
+        prefix = 'usr/share/kodi/addons/' + record['addon'] + '/'
+        if prefix + 'addon.xml' not in record['files']:
+            raise ValueError('Missing IPTV addon manifest')
+        for name, digest in record['files'].items():
+            path = image / name
+            if (not name.startswith(prefix) or not path.resolve().is_relative_to(image)
+                    or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+                raise ValueError('Modified IPTV image resource: ' + name)
+        addon = ET.parse(image / prefix / 'addon.xml').getroot()
+        for dep in addon.findall('requires/import'):
+            if not dep.get('addon').startswith('kodi.') and dep.get('addon') not in ids and dep.get('optional') != 'true':
+                raise ValueError('Missing bundled IPTV dependency: ' + dep.get('addon'))
+        existing = [n for n in manifest_tree.getroot().findall('addon') if n.text == record['addon']]
+        if not existing:
+            ET.SubElement(manifest_tree.getroot(), 'addon').text = record['addon']
+        elif len(existing) != 1:
+            raise ValueError('Duplicate IPTV addon manifest entry')
+
+
 def overlay(port):
     path = Path(port) / 'vendor/kodi' / ARCHIVE
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA256:
@@ -41,6 +137,7 @@ def overlay(port):
     # precedence over Environment=, so later user timezone choices still win.
     files['usr/lib/systemd/system/tz-data.service.d/20-e900-region.conf'] = (
         '[Service]\nEnvironment=TIMEZONE=' + REGIONAL_DEFAULTS['locale.timezone'] + '\n').encode()
+    files.update(iptv_overlay(port))
     return files
 
 
@@ -92,11 +189,12 @@ def prepare(image):
     entries = [n for n in tree.getroot().findall('addon') if n.text == ADDON]
     if not entries:
         ET.SubElement(tree.getroot(), 'addon').text = ADDON
-        tree.write(manifest, encoding='utf-8', xml_declaration=True)
     elif len(entries) != 1:
         raise ValueError('Duplicate Chinese addon manifest entry')
+    prepare_iptv(image, tree)
+    tree.write(manifest, encoding='utf-8', xml_declaration=True)
     default_tree.write(defaults, encoding='utf-8', xml_declaration=True)
-    print('Chinese (Simple) language bundled and registered; existing user preferences preserved')
+    print('Chinese defaults and IPTV dependency closure bundled; existing user preferences preserved')
 
 
 if __name__ == '__main__':

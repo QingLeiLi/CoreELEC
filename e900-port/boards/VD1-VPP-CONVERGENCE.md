@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**中文已恢复、181频道已实机导入，预装待新image（2026-12-05）**：语言包原存在，用户设置为英文/Default；API设zh_cn/Arial并读回。用户授权临时停用/重新启用IPTV Simple，配置本地M3U/XMLTV后PVR total181；未播放/未启回看，节目表仅历史样本。源码同一最终image入口补官方ARM32 IPTV Simple及三依赖，已有中文首次默认不覆盖用户配置/校准；主机检查通过，新image干净首启待验。[细节与验收边界](CHINESE-IPTV-DEFAULTS-20261205.md)。
+
 **后接HDMI全黑已单轮定位到Kodi显示初始化方向（2026-12-05）**：内核1080p60/HPD1，但Kodi1280×720@0Hz、ProbeResolutions失败及字体加载失败，退出屏保/重载皮肤无效，应用截图均全黑。保持HDMI只重启Kodi后1920×1080@60、截图菜单正常，用户确认恢复。未改模式/PHY/持久配置；源码根因与修复尚待白盒，下一查失败初始化及热插拔模式重枚举。[证据与边界](evidence/hdmi-late-connect-20261205/README.md)。
 
 **IPTV-Sniffer-Web原版迁移离线通过（2026-12-05）**：固定4e03739c，原生预检/归档/解析/store/导出直接取得181频道，与独立dpkt结果ID+地址完全一致；137时移标志/65回看字段不是回放验收。原版无本样本get_playurl.jsp专用resolver，UIOS session为空，回看/自动刷新保持关闭。已准备原生实例数据及Kodi静态产物，无联网/盒子操作，完整Web后台未启动。下一仅补lookback取链薄适配，ContentID取节目code、响应为数组/Result字符串0；[详细步骤](../tools/iptv-kodi-bridge/SNIFFER-WEB-MIGRATION.md)。

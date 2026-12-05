@@ -82,7 +82,35 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     timezone = root / 'usr/lib/systemd/system/tz-data.service.d/20-e900-region.conf'
     assert timezone.read_text() == '[Service]\nEnvironment=TIMEZONE=Asia/Shanghai\n'
     assert [n.text for n in ET.parse(manifest).getroot()] == [
-        'resource.language.en_gb', 'service.coreelec.settings', 'resource.language.zh_cn']
+        'resource.language.en_gb', 'service.coreelec.settings', 'resource.language.zh_cn',
+        *[p['addon'] for p in language.IPTV_PACKAGES]]
+    # The same final-image hook must register the whole native IPTV closure,
+    # reject a damaged binary, and recover idempotently after restoration.
+    iptv_ids = {p['addon'] for p in language.IPTV_PACKAGES}
+    installed_ids = [n.text for n in ET.parse(manifest).getroot()]
+    assert all(installed_ids.count(ident) == 1 for ident in iptv_ids)
+    for package in language.IPTV_PACKAGES:
+        addon_path = root / 'usr/share/kodi/addons' / package['addon']
+        addon = ET.parse(addon_path / 'addon.xml').getroot()
+        assert addon.get('version') == package['version']
+        for dep in addon.findall('requires/import'):
+            assert dep.get('addon').startswith('kodi.') or dep.get('addon') in iptv_ids
+        library = next(n.get('library_linux') for n in addon.findall('extension') if n.get('library_linux'))
+        binary = addon_path / library
+        original = binary.read_bytes()
+        binary.write_bytes(original[:64])
+        try:
+            language.prepare(root)
+        except ValueError as error:
+            assert 'Modified IPTV image resource' in str(error)
+        else:
+            raise AssertionError('Accepted damaged bundled IPTV library')
+        binary.write_bytes(original)
+    language.prepare(root)
+    assert manifest.read_bytes() == once
+    assert defaults.read_bytes() == defaults_once and user.read_bytes() == user_before
+    assert not (root / 'storage/iptv').exists(), 'User-specific channels must not enter firmware'
+    print('PASS: all four official ARM32 IPTV addons registered once; corrupt binary rejected; no household playlist or profile overwrite')
     resource = root / 'usr/share/kodi/addons/resource.language.zh_cn/resources/strings.po'
     resource.write_text('damaged')
     try:

@@ -1,0 +1,19 @@
+# 中文默认值、IPTV 预装与本机导入
+
+## 本机实际完成
+
+2026-12-05，同 boot 90c5eb80-56b7-412f-8152-e2af97d974a2，用户确认重启 Kodi 后菜单恢复；本轮随后恢复中文并导入频道，未重启盒子、未改显示模式/过扫描校准。
+
+中文资源 resource.language.zh_cn 11.0.105 原已安装并启用；实际用户设置却是 en_gb / Default，故这次不是语言包消失。通过 Kodi Settings.SetSettingValue 设置 zh_cn / Arial，RPC 再读回一致。未能证明此前哪一步改回英文。
+
+原 IPTV Simple 实例 M3U/EPG 路径为空。已将 IPTV-Sniffer-Web 原版解析产物上传 `/storage/iptv/channels.m3u`、`epg.xml`；经用户明确授权，短暂停用插件，备份实例 XML 后改为本地路径（PathType=0），立即重新启用。PVR.GetChannels 返回 total=181，含 CCTV-1高清等，确认已导入，不等于全部频道实播验收。
+
+实例 `/storage/.kodi/userdata/addon_data/pvr.iptvsimple/instance-settings-1.xml`，备份同目录 `instance-settings-1.xml.before-iptv-20261205`。回看、时移保持未开启；EPG 仅抓包内两个频道的历史样本，不是完整实时节目单。菜单“电视 → 频道”查看列表。组播路由实测指向 eth0、源192.168.1.5，Wi-Fi用于家庭网络管理。
+
+## 后续构建保证及边界
+
+使用 decoder/image 构建，install-patches.py 的 image_overlay_files 调用 language-image.py.overlay；最终 SquashFS 前同一 helper prepare 登记中文和 IPTV，设置首次用户模板。新增四个原样官方 CoreELEC 21.3 Amlogic-ng ARM32 包，含 IPTV Simple 的全部非Kodi必需依赖。包来源/摘要/ABI详见[固件资源说明](../vendor/kodi/README.md)。
+
+首次默认简体中文、Arial、上海时区、北京12小时制。已有 `/storage` 用户语言、过扫描、插件实例均保留；固件更新不强制覆盖用户偏好。固件不内置本户运营商频道或认证信息，个人列表仍需导入。
+
+主机检查：真实最终镜像 hook 重复执行、默认值与已有配置保留、所有四插件登记、ARM32 ELF及依赖闭包、篡改二进制拒绝均通过。这里只是装配检查；新 image 完整构建、干净首启插件可见且启用、菜单中文及导入实播仍待验收。本机运行的是12月4日旧构建加运行时安装，不将其写作新固件验收成功。
