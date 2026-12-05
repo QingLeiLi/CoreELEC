@@ -1,0 +1,22 @@
+# 默认 DI 新构建仍黑：完成中断窗口
+
+2026-12-06，同新boot c7decc5a，用户确认仍黑；未重启、未重播、未切旁路/IRQ触发类型/寄存器。仅把已构建的限流 e900_di_trace 短时开两次（4秒、8秒），finally均恢复N。
+
+## 已观察
+
+- DI运行策略已生效，但不是画面验收：actual2a/policy21/legacy1，bypass0。
+- 首次后期窗口（uptime297秒）seq1/ready0/busy1/done0，timeout475→479。ARB=82000f0f、HOLD=801f001f、MTN=a0202015、CLK=fef60001、INTR=012c0003。相比旧版ARB0/HOLD0/MTN202015/CLK80000000，新写值符合legacy分支意图；不能据此宣称硬件已完全正确初始化。
+- 后续8秒固定窗口uptime491.93→499.94，Player.GetItem均为CCTV17-高清，GIC78/LinuxIRQ42 pre_di计数11→11。日志反复submit/timeout，seq1、ready0、busy1、done0不变，INTR低两位始终3，无此窗口irq-entry日志。解码器仍16帧，硬件错误0，不能由这一采样推断整个直播无错误。
+- 较早播放是CCTV-4欧洲高清，之后频道发生变化。不可把两频道/两窗口拼成一个首帧时间线。IRQ全boot计数非0（先见6，随后7/9/11），不是“IRQ从未触发”；当前窗口无增长才是可比观察。
+
+## 白盒与边界
+
+固定源码deinterlace.c注释明确DI_INTR_CTRL位0/1为NRWR/MTNWR硬件完成置位、写1清除；位16/17为相应mask、0启用。012c0003的低两位置位且两mask均0；这是寄存器状态，不证明当前重试帧完成或新鲜像素有效。
+
+同源码de_irq在pre_de_busy=1且未屏蔽的相应完成位置位时会选flag=1，随后清中断、关闭pre MIF、busy=0、process_done=1并触发后续处理。故优先范围是完成状态→中断传递/handler→软件完成交接，而非先改HDMI或解码格式。尚未证明具体根因或可以安全替换的中断模式。
+
+当前设备树DI interrupts为SPI46/上升沿、SPI6/上升沿，/proc显示Edge。原同树普通GXL兼容设备也使用相同46/6/edge声明；不能仅看Edge就认定设备树错或直接改电平。新策略intr_mode0与原G12路径3的硬件意义仍需资料/首帧证据，不以CPU编号反推寄存器字段。
+
+## 下一项
+
+当前日志是在故障后才启用，没有首帧IRQ/提交顺序。下一经用户允许，提前打开同一限流日志，再仅对同频道Stop→Play一次，采集首次submit、irq-entry中的busy/flag/mask及timeout顺序并关联播放项/boot/内核时间；不改任何DI策略或硬件寄存器。属于补齐首次时序观察，不是用重复黑屏证明新假设。若无法覆盖首次到达/收尾，先补观测，再选IRQ控制模式的单变量试验；不盲目继续全局legacy或旁路。

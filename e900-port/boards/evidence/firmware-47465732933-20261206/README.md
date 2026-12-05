@@ -20,3 +20,5 @@
 - 下一等待用户反馈直播音画；若异常，同一播放状态读DI pre IRQ/ready/timeout及decoder，不先切旁路或改寄存器。首播/重播、1080i去隔行质量及多频道仍待验。
 
 配套来源、部署jsonl、新启动JSON和dmesg见同目录。完整镜像和提取文件保留在仓库外 cloud-artifacts/47465732933；用户原始ZIP仍在Downloads。
+
+后续用户明确仍黑；已取得新DI完成中断故障窗口，见[DI-BLACK.md](DI-BLACK.md)。部署通过不等于直播修复通过。

@@ -1,0 +1,40 @@
+{
+  "before": {
+    "uptime": "491.93 1791.39\n",
+    "irq": [
+      " 42:          0         11          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "player": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "item": {
+          "id": 1,
+          "label": "CCTV17-高清",
+          "title": "",
+          "type": "channel"
+        }
+      }
+    },
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 25\n   drop count : 4\nfra err count : 4\n hw err count : 4\n   total data : 0 KB\nratio_control : 9000\n\n"
+  },
+  "after": {
+    "uptime": "499.94 1820.27\n",
+    "irq": [
+      " 42:          0         11          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "player": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "item": {
+          "id": 1,
+          "label": "CCTV17-高清",
+          "title": "",
+          "type": "channel"
+        }
+      }
+    },
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 25\n   drop count : 4\nfra err count : 4\n hw err count : 4\n   total data : 0 KB\nratio_control : 9000\n\n"
+  }
+}
