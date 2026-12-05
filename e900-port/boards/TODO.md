@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] **无 HDMI 启动后接线全黑：修复 Kodi 显示初始化/热插拔恢复（2026-12-05）**：本轮内核1080p60、HPD/ready正常，但Kodi报告1280×720@0Hz，日志分辨率探测失败及字体加载失败，应用截图全黑；退出屏保、重载皮肤均无效。保持HDMI插入，仅 `systemctl restart kodi` 后恢复1920×1080@60、截图菜单及电视画面正常，用户确认。**临时恢复可用，源码尚未修复**。下一白盒追探测失败后的分辨率/图形上下文初始化、热插拔重新枚举和现有hdmimonitor覆盖；修复后验证接线开机、无HDMI启动后接入、正常拔插，不能用单次重启恢复代替验收。[完整证据](evidence/hdmi-late-connect-20261205/README.md)。
+
 - [ ] **IPTV-Sniffer-Web原版迁移离线通过（2026-12-05）**：固定4e03739c，原生预检/归档/解析/store/导出直接取得181频道，与独立dpkt结果ID+地址完全一致；137时移标志/65回看字段不是回放验收。原版无本样本get_playurl.jsp专用resolver，UIOS session为空，回看/自动刷新保持关闭。已准备原生实例数据及Kodi静态产物，无联网/盒子操作，完整Web后台未启动。下一仅补lookback取链薄适配，ContentID取节目code、响应为数组/Result字符串0；[详细步骤](../tools/iptv-kodi-bridge/SNIFFER-WEB-MIGRATION.md)。
 
 - [ ] **IPTV离线导出工具已交付（2026-12-05）**：复用dpkt解析原盒抓包，实际生成181频道M3U、206条/两个频道XMLTV；7项回归通过，附源码/离线依赖包及Kodi导入包。未部署Kodi/未网络刷新，回看/影视搜索未验，不导出过期catchup签名；本轮无盒子操作/固件改动。[产物及下一步](IPTV-KODI-EXPORT-20261205.md)。  后续：Kodi导入与实播、专网EPG补全、独立回看适配。
