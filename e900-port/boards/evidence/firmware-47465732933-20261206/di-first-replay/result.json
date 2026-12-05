@@ -1,0 +1,29 @@
+{
+  "boot_id": "c7decc5a-38b3-48aa-b224-ab14815022fe",
+  "channel": {
+    "id": 1,
+    "label": "CCTV17-高清",
+    "title": "",
+    "type": "channel"
+  },
+  "before_uptime": "788.48 2870.02\n",
+  "before_irq": [
+    " 42:          0         17          0          0     GIC-0  78 Edge      pre_di"
+  ],
+  "stop": "OK",
+  "open_uptime": "790.48 2877.10\n",
+  "open": "OK",
+  "after_item": {
+    "item": {
+      "id": 1,
+      "label": "CCTV17-高清",
+      "title": "",
+      "type": "channel"
+    }
+  },
+  "after_irq": [
+    " 42:          0         18          0          0     GIC-0  78 Edge      pre_di"
+  ],
+  "after_uptime": "798.49 2906.70\n",
+  "trace_restored": "N"
+}

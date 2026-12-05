@@ -20,3 +20,17 @@
 ## 下一项
 
 当前日志是在故障后才启用，没有首帧IRQ/提交顺序。下一经用户允许，提前打开同一限流日志，再仅对同频道Stop→Play一次，采集首次submit、irq-entry中的busy/flag/mask及timeout顺序并关联播放项/boot/内核时间；不改任何DI策略或硬件寄存器。属于补齐首次时序观察，不是用重复黑屏证明新假设。若无法覆盖首次到达/收尾，先补观测，再选IRQ控制模式的单变量试验；不盲目继续全局legacy或旁路。
+
+
+## 首帧补采已完成（用户确认方便后，唯一一次Stop→Play）
+
+同boot、同CCTV17-高清（channelid1）；RPC Stop成功并确认无ActivePlayer，再Open同channelid。诊断在Stop之前开启，结束finally恢复N；没有改IRQ/DI策略/寄存器，没有第二次重播。目视结果仍待用户反馈，不用遥测替代。
+
+- 791.664883：唯一irq-entry，seq0/ready0/busy0/done0，INTR=01fe0000，完成位0。
+- 791.671485：首次submit，seq1/busy1/timeout0，INTR=012c0000，完成位仍0。
+- 791.731356：首次timeout（约59.87ms后），seq1/ready0/busy1/done0，INTR=012c0003，低两位新置位。其后反复超时/重试，同状态不前进。
+- 整组IRQ计数17→18，只增加上述提交前那一次；首次submit之后未记录到irq-entry。submit/timeout均成功捕获，不存在完全没抓到首帧的问题；记录是顺序采样，尚非完整硬件中断波形。
+
+这比故障后快照更进一步：源码定义的完成位在首次提交后由0变3，而对应完成IRQ没有进入驱动观测点。下一白盒优先DI_INTR_CTRL输出控制、IRQ线/触发与投递；handler收尾不是首个已观察异常，HDMI/Canvas暂不扩查。高两位[intr_mode]的硬件意义尚无可信寄存器定义，不能把0/3或Edge/Level任意替换直接当修复。
+
+原始result、完整压缩dmesg、筛选时序、DI和decoder状态保存在di-first-replay。现有故障态继续保留，等待用户目视结果；不自动重播或叠加新试验。
