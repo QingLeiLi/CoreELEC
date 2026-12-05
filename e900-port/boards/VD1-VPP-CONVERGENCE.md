@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**后接HDMI全黑已单轮定位到Kodi显示初始化方向（2026-12-05）**：内核1080p60/HPD1，但Kodi1280×720@0Hz、ProbeResolutions失败及字体加载失败，退出屏保/重载皮肤无效，应用截图均全黑。保持HDMI只重启Kodi后1920×1080@60、截图菜单正常，用户确认恢复。未改模式/PHY/持久配置；源码根因与修复尚待白盒，下一查失败初始化及热插拔模式重枚举。[证据与边界](evidence/hdmi-late-connect-20261205/README.md)。
+
 **IPTV-Sniffer-Web原版迁移离线通过（2026-12-05）**：固定4e03739c，原生预检/归档/解析/store/导出直接取得181频道，与独立dpkt结果ID+地址完全一致；137时移标志/65回看字段不是回放验收。原版无本样本get_playurl.jsp专用resolver，UIOS session为空，回看/自动刷新保持关闭。已准备原生实例数据及Kodi静态产物，无联网/盒子操作，完整Web后台未启动。下一仅补lookback取链薄适配，ContentID取节目code、响应为数组/Result字符串0；[详细步骤](../tools/iptv-kodi-bridge/SNIFFER-WEB-MIGRATION.md)。
 
 **IPTV离线导出工具已交付（2026-12-05）**：复用dpkt解析原盒抓包，实际生成181频道M3U、206条/两个频道XMLTV；7项回归通过，附源码/离线依赖包及Kodi导入包。未部署Kodi/未网络刷新，回看/影视搜索未验，不导出过期catchup签名；本轮无盒子操作/固件改动。[产物及下一步](IPTV-KODI-EXPORT-20261205.md)。
