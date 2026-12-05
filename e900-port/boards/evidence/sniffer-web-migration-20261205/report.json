@@ -1,0 +1,26 @@
+{
+  "upstream": "4e03739c4c4676f80aa925e4d4cf945f3a6f02fc",
+  "native_channels": 181,
+  "exported_live": 181,
+  "native_timeshift_flags": 137,
+  "native_backtv_urls": 65,
+  "reference_channel_set_equal": true,
+  "epg_credential_field_names": [
+    "epg_auth_host",
+    "epg_stb_id",
+    "epg_stb_type",
+    "epg_user_agent",
+    "epg_user_id"
+  ],
+  "uios_session_saved": false,
+  "catchup_enabled": false,
+  "network_actions": 0,
+  "subprocess_actions": 0,
+  "capture_packets": 124043,
+  "preflight_warnings": [],
+  "current_interface": "ServiceAuth + /iptvepg/function/MediaService/get_playurl.jsp",
+  "catchup_gap": "No upstream get_playurl.jsp playback/session resolver. UIOS uses a different endpoint; do not enable captured backtv URLs as verified catchup.",
+  "source_search_support": "No provider VOD keyword search adapter identified in this pinned source",
+  "backend_running": false,
+  "validation": "Native service-layer import/export only; no Flask UI/HTTP subscription or device playback validation"
+}

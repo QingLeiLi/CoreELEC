@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**IPTV-Sniffer-Web原版迁移离线通过（2026-12-05）**：固定4e03739c，原生预检/归档/解析/store/导出直接取得181频道，与独立dpkt结果ID+地址完全一致；137时移标志/65回看字段不是回放验收。原版无本样本get_playurl.jsp专用resolver，UIOS session为空，回看/自动刷新保持关闭。已准备原生实例数据及Kodi静态产物，无联网/盒子操作，完整Web后台未启动。下一仅补lookback取链薄适配，ContentID取节目code、响应为数组/Result字符串0；[详细步骤](../tools/iptv-kodi-bridge/SNIFFER-WEB-MIGRATION.md)。
+
 **IPTV离线导出工具已交付（2026-12-05）**：复用dpkt解析原盒抓包，实际生成181频道M3U、206条/两个频道XMLTV；7项回归通过，附源码/离线依赖包及Kodi导入包。未部署Kodi/未网络刷新，回看/影视搜索未验，不导出过期catchup签名；本轮无盒子操作/固件改动。[产物及下一步](IPTV-KODI-EXPORT-20261205.md)。
 
 **构建期间只读白盒已归档（2026-12-05）**：建立[SoC兼容性档案](soc-gxlx2/README.md)与[VPP三项详解](soc-gxlx2/VPP-MIF-PPS-NOTES.md)。找回formatter bit29清除仍黑的历史阴性，不重做；PPS last_line_fix为bit24，默认GXLX2 dummy由延迟完成函数step4直接写，修改旧初始化分支不影响该默认路径。本轮只有文档/来源索引，无新行为补丁或设备操作；正在构建的cd41cd4757不需因文档重构建，先等默认DI验证。

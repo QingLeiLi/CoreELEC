@@ -1,5 +1,7 @@
 # 北京联通抓包 → Kodi 频道与节目单
 
+**后续优先复用IPTV-Sniffer-Web；本工具保留作离线对照，暂停扩写独立后台。** 已完成原版服务层实样本导入及181频道等价对照，见[迁移记录与可复用调用](SNIFFER-WEB-MIGRATION.md)。
+
 独立运行，不改变CoreELEC固件、不重启盒子。输入原运营商盒子的Ethernet PCAP/PCAPNG，输出IPTV Simple可导入的组播M3U和XMLTV。当前适配本机实际ServiceAuth频道JSON及 `/schedules/<channel>_<date>.json`，不把不同地区/平台混成UIOS。
 
 ## 开源依赖及复用边界
