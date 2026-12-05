@@ -1,0 +1,14 @@
+{
+  "status": "OFFLINE-UNTESTED-REQUIRES-MATCHING-KERNEL-AND-BOOTARG",
+  "mode": "mpt-rw",
+  "bus_width": 8,
+  "controller_contract": "factory-v3-8bit-ddr",
+  "required_controller_patch": "0063-gxlx2-emmc-v3-contract.patch",
+  "required_kernel_patch": "0059-gxlx2-controlled-emmc-mpt.patch",
+  "required_bootarg": "e900_emmc_mpt=rw",
+  "source_sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+  "output_sha256": "9683041efa114c2a37b37e82427384465c677a7fd84f0ced3cb730aa45f762f4",
+  "frequency": 50000000,
+  "frequency_source": "compiled-board-parent-and-vendor",
+  "deployed": false
+}

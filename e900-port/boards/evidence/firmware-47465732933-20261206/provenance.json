@@ -1,0 +1,22 @@
+{
+  "commit": "1a68a651174c245dfdc427cfcfb600b9bf3b7b60",
+  "run": "47465732933",
+  "files": {
+    "e900-Image": {
+      "bytes": 29073416,
+      "sha256": "bd17eddc6faad0bd861a40b812921833a44b7157574fd6d050c0ca30d59d3eaa"
+    },
+    "e900-uInitrd": {
+      "bytes": 3898122,
+      "sha256": "77d95bd1b645d40d990f9b9876caceaeb7707bbb80995a1d95f004136ce865ad"
+    },
+    "SYSTEM": {
+      "bytes": 174452736,
+      "sha256": "8ff186559812e1adc5d2a2b7f0126c842fbada46dd059cbd97773d0ed0ae4cbd"
+    },
+    "dtb.img": {
+      "bytes": 56982,
+      "sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985"
+    }
+  }
+}

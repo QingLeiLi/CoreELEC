@@ -1,0 +1,60 @@
+{
+  "locale.language": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "value": "resource.language.zh_cn"
+    }
+  },
+  "lookandfeel.font": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "value": "Arial"
+    }
+  },
+  "lookandfeel.startupaction": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "value": 1
+    }
+  },
+  "PVR.GetChannels": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "channels": [
+        {
+          "channelid": 13,
+          "label": "CCTV4K超高清"
+        }
+      ],
+      "limits": {
+        "end": 1,
+        "start": 0,
+        "total": 181
+      }
+    }
+  },
+  "XBMC.GetInfoLabels": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "System.CurrentWindow": "全屏视频",
+      "System.ScreenResolution": "1920x1080 @ 50.00 Hz - 全屏"
+    }
+  },
+  "Player.GetActivePlayers": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": [
+      {
+        "playerid": 1,
+        "playertype": "internal",
+        "type": "video"
+      }
+    ]
+  },
+  "boot_id": "c7decc5a-38b3-48aa-b224-ab14815022fe"
+}

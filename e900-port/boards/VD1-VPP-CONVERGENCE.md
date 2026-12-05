@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**新DI构建已部署、自动播放已触发（2026-12-06）**：用户提供run47465732933本地ZIP，1a68a65117已协调更新eMMC raw槽/FAT并软启动到c7decc5a；旧组/备份保留，ENV/BL未写。实机DI actual2a/policy21/legacy1、bypass0，中文Arial/181频道/自动播放1保留；当前CCTV-4欧洲高清全屏1080p50，用户音画尚待确认。下一同场景DI完成观测/首播重播验收，不把播放动作当画面通过。[部署证据及回退](evidence/firmware-47465732933-20261206/README.md)。
+
 **中文已恢复、181频道已实机导入，预装待新image（2026-12-05）**：语言包原存在，用户设置为英文/Default；API设zh_cn/Arial并读回。用户授权临时停用/重新启用IPTV Simple，配置本地M3U/XMLTV后PVR total181；未播放/未启回看，节目表仅历史样本。源码同一最终image入口补官方ARM32 IPTV Simple及三依赖，已有中文首次默认不覆盖用户配置/校准；主机检查通过，新image干净首启待验。[细节与验收边界](CHINESE-IPTV-DEFAULTS-20261205.md)。
 
 **后接HDMI全黑已单轮定位到Kodi显示初始化方向（2026-12-05）**：内核1080p60/HPD1，但Kodi1280×720@0Hz、ProbeResolutions失败及字体加载失败，退出屏保/重载皮肤无效，应用截图均全黑。保持HDMI只重启Kodi后1920×1080@60、截图菜单正常，用户确认恢复。未改模式/PHY/持久配置；源码根因与修复尚待白盒，下一查失败初始化及热插拔模式重枚举。[证据与边界](evidence/hdmi-late-connect-20261205/README.md)。
