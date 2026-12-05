@@ -18,6 +18,8 @@ REGIONAL_DEFAULTS = {
     # Estuary's Default fontset lacks CJK; its Arial fontset uses the bundled
     # Unicode arial.ttf. A language resource alone does not select this fontset.
     'lookandfeel.font': 'Arial',
+    # Native Kodi startup action: Play TV once the PVR manager is ready.
+    'lookandfeel.startupaction': '1',
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',

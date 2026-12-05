@@ -28,6 +28,7 @@ installer = load('chinese_installer_test', PORT / 'scripts/install-patches.py')
 assert language.REGIONAL_DEFAULTS == {
     'locale.language': 'resource.language.zh_cn',
     'lookandfeel.font': 'Arial',
+    'lookandfeel.startupaction': '1',
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',
