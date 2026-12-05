@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**用户确认新构建旁路CCTV-1画面正常（2026-12-06当前现场）**：同c7decc5a，bypass1、channelid44，用户回复“正常”；仅确认画面，不额外宣称音频/所有频道/默认DI通过。保留临时旁路供观看，trace=N；没有永久配置，重启默认仍bypass0。默认DI首帧完成位0→3无对应IRQ仍是待修卡点。下一只读白盒中断输出/投递，不打断当前观看。[本轮及前序证据](evidence/firmware-47465732933-20261206/DI-BLACK.md)。
+
 **临时恢复旁路CCTV-1，等待画面（2026-12-06当前现场）**：用户授权后Stop旧频道、确认无player，保存bypass_all0再设1，按PVR channelid44播放CCTV-1高清；2秒decoder28→128、drop/错误均0。仍同新boot c7decc5a；DI trace保持N，未写永久配置。当前刻意保留临时bypass1等待用户观察，不把计数增长写成音画通过，也不擅自恢复0/重播；后续需明确收尾。此前默认DI首帧完成IRQ故障仍未修复。
 
 **首帧已补采：完成位0→3但缺对应IRQ（2026-12-06）**：用户确认方便后，仅Stop→Play同CCTV17一次。791.664883唯一IRQ在提交前busy0/flags0；791.671485首提交flags0，791.731356首次60ms超时flags3、ready0；整组IRQ17→18且没有提交后irq-entry。诊断已恢复N，无策略/寄存器修改。下一白盒聚焦DI_INTR_CTRL中断输出/IRQ投递，不先查下游；intr_mode高位含义待核，视觉结果待用户回复。[原始首帧时序](evidence/firmware-47465732933-20261206/di-first-replay/trace-window.txt)。
