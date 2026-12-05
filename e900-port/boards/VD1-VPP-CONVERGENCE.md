@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**临时恢复旁路CCTV-1，等待画面（2026-12-06当前现场）**：用户授权后Stop旧频道、确认无player，保存bypass_all0再设1，按PVR channelid44播放CCTV-1高清；2秒decoder28→128、drop/错误均0。仍同新boot c7decc5a；DI trace保持N，未写永久配置。当前刻意保留临时bypass1等待用户观察，不把计数增长写成音画通过，也不擅自恢复0/重播；后续需明确收尾。此前默认DI首帧完成IRQ故障仍未修复。
+
 **首帧已补采：完成位0→3但缺对应IRQ（2026-12-06）**：用户确认方便后，仅Stop→Play同CCTV17一次。791.664883唯一IRQ在提交前busy0/flags0；791.671485首提交flags0，791.731356首次60ms超时flags3、ready0；整组IRQ17→18且没有提交后irq-entry。诊断已恢复N，无策略/寄存器修改。下一白盒聚焦DI_INTR_CTRL中断输出/IRQ投递，不先查下游；intr_mode高位含义待核，视觉结果待用户回复。[原始首帧时序](evidence/firmware-47465732933-20261206/di-first-replay/trace-window.txt)。
 
 **新DI仍黑，范围收敛至完成中断/收尾（2026-12-06）**：用户否定画面通过；legacy寄存器新值已落地，但seq1/ready0/busy1/done0且持续60ms timeout。固定CCTV17窗口491.93→499.94秒IRQ11→11、INTR012c0003，无irq-entry；全boot非零IRQ不能写成从未触发。源码低位为完成、mask未屏蔽；当前仅状态，不证明本帧完成。诊断已恢复N，无重播/寄存器试写。下一先征求一次同频道重播补首帧时序，再决定IRQ链隔离；Edge与普通GXL DT相同，未证DT错。[证据/白盒/停点](evidence/firmware-47465732933-20261206/DI-BLACK.md)。

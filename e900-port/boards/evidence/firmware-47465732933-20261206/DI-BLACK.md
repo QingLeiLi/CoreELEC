@@ -34,3 +34,7 @@
 这比故障后快照更进一步：源码定义的完成位在首次提交后由0变3，而对应完成IRQ没有进入驱动观测点。下一白盒优先DI_INTR_CTRL输出控制、IRQ线/触发与投递；handler收尾不是首个已观察异常，HDMI/Canvas暂不扩查。高两位[intr_mode]的硬件意义尚无可信寄存器定义，不能把0/3或Edge/Level任意替换直接当修复。
 
 原始result、完整压缩dmesg、筛选时序、DI和decoder状态保存在di-first-replay。现有故障态继续保留，等待用户目视结果；不自动重播或叠加新试验。
+
+## 用户授权临时恢复观看
+
+用户指出上次IPTV有画面，已核对旧记录：当时CCTV-1音画通过使用bypass_all1，收尾恢复0；本轮新默认0失败不能抹去旧旁路阳性。用户“继续”授权恢复旁路后，Stop确认停止、保存0、临时设1并读回，PVR打开channelid44/CCTV-1高清。两秒decoder28→128，drop/fra err/hw err均0。原始记录在盒子 `/storage/e900-validation-47465732933/di-bypass-recovery`。用户目视待反馈；当前保留临时旁路1、诊断N，未永久写入/未修复默认DI，不能自动叠加下一试验或恢复0打断观察。
