@@ -2,7 +2,9 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-最新小批：[A4-03 HDR策略位与消费者](A4-03-HDR-FLAGS.md)。不是HDR2/layout开关；低两位相同，2a关闭可选亮度offset，bit4策略调用受布局门禁。
+最新小批：[A4-04 VADJ锁存与恢复条件](A4-04-VADJ-LIFECYCLE.md)。软件归零不等于硬件即刻归零；有效帧消费后模型恢复同用户基准，默认2a已选legacy。
+
+前一小批：[A4-03 HDR策略位与消费者](A4-03-HDR-FLAGS.md)。不是HDR2/layout开关；低两位相同，2a关闭可选亮度offset，bit4策略调用受布局门禁。
 
 前一小批：[A4-02混合位宽字段与初始化来源](A4-02-BITDEPTH-CONTRACT.md)。2a不进probe位深profile；部分寄存器保留既有值，硬件格式仍待证。
 

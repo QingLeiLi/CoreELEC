@@ -63,3 +63,7 @@
 ## hdr_flag 与硬件地址分发分开
 
 [A4-03](A4-03-HDR-FLAGS.md)：软件hdr_flag默认GXL/GXM=0xf、GXLX2=0x13。bit0/1控制primary选择；2/3参与legacy HDR/HLG的可选亮度offset；4在PIP输出策略中消费，调用受layout保护，不是HDR2寄存器使能。legacy另由hdr_support_process处理HLG策略。不要为切legacy直接把flag换成0xf；offset/latch仍需追到真实写入和恢复。
+
+## VADJ消费与恢复条件
+
+[A4-04](A4-04-VADJ-LIFECYCLE.md)：legacy VADJ_CTRL=1d40、Y=1d41、MA_MB=1d42、MC_MD=1d43。默认2a用这套地址；Y低8位存(cont+1024)>>3，色度写矩阵并使能CTRL bit0。offset和FLAG锁存是软件状态；CHECK_OUTPUT/无帧不消费，下一有效VD1帧才提交。越界对比度会先清latch后拒绝写入，实际可达性仍待证。色度解包需保留内核-fno-strict-overflow编译合同，普通C报错不代表当前ARM行为。

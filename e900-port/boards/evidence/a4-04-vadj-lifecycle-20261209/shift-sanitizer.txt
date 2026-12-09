@@ -1,0 +1,2 @@
+/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC/e900-port/boards/evidence/a4-04-vadj-lifecycle-20261209/actual-vadj.c:155:17: runtime error: left shift of 16777216 by 22 places cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC/e900-port/boards/evidence/a4-04-vadj-lifecycle-20261209/actual-vadj.c:155:17 in 

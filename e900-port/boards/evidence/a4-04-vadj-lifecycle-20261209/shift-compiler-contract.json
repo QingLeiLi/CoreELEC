@@ -1,0 +1,25 @@
+{
+  "kernel_makefile": "KBUILD_CFLAGS += $(call cc-option,-fno-strict-overflow), line893",
+  "cases": [
+    {
+      "flags": [],
+      "exit": -6,
+      "diagnostic": "/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC/e900-port/boards/evidence/a4-04-vadj-lifecycle-20261209/actual-vadj.c:155:17: runtime error: left shift of 16777216 by 22 places cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /Users/lql/Downloads/IPTV/CoreELEC-E900V21C/github-CoreELEC/e900-port/boards/evidence/a4-04-vadj-lifecycle-20261209/actual-vadj.c:155:17 in \n"
+    },
+    {
+      "flags": [
+        "-fno-strict-overflow"
+      ],
+      "exit": 0,
+      "diagnostic": ""
+    },
+    {
+      "flags": [
+        "-fwrapv"
+      ],
+      "exit": 0,
+      "diagnostic": ""
+    }
+  ],
+  "boundary": "Host Clang, no ARM executable. Plain-C diagnostic is not proof of a failure under real kernel flags."
+}

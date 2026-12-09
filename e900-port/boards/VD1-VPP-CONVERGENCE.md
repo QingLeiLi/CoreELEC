@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A4-04 VADJ锁存与恢复条件已审（2026-12-09）**：默认2a对比度/色度均选legacy，恢复请求需有效VD1帧消费；预检可出现offset已0、latch待处理、硬件仍旧值。32阶段模型下一帧可恢复同用户基准。越界对比度会清latch但不写，默认合法来源尚未证明触发；色度移位普通C报错，但内核已有-fno-strict-overflow合同，不能当ARM实错。下一A4-05 PQ使能/覆盖/恢复，未改行为，0067仍先验。[证据及限制](soc-gxlx2/A4-04-VADJ-LIFECYCLE.md)。
+
 **A4-03 hdr_flag消费者已审（2026-12-09）**：0xf/0x13不是HDR2/layout开关；低两位相同，2a关闭legacy HDR/HLG可选亮度相关offset。bit4有PIP策略消费者，但其调用受G12 layout保护，默认2a不进；legacy另有HLG策略，不能据此说不支持转换。48+72实际函数/片段模型通过，无默认值修改。下一A4-04追VADJ offset/latch及SDR恢复，0067仍先验。[消费者和边界](soc-gxlx2/A4-03-HDR-FLAGS.md)。
 
 **A4-02位宽初始化来源已限定（2026-12-09）**：probe独立位深选择为TXLX/TXHD/G12A/B精确名单，2a不进；默认延迟配置不重置1d93/94/95及1a07扩展字段，旧fallback亦不选GXM模式。字段可能继承既有状态，不能推定固定8/10/12位。512+80+32主机块/helper检查通过，MIF模式helper对2a选legacy。无行为修复；背景硬件合同待同boot校准。下一A4-03 hdr_flag=0xf/0x13消费者，0067仍先验。[字段、来源与边界](soc-gxlx2/A4-02-BITDEPTH-CONTRACT.md)。

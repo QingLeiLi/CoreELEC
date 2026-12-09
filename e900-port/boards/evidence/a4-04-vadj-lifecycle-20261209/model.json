@@ -1,0 +1,22 @@
+{
+  "stages": 32,
+  "steps": [
+    "neutral applied",
+    "synthetic HDR adjustment applied",
+    "no frame/no producer",
+    "neutral producer/preflight, no consumer",
+    "next frame consumes neutral",
+    "steady frame no request",
+    "invalid contrast consumes latch/no write",
+    "no automatic retry"
+  ],
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amve.c": "ebecdd48c4d09de89728fa7a2b4841878d39eda5bb629f1f81c7db9de6c72b90",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "include/linux/amlogic/media/amvecm/amvecm.h": "9306f9caad7c55e30b74de8b91177f4390557e41c7c0a3116fc7aa440786d577",
+    "Makefile": "259c600ba4c2dea4ddcbe4140b48141439bc2794d42588580d172219e3851946"
+  },
+  "boundary": "Selected real cleanup/helpers/latch functions. Caller scheduling and contrast calculation mocked. Hue=0 only; host uses kernel -fno-strict-overflow; no ARM compiler or full-pipeline certification. MMIO/RDMA is synthetic."
+}
