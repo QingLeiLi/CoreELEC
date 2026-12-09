@@ -75,3 +75,7 @@
 ## 白平衡与矩阵共享字段
 
 [A4-06](A4-06-WHITEBALANCE.md)：GAINOFF_CTRL0..4=1d6a..1d6e，CTRL0.bit31使能；MATRIX_CTRL=1d5f，bit6共用于legacy XVY矩阵，selector[10:8]为三位。可选矩阵WB只写两位的候选修正未安装。归档DT wb_en=0、wb_sel缺省，默认独立增益；开关不装载完整单位系数。CSC使能缓存可回写bit6，需区分真正发生的时序和合成可达交错，不据此宣称实机竞态。
+
+## OSD 地址与设备身份
+
+归档 DT 的 meson-fb 绑定 GXL 数据。共享数组前两项的 OSD1/2 控制分别为 1a10/1a30，画面块配置为 1a1b/1a3b，FIFO 为 1a2b/1a4b。备份和恢复使用 OSD 设备身份，实际 GXLX2 身份另用于启动时序。详见 [A5-01](A5-01-OSD-BINDING.md)。

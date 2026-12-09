@@ -1,0 +1,423 @@
+{
+  "dtb_run": 47465732933,
+  "dtb_sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+  "node": "/meson-fb",
+  "properties": {
+    "compatible": "616d6c6f6769632c206d65736f6e2d67786c00",
+    "status": "6f6b617900",
+    "interrupt-names": "7669752d7673796e630072646d6100",
+    "interrupts": "000000000000000300000001000000000000005900000001"
+  },
+  "files": {
+    "osd_fb.c": {
+      "sha256": "7357698c0b88761da4e6f85be1e92159b013fb498a0b2a1a02c80bb1b71e36c9",
+      "excerpts": [
+        {
+          "start": 4143,
+          "lines": [
+            "static struct osd_device_data_s osd_gxl = {",
+            "\t.cpu_id = __MESON_CPU_MAJOR_ID_GXL,",
+            "\t.osd_ver = OSD_NORMAL,",
+            "\t.afbc_type = NO_AFBC,",
+            "\t.osd_count = 2,",
+            "\t.has_deband = 0,",
+            "\t.has_lut = 0,",
+            "\t.has_rdma = 1,",
+            "\t.has_dolby_vision = 0,",
+            "\t.osd_fifo_len = 32,",
+            "\t.vpp_fifo_len = 0x77f,",
+            "\t.dummy_data = 0x00808000,",
+            "\t.has_viu2 = 0,",
+            "\t.osd0_sc_independ = 0,",
+            "};"
+          ]
+        },
+        {
+          "start": 4348,
+          "lines": [
+            "\t\t.compatible = \"amlogic, meson-gxl\",",
+            "\t\t.data = &osd_gxl,",
+            "\t},"
+          ]
+        },
+        {
+          "start": 4420,
+          "lines": [
+            "\t\tconst struct of_device_id *match;",
+            "\t\tstruct osd_device_data_s *osd_meson;",
+            "\t\tstruct device_node\t*of_node = pdev->dev.of_node;",
+            "",
+            "\t\tmatch = of_match_node(meson_fb_dt_match, of_node);",
+            "\t\tif (match) {",
+            "\t\t\tosd_meson = (struct osd_device_data_s *)match->data;",
+            "\t\t\tif (osd_meson)",
+            "\t\t\t\tmemcpy(&osd_meson_dev, osd_meson,",
+            "\t\t\t\t\tsizeof(struct osd_device_data_s));",
+            "\t\t\telse {",
+            "\t\t\t\tpr_err(\"%s data NOT match\\n\", __func__);",
+            "\t\t\t\treturn -ENODEV;",
+            "\t\t\t}",
+            "\t\t} else {",
+            "\t\t\tpr_err(\"%s NOT match\\n\", __func__);",
+            "\t\t\treturn -ENODEV;",
+            "\t\t}",
+            "\t}"
+          ]
+        },
+        {
+          "start": 4485,
+          "lines": [
+            "\t\tgoto failed1;",
+            "\t}",
+            "\t/* init osd logo */",
+            "\tret = logo_work_init();",
+            "\tif (ret == 0)",
+            "\t\tosd_init_hw(1, 1, &osd_meson_dev);",
+            "\telse",
+            "\t\tosd_init_hw(0, 1, &osd_meson_dev);"
+          ]
+        }
+      ]
+    },
+    "osd_hw.c": {
+      "sha256": "6d9acb9f16d7b8445f1d5494edf3410709e9e095c17183260a5c0f76bb1901d6",
+      "excerpts": [
+        {
+          "start": 132,
+          "lines": [
+            "struct hw_osd_reg_s hw_osd_reg_array_g12a[HW_OSD_COUNT] = {",
+            "\t{",
+            "\t\tVIU_OSD1_CTRL_STAT,",
+            "\t\tVIU_OSD1_CTRL_STAT2,",
+            "\t\tVIU_OSD1_COLOR_ADDR,",
+            "\t\tVIU_OSD1_COLOR,",
+            "\t\tVIU_OSD1_TCOLOR_AG0,",
+            "\t\tVIU_OSD1_TCOLOR_AG1,",
+            "\t\tVIU_OSD1_TCOLOR_AG2,",
+            "\t\tVIU_OSD1_TCOLOR_AG3,",
+            "\t\tVIU_OSD1_BLK0_CFG_W0,",
+            "\t\tVIU_OSD1_BLK0_CFG_W1,",
+            "\t\tVIU_OSD1_BLK0_CFG_W2,",
+            "\t\tVIU_OSD1_BLK0_CFG_W3,",
+            "\t\tVIU_OSD1_BLK0_CFG_W4,",
+            "\t\tVIU_OSD1_BLK1_CFG_W4,",
+            "\t\tVIU_OSD1_BLK2_CFG_W4,",
+            "\t\tVIU_OSD1_FIFO_CTRL_STAT,",
+            "\t\tVIU_OSD1_TEST_RDDATA,",
+            "\t\tVIU_OSD1_PROT_CTRL,",
+            "\t\tVIU_OSD1_MALI_UNPACK_CTRL,",
+            "\t\tVIU_OSD1_DIMM_CTRL,",
+            "\t\tVPP_WRAP_OSD1_MATRIX_EN_CTRL,",
+            "",
+            "\t\tVPP_OSD_SCALE_COEF_IDX,",
+            "\t\tVPP_OSD_SCALE_COEF,",
+            "\t\tVPP_OSD_VSC_PHASE_STEP,",
+            "\t\tVPP_OSD_VSC_INI_PHASE,",
+            "\t\tVPP_OSD_VSC_CTRL0,",
+            "\t\tVPP_OSD_HSC_PHASE_STEP,",
+            "\t\tVPP_OSD_HSC_INI_PHASE,",
+            "\t\tVPP_OSD_HSC_CTRL0,",
+            "\t\tVPP_OSD_SC_DUMMY_DATA,",
+            "\t\tVPP_OSD_SC_CTRL0,",
+            "\t\tVPP_OSD_SCI_WH_M1,",
+            "\t\tVPP_OSD_SCO_H_START_END,",
+            "\t\tVPP_OSD_SCO_V_START_END,",
+            "\t\tVPU_MAFBC_HEADER_BUF_ADDR_LOW_S0,",
+            "\t\tVPU_MAFBC_HEADER_BUF_ADDR_HIGH_S0,",
+            "\t\tVPU_MAFBC_FORMAT_SPECIFIER_S0,",
+            "\t\tVPU_MAFBC_BUFFER_WIDTH_S0,",
+            "\t\tVPU_MAFBC_BUFFER_HEIGHT_S0,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_X_START_S0,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_X_END_S0,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_Y_START_S0,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_Y_END_S0,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_ADDR_LOW_S0,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_ADDR_HIGH_S0,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_STRIDE_S0,",
+            "\t\tVPU_MAFBC_PREFETCH_CFG_S0,",
+            "\t},",
+            "\t{",
+            "\t\tVIU_OSD2_CTRL_STAT,",
+            "\t\tVIU_OSD2_CTRL_STAT2,",
+            "\t\tVIU_OSD2_COLOR_ADDR,",
+            "\t\tVIU_OSD2_COLOR,",
+            "\t\tVIU_OSD2_TCOLOR_AG0,",
+            "\t\tVIU_OSD2_TCOLOR_AG1,",
+            "\t\tVIU_OSD2_TCOLOR_AG2,",
+            "\t\tVIU_OSD2_TCOLOR_AG3,",
+            "\t\tVIU_OSD2_BLK0_CFG_W0,",
+            "\t\tVIU_OSD2_BLK0_CFG_W1,",
+            "\t\tVIU_OSD2_BLK0_CFG_W2,",
+            "\t\tVIU_OSD2_BLK0_CFG_W3,",
+            "\t\tVIU_OSD2_BLK0_CFG_W4,",
+            "\t\tVIU_OSD2_BLK1_CFG_W4,",
+            "\t\tVIU_OSD2_BLK2_CFG_W4,",
+            "\t\tVIU_OSD2_FIFO_CTRL_STAT,",
+            "\t\tVIU_OSD2_TEST_RDDATA,",
+            "\t\tVIU_OSD2_PROT_CTRL,",
+            "\t\tVIU_OSD2_MALI_UNPACK_CTRL,",
+            "\t\tVIU_OSD2_DIMM_CTRL,",
+            "\t\tVPP_WRAP_OSD2_MATRIX_EN_CTRL,",
+            "",
+            "\t\tOSD2_SCALE_COEF_IDX,",
+            "\t\tOSD2_SCALE_COEF,",
+            "\t\tOSD2_VSC_PHASE_STEP,",
+            "\t\tOSD2_VSC_INI_PHASE,",
+            "\t\tOSD2_VSC_CTRL0,",
+            "\t\tOSD2_HSC_PHASE_STEP,",
+            "\t\tOSD2_HSC_INI_PHASE,",
+            "\t\tOSD2_HSC_CTRL0,",
+            "\t\tOSD2_SC_DUMMY_DATA,",
+            "\t\tOSD2_SC_CTRL0,",
+            "\t\tOSD2_SCI_WH_M1,",
+            "\t\tOSD2_SCO_H_START_END,",
+            "\t\tOSD2_SCO_V_START_END,",
+            "\t\tVPU_MAFBC_HEADER_BUF_ADDR_LOW_S1,",
+            "\t\tVPU_MAFBC_HEADER_BUF_ADDR_HIGH_S1,",
+            "\t\tVPU_MAFBC_FORMAT_SPECIFIER_S1,",
+            "\t\tVPU_MAFBC_BUFFER_WIDTH_S1,",
+            "\t\tVPU_MAFBC_BUFFER_HEIGHT_S1,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_X_START_S1,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_X_END_S1,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_Y_START_S1,",
+            "\t\tVPU_MAFBC_BOUNDING_BOX_Y_END_S1,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_ADDR_LOW_S1,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_ADDR_HIGH_S1,",
+            "\t\tVPU_MAFBC_OUTPUT_BUF_STRIDE_S1,",
+            "\t\tVPU_MAFBC_PREFETCH_CFG_S1,",
+            "\t},",
+            "\t{"
+          ]
+        },
+        {
+          "start": 2290,
+          "lines": [
+            "\tspin_lock_irqsave(&osd_lock, lock_flags);",
+            "\tif ((reset_bit & HW_RESET_OSD1_REGS)",
+            "\t\t&& !(backup_mask & HW_RESET_OSD1_REGS))",
+            "\t\treset_bit &= ~HW_RESET_OSD1_REGS;",
+            "",
+            "\tif (((get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB) &&",
+            "\t     (osd_hw.osd_meson_dev.afbc_type == MESON_AFBC))",
+            "\t\t&& (reset_bit & HW_RESET_AFBCD_REGS)",
+            "\t\t&& !(backup_mask & HW_RESET_AFBCD_REGS))",
+            "\t\treset_bit &= ~HW_RESET_AFBCD_REGS;",
+            "",
+            "\tif ((osd_hw.osd_meson_dev.afbc_type == MALI_AFBC)",
+            "\t\t&& (reset_bit & HW_RESET_MALI_AFBCD_REGS)",
+            "\t\t&& !(backup_mask & HW_RESET_MALI_AFBCD_REGS))",
+            "\t\treset_bit &= ~HW_RESET_MALI_AFBCD_REGS;"
+          ]
+        },
+        {
+          "start": 6170,
+          "lines": [
+            "static bool e900_keep_osd_fetch(u32 index)",
+            "{",
+            " return is_meson_gxlx2_cpu() && READ_ONCE(gxlx2_osd_blender_only) &&",
+            "  index == OSD1 && osd_hw.osd_meson_dev.osd_ver <= OSD_NORMAL &&",
+            "  osd_hw.osd_meson_dev.afbc_type != MESON_AFBC &&",
+            "  osd_hw.osd_meson_dev.afbc_type != MALI_AFBC;",
+            "}"
+          ]
+        },
+        {
+          "start": 10273,
+          "lines": [
+            "\tmemcpy(&osd_hw.osd_meson_dev, osd_meson,",
+            "\t\tsizeof(struct osd_device_data_s));",
+            "",
+            "\tosd_vpu_power_on();",
+            "\tif (osd_meson->cpu_id == __MESON_CPU_MAJOR_ID_TL1) {",
+            "\t\t/* VIU1 2 OSD + 1 VIU2 1 OSD*/",
+            "\t\tmemcpy(&hw_osd_reg_array[0], &hw_osd_reg_array_tl1[0],",
+            "\t\t\tsizeof(struct hw_osd_reg_s) *",
+            "\t\t\tosd_hw.osd_meson_dev.osd_count);",
+            "\t} else {",
+            "\t\t/* VIU1 3 OSD + 1 VIU2 1 OSD or VIU1 2 OSD*/",
+            "\t\tmemcpy(&hw_osd_reg_array[0], &hw_osd_reg_array_g12a[0],",
+            "\t\t\tsizeof(struct hw_osd_reg_s) *",
+            "\t\t\tosd_hw.osd_meson_dev.osd_count);",
+            "\t}",
+            "\tif (osd_meson->cpu_id == __MESON_CPU_MAJOR_ID_GXTVBB)",
+            "\t\tbackup_regs_init(HW_RESET_AFBCD_REGS);",
+            "\telse if (osd_meson->cpu_id == __MESON_CPU_MAJOR_ID_GXM)",
+            "\t\tbackup_regs_init(HW_RESET_OSD1_REGS);",
+            "\telse if ((osd_meson->cpu_id >= __MESON_CPU_MAJOR_ID_GXL)",
+            "\t\t&& (osd_meson->cpu_id <= __MESON_CPU_MAJOR_ID_TXL))",
+            "\t\tbackup_regs_init(HW_RESET_OSD1_REGS);",
+            "\telse if (osd_meson->cpu_id >= __MESON_CPU_MAJOR_ID_G12A)",
+            "\t\tbackup_regs_init(HW_RESET_MALI_AFBCD_REGS);",
+            "\telse",
+            "\t\tbackup_regs_init(HW_RESET_NONE);",
+            "",
+            "\trecovery_regs_init();",
+            "\tfor (idx = 0; idx < HW_REG_INDEX_MAX; idx++)",
+            "\t\tosd_hw.reg[idx].update_func =",
+            "\t\thw_func_array[idx];",
+            "",
+            "#ifdef CONFIG_AMLOGIC_MEDIA_ENHANCEMENT_VECM",
+            "\tosd_hdr_on = false;",
+            "#endif",
+            "\tosd_hw.hw_reset_flag = HW_RESET_NONE;",
+            "\tosd_hw.hwc_enable[VIU1] = 0;",
+            "\tosd_hw.hwc_enable[VIU2] = 0;",
+            "\tif (osd_hw.osd_meson_dev.osd_ver <= OSD_NORMAL) {",
+            "\t\tosd_hw.hw_cursor_en = 1;",
+            "\t\tif (osd_hw.osd_meson_dev.has_rdma)",
+            "\t\t\tosd_hw.hw_rdma_en = 1;",
+            "\t} else if (osd_hw.osd_meson_dev.osd_ver == OSD_HIGH_ONE) {",
+            "\t\tosd_hw.hw_cursor_en = 0;",
+            "\t\tif (osd_hw.osd_meson_dev.has_rdma)",
+            "\t\t\tosd_hw.hw_rdma_en = 1;",
+            "\t\t/* g12a and g12b need delay */",
+            "\t\tsupsend_delay = 50;"
+          ]
+        },
+        {
+          "start": 10627,
+          "lines": [
+            "\t\trequest_fiq(INT_VIU_VSYNC, &osd_viu2_fiq_isr);",
+            "#endif",
+            "\t}",
+            "\tif (osd_hw.hw_rdma_en)",
+            "\t\tosd_rdma_enable(2);",
+            "#ifdef CONFIG_AMLOGIC_MEDIA_FB_OSD_SYNC_FENCE",
+            "\taffinity_set_init();"
+          ]
+        }
+      ]
+    },
+    "osd_backup.c": {
+      "sha256": "1995bad52201923f2e9fef363310fa9c518fd1d6d296f70bb845fd056d22d79e",
+      "excerpts": [
+        {
+          "start": 845,
+          "lines": [
+            "void recovery_regs_init(void)",
+            "{",
+            "\tint cpu_id = osd_hw.osd_meson_dev.cpu_id;",
+            "",
+            "\tif (recovery_enable)",
+            "\t\treturn;",
+            "\tmemset(gRecovery, 0, sizeof(gRecovery));",
+            "",
+            "\tif (cpu_id >= __MESON_CPU_MAJOR_ID_G12A)",
+            "\t\trecovery_regs_init_g12a();",
+            "\telse",
+            "\t\trecovery_regs_init_old();",
+            "\trecovery_enable = 1;",
+            "}"
+          ]
+        },
+        {
+          "start": 1590,
+          "lines": [
+            "s32 get_recovery_item(u32 addr, u32 *value, u32 *mask)",
+            "{",
+            "\tint ret = -1;",
+            "\tint cpu_id = osd_hw.osd_meson_dev.cpu_id;",
+            "",
+            "\tif (!recovery_enable)",
+            "\t\treturn ret;",
+            "",
+            "\tif (cpu_id >= __MESON_CPU_MAJOR_ID_G12A)",
+            "\t\tret = get_recovery_item_g12a(addr, value, mask);",
+            "\telse",
+            "\t\tret = get_recovery_item_old(addr, value, mask);",
+            "",
+            "\treturn ret;",
+            "}"
+          ]
+        }
+      ]
+    },
+    "osd_rdma.c": {
+      "sha256": "abbcd3ce7f4e105a6540075575f1f039974e73cbe87095155a416b9337807d27",
+      "excerpts": [
+        {
+          "start": 1488,
+          "lines": [
+            "int osd_rdma_enable(u32 enable)",
+            "{",
+            "\tint ret = 0;",
+            "\tunsigned long flags;",
+            "",
+            "\tif ((enable && rdma_enable)",
+            "\t\t|| (!enable && !rdma_enable))",
+            "\t\treturn 0;",
+            "",
+            "\tret = osd_rdma_init();",
+            "\tif (ret != 0)",
+            "\t\treturn -1;",
+            "",
+            "\trdma_enable = enable;",
+            "\tif (enable) {",
+            "\t\tspin_lock_irqsave(&rdma_lock, flags);",
+            "\t\tOSD_RDMA_STATUS_CLEAR_REJECT;",
+            "\t\tosd_reg_write(START_ADDR, table_paddr);",
+            "\t\tosd_reg_write(END_ADDR, table_paddr - 1);",
+            "\t\titem_count = 0;",
+            "\t\tspin_unlock_irqrestore(&rdma_lock, flags);",
+            "\t\treset_rdma_table();",
+            "\t\tstart_osd_rdma(OSD_RDMA_CHANNEL_INDEX);",
+            "\t} else {",
+            "\t\tu32 old_batch = xchg(&e900_osd_batch, 0);",
+            "",
+            "\t\tif (old_batch)",
+            "\t\t\te900_playback_note(E900_PB_OSD_RDMA, E900_PB_CANCEL,",
+            "\t\t\t\t0, old_batch, OSD_RDMA_CHANNEL_INDEX,",
+            "\t\t\t\t0, 0, 2);",
+            "\t\tstop_rdma(OSD_RDMA_CHANNEL_INDEX);",
+            "\t}",
+            "",
+            "\treturn 1;",
+            "}",
+            "EXPORT_SYMBOL(osd_rdma_enable);"
+          ]
+        }
+      ]
+    },
+    "osd_reg.h": {
+      "sha256": "cabae8ef2762632a9a4c544960581e5104b19ea40d42bdfec53555dfc1691d87",
+      "excerpts": []
+    }
+  },
+  "raw_cpu_calls": [
+    [
+      "osd_hw.c",
+      2295,
+      "if (((get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB) &&"
+    ],
+    [
+      "osd_hw.c",
+      2735,
+      "if (unlikely(waited == 0) && is_meson_gxlx2_cpu())"
+    ],
+    [
+      "osd_hw.c",
+      6172,
+      "return is_meson_gxlx2_cpu() && READ_ONCE(gxlx2_osd_blender_only) &&"
+    ],
+    [
+      "osd_rdma.c",
+      1363,
+      "if (is_meson_gxlx2_cpu() && gxlx2_osd_boot_rearm) {"
+    ],
+    [
+      "osd_rdma.c",
+      1395,
+      "if (is_meson_gxlx2_cpu() && gxlx2_osd_boot_rearm) {"
+    ],
+    [
+      "osd_rdma.c",
+      1619,
+      "if (is_meson_gxlx2_cpu() && gxlx2_osd_boot_rearm)"
+    ],
+    [
+      "osd_rdma.c",
+      1759,
+      "if (is_meson_gxlx2_cpu() && gxlx2_osd_boot_rearm) {"
+    ]
+  ]
+}
