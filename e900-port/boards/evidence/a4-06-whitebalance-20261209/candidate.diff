@@ -1,0 +1,11 @@
+--- a/drivers/amlogic/media/enhancement/amvecm/amve.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amve.c
+@@ -593,7 +593,7 @@
+ 		}
+ 
+ 		WRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, p->en, 6, 1);
+-		WRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 3, 8, 2);
++		WRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 3, 8, 3);
+ 
+ 		WRITE_VPP_REG(VPP_MATRIX_PRE_OFFSET0_1,
+ 			      ((m[0] & 0xfff) << 16)

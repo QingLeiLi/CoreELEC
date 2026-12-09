@@ -1,0 +1,25 @@
+{
+  "cases": 4608,
+  "changed_pairs": 432,
+  "exact_non_ctrl_write_sequences": true,
+  "enable_sequence": {
+    "0": 0,
+    "1": 2147483648,
+    "2": 2214593536,
+    "3": 67109888
+  },
+  "cache_interleaving": {
+    "0": 64,
+    "1": 0
+  },
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amve.c": "ebecdd48c4d09de89728fa7a2b4841878d39eda5bb629f1f81c7db9de6c72b90",
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.h": "11e8124a12bd3a8c7110bd335bfed2853f49140a4d028bada502fc6a05d7acd2",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "include/linux/amlogic/media/utils/amstream.h": "763c1095dbc7a7e4f669f8d113e8d8194d391fb999628442c9df14b240681cbf"
+  },
+  "candidate": "candidate.diff is archived only, NOT installed",
+  "boundary": "Real functions, mocked register array and synthetic selector seeds. Matrix bank routing/pixels/RDMA and live scheduling not simulated. Cache sequence is a possible interleaving, not a measured race."
+}

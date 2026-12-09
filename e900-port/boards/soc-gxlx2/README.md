@@ -2,7 +2,9 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-最新小批：[A4-05 PQ使能/过滤及候选修正](A4-05-PQ-CONTROL.md)。确认legacy VADJ2保护地址/位错误与共享CTRL提前返回，候选仅归档、未启用。
+最新小批：[A4-06白平衡与共享矩阵](A4-06-WHITEBALANCE.md)。默认WB关/独立增益；可选矩阵selector有单行未启用候选，缓存交错与系数继承分开记录。
+
+前一小批：[A4-05 PQ使能/过滤及候选修正](A4-05-PQ-CONTROL.md)。确认legacy VADJ2保护地址/位错误与共享CTRL提前返回，候选仅归档、未启用。
 
 前一小批：[A4-04 VADJ锁存与恢复条件](A4-04-VADJ-LIFECYCLE.md)。软件归零不等于硬件即刻归零；有效帧消费后模型恢复同用户基准，默认2a已选legacy。
 

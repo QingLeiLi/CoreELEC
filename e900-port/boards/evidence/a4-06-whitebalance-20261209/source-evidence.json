@@ -1,0 +1,112 @@
+{
+  "baseline": "4788e70d85; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amve.c": "ebecdd48c4d09de89728fa7a2b4841878d39eda5bb629f1f81c7db9de6c72b90",
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 88,
+      "end": 100,
+      "source": "88: struct tcon_rgb_ogo_s video_rgb_ogo = {\n89: \t0, /* wb enable */\n90: \t0, /* -1024~1023, r_pre_offset */\n91: \t0, /* -1024~1023, g_pre_offset */\n92: \t0, /* -1024~1023, b_pre_offset */\n93: \t1024, /* 0~2047, r_gain */\n94: \t1024, /* 0~2047, g_gain */\n95: \t1024, /* 0~2047, b_gain */\n96: \t0, /* -1024~1023, r_post_offset */\n97: \t0, /* -1024~1023, g_post_offset */\n98: \t0  /* -1024~1023, b_post_offset */\n99: };\n100: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 120,
+      "end": 130,
+      "source": "120: static int video_rgb_ogo_mode_sw;\n121: module_param(video_rgb_ogo_mode_sw, int, 0664);\n122: MODULE_PARM_DESC(video_rgb_ogo_mode_sw,\n123: \t\t \"enable/disable video_rgb_ogo_mode_sw\");\n124: \n125: int video_rgb_ogo_xvy_mtx;\n126: module_param(video_rgb_ogo_xvy_mtx, int, 0664);\n127: MODULE_PARM_DESC(video_rgb_ogo_xvy_mtx,\n128: \t\t \"enable/disable video_rgb_ogo_xvy_mtx\");\n129: \n130: int video_rgb_ogo_xvy_mtx_latch;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 498,
+      "end": 511,
+      "source": "498: void vpp_set_rgb_ogo(struct tcon_rgb_ogo_s *p)\n499: {\n500: \tint m[24];\n501: \tint i;\n502: \n503: \t/* write to registers */\n504: \tif (video_rgb_ogo_xvy_mtx) {\n505: \t\tif (video_rgb_ogo_xvy_mtx_latch & MTX_BYPASS_RGB_OGO) {\n506: \t\t\tmemcpy(m, bypass_coeff, sizeof(int) * 24);\n507: \t\t\tvideo_rgb_ogo_xvy_mtx_latch &= ~MTX_BYPASS_RGB_OGO;\n508: \t\t} else if (video_rgb_ogo_xvy_mtx_latch & MTX_RGB2YUVL_RGB_OGO) {\n509: \t\t\tmemcpy(m, RGB709_to_YUV709l_coeff, sizeof(int) * 24);\n510: \t\t\tvideo_rgb_ogo_xvy_mtx_latch &= ~MTX_RGB2YUVL_RGB_OGO;\n511: \t\t} else"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 548,
+      "end": 557,
+      "source": "548: \t\t}\n549: \n550: \t\tif ((meson_vpp_has_g12a_layout())) {\n551: \t\t\tWRITE_VPP_REG_BITS(VPP_POST_MATRIX_EN_CTRL,\n552: \t\t\t\t\t   p->en, 0, 1);\n553: \t\t\tWRITE_VPP_REG(VPP_POST_MATRIX_PRE_OFFSET0_1,\n554: \t\t\t\t      ((m[0] & 0xfff) << 16)\n555: \t\t\t\t| (m[1] & 0xfff));\n556: \t\t\tWRITE_VPP_REG(VPP_POST_MATRIX_PRE_OFFSET2,\n557: \t\t\t\t      m[2] & 0xfff);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 593,
+      "end": 601,
+      "source": "593: \t\t}\n594: \n595: \t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, p->en, 6, 1);\n596: \t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 3, 8, 2);\n597: \n598: \t\tWRITE_VPP_REG(VPP_MATRIX_PRE_OFFSET0_1,\n599: \t\t\t      ((m[0] & 0xfff) << 16)\n600: \t\t\t| (m[1] & 0xfff));\n601: \t\tWRITE_VPP_REG(VPP_MATRIX_PRE_OFFSET2,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 636,
+      "end": 675,
+      "source": "636: \t\t\t\t   m[22], 5, 3);\n637: \t} else {\n638: \t\t/*for txlx and txhd, pre_offset and post_offset become 13 bit*/\n639: \t\tif (is_meson_txlx_cpu() || is_meson_txhd_cpu() ||\n640: \t\t    is_meson_tm2_cpu()) {\n641: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL0,\n642: \t\t\t\t      ((p->en << 31) & 0x80000000) |\n643: \t\t\t\t((p->r_gain << 16) & 0x07ff0000) |\n644: \t\t\t\t((p->g_gain <<  0) & 0x000007ff));\n645: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL1,\n646: \t\t\t\t      ((p->b_gain << 16) & 0x07ff0000) |\n647: \t\t\t\t((p->r_post_offset <<  0) & 0x00001fff));\n648: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL2,\n649: \t\t\t\t      ((p->g_post_offset << 16) & 0x1fff0000) |\n650: \t\t\t\t((p->b_post_offset <<  0) & 0x00001fff));\n651: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL3,\n652: \t\t\t\t      ((p->r_pre_offset  << 16) & 0x1fff0000) |\n653: \t\t\t\t((p->g_pre_offset  <<  0) & 0x00001fff));\n654: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL4,\n655: \t\t\t\t      ((p->b_pre_offset  <<  0) & 0x00001fff));\n656: \t\t} else {\n657: \t\t/*txl and before txl, and tl1 10bit path offset is 11bit*/\n658: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL0,\n659: \t\t\t\t      ((p->en << 31) & 0x80000000) |\n660: \t\t\t\t((p->r_gain << 16) & 0x07ff0000) |\n661: \t\t\t\t((p->g_gain <<  0) & 0x000007ff));\n662: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL1,\n663: \t\t\t\t      ((p->b_gain << 16) & 0x07ff0000) |\n664: \t\t\t\t((p->r_post_offset <<  0) & 0x000007ff));\n665: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL2,\n666: \t\t\t\t      ((p->g_post_offset << 16) & 0x07ff0000) |\n667: \t\t\t\t((p->b_post_offset <<  0) & 0x000007ff));\n668: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL3,\n669: \t\t\t\t      ((p->r_pre_offset  << 16) & 0x07ff0000) |\n670: \t\t\t\t((p->g_pre_offset  <<  0) & 0x000007ff));\n671: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL4,\n672: \t\t\t\t      ((p->b_pre_offset  <<  0) & 0x000007ff));\n673: \t\t}\n674: \t}\n675: }"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 873,
+      "end": 905,
+      "source": "873: \t}\n874: \tif (vecm_latch_flag & FLAG_RGB_OGO) {\n875: \t\tvecm_latch_flag &= ~FLAG_RGB_OGO;\n876: \t\tif (video_rgb_ogo_mode_sw) {\n877: \t\t\tif (video_rgb_ogo.en) {\n878: \t\t\t\tvpp_set_lcd_gamma_table(\n879: \t\t\t\t\t\tvideo_gamma_table_r_adj.data,\n880: \t\t\t\t\t\tH_SEL_R, viu_sel);\n881: \t\t\t\tvpp_set_lcd_gamma_table(\n882: \t\t\t\t\t\tvideo_gamma_table_g_adj.data,\n883: \t\t\t\t\t\tH_SEL_G, viu_sel);\n884: \t\t\t\tvpp_set_lcd_gamma_table(\n885: \t\t\t\t\t\tvideo_gamma_table_b_adj.data,\n886: \t\t\t\t\t\tH_SEL_B, viu_sel);\n887: \t\t\t} else {\n888: \t\t\t\tvpp_set_lcd_gamma_table(\n889: \t\t\t\t\t\tvideo_gamma_table_r.data,\n890: \t\t\t\t\t\tH_SEL_R, viu_sel);\n891: \t\t\t\tvpp_set_lcd_gamma_table(\n892: \t\t\t\t\t\tvideo_gamma_table_g.data,\n893: \t\t\t\t\t\tH_SEL_G, viu_sel);\n894: \t\t\t\tvpp_set_lcd_gamma_table(\n895: \t\t\t\t\t\tvideo_gamma_table_b.data,\n896: \t\t\t\t\t\tH_SEL_B, viu_sel);\n897: \t\t\t}\n898: \t\t\tpr_amve_dbg(\"\\n[amve..] set vpp_set_lcd_gamma_table OK!!!\\n\");\n899: \t\t} else {\n900: \t\t\tvpp_set_rgb_ogo(&video_rgb_ogo);\n901: \t\t\tpr_amve_dbg(\"\\n[amve..] set vpp_set_rgb_ogo OK!!!\\n\");\n902: \t\t}\n903: \t}\n904: }\n905: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 2174,
+      "end": 2189,
+      "source": "2174: void amvecm_wb_enable(int enable)\n2175: {\n2176: \tif (enable) {\n2177: \t\twb_en = 1;\n2178: \t\tif (video_rgb_ogo_xvy_mtx)\n2179: \t\t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 1, 6, 1);\n2180: \t\telse\n2181: \t\t\tWRITE_VPP_REG_BITS(VPP_GAINOFF_CTRL0, 1, 31, 1);\n2182: \t} else {\n2183: \t\twb_en = 0;\n2184: \t\tif (video_rgb_ogo_xvy_mtx)\n2185: \t\t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 0, 6, 1);\n2186: \t\telse\n2187: \t\t\tWRITE_VPP_REG_BITS(VPP_GAINOFF_CTRL0, 0, 31, 1);\n2188: \t}\n2189: }"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 1989,
+      "end": 2017,
+      "source": "1989: \t\t} else\n1990: \t\t\tpr_amvecm_dbg(\"load same gamma_b table,no need to change\\n\");\n1991: \t\tbreak;\n1992: \tcase AMVECM_IOC_S_RGB_OGO:\n1993: \t\tif (!wb_en)\n1994: \t\t\treturn -EINVAL;\n1995: \n1996: \t\tif (copy_from_user(&video_rgb_ogo,\n1997: \t\t\t\t(void __user *)arg,\n1998: \t\t\t\tsizeof(struct tcon_rgb_ogo_s)))\n1999: \t\t\tret = -EFAULT;\n2000: \t\telse\n2001: \t\t\tve_ogo_param_update();\n2002: \t\tbreak;\n2003: \tcase AMVECM_IOC_G_RGB_OGO:\n2004: \t\tif (!wb_en)\n2005: \t\t\treturn -EINVAL;\n2006: \n2007: \t\tif (copy_to_user((void __user *)arg,\n2008: \t\t\t\t&video_rgb_ogo, sizeof(struct tcon_rgb_ogo_s)))\n2009: \t\t\tret = -EFAULT;\n2010: \n2011: \t\tbreak;\n2012: \tcase AMVECM_IOC_SET_3D_LUT:\n2013: \t\tp3dlut = kmalloc(\n2014: \t\t\t4913 * 3 * sizeof(unsigned int),\n2015: \t\t\tGFP_KERNEL);\n2016: \t\tif (!p3dlut)\n2017: \t\t\treturn -ENOMEM;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8499,
+      "end": 8556,
+      "source": "8499: static void amvecm_wb_init(bool en)\n8500: {\n8501: \tif (en) {\n8502: \t\tif (video_rgb_ogo_xvy_mtx) {\n8503: \t\t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, 3, 8, 3);\n8504: \n8505: \t\t\tWRITE_VPP_REG(VPP_MATRIX_PRE_OFFSET0_1,\n8506: \t\t\t\t((wb_init_bypass_coef[0] & 0xfff) << 16)\n8507: \t\t\t\t| (wb_init_bypass_coef[1] & 0xfff));\n8508: \t\t\tWRITE_VPP_REG(VPP_MATRIX_PRE_OFFSET2,\n8509: \t\t\t\twb_init_bypass_coef[2] & 0xfff);\n8510: \t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF00_01,\n8511: \t\t\t\t((wb_init_bypass_coef[3] & 0x1fff) << 16)\n8512: \t\t\t\t| (wb_init_bypass_coef[4] & 0x1fff));\n8513: \t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF02_10,\n8514: \t\t\t\t((wb_init_bypass_coef[5]  & 0x1fff) << 16)\n8515: \t\t\t\t| (wb_init_bypass_coef[6] & 0x1fff));\n8516: \t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF11_12,\n8517: \t\t\t\t((wb_init_bypass_coef[7] & 0x1fff) << 16)\n8518: \t\t\t\t| (wb_init_bypass_coef[8] & 0x1fff));\n8519: \t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF20_21,\n8520: \t\t\t\t((wb_init_bypass_coef[9] & 0x1fff) << 16)\n8521: \t\t\t\t| (wb_init_bypass_coef[10] & 0x1fff));\n8522: \t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF22,\n8523: \t\t\t\twb_init_bypass_coef[11] & 0x1fff);\n8524: \t\t\tif (wb_init_bypass_coef[21]) {\n8525: \t\t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF13_14,\n8526: \t\t\t\t((wb_init_bypass_coef[12] & 0x1fff) << 16)\n8527: \t\t\t\t\t| (wb_init_bypass_coef[13] & 0x1fff));\n8528: \t\t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF15_25,\n8529: \t\t\t\t((wb_init_bypass_coef[14] & 0x1fff) << 16)\n8530: \t\t\t\t\t| (wb_init_bypass_coef[17] & 0x1fff));\n8531: \t\t\t\tWRITE_VPP_REG(VPP_MATRIX_COEF23_24,\n8532: \t\t\t\t((wb_init_bypass_coef[15] & 0x1fff) << 16)\n8533: \t\t\t\t\t| (wb_init_bypass_coef[16] & 0x1fff));\n8534: \t\t\t}\n8535: \t\t\tWRITE_VPP_REG(VPP_MATRIX_OFFSET0_1,\n8536: \t\t\t\t((wb_init_bypass_coef[18] & 0xfff) << 16)\n8537: \t\t\t\t| (wb_init_bypass_coef[19] & 0xfff));\n8538: \t\t\tWRITE_VPP_REG(VPP_MATRIX_OFFSET2,\n8539: \t\t\t\twb_init_bypass_coef[20] & 0xfff);\n8540: \t\t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CLIP,\n8541: \t\t\t\twb_init_bypass_coef[21], 3, 2);\n8542: \t\t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CLIP,\n8543: \t\t\t\twb_init_bypass_coef[22], 5, 3);\n8544: \t\t} else {\n8545: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL0,\n8546: \t\t\t\t(1024 << 16) | 1024);\n8547: \t\t\tWRITE_VPP_REG(VPP_GAINOFF_CTRL1,\n8548: \t\t\t\t(1024 << 16));\n8549: \t\t}\n8550: \t}\n8551: \n8552: \tif (video_rgb_ogo_xvy_mtx)\n8553: \t\tWRITE_VPP_REG_BITS(VPP_MATRIX_CTRL, en, 6, 1);\n8554: \telse\n8555: \t\tWRITE_VPP_REG_BITS(VPP_GAINOFF_CTRL0, en, 31, 1);\n8556: }"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8813,
+      "end": 8826,
+      "source": "8813: \t\tret = of_property_read_u32(node, \"gamma_en\", &val);\n8814: \t\tif (ret)\n8815: \t\t\tpr_amvecm_dbg(\"Can't find  gamma_en.\\n\");\n8816: \t\telse\n8817: \t\t\tgamma_en = val;\n8818: \t\tret = of_property_read_u32(node, \"wb_en\", &val);\n8819: \t\tif (ret)\n8820: \t\t\tpr_amvecm_dbg(\"Can't find  wb_en.\\n\");\n8821: \t\telse\n8822: \t\t\twb_en = val;\n8823: \t\tret = of_property_read_u32(node, \"lut3d_en\", &val);\n8824: \t\tif (ret)\n8825: \t\t\tpr_info(\"Can't find  lut3d_en.\\n\");\n8826: \t\telse"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8872,
+      "end": 8880,
+      "source": "8872: \t\tret = of_property_read_u32(node, \"wb_sel\", &val);\n8873: \t\tif (ret)\n8874: \t\t\tpr_amvecm_dbg(\"Can't find  wb_sel.\\n\");\n8875: \t\telse\n8876: \t\t\tvideo_rgb_ogo_xvy_mtx = val;\n8877: \t\t/*hdr:cfg:osd_100*/\n8878: \t\tret = of_property_read_u32(node, \"cfg_en_osd_100\", &val);\n8879: \t\tif (ret) {\n8880: \t\t\thdr_set_cfg_osd_100(0);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8915,
+      "end": 8922,
+      "source": "8915: \t/* init module status */\n8916: #ifdef CONFIG_AMLOGIC_PIXEL_PROBE\n8917: \tvpp_probe_enable();\n8918: #endif\n8919: \tamvecm_wb_init(wb_en);\n8920: \tamvecm_gamma_init(0);\n8921: \tamvecm_3dlut_init(lut3d_en);\n8922: #ifdef CONFIG_AMLOGIC_MEDIA_ENHANCEMENT_DOLBYVISION"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 9164,
+      "end": 9176,
+      "source": "9164: static void amvecm_shutdown(struct platform_device *pdev)\n9165: {\n9166: \tstruct amvecm_dev_s *devp = &amvecm_dev;\n9167: \n9168: \thdr_exit();\n9169: \tvpp_lut3d_table_release();\n9170: \tve_disable_dnlp();\n9171: \tamcm_disable();\n9172: \tWRITE_VPP_REG(VPP_VADJ_CTRL, 0x0);\n9173: \tamvecm_wb_enable(0);\n9174: \t/*dnlp cm vadj1 wb gate*/\n9175: \tWRITE_VPP_REG(VPP_GCLK_CTRL0, 0x11000400);\n9176: \tWRITE_VPP_REG(VPP_GCLK_CTRL1, 0x14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 2620,
+      "end": 2646,
+      "source": "2620: \t\t} else if (m_select == VPP_MATRIX_XVYCC) {\n2621: \t\t\t/* xvycc matrix, not latched */\n2622: \t\t\tm = xvycc_matrix_coeff;\n2623: \n2624: \t\t\tif (on) {\n2625: \t\t\t\tif (rdma_flag & (1 << m_select)) {\n2626: \t\t\t\t\tmtx_en_mux |= XVY_MTX_EN_MASK;\n2627: \t\t\t\t\treg_value = (reg_value & (~(7 << 8)))\n2628: \t\t\t\t\t\t\t| (3 << 8);\n2629: \t\t\t\t\tVSYNC_WRITE_VPP_REG(VPP_MATRIX_CTRL,\n2630: \t\t\t\t\t\t\t    reg_value);\n2631: \t\t\t\t} else {\n2632: \t\t\t\t\tWRITE_VPP_REG_BITS(\n2633: \t\t\t\t\t\tVPP_MATRIX_CTRL, on, 6, 1);\n2634: \t\t\t\t\tWRITE_VPP_REG_BITS(\n2635: \t\t\t\t\t\tVPP_MATRIX_CTRL, 3, 8, 3);\n2636: \t\t\t\t}\n2637: \t\t\t} else {\n2638: \t\t\t\tif (rdma_flag & (1 << m_select)) {\n2639: \t\t\t\t\tmtx_en_mux &= ~XVY_MTX_EN_MASK;\n2640: \t\t\t\t} else\n2641: \t\t\t\t\tWRITE_VPP_REG_BITS(\n2642: \t\t\t\t\t\tVPP_MATRIX_CTRL, on, 6, 1);\n2643: \t\t\t}\n2644: \t\t}\n2645: \t\tif (on) {\n2646: \t\t\tif (rdma_flag & (1 << m_select)) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 3384,
+      "end": 3412,
+      "source": "3384: /*\t\tpost for rgb to r'g'b' */\n3385: static void vpp_set_mtx_en_write(void)\n3386: {\n3387: \tint reg_val;\n3388: \n3389: \treg_val = READ_VPP_REG(VPP_MATRIX_CTRL);\n3390: \tVSYNC_WRITE_VPP_REG(VPP_MATRIX_CTRL, (reg_val &\n3391: \t\t\t(~(POST_MTX_EN_MASK |\n3392: \t\t\tVD2_MTX_EN_MASK |\n3393: \t\t\tVD1_MTX_EN_MASK |\n3394: \t\t\tXVY_MTX_EN_MASK |\n3395: \t\t\tOSD1_MTX_EN_MASK))) |\n3396: \t\t\tmtx_en_mux);\n3397: }\n3398: \n3399: static void vpp_set_mtx_en_read(void)\n3400: {\n3401: \tint reg_value;\n3402: \n3403: \treg_value = READ_VPP_REG(VPP_MATRIX_CTRL);\n3404: \tmtx_en_mux = reg_value &\n3405: \t\t\t\t(POST_MTX_EN_MASK |\n3406: \t\t\t\tVD2_MTX_EN_MASK |\n3407: \t\t\t\tVD1_MTX_EN_MASK |\n3408: \t\t\t\tXVY_MTX_EN_MASK |\n3409: \t\t\t\tOSD1_MTX_EN_MASK);\n3410: }\n3411: \n3412: static void vpp_set_matrix("
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 6695,
+      "end": 6715,
+      "source": "6695: \tif (cur_eye_protect_mode == 1) {\n6696: \t\t/*  for eye protect mode */\n6697: \t\tif (get_cpu_type() == MESON_CPU_MAJOR_ID_G12A) {\n6698: \t\t\tif (video_rgb_ogo_xvy_mtx)\n6699: \t\t\t\tvideo_rgb_ogo_xvy_mtx_latch |=\n6700: \t\t\t\t\tMTX_RGB2YUVL_RGB_OGO;\n6701: \t\t} else {\n6702: \t\t\tif (video_rgb_ogo_xvy_mtx) {\n6703: \t\t\t\tvideo_rgb_ogo_xvy_mtx_latch |=\n6704: \t\t\t\t\tMTX_RGB2YUVL_RGB_OGO;\n6705: \t\t\t\tmtx_en_mux |= XVY_MTX_EN_MASK;\n6706: \t\t\t} else\n6707: \t\t\t\tset_vpp_matrix(VPP_MATRIX_XVYCC,\n6708: \t\t\t\t\tRGB709_to_YUV709l_coeff,\n6709: \t\t\t\t\tCSC_ON);\n6710: \t\t}\n6711: \t} else /* matrix yuv2rgb for LCD */\n6712: \t\tif (get_cpu_type() == MESON_CPU_MAJOR_ID_G12A)\n6713: \t\t\tmtx_setting(POST_MTX, MATRIX_RGB_YUV709,\n6714: \t\t\t\tMTX_OFF);\n6715: \t\telse"
+    }
+  ]
+}

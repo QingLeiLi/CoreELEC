@@ -71,3 +71,7 @@
 ## PQ关闭保护与真正使能位
 
 [A4-05](A4-05-PQ-CONTROL.md)交叉核对两个实际写者：legacy VADJ1/2均在1d40，分别bit0/bit2；1d44是VADJ2_Y而非使能。现有表过滤器用错地址/位，且VADJ1提前返回，候选合并legacy控制mask已验证但未安装。过滤保护只阻止表修改特定位，不是主动修复已有硬件状态；直接COLOR/显式VADJ/PQ配置仍可互相覆盖。DV恢复应用pq_cfg软件配置，不是恢复任意旧寄存器快照。
+
+## 白平衡与矩阵共享字段
+
+[A4-06](A4-06-WHITEBALANCE.md)：GAINOFF_CTRL0..4=1d6a..1d6e，CTRL0.bit31使能；MATRIX_CTRL=1d5f，bit6共用于legacy XVY矩阵，selector[10:8]为三位。可选矩阵WB只写两位的候选修正未安装。归档DT wb_en=0、wb_sel缺省，默认独立增益；开关不装载完整单位系数。CSC使能缓存可回写bit6，需区分真正发生的时序和合成可达交错，不据此宣称实机竞态。
