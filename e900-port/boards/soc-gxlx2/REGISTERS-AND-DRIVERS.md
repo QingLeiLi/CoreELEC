@@ -55,3 +55,7 @@
 ## 背景色地址与打包
 
 [A4-01](A4-01-BACKGROUND.md)：VPP_DUMMY_DATA1=VCBUS 1d69，新混合器POST_BLEND_BLEND_DUMMY_DATA=3968；与不带1的DUMMY_DATA分开。同色黑在GXLX2 test/auto写108080、RGB写1020080。eight2ten普通分支仅按10位字段打包8位数值，TXLX特定转换模式才额外乘4；函数名不是本板有效位宽的证明。video_background的bit24为软件自动标志，真正写硬件时被掩掉；标志关闭则无auto写入。stage/pixel钩子先于auto更新，不能把前置观测当最后写入。
+
+## 位深/转换字段来源
+
+[A4-02](A4-02-BITDEPTH-CONTRACT.md)整理1a07的bypass/extend、1d93的路径/dither、1d94/95的pre/post 14位u2s/s2u字段。1a0c是DOLBY_PATH_CTRL，不能与1d93混同。GXLX2未命中probe位深profile，默认视频延迟配置也不重置这些模式，不能把继承值当0或固定8/10/12位。MIF helper按精确G12A/B选地址，2a已选legacy；VD1输入位深不能直接推导DATA1格式。字段解释属于源码合同，尚非本板硬件认证。

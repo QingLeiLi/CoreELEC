@@ -1,0 +1,1046 @@
+{
+  "baseline": "faf3f25643; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/bitdepth.c": "0f959772ae8f56256d7dce52fdd5c8dc447d257dfa3ee75cd9939e91562e9b36",
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c": "959294831a404e62a7d530aad53a9a828970d54af6a13247fac98b8c76f817ff",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51",
+    "drivers/amlogic/media/osd/osd_hw.c": "6d9acb9f16d7b8445f1d5494edf3410709e9e095c17183260a5c0f76bb1901d6"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 6748,
+      "end": 6788,
+      "source": "6748: \t\tkeystone_correction_config(vks_param, vks_param_val);\n6749: \t} else if (!strcmp(parm[0], \"bitdepth\")) {\n6750: \t\tunsigned int bitdepth;\n6751: \n6752: \t\tif (!parm[1]) {\n6753: \t\t\tpr_info(\"misss param1\\n\");\n6754: \t\t\tgoto free_buf;\n6755: \t\t}\n6756: \t\tif (kstrtoul(parm[1], 10, &val) < 0)\n6757: \t\t\tgoto free_buf;\n6758: \t\tbitdepth = val;\n6759: \t\tvpp_bitdepth_config(bitdepth);\n6760: \t} else if (!strcmp(parm[0], \"datapath_config\")) {\n6761: \t\tunsigned int node, param1, param2;\n6762: \n6763: \t\tif (!parm[1]) {\n6764: \t\t\tpr_info(\"misss param1\\n\");\n6765: \t\t\tgoto free_buf;\n6766: \t\t}\n6767: \t\tif (kstrtoul(parm[1], 10, &val) < 0)\n6768: \t\t\tgoto free_buf;\n6769: \t\tnode = val;\n6770: \n6771: \t\tif (!parm[2]) {\n6772: \t\t\tpr_info(\"misss param2\\n\");\n6773: \t\t\tgoto free_buf;\n6774: \t\t}\n6775: \t\tif (kstrtoul(parm[2], 10, &val) < 0)\n6776: \t\t\tgoto free_buf;\n6777: \t\tparam1 = val;\n6778: \n6779: \t\tif (!parm[3]) {\n6780: \t\t\tpr_info(\"misss param3,default is 0\\n\");\n6781: \t\t\tparam2 = 0;\n6782: \t\t}\n6783: \t\tif (kstrtoul(parm[3], 10, &val) < 0)\n6784: \t\t\tgoto free_buf;\n6785: \t\tparam2 = val;\n6786: \t\tvpp_datapath_config(node, param1, param2);\n6787: \t} else if (!strcmp(parm[0], \"datapath_status\")) {\n6788: \t\tvpp_datapath_status();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 9051,
+      "end": 9077,
+      "source": "9051: \tvpp_get_hist_en();\n9052: \n9053: \tif (is_meson_txlx_cpu()) {\n9054: \t\tvpp_set_12bit_datapath2();\n9055: \t\t/*post matrix 12bit yuv2rgb*/\n9056: \t\t/* mtx_sel_dbg |= 1 << VPP_MATRIX_2; */\n9057: \t\t/* amvecm_vpp_mtx_debug(mtx_sel_dbg, 1);*/\n9058: \t\tWRITE_VPP_REG(VPP_MATRIX_PROBE_POS, 0x1fff1fff);\n9059: \t} else if (is_meson_txhd_cpu())\n9060: \t\tvpp_set_10bit_datapath1();\n9061: \telse if (is_meson_g12a_cpu() || is_meson_g12b_cpu())\n9062: \t\tvpp_set_12bit_datapath_g12a();\n9063: \tmemset(&vpp_hist_param.vpp_histgram[0],\n9064: \t\t0, sizeof(unsigned short) * 64);\n9065: \t/* box sdr_mode:auto, tv sdr_mode:off */\n9066: \t/* disable contrast and saturation adjustment for HDR on TV */\n9067: \t/* disable SDR to HDR convert on TV */\n9068: \tif (is_meson_gxl_cpu() || is_meson_gxm_cpu())\n9069: \t\thdr_flag = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);\n9070: \telse\n9071: \t\thdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);\n9072: \n9073: \thdr_init(&amvecm_dev.hdr_d);\n9074: \taml_vecm_dt_parse(pdev);\n9075: \n9076: \tinit_pq_setting();\n9077: \taml_vecm_viu2_vsync_irq_init();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 122,
+      "end": 167,
+      "source": "122: \n123: /*u2s: scaler:>>n;offset:-n*/\n124: void vpp_set_pre_u2s(enum data_conv_mode_e conv_mode)\n125: {\n126: \t/*U12-->U10*/\n127: \tif (conv_mode == U12_TO_U10)\n128: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 16, 14);\n129: \t/*U12-->S12*/\n130: \telse if (conv_mode == U12_TO_S12)\n131: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 16, 14);\n132: \telse\n133: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 16, 14);\n134: }\n135: void vpp_set_post_u2s(enum data_conv_mode_e conv_mode)\n136: {\n137: \t/*U12-->U10*/\n138: \tif (conv_mode == U12_TO_U10)\n139: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 16, 14);\n140: \t/*U12-->S12*/\n141: \telse if (conv_mode == U12_TO_S12)\n142: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 16, 14);\n143: \telse\n144: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 16, 14);\n145: }\n146: /*s2u: scaler:<<n;offset:+n*/\n147: void vpp_set_pre_s2u(enum data_conv_mode_e conv_mode)\n148: {\n149: \t/*U10-->U12*/\n150: \tif (conv_mode == U10_TO_U12)\n151: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 0, 14);\n152: \t/*S12-->U12*/\n153: \telse if (conv_mode == S12_TO_U12)\n154: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 0, 14);\n155: \telse\n156: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 0, 14);\n157: }\n158: void vpp_set_post_s2u(enum data_conv_mode_e conv_mode)\n159: {\n160: \t/*U10-->U12*/\n161: \tif (conv_mode == U10_TO_U12)\n162: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 0, 14);\n163: \t/*S12-->U12*/\n164: \telse if (conv_mode == S12_TO_U12)\n165: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 0, 14);\n166: \telse\n167: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 190,
+      "end": 266,
+      "source": "190: /*skip:1-->skip;0-->un skip*/\n191: void vpp_skip_pps(bool skip)\n192: {\n193: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 0, 1);\n194: }\n195: void vpp_skip_eotf_matrix3(bool skip)\n196: {\n197: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 1, 1);\n198: }\n199: void vpp_skip_vadj2_matrix3(bool skip)\n200: {\n201: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 2, 1);\n202: }\n203: /*bypass:1-->bypass;0-->un bypass*/\n204: void vpp_bypas_core1(bool bypass)\n205: {\n206: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, bypass, 16, 1);\n207: }\n208: void vpp_bypas_core2(bool bypass)\n209: {\n210: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, bypass, 18, 1);\n211: }\n212: /*enable:1-->enable;0-->un enable*/\n213: void vpp_enable_vd2(bool enable)\n214: {\n215: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, enable, 17, 1);\n216: }\n217: void vpp_enable_osd2(bool enable)\n218: {\n219: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, enable, 19, 1);\n220: }\n221: /*extend mode,only work when dolby_core1 bypass:*/\n222: /*0:extend 2bit 0 in low bits*/\n223: /*1:extend 2bit 0 in high bits*/\n224: void vpp_extend_mode_core1(bool mode)\n225: {\n226: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 20, 1);\n227: }\n228: void vpp_extend_mode_core2(bool mode)\n229: {\n230: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 22, 1);\n231: }\n232: void vpp_extend_mode_vd2(bool mode)\n233: {\n234: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 21, 1);\n235: }\n236: void vpp_extend_mode_osd2(bool mode)\n237: {\n238: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 23, 1);\n239: }\n240: /**/\n241: void vpp_vd1_if_bits_mode(enum vd_if_bits_mode_e bits_mode)\n242: {\n243: \tu32 reg = ((is_meson_g12a_cpu() ||\n244: \t\tis_meson_g12b_cpu()) ?\n245: \t\tG12_VD1_IF0_GEN_REG3 :\n246: \t\tVD1_IF0_GEN_REG3);\n247: \tWRITE_VPP_REG_BITS(reg, (bits_mode & 0x3), 8, 2);\n248: }\n249: void vpp_vd2_if_bits_mode(enum vd_if_bits_mode_e bits_mode)\n250: {\n251: \tu32 reg = ((is_meson_g12a_cpu() ||\n252: \t\tis_meson_g12b_cpu()) ?\n253: \t\tG12_VD2_IF0_GEN_REG3 :\n254: \t\tVD2_IF0_GEN_REG3);\n255: \tWRITE_VPP_REG_BITS(reg, (bits_mode & 0x3), 8, 2);\n256: }\n257: void vpp_enable_dither(bool enable)\n258: {\n259: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, enable, 12, 1);\n260: }\n261: /*mode:0:cut high 2 bits;1:cut low 2 bits*/\n262: void vpp_dither_bits_comp_mode(bool mode)\n263: {\n264: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, mode, 14, 1);\n265: }\n266: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 399,
+      "end": 431,
+      "source": "399: {\n400: \t/*after this step vd1 output data is U10*/\n401: \tvpp_vd1_if_bits_mode(BIT_MODE_10BIT_422);\n402: \n403: \t/*after this step vd1 output data is U12,*/\n404: \tvpp_set_vd1_ext_mod(0);\n405: \tvpp_set_vd1_bypass_dolby(1);\n406: \n407: \tif (is_meson_g12a_cpu() || is_meson_g12b_cpu()) {\n408: \t\t/*vd1 mux config*/\n409: \t\tvpp_set_vd1_mux0(0);\n410: \t\tvpp_set_vd1_mux1(0);\n411: \t\tvpp_set_vd1_mux4(0);\n412: \t\tvpp_set_vd1_mux2(0);\n413: \t\tvpp_set_vd1_mux5(0);\n414: \t\tvpp_set_vd1_preblend_mux(0);\n415: \t\tvpp_set_vd1_postblend_mux(0);\n416: \t\tvpp_set_vd1_postblend_en(1);\n417: \t\tvpp_set_vd1_gate(0x0);\n418: \t\tvpp_set_vd2_preblend_mux(0);\n419: \t\tvpp_set_vd2_postblend_mux(0);\n420: \t\tvpp_set_vd2_postblend_en(0);\n421: \t\tvpp_set_vd2_ext_mod(0);\n422: \t\tvpp_set_vd2_bypass_dolby(1);\n423: \t\tvpp_set_vd2_gate(0x0);\n424: \t}\n425: }\n426: \n427: /*g12a new add end*/\n428: \n429: void vpp_set_12bit_datapath1(void)\n430: {\n431: \t/*after this step output data is U10*/"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 535,
+      "end": 595,
+      "source": "535: void  vpp_set_datapath(void)\n536: {\n537: \tunsigned int w_data;\n538: \n539: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core1_en, 16, 1);\n540: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, vd2_en, 17, 1);\n541: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core2_en, 18, 1);\n542: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, osd2_en, 19, 1);\n543: \n544: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core1_ext_mode, 20, 1);\n545: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, vd2_ext_mode, 21, 1);\n546: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core2_ext_mode, 22, 1);\n547: \tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, osd2_ext_mode, 23, 1);\n548: \n549: \t/*if oetf_osd bypass ,the output can be 10/12bits*/\n550: \t/*bit3:1:10bit;0:12bit*/\n551: \t/*WRITE_VPP_REG_BITS(VIU_OSD1_CTRL_STAT, 0x0,  3, 1);*/\n552: \n553: \t/*config sr4 position:0:before postblend,1:after postblend*/\n554: \tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 5, 1);\n555: \n556: \t/*config vpp dolby contrl*/\n557: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel0, 0, 1);\n558: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel1, 1, 1);\n559: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel2, 2, 1);\n560: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dolby3_en, 3, 1);\n561: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, core1_input_data_conv_mode, 6, 1);\n562: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, core1_output_data_conv_mode, 7, 1);\n563: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vd1_input_clip_mode, 8, 1);\n564: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vd2_input_clip_mode, 9, 1);\n565: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_output_clip_mode, 10, 1);\n566: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dith_en, 12, 1);\n567: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dith_mode, 14, 1);\n568: \tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, dolby3_path_sel, 16, 1);\n569: \n570: \t/*config u2s & s2u*/\n571: \tif (u2s_mode)\n572: \t\tw_data = (2 << 12) | (2 << 28);\n573: \telse\n574: \t\tw_data = (1 << 11) | ((1 << 11) << 16);\n575: \n576: \tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, w_data, 0, 32);\n577: \tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, w_data, 0, 32);\n578: \n579: \t/*config clipping after VKeystone*/\n580: \tWRITE_VPP_REG_BITS(VPP_CLIP_MISC0, 0xffffffff, 0, 32);\n581: \tWRITE_VPP_REG_BITS(VPP_CLIP_MISC1, 0x0, 0, 32);\n582: }\n583: \n584: void vpp_bitdepth_config(unsigned int bitdepth)\n585: {\n586: \tif (bitdepth == 10)\n587: \t\tvpp_set_10bit_datapath1();\n588: \telse if (bitdepth == 12)\n589: \t\tvpp_set_12bit_datapath1();\n590: \telse if (bitdepth == 122)\n591: \t\tvpp_set_12bit_datapath2();\n592: \telse if (bitdepth == 123)\n593: \t\tvpp_set_12bit_datapath_g12a();\n594: \telse\n595: \t\tvpp_set_datapath();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 676,
+      "end": 730,
+      "source": "676: \t\tvd1_out_format =\n677: \t\t\tREAD_VPP_REG_BITS(G12_VD1_IF0_GEN_REG3, 8, 2);\n678: \t\tvd2_out_format =\n679: \t\t\tREAD_VPP_REG_BITS(G12_VD2_IF0_GEN_REG3, 8, 2);\n680: \t} else {\n681: \t\tvd1_out_format =\n682: \t\t\tREAD_VPP_REG_BITS(VD1_IF0_GEN_REG3, 8, 2);\n683: \t\tvd2_out_format =\n684: \t\t\tREAD_VPP_REG_BITS(VD2_IF0_GEN_REG3, 8, 2);\n685: \t}\n686: \n687: \tcore1_ext_mode = READ_VPP_REG_BITS(VIU_MISC_CTRL1, 20, 1);\n688: \tcore1_bypass = READ_VPP_REG_BITS(VIU_MISC_CTRL1, 16, 1);\n689: \tpre_blend_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 0, 1);\n690: \tdither_mode = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 14, 1);\n691: \tdither_enable = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 12, 1);\n692: \tpre_u2s = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 16, 14);\n693: \tpre_s2u = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 14);\n694: \tpost_u2s = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 16, 14);\n695: \tpost_s2u = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 14);\n696: \twatermark_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 2, 1);\n697: \tgainoff_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 1);\n698: \tblack_ext_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 3, 1);\n699: \tchroma_coring_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 4, 1);\n700: \tbluestretch_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 1);\n701: \tvadj1_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 1);\n702: \tvadj2_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 2, 1);\n703: \tpr_info(\"vd1_out_format(%d):%d(0:8bit;1:10bit_yuv422;2:10bit_yuv444,3:10bit_yuv422_fullpack)\\n\",\n704: \t\tVD1_IF, vd1_out_format);\n705: \tpr_info(\"vd2_out_format(%d):%d(0:8bit;1:10bit_yuv422;2:10bit_yuv444,3:10bit_yuv422_fullpack)\\n\",\n706: \t\tVD2_IF, vd2_out_format);\n707: \tpr_info(\"core1_ext_mode(%d):%d(0:extend 2bit 0 in low bits;1:extend 2bit 0 in high bits)\\n\",\n708: \t\tCORE1_EXTMODE, core1_ext_mode);\n709: \tpr_info(\"core1_bypass(%d):%d(0:no bypass;1:bypass)\\n\",\n710: \t\tCORE1_EXTMODE, core1_bypass);\n711: \tpr_info(\"pre_blend_switch(%d):%d(0:pre_blend to dither;1:pre_blend to pre u2s)\\n\",\n712: \t\tPRE_BLEDN_SWITCH, pre_blend_switch);\n713: \tpr_info(\"dither_mode(%d):%d(0:cut high 2 bits;1:cut low 2 bits)\\n\",\n714: \t\tDITHER, dither_mode);\n715: \tpr_info(\"dither_enable(%d):%d(0:disable;1:enable)\\n\",\n716: \t\tDITHER, dither_enable);\n717: \tpr_info(\"watermark_switch(%d):%d(0:water_mark to post u2s;1:water_mark to Vkeystone)\\n\",\n718: \t\tWATER_MARK_SWITCH, watermark_switch);\n719: \tpr_info(\"gainoff_switch(%d):%d(0:gainoff to EOTF;1:gainoff to post s2u)\\n\",\n720: \t\tGAIN_OFFSET_SWITCH, gainoff_switch);\n721: \tpr_info(\"pre_u2s(%d):0x%x(0:NULL;0x2000:U12_TO_U10;0x800:U12_TO_S12)\\n\",\n722: \t\tPRE_U2S, pre_u2s);\n723: \tpr_info(\"post_u2s(%d):0x%x(0:NULL;0x2000:U12_TO_U10;0x800:U12_TO_S12)\\n\",\n724: \t\tPOST_U2S, post_u2s);\n725: \tpr_info(\"pre_s2u(%d):0x%x(0:NULL;0x2000:U10_TO_U12;0x800:S12_TO_U12)\\n\",\n726: \t\tPRE_S2U, pre_s2u);\n727: \tpr_info(\"post_s2u(%d):0x%x(0:NULL;0x2000:U10_TO_U12;0x800:S12_TO_U12)\\n\",\n728: \t\tPOST_S2U, post_s2u);\n729: \tpr_info(\"chroma_coring(%d):%d(0:disable;1:enable)\\n\",\n730: \t\tCHROMA_CORING, chroma_coring_en);"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7108,
+      "end": 7144,
+      "source": "7108: \t\tpr_err(\"e900-hw-init: refusing non-legacy VPP configuration\\n\");\n7109: \t\treturn -EINVAL;\n7110: \t}\n7111: \n7112: \tif (glayer_info[0].fgrain_support || glayer_info[1].fgrain_support) {\n7113: \t\tgxlx2_hw_init_status = -EOPNOTSUPP;\n7114: \t\tpr_err(\"e900-hw-init: unexpected film-grain configuration\\n\");\n7115: \t\treturn -EOPNOTSUPP;\n7116: \t}\n7117: \n7118: \t/* Exactly the existing GXLX2 branch's nine writes, not a new G12 profile.\n7119: \t * Do not repeat arb power, DI bookkeeping, security or IRQ registration.\n7120: \t */\n7121: \tpr_info(\"e900-hw-init: begin fixed video register completion\\n\");\n7122: \tgxlx2_hw_update_bits(1, VPP_OFIFO_SIZE, 0xfff,\n7123: \t\tVPP_OFIFO_SIZE_BIT, VPP_OFIFO_SIZE_WID);\n7124: \tgxlx2_hw_write(2, VPP_PREBLEND_VD1_H_START_END, 4096);\n7125: \tgxlx2_hw_write(3, VPP_BLEND_VD2_H_START_END, 4096);\n7126: \tgxlx2_hw_write(4, VPP_DUMMY_DATA, 0x4080200);\n7127: \tpr_info(\"e900-hw-init: fifo/windows/dummy submitted\\n\");\n7128: \tgxlx2_hw_write(5, VPP_SRSHARP0_CTRL, 0);\n7129: \tgxlx2_hw_write(6, VPP_SRSHARP1_CTRL, 0);\n7130: \t/* Numeric ID 0x2a is not evidence that G12B SR0 exists. Use the\n7131: \t * capability mask populated by vpp_sr_init, not core_support's enum.\n7132: \t */\n7133: \tif (sr_info.sr_support & SUPER_CORE0_SUPPORT) {\n7134: \t\tgxlx2_hw_update_bits(7, sr_info.sr0_sharp_sync_ctrl, 1, 0, 1);\n7135: \t\tgxlx2_hw_update_bits(8, sr_info.sr0_sharp_sync_ctrl, 1, 8, 1);\n7136: \t} else {\n7137: \t\tpr_info(\"e900-hw-init: step=7/8 skip SR0 sync; sr_support=%x\\n\",\n7138: \t\t\tsr_info.sr_support);\n7139: \t}\n7140: \tif (!glayer_info[0].dv_support)\n7141: \t\tgxlx2_hw_update_bits(9, DOLBY_PATH_CTRL, 0xf, 0, 6);\n7142: \tpr_info(\"e900-hw-init: sharp/bypass submitted\\n\");\n7143: \n7144: \t/* Do not consume the dispatcher's fake zero before publication."
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7293,
+      "end": 7304,
+      "source": "7293: int video_hw_init(void)\n7294: {\n7295: \tu32 cur_hold_line, ofifo_size;\n7296: \tint i;\n7297: \n7298: \tif (is_meson_gxlx2_cpu() && gxlx2_hw_init)\n7299: \t\treturn gxlx2_video_hw_prepare();\n7300: \n7301: \te900_stage_init(\"before\");\n7302: \n7303: \tif (!legacy_vpp) {\n7304: \t\tif (vpp_ofifo_size == 0xff)"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7331,
+      "end": 7347,
+      "source": "7331: \t/* default 10bit setting for gxm */\n7332: \tif (is_meson_gxm_cpu()) {\n7333: \t\tWRITE_VCBUS_REG_BITS(VIU_MISC_CTRL1, 0xff, 16, 8);\n7334: \t\tWRITE_VCBUS_REG(VPP_DOLBY_CTRL, 0x22000);\n7335: \t\t/*\n7336: \t\t *default setting is black for dummy data1& dumy data0,\n7337: \t\t *for dummy data1 the y/cb/cr data width is 10bit on gxm,\n7338: \t\t *for dummy data the y/cb/cr data width is 8bit but\n7339: \t\t *vpp_dummy_data will be left shift 2bit auto on gxm!!!\n7340: \t\t */\n7341: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1, 0x1020080);\n7342: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x42020);\n7343: \t} else if (is_meson_txlx_cpu() ||\n7344: \t\tcpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n7345: \t\t/*black 10bit*/\n7346: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x4080200);\n7347: \t}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "start": 3894,
+      "end": 3908,
+      "source": "3894: \t\t\t\tVSYNC_RD_DV_REG(VPP_DOLBY_CTRL);\n3895: \t\t\tviu_misc_ctrl_backup =\n3896: \t\t\t\tVSYNC_RD_DV_REG(VIU_MISC_CTRL1);\n3897: \t\t\tvpp_matrix_backup =\n3898: \t\t\t\tVSYNC_RD_DV_REG(VPP_MATRIX_CTRL);\n3899: \t\t\tvpp_dummy1_backup =\n3900: \t\t\t\tVSYNC_RD_DV_REG(VPP_DUMMY_DATA1);\n3901: \t\t\tif (is_meson_txlx()) {\n3902: \t\t\t\tvpp_data_conv_para0_backup =\n3903: \t\t\t\t\tVSYNC_RD_DV_REG(VPP_DAT_CONV_PARA0);\n3904: \t\t\t\tvpp_data_conv_para1_backup =\n3905: \t\t\t\t\tVSYNC_RD_DV_REG(VPP_DAT_CONV_PARA1);\n3906: \t\t\t\tsetting_update_count = 0;\n3907: \t\t\t}\n3908: \t\t\tif (is_meson_tvmode()) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "start": 4666,
+      "end": 4678,
+      "source": "4666: \t\t\t}\n4667: \t\t\tVSYNC_WR_DV_REG(VIU_SW_RESET, 3 << 9);\n4668: \t\t\tVSYNC_WR_DV_REG(VIU_SW_RESET, 0);\n4669: \t\t\tif (is_meson_txlx()) {\n4670: \t\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0,\n4671: \t\t\t\t\t\tvpp_data_conv_para0_backup);\n4672: \t\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA1,\n4673: \t\t\t\t\t\tvpp_data_conv_para1_backup);\n4674: \t\t\t\tVSYNC_WR_DV_REG(DOLBY_TV_CLKGATE_CTRL,\n4675: \t\t\t\t\t\t0x2414);\n4676: \t\t\t\tVSYNC_WR_DV_REG(DOLBY_CORE2A_CLKGATE_CTRL,\n4677: \t\t\t\t\t\t0x4);\n4678: \t\t\t\tVSYNC_WR_DV_REG(DOLBY_CORE3_CLKGATE_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "start": 9820,
+      "end": 9834,
+      "source": "9820: \n9821: static u8 last_pps_state;\n9822: static void bypass_pps_path(u8 pps_state)\n9823: {\n9824: \tif (is_meson_txlx_package_962E()) {\n9825: \t\tif (pps_state == 2) {\n9826: \t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL, 1, 0, 1);\n9827: \t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0, 0x08000800);\n9828: \t\t} else if (pps_state == 1) {\n9829: \t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL, 0, 0, 1);\n9830: \t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0, 0x20002000);\n9831: \t\t}\n9832: \t}\n9833: \tif (pps_state && last_pps_state != pps_state) {\n9834: \t\tpr_dolby_dbg(\"pps_state %d => %d\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 235,
+      "end": 248,
+      "source": "235: void hdr_init(struct hdr_data_t *phdr_data)\n236: {\n237: \tif (phdr_data) {\n238: \t\tphdr = phdr_data;\n239: \t} else {\n240: \t\tphdr = NULL;\n241: \t\tpr_err(\"%s failed\\n\", __func__);\n242: \t\treturn;\n243: \t}\n244: \n245: \thdr_debugfs_init();\n246: }\n247: void hdr_exit(void)\n248: {"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "start": 6236,
+      "end": 6246,
+      "source": "6236: \t\t\t\tosd_afbc_dec_enable = 1;\n6237: \t\t\t}\n6238: \t\t\tVSYNCOSD_WR_MPEG_REG_BITS(\n6239: \t\t\t\tosd_reg->osd_ctrl_stat2, 1, 15, 1);\n6240: \t\t\tif ((VSYNCOSD_RD_MPEG_REG(VIU_MISC_CTRL1) &\n6241: \t\t\t\t(0xff << 8)) != 0x9000) {\n6242: \t\t\t\tVSYNCOSD_WR_MPEG_REG_BITS(\n6243: \t\t\t\t\tVIU_MISC_CTRL1, 0x90, 8, 8);\n6244: \t\t\t}\n6245: \t\t} else {\n6246: \t\t\tif (osd_afbc_dec_enable) {"
+    }
+  ],
+  "references": [
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_dbg.c",
+      "line": 1264,
+      "text": "\tseq_printf(seq, \"VIU_MISC_CTRL1 0x%x.\\n\", RDMA_RD(VIU_MISC_CTRL1));"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "line": 3485,
+      "text": "\t\tif (Rd_reg_bits(VIU_MISC_CTRL1, 0, 1) == 1) {"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "line": 3518,
+      "text": "\t\tif (Rd_reg_bits(VIU_MISC_CTRL1, 0, 1) == 1)"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+      "line": 959,
+      "text": "\t\tif (reg_rdb(VIU_MISC_CTRL1, 0, 1) != 1)"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+      "line": 960,
+      "text": "\t\t\treg_wrb(VIU_MISC_CTRL1, 1, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+      "line": 972,
+      "text": "\t\tif (reg_rdb(VIU_MISC_CTRL1, 0, 1)\t!= 0 ||"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_afbc.c",
+      "line": 974,
+      "text": "\t\t\treg_wrb(VIU_MISC_CTRL1, 0, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/deinterlace_dbg.c",
+      "line": 1373,
+      "text": "\tseq_printf(seq, \"VIU_MISC_CTRL1 0x%x.\\n\", DIM_RDMA_RD(VIU_MISC_CTRL1));"
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/sc2/di_afbc_v3.c",
+      "line": 2567,
+      "text": "\t\tif (reg_rdb(VIU_MISC_CTRL1, 0, 1) != 1)"
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/sc2/di_afbc_v3.c",
+      "line": 2568,
+      "text": "\t\t\treg_wrb(VIU_MISC_CTRL1, 1, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/sc2/di_afbc_v3.c",
+      "line": 2580,
+      "text": "\t\tif (reg_rdb(VIU_MISC_CTRL1, 0, 1)\t!= 0 ||"
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/sc2/di_afbc_v3.c",
+      "line": 2582,
+      "text": "\t\t\treg_wrb(VIU_MISC_CTRL1, 0, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 1908,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 1913,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 1918,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 1923,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2300,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2305,
+      "text": "\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2332,
+      "text": "\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2344,
+      "text": "\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2555,
+      "text": "\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2566,
+      "text": "\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2752,
+      "text": "\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2828,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 2847,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3172,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3179,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3188,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3191,
+      "text": "\t\t\t\t\t(VPP_DAT_CONV_PARA0, 0x08000800);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3194,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3197,
+      "text": "\t\t\t\t\t(VPP_DAT_CONV_PARA0, 0x20002000);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3204,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL, 0, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3206,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL, 1, 1, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3208,
+      "text": "\t\t\t\t\t(VPP_DAT_CONV_PARA1, 0x8000800);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3215,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL, 1, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3217,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL, 0, 1, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3219,
+      "text": "\t\t\t\t\t(VPP_DAT_CONV_PARA1, 0x20002000);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3894,
+      "text": "\t\t\t\tVSYNC_RD_DV_REG(VPP_DOLBY_CTRL);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3896,
+      "text": "\t\t\t\tVSYNC_RD_DV_REG(VIU_MISC_CTRL1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3903,
+      "text": "\t\t\t\t\tVSYNC_RD_DV_REG(VPP_DAT_CONV_PARA0);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3905,
+      "text": "\t\t\t\t\tVSYNC_RD_DV_REG(VPP_DAT_CONV_PARA1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3919,
+      "text": "\t\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3925,
+      "text": "\t\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3974,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL, 3, 0, 2);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3983,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3988,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4002,
+      "text": "\t\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4007,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4024,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4029,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4035,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4041,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4047,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4055,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL, 7, 0, 3);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4063,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4068,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4078,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4083,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4102,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1, 0x8000800);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4112,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL, 1, 1, 2);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4130,
+      "text": "\t\t\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4133,
+      "text": "\t\t\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4232,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL, 7, 0, 3);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4240,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4245,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4255,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4260,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4275,
+      "text": "\t\t\t\t\t\t(VPP_DAT_CONV_PARA1, 0x8000800);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4285,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL, 1, 1, 2);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4304,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4325,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4339,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4345,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4365,
+      "text": "\t\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4433,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4486,
+      "text": "\t\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4506,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4545,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4551,
+      "text": "\t\t\t\t\t(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4581,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4638,
+      "text": "\t\t\t\t\t(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4643,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4670,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4672,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4699,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4703,
+      "text": "\t\t\t\t(VSYNC_RD_DV_REG(VIU_MISC_CTRL1) & 2);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4705,
+      "text": "\t\t\t\tif ((VSYNC_RD_DV_REG(VIU_MISC_CTRL1) &"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4715,
+      "text": "\t\t\tVSYNC_WR_DV_REG(VIU_MISC_CTRL1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 9826,
+      "text": "\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL, 1, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 9827,
+      "text": "\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0, 0x08000800);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 9829,
+      "text": "\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL, 0, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 9830,
+      "text": "\t\t\tVSYNC_WR_DV_REG(VPP_DAT_CONV_PARA0, 0x20002000);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 13359,
+      "text": "\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 13363,
+      "text": "\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 13367,
+      "text": "\t\t\tVSYNC_WR_DV_REG_BITS(VPP_DOLBY_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/ve_regs.h",
+      "line": 264,
+      "text": "/* #define VPP_PEAKING_NLP_2             0x1d94 */"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/ve_regs.h",
+      "line": 274,
+      "text": "/* #define VPP_PEAKING_NLP_3             0x1d95 */"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_dolbyvision_regs.h",
+      "line": 114,
+      "text": "#define VIU_MISC_CTRL1\t\t\t0x1a07"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_dolbyvision_regs.h",
+      "line": 115,
+      "text": "#define VPP_DOLBY_CTRL\t\t\t0x1d93"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 135,
+      "text": "#define VPP_PEAKING_NLP_2 0x1d94"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 136,
+      "text": "#define VPP_PEAKING_NLP_3 0x1d95"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 208,
+      "text": "#define VPP_DAT_CONV_PARA0 0x1d94"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 209,
+      "text": "#define VPP_DAT_CONV_PARA1 0x1d95"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 128,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 131,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 133,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 139,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 142,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 144,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 151,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 154,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 156,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 162,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 165,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 167,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 193,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 197,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 1, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 201,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, skip, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 206,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, bypass, 16, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 210,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, bypass, 18, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 215,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, enable, 17, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 219,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, enable, 19, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 226,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 20, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 230,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 22, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 234,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 21, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 238,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, mode, 23, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 259,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, enable, 12, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 264,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, mode, 14, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 528,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, 0, 11, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 529,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 8, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 530,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 9, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 531,
+      "text": "\t\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 10, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 539,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core1_en, 16, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 540,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, vd2_en, 17, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 541,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core2_en, 18, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 542,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, osd2_en, 19, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 544,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core1_ext_mode, 20, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 545,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, vd2_ext_mode, 21, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 546,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, dolby_core2_ext_mode, 22, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 547,
+      "text": "\tWRITE_VPP_REG_BITS(VIU_MISC_CTRL1, osd2_ext_mode, 23, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 557,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel0, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 558,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel1, 1, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 559,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel2, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 560,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dolby3_en, 3, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 561,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, core1_input_data_conv_mode, 6, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 562,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, core1_output_data_conv_mode, 7, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 563,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vd1_input_clip_mode, 8, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 564,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vd2_input_clip_mode, 9, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 565,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_output_clip_mode, 10, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 566,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dith_en, 12, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 567,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dith_mode, 14, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 568,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, dolby3_path_sel, 16, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 576,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, w_data, 0, 32);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 577,
+      "text": "\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, w_data, 0, 32);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 687,
+      "text": "\tcore1_ext_mode = READ_VPP_REG_BITS(VIU_MISC_CTRL1, 20, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 688,
+      "text": "\tcore1_bypass = READ_VPP_REG_BITS(VIU_MISC_CTRL1, 16, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 689,
+      "text": "\tpre_blend_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 690,
+      "text": "\tdither_mode = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 14, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 691,
+      "text": "\tdither_enable = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 12, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 692,
+      "text": "\tpre_u2s = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 693,
+      "text": "\tpre_s2u = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 694,
+      "text": "\tpost_u2s = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 695,
+      "text": "\tpost_s2u = READ_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 696,
+      "text": "\twatermark_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 697,
+      "text": "\tgainoff_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_backup.c",
+      "line": 285,
+      "text": "\t{VIU_MISC_CTRL1, 0x0, 0x0000ff00, 1},"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_backup.c",
+      "line": 949,
+      "text": "\t\t(addr == VIU_MISC_CTRL1) ||"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_backup.c",
+      "line": 1051,
+      "text": "\t\t(addr == VIU_MISC_CTRL1) ||"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 393,
+      "text": "\t\treg = VIU_MISC_CTRL1;"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "line": 6240,
+      "text": "\t\t\tif ((VSYNCOSD_RD_MPEG_REG(VIU_MISC_CTRL1) &"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "line": 6243,
+      "text": "\t\t\t\t\tVIU_MISC_CTRL1, 0x90, 8, 8);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 343,
+      "text": "#define VPP_PEAKING_NLP_2 0x1d94"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 344,
+      "text": "#define VPP_PEAKING_NLP_3 0x1d95"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 1313,
+      "text": "#define VIU_MISC_CTRL1 0x1a07"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/e900_edge_probe.h",
+      "line": 136,
+      "text": " r->route0 = READ_VCBUS_REG(VIU_MISC_CTRL0); r->route1 = READ_VCBUS_REG(VIU_MISC_CTRL1);"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 9963,
+      "text": "\t\tdata32 = READ_VCBUS_REG(0x1d94) & 0xffff;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 423,
+      "text": "  READ_VCBUS_REG(VIU_MISC_CTRL0), READ_VCBUS_REG(VIU_MISC_CTRL1),"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 1127,
+      "text": "\t\t\tVIU_MISC_CTRL1 + misc_off,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 1862,
+      "text": "\tif (!(VSYNC_RD_MPEG_REG(VIU_MISC_CTRL1) & 0x1))"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 3655,
+      "text": "\t\t\t\tVIU_MISC_CTRL1 + misc_off,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 7333,
+      "text": "\t\tWRITE_VCBUS_REG_BITS(VIU_MISC_CTRL1, 0xff, 16, 8);"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 7334,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DOLBY_CTRL, 0x22000);"
+    },
+    {
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "line": 49,
+      "text": "#define VIU_MISC_CTRL1 0x1a07"
+    },
+    {
+      "path": "drivers/amlogic/media/vin/tvin/viu/viuin.c",
+      "line": 225,
+      "text": "\t\twr_bits_viu(VIU_MISC_CTRL1, 1, 28, 1);"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+      "line": 27,
+      "text": "#define VIU_MISC_CTRL1 0x1a07"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "line": 139,
+      "text": "#define VPP_DOLBY_CTRL    0x1d93"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "line": 140,
+      "text": "#define VPP_PEAKING_NLP_2 0x1d94"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "line": 141,
+      "text": "#define VPP_PEAKING_NLP_3 0x1d95"
+    }
+  ],
+  "boundary": "Named/literal inventory, not a complete indirect or runtime writer proof."
+}

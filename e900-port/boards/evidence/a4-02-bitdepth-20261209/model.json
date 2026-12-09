@@ -1,0 +1,897 @@
+{
+  "probe_cases": 512,
+  "conversion_cases": 80,
+  "mode_cases": 32,
+  "gxlx2_probe": [
+    {
+      "cpu": 42,
+      "seed": 0,
+      "profile": 0,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "cpu": 42,
+      "seed": 4294967295,
+      "profile": 0,
+      "values": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "cpu": 42,
+      "seed": 134219776,
+      "profile": 0,
+      "values": [
+        134219776,
+        134219776,
+        134219776,
+        134219776
+      ]
+    },
+    {
+      "cpu": 42,
+      "seed": 536879104,
+      "profile": 0,
+      "values": [
+        536879104,
+        536879104,
+        536879104,
+        536879104
+      ]
+    }
+  ],
+  "conversions": [
+    {
+      "helper": 0,
+      "mode": 0,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 0,
+      "mode": 0,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 3221291007,
+      "para1": 4294967295
+    },
+    {
+      "helper": 0,
+      "mode": 0,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 2048,
+      "para1": 134219776
+    },
+    {
+      "helper": 0,
+      "mode": 0,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 8192,
+      "para1": 536879104
+    },
+    {
+      "helper": 0,
+      "mode": 1,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 134217728,
+      "para1": 0
+    },
+    {
+      "helper": 0,
+      "mode": 1,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 3355508735,
+      "para1": 4294967295
+    },
+    {
+      "helper": 0,
+      "mode": 1,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134219776,
+      "para1": 134219776
+    },
+    {
+      "helper": 0,
+      "mode": 1,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 134225920,
+      "para1": 536879104
+    },
+    {
+      "helper": 0,
+      "mode": 2,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 0,
+      "mode": 2,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 3221291007,
+      "para1": 4294967295
+    },
+    {
+      "helper": 0,
+      "mode": 2,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 2048,
+      "para1": 134219776
+    },
+    {
+      "helper": 0,
+      "mode": 2,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 8192,
+      "para1": 536879104
+    },
+    {
+      "helper": 0,
+      "mode": 3,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 536870912,
+      "para1": 0
+    },
+    {
+      "helper": 0,
+      "mode": 3,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 3758161919,
+      "para1": 4294967295
+    },
+    {
+      "helper": 0,
+      "mode": 3,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 536872960,
+      "para1": 134219776
+    },
+    {
+      "helper": 0,
+      "mode": 3,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536879104,
+      "para1": 536879104
+    },
+    {
+      "helper": 0,
+      "mode": 4,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 0,
+      "mode": 4,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 3221291007,
+      "para1": 4294967295
+    },
+    {
+      "helper": 0,
+      "mode": 4,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 2048,
+      "para1": 134219776
+    },
+    {
+      "helper": 0,
+      "mode": 4,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 8192,
+      "para1": 536879104
+    },
+    {
+      "helper": 1,
+      "mode": 0,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 1,
+      "mode": 0,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 3221291007
+    },
+    {
+      "helper": 1,
+      "mode": 0,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 2048
+    },
+    {
+      "helper": 1,
+      "mode": 0,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 8192
+    },
+    {
+      "helper": 1,
+      "mode": 1,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 134217728
+    },
+    {
+      "helper": 1,
+      "mode": 1,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 3355508735
+    },
+    {
+      "helper": 1,
+      "mode": 1,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134219776
+    },
+    {
+      "helper": 1,
+      "mode": 1,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 134225920
+    },
+    {
+      "helper": 1,
+      "mode": 2,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 1,
+      "mode": 2,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 3221291007
+    },
+    {
+      "helper": 1,
+      "mode": 2,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 2048
+    },
+    {
+      "helper": 1,
+      "mode": 2,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 8192
+    },
+    {
+      "helper": 1,
+      "mode": 3,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 536870912
+    },
+    {
+      "helper": 1,
+      "mode": 3,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 3758161919
+    },
+    {
+      "helper": 1,
+      "mode": 3,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 536872960
+    },
+    {
+      "helper": 1,
+      "mode": 3,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536879104
+    },
+    {
+      "helper": 1,
+      "mode": 4,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 1,
+      "mode": 4,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 3221291007
+    },
+    {
+      "helper": 1,
+      "mode": 4,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 2048
+    },
+    {
+      "helper": 1,
+      "mode": 4,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 8192
+    },
+    {
+      "helper": 2,
+      "mode": 0,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 2,
+      "mode": 0,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 4294950912,
+      "para1": 4294967295
+    },
+    {
+      "helper": 2,
+      "mode": 0,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134217728,
+      "para1": 134219776
+    },
+    {
+      "helper": 2,
+      "mode": 0,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536870912,
+      "para1": 536879104
+    },
+    {
+      "helper": 2,
+      "mode": 1,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 2,
+      "mode": 1,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 4294950912,
+      "para1": 4294967295
+    },
+    {
+      "helper": 2,
+      "mode": 1,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134217728,
+      "para1": 134219776
+    },
+    {
+      "helper": 2,
+      "mode": 1,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536870912,
+      "para1": 536879104
+    },
+    {
+      "helper": 2,
+      "mode": 2,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 8192,
+      "para1": 0
+    },
+    {
+      "helper": 2,
+      "mode": 2,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 4294959104,
+      "para1": 4294967295
+    },
+    {
+      "helper": 2,
+      "mode": 2,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134225920,
+      "para1": 134219776
+    },
+    {
+      "helper": 2,
+      "mode": 2,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536879104,
+      "para1": 536879104
+    },
+    {
+      "helper": 2,
+      "mode": 3,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 2,
+      "mode": 3,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 4294950912,
+      "para1": 4294967295
+    },
+    {
+      "helper": 2,
+      "mode": 3,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134217728,
+      "para1": 134219776
+    },
+    {
+      "helper": 2,
+      "mode": 3,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536870912,
+      "para1": 536879104
+    },
+    {
+      "helper": 2,
+      "mode": 4,
+      "seed": 0,
+      "addr": 7572,
+      "para0": 2048,
+      "para1": 0
+    },
+    {
+      "helper": 2,
+      "mode": 4,
+      "seed": 4294967295,
+      "addr": 7572,
+      "para0": 4294952960,
+      "para1": 4294967295
+    },
+    {
+      "helper": 2,
+      "mode": 4,
+      "seed": 134219776,
+      "addr": 7572,
+      "para0": 134219776,
+      "para1": 134219776
+    },
+    {
+      "helper": 2,
+      "mode": 4,
+      "seed": 536879104,
+      "addr": 7572,
+      "para0": 536872960,
+      "para1": 536879104
+    },
+    {
+      "helper": 3,
+      "mode": 0,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 3,
+      "mode": 0,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 4294950912
+    },
+    {
+      "helper": 3,
+      "mode": 0,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134217728
+    },
+    {
+      "helper": 3,
+      "mode": 0,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536870912
+    },
+    {
+      "helper": 3,
+      "mode": 1,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 3,
+      "mode": 1,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 4294950912
+    },
+    {
+      "helper": 3,
+      "mode": 1,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134217728
+    },
+    {
+      "helper": 3,
+      "mode": 1,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536870912
+    },
+    {
+      "helper": 3,
+      "mode": 2,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 8192
+    },
+    {
+      "helper": 3,
+      "mode": 2,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 4294959104
+    },
+    {
+      "helper": 3,
+      "mode": 2,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134225920
+    },
+    {
+      "helper": 3,
+      "mode": 2,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536879104
+    },
+    {
+      "helper": 3,
+      "mode": 3,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 0
+    },
+    {
+      "helper": 3,
+      "mode": 3,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 4294950912
+    },
+    {
+      "helper": 3,
+      "mode": 3,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134217728
+    },
+    {
+      "helper": 3,
+      "mode": 3,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536870912
+    },
+    {
+      "helper": 3,
+      "mode": 4,
+      "seed": 0,
+      "addr": 7573,
+      "para0": 0,
+      "para1": 2048
+    },
+    {
+      "helper": 3,
+      "mode": 4,
+      "seed": 4294967295,
+      "addr": 7573,
+      "para0": 4294967295,
+      "para1": 4294952960
+    },
+    {
+      "helper": 3,
+      "mode": 4,
+      "seed": 134219776,
+      "addr": 7573,
+      "para0": 134219776,
+      "para1": 134219776
+    },
+    {
+      "helper": 3,
+      "mode": 4,
+      "seed": 536879104,
+      "addr": 7573,
+      "para0": 536879104,
+      "para1": 536872960
+    }
+  ],
+  "modes": [
+    [
+      33,
+      0,
+      0,
+      6823
+    ],
+    [
+      33,
+      0,
+      1,
+      6823
+    ],
+    [
+      33,
+      0,
+      2,
+      6823
+    ],
+    [
+      33,
+      0,
+      3,
+      6823
+    ],
+    [
+      33,
+      1,
+      0,
+      6824
+    ],
+    [
+      33,
+      1,
+      1,
+      6824
+    ],
+    [
+      33,
+      1,
+      2,
+      6824
+    ],
+    [
+      33,
+      1,
+      3,
+      6824
+    ],
+    [
+      42,
+      0,
+      0,
+      6823
+    ],
+    [
+      42,
+      0,
+      1,
+      6823
+    ],
+    [
+      42,
+      0,
+      2,
+      6823
+    ],
+    [
+      42,
+      0,
+      3,
+      6823
+    ],
+    [
+      42,
+      1,
+      0,
+      6824
+    ],
+    [
+      42,
+      1,
+      1,
+      6824
+    ],
+    [
+      42,
+      1,
+      2,
+      6824
+    ],
+    [
+      42,
+      1,
+      3,
+      6824
+    ],
+    [
+      40,
+      0,
+      0,
+      12822
+    ],
+    [
+      40,
+      0,
+      1,
+      12822
+    ],
+    [
+      40,
+      0,
+      2,
+      12822
+    ],
+    [
+      40,
+      0,
+      3,
+      12822
+    ],
+    [
+      40,
+      1,
+      0,
+      12854
+    ],
+    [
+      40,
+      1,
+      1,
+      12854
+    ],
+    [
+      40,
+      1,
+      2,
+      12854
+    ],
+    [
+      40,
+      1,
+      3,
+      12854
+    ],
+    [
+      41,
+      0,
+      0,
+      12822
+    ],
+    [
+      41,
+      0,
+      1,
+      12822
+    ],
+    [
+      41,
+      0,
+      2,
+      12822
+    ],
+    [
+      41,
+      0,
+      3,
+      12822
+    ],
+    [
+      41,
+      1,
+      0,
+      12854
+    ],
+    [
+      41,
+      1,
+      1,
+      12854
+    ],
+    [
+      41,
+      1,
+      2,
+      12854
+    ],
+    [
+      41,
+      1,
+      3,
+      12854
+    ]
+  ],
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/bitdepth.c": "0f959772ae8f56256d7dce52fdd5c8dc447d257dfa3ee75cd9939e91562e9b36",
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h": "05410952b997a4d66ea700ad46397257f3c36a29ca0a2ae66c6898f85742958b",
+    "drivers/amlogic/media/enhancement/amvecm/arch/vpp_dolbyvision_regs.h": "b8c1be7a2e2e9b7aa8f4748a6982bd9a199df82bddb4f7b5ff4905e6a76defd7",
+    "drivers/amlogic/media/enhancement/amvecm/bitdepth.h": "7208fdc4b173568c90ca4c2925f8f254afb7d72853411ca9bca2d76cd8125a6c"
+  },
+  "boundary": "Selected actual blocks/helpers. Profile child calls mocked: no claim on their register effects for other CPUs. Fallback models opt-out, not the default deferred GXLX2 initialization. All register reads/writes synthetic."
+}
