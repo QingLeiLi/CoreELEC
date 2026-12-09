@@ -47,3 +47,7 @@
 ## PPS/格式器与速度策略
 
 [A3-02](A3-02-PPS-CONTROL.md)：VPP_SC_MISC=VCBUS 1d19、VD2_SC_MISC=3958，均还需加当前misc_off。video.h定义bit24为LAST_LINE_FIX、bit16为TOP_EN。旁路只清bit16，再启用整字重写；残留bit24不是PPS正在处理的证明。当前legacy配置仅VD1支持PPS。VIU_VD1/2_FMT_CTRL旧表为1a68/1a88，bit29物理含义仍未证，保留此前单独清除仍黑的阴性。逐场phase写者没有CPU排序判断；上游速度估算bypass_ratio是软件负载策略，不属于寄存器布局能力，下一单独审查。
+
+## 速度估算不是布局寄存器
+
+[A3-03](A3-03-SPEED-CHECK.md)追到`vpp_bypass_ratio_config`→`vpp_process_speed_check`→skip/滤波重算。bypass_ratio默认GXL125/GXLX2 205；min_skip_ratio默认1250是另一参数。direct DI post与post-write条件不同，不能统称DI输出；前者按源码333MHz估计，后者使用VPU时钟。125/205仅在特定422纵向缩小分支进入公式，不能按legacy布局能力一并替换，也不能把源码估计时钟当实测。
