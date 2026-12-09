@@ -1,0 +1,223 @@
+{
+  "baseline": "d164c5e8c9; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c": "1660387838be98caccf2f3be74486ad6f2a912674a12a89b6a1a3b37525d5315",
+    "include/linux/amlogic/media/utils/meson_compat.h": "38cfbae1179d3fa23bb9a102ec5daa42cf79ff02c0e4ca00ed70d48e70859a6c"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 9063,
+      "end": 9077,
+      "source": "9063: \tmemset(&vpp_hist_param.vpp_histgram[0],\n9064: \t\t0, sizeof(unsigned short) * 64);\n9065: \t/* box sdr_mode:auto, tv sdr_mode:off */\n9066: \t/* disable contrast and saturation adjustment for HDR on TV */\n9067: \t/* disable SDR to HDR convert on TV */\n9068: \tif (is_meson_gxl_cpu() || is_meson_gxm_cpu())\n9069: \t\thdr_flag = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);\n9070: \telse\n9071: \t\thdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);\n9072: \n9073: \thdr_init(&amvecm_dev.hdr_d);\n9074: \taml_vecm_dt_parse(pdev);\n9075: \n9076: \tinit_pq_setting();\n9077: \taml_vecm_viu2_vsync_irq_init();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 1505,
+      "end": 1517,
+      "source": "1505: \t\tif (is_meson_gxlx_cpu())\n1506: \t\t\tamve_sharpness_adaptive_setting(vf,\n1507: \t\t\t\tsps_h_en, sps_v_en);\n1508: \n1509: \t\tamvecm_bricon_process(\n1510: \t\t\tvd1_brightness,\n1511: \t\t\tvd1_contrast + vd1_contrast_offset, vf);\n1512: \n1513: \t\tamvecm_color_process(\n1514: \t\t\tsaturation_pre + saturation_offset,\n1515: \t\t\thue_pre, vf);\n1516: \n1517: \t\tvpp_demo_config(vf);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 604,
+      "end": 613,
+      "source": "604: MODULE_PARM_DESC(range_control, \"\\n range_control 0:limit 1:full\\n\");\n605: \n606: /* bit 0: use source primary,*/\n607: /* bit 1: use display primary,*/\n608: /* bit 2: adjust contrast according to source lumin,*/\n609: /* bit 3: adjust saturation according to source lumin */\n610: /* bit 4: convert HLG to HDR if sink not supprot HLG but HDR */\n611: uint hdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);\n612: module_param(hdr_flag, uint, 0664);\n613: MODULE_PARM_DESC(hdr_flag, \"\\n set hdr_flag\\n\");"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 4671,
+      "end": 4780,
+      "source": "4671: \t/* always calculate to apply scale factor */\n4672: \tint need_calculate_mtx = 1;\n4673: \tconst struct master_display_info_s *d;\n4674: \n4675: \t/* check and copy primaries */\n4676: \tif (hdr_flag & 1) {\n4677: \t\tif (((*p)[0][1] > (*p)[1][1])\n4678: \t\t\t&& ((*p)[0][1] > (*p)[2][1])\n4679: \t\t\t&& ((*p)[2][0] > (*p)[0][0])\n4680: \t\t\t&& ((*p)[2][0] > (*p)[1][0])) {\n4681: \t\t\t/* reasonable g,b,r */\n4682: \t\t\tfor (i = 0; i < 3; i++)\n4683: \t\t\t\tfor (j = 0; j < 2; j++) {\n4684: \t\t\t\t\t(*si)[i][j] = (*p)[(i + 2) % 3][j];\n4685: \t\t\t\tif ((*si)[i][j] !=\n4686: \t\t\t\tbt2020_primaries[(i + 2) % 3][j])\n4687: \t\t\t\t\tneed_calculate_mtx = 1;\n4688: \t\t\t\t}\n4689: \t\t} else if (((*p)[0][0] > (*p)[1][0])\n4690: \t\t\t&& ((*p)[0][0] > (*p)[2][0])\n4691: \t\t\t&& ((*p)[1][1] > (*p)[0][1])\n4692: \t\t\t&& ((*p)[1][1] > (*p)[2][1])) {\n4693: \t\t\t/* reasonable r,g,b */\n4694: \t\t\tfor (i = 0; i < 3; i++)\n4695: \t\t\t\tfor (j = 0; j < 2; j++) {\n4696: \t\t\t\t\t(*si)[i][j] = (*p)[i][j];\n4697: \t\t\t\t\tif ((*si)[i][j] !=\n4698: \t\t\t\t\tbt2020_primaries[(i + 2) % 3][j])\n4699: \t\t\t\t\t\tneed_calculate_mtx = 1;\n4700: \t\t\t\t}\n4701: \t\t} else {\n4702: \t\t\t/* source not usable, use standard bt2020 */\n4703: \t\t\tfor (i = 0; i < 3; i++)\n4704: \t\t\t\tfor (j = 0; j < 2; j++)\n4705: \t\t\t\t\t(*si)[i][j] =\n4706: \t\t\t\t\t\tbt2020_primaries\n4707: \t\t\t\t\t\t[(i + 2) % 3][j];\n4708: \t\t}\n4709: \t\t/* check white point */\n4710: \t\tif (need_calculate_mtx == 1) {\n4711: \t\t\tif (((*w)[0] > (*si)[2][0]) &&\n4712: \t\t\t\t((*w)[0] < (*si)[0][0]) &&\n4713: \t\t\t\t((*w)[1] > (*si)[2][1]) &&\n4714: \t\t\t\t((*w)[1] < (*si)[1][1])) {\n4715: \t\t\t\tfor (i = 0; i < 2; i++)\n4716: \t\t\t\t\t(*si)[3][i] = (*w)[i];\n4717: \t\t\t} else {\n4718: \t\t\t\tfor (i = 0; i < 3; i++)\n4719: \t\t\t\t\tfor (j = 0; j < 2; j++)\n4720: \t\t\t\t\t\t(*si)[i][j] =\n4721: \t\t\t\t\tbt2020_primaries[(i + 2) % 3][j];\n4722: \n4723: \t\t\t\tfor (i = 0; i < 2; i++)\n4724: \t\t\t\t\t(*si)[3][i] = bt2020_white_point[i];\n4725: \t\t\t\t/* need_calculate_mtx = 0; */\n4726: \t\t\t}\n4727: \t\t} else {\n4728: \t\t\tif (((*w)[0] > (*si)[2][0]) &&\n4729: \t\t\t\t((*w)[0] < (*si)[0][0]) &&\n4730: \t\t\t\t((*w)[1] > (*si)[2][1]) &&\n4731: \t\t\t\t((*w)[1] < (*si)[1][1])) {\n4732: \t\t\t\tfor (i = 0; i < 2; i++) {\n4733: \t\t\t\t\t(*si)[3][i] = (*w)[i];\n4734: \t\t\t\t\tif ((*si)[3][i] !=\n4735: \t\t\t\t\tbt2020_white_point[i])\n4736: \t\t\t\t\t\tneed_calculate_mtx = 1;\n4737: \t\t\t\t}\n4738: \t\t\t} else {\n4739: \t\t\t\tfor (i = 0; i < 2; i++)\n4740: \t\t\t\t\t(*si)[3][i] = bt2020_white_point[i];\n4741: \t\t\t}\n4742: \t\t}\n4743: \t} else {\n4744: \t\t/* use standard bt2020 */\n4745: \t\tfor (i = 0; i < 3; i++)\n4746: \t\t\tfor (j = 0; j < 2; j++)\n4747: \t\t\t\t(*si)[i][j] = bt2020_primaries[(i + 2) % 3][j];\n4748: \t\tfor (i = 0; i < 2; i++)\n4749: \t\t\t(*si)[3][i] = bt2020_white_point[i];\n4750: \t}\n4751: \n4752: \t/* check display */\n4753: \tif ((v->master_display_info.present_flag) && (hdr_flag & 2)) {\n4754: \t\td = &v->master_display_info;\n4755: \t\tfor (i = 0; i < 3; i++) {\n4756: \t\t\tfor (j = 0; j < 2; j++) {\n4757: \t\t\t\t(*di)[i][j] = d->primaries[(i + 2) % 3][j];\n4758: \t\t\t\tif ((*di)[i][j] !=\n4759: \t\t\t\tbt709_primaries[(i + 2) % 3][j])\n4760: \t\t\t\t\tneed_calculate_mtx = 1;\n4761: \t\t\t}\n4762: \t\t}\n4763: \t\tfor (i = 0; i < 2; i++) {\n4764: \t\t\t(*di)[3][i] = d->white_point[i];\n4765: \t\t\tif ((*di)[3][i] != bt709_white_point[i])\n4766: \t\t\t\tneed_calculate_mtx = 1;\n4767: \t\t}\n4768: \t\tif (v->mode == VMODE_LCD)\n4769: \t\t\tcal_out_curve(v->hdr_info.lumi_max);\n4770: \t} else {\n4771: \t\tfor (i = 0; i < 3; i++) {\n4772: \t\t\tfor (j = 0; j < 2; j++)\n4773: \t\t\t\t(*di)[i][j] = bt709_primaries[(i + 2) % 3][j];\n4774: \t\t}\n4775: \t\tfor (i = 0; i < 2; i++)\n4776: \t\t\t(*di)[3][i] = bt709_white_point[i];\n4777: \t}\n4778: \treturn need_calculate_mtx;\n4779: }\n4780: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 5081,
+      "end": 5094,
+      "source": "5081: \tint i, j;\n5082: \n5083: \tif ((meson_vpp_has_g12a_layout())) {\n5084: \t\tgamut_convert_process(vinfo, source_type, vd_path, &m, 8);\n5085: \t\teo_clip_proc(master_info, 0);\n5086: \t\thdr_func(OSD1_HDR, HDR_BYPASS | hdr_ex, vinfo, NULL);\n5087: \t\tif (vd_path == VD1_PATH)\n5088: \t\t\thdr_func(VD1_HDR, HDR_SDR | hdr_ex, vinfo, &m);\n5089: \t\telse\n5090: \t\t\thdr_func(VD2_HDR, HDR_SDR | hdr_ex, vinfo, &m);\n5091: \t\treturn need_adjust_contrast_saturation;\n5092: \t}\n5093: \n5094: \tif (master_info->present_flag & 1) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 5228,
+      "end": 5255,
+      "source": "5228: \t\t\tYUV2020l_to_RGB2020_coeff,\n5229: \t\t\tCSC_ON);\n5230: \n5231: \t\t/* eotf lut 2048 */\n5232: \t\tvpp_lut_curve_set(VPP_LUT_EOTF, vinfo);\n5233: \n5234: \t\tneed_adjust_contrast_saturation = 0;\n5235: \t\tsaturation_offset =\t0;\n5236: \t\tif (hdr_flag & 8) {\n5237: \t\t\tneed_adjust_contrast_saturation |= 2;\n5238: \t\t\tsaturation_offset =\textra_sat_lut[0];\n5239: \t\t}\n5240: \t\tif (master_info->present_flag & 1) {\n5241: \t\t\tmax_lumin = master_info->luminance[0]\n5242: \t\t\t\t/ 10000;\n5243: \t\t\tif ((max_lumin <= 1200) && (max_lumin > 0)) {\n5244: \t\t\t\tif (hdr_flag & 4)\n5245: \t\t\t\t\tneed_adjust_contrast_saturation |= 1;\n5246: \t\t\t\tif (hdr_flag & 8)\n5247: \t\t\t\t\tsaturation_offset =\n5248: \t\t\t\t\t\textra_sat_lut[1];\n5249: \t\t\t}\n5250: \t\t}\n5251: \t\t/* eotf matrix RGB2020 to RGB709 */\n5252: \t\tmtx[EOTF_COEFF_SIZE - 1] = m.right_shift;\n5253: \t\tfor (i = 0; i < 3; i++)\n5254: \t\t\tfor (j = 0; j < 3; j++) {\n5255: \t\t\t\tif (m.matrix[i][j] & 0x1000)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 5380,
+      "end": 5394,
+      "source": "5380: \t\tEOTF_COEFF_RIGHTSHIFT\n5381: \t};\n5382: \tint i, j;\n5383: \n5384: \tif ((meson_vpp_has_g12a_layout())) {\n5385: \t\tgamut_convert_process(vinfo, source_type, vd_path, &m, 8);\n5386: \t\tif (vd_path == VD1_PATH)\n5387: \t\t\thdr_func(VD1_HDR, HLG_SDR | hdr_ex, vinfo, &m);\n5388: \t\telse\n5389: \t\t\thdr_func(VD2_HDR, HLG_SDR | hdr_ex, vinfo, &m);\n5390: \t\thdr_func(OSD1_HDR, HDR_BYPASS | hdr_ex, vinfo, NULL);\n5391: \t\treturn need_adjust_contrast_saturation;\n5392: \t}\n5393: \n5394: \tif (master_info->present_flag & 1) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 5505,
+      "end": 5530,
+      "source": "5505: \t\t\teotf_33_hlg_mapping, /* R */\n5506: \t\t\teotf_33_hlg_mapping, /* G */\n5507: \t\t\teotf_33_hlg_mapping, /* B */\n5508: \t\t\tCSC_ON);\n5509: \n5510: \t\tneed_adjust_contrast_saturation = 0;\n5511: \t\tsaturation_offset =\t0;\n5512: \t\tif (hdr_flag & 8) {\n5513: \t\t\tneed_adjust_contrast_saturation |= 2;\n5514: \t\t\tsaturation_offset =\textra_sat_lut[0];\n5515: \t\t}\n5516: \t\tif (master_info->present_flag & 1) {\n5517: \t\t\tmax_lumin = master_info->luminance[0]\n5518: \t\t\t\t/ 10000;\n5519: \t\t\tif ((max_lumin <= 1200) && (max_lumin > 0)) {\n5520: \t\t\t\tif (hdr_flag & 4)\n5521: \t\t\t\t\tneed_adjust_contrast_saturation |= 1;\n5522: \t\t\t\tif (hdr_flag & 8)\n5523: \t\t\t\t\tsaturation_offset =\n5524: \t\t\t\t\t\textra_sat_lut[1];\n5525: \t\t\t}\n5526: \t\t}\n5527: \t\t/* eotf matrix RGB2020 to RGB709 */\n5528: \t\tmtx[EOTF_COEFF_SIZE - 1] = m.right_shift;\n5529: \t\tfor (i = 0; i < 3; i++)\n5530: \t\t\tfor (j = 0; j < 3; j++) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 6724,
+      "end": 6794,
+      "source": "6724: static void hdr_support_process(struct vinfo_s *vinfo, enum vd_path_e vd_path)\n6725: {\n6726: \t/*check if hdmitx support hdr10+*/\n6727: \ttx_hdr10_plus_support = sink_hdr_support(vinfo) & HDRP_SUPPORT;\n6728: \n6729: \t/* check hdr support info from Tx or Panel */\n6730: \tif (hdr_mode == 2) { /* auto */\n6731: \t\t/*hdr_support & bit2 is hdr10*/\n6732: \t\t/*hdr_support & bit3 is hlg*/\n6733: \t\tif ((sink_hdr_support(vinfo) & HDR_SUPPORT) &&\n6734: \t\t\t(sink_hdr_support(vinfo) & HLG_SUPPORT)) {\n6735: \t\t\thdr_process_mode[vd_path] = PROC_BYPASS; /* hdr->hdr*/\n6736: \t\t\thlg_process_mode[vd_path] = PROC_BYPASS; /* hlg->hlg*/\n6737: \t\t} else if ((sink_hdr_support(vinfo) & HDR_SUPPORT) &&\n6738: \t\t\t!(sink_hdr_support(vinfo) & HLG_SUPPORT)) {\n6739: \t\t\thdr_process_mode[vd_path] = PROC_BYPASS; /* hdr->hdr*/\n6740: \t\t\tif (force_pure_hlg[vd_path])\n6741: \t\t\t\thlg_process_mode[vd_path] = PROC_BYPASS;\n6742: \t\t\telse  /* hlg->hdr10*/\n6743: \t\t\t\thlg_process_mode[vd_path] = PROC_MATCH;\n6744: \t\t} else if (!(sink_hdr_support(vinfo) & HDR_SUPPORT) &&\n6745: \t\t\t(sink_hdr_support(vinfo) & HLG_SUPPORT)) {\n6746: \t\t\thdr_process_mode[vd_path] = PROC_MATCH;\n6747: \t\t\thlg_process_mode[vd_path] = PROC_BYPASS;\n6748: \t\t} else {\n6749: \t\t\thdr_process_mode[vd_path] = PROC_MATCH;\n6750: \t\t\thlg_process_mode[vd_path] = PROC_MATCH;\n6751: \t\t}\n6752: \n6753: \t\tif (tx_hdr10_plus_support)\n6754: \t\t\thdr10_plus_process_mode[vd_path] = PROC_BYPASS;\n6755: \t\telse\n6756: \t\t\thdr10_plus_process_mode[vd_path] = PROC_MATCH;\n6757: \t} else if (hdr_mode == 1) {\n6758: \t\thdr_process_mode[vd_path] = PROC_MATCH;\n6759: \t\thlg_process_mode[vd_path] = PROC_MATCH;\n6760: \t\thdr10_plus_process_mode[vd_path] = PROC_MATCH;\n6761: \t} else {\n6762: \t\thdr_process_mode[vd_path] = PROC_BYPASS;\n6763: \t\tif (sink_hdr_support(vinfo) & HDR_SUPPORT) {\n6764: \t\t\tif ((force_pure_hlg[vd_path]) ||\n6765: \t\t\t    (sink_hdr_support(vinfo) & HLG_SUPPORT))\n6766: \t\t\t\thlg_process_mode[vd_path] = PROC_BYPASS;\n6767: \t\t\telse  /* hlg->hdr10*/\n6768: \t\t\t\thlg_process_mode[vd_path] = PROC_MATCH;\n6769: \t\t} else {\n6770: \t\t\thlg_process_mode[vd_path] = PROC_BYPASS;\n6771: \t\t}\n6772: \t\thdr10_plus_process_mode[vd_path] = PROC_BYPASS;\n6773: \t}\n6774: \n6775: \tif (sdr_mode == 2) { /* auto */\n6776: \t\tif ((sink_hdr_support(vinfo) & HDR_SUPPORT) &&\n6777: \t\t((cpu_after_eq(MESON_CPU_MAJOR_ID_GXL)) &&\n6778: \t\t (!vinfo_lcd_support())))\n6779: \t\t\t/*box sdr->hdr*/\n6780: \t\t\tsdr_process_mode[vd_path] = PROC_SDR_TO_HDR;\n6781: \t\telse if ((vinfo_lcd_support()) &&\n6782: \t\t\t((get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB) ||\n6783: \t\t\t(get_cpu_type() == MESON_CPU_MAJOR_ID_TXL)))\n6784: \t\t\t/*tv sdr->hdr*/\n6785: \t\t\tsdr_process_mode[vd_path] = PROC_SDR_TO_HDR;\n6786: \t\telse\n6787: \t\t\t/* sdr->sdr*/\n6788: \t\t\tsdr_process_mode[vd_path] = PROC_BYPASS;\n6789: \t} else\n6790: \t\t/* force sdr->hdr */\n6791: \t\tsdr_process_mode[vd_path] = sdr_mode;\n6792: }\n6793: \n6794: static int sink_support_dolby_vision(const struct vinfo_s *vinfo)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 7652,
+      "end": 7690,
+      "source": "7652: static void video_process(\n7653: \tstruct vframe_s *vf,\n7654: \tenum vpp_matrix_csc_e csc_type,\n7655: \tint signal_change_flag,\n7656: \tstruct vinfo_s *vinfo,\n7657: \tstruct vframe_master_display_colour_s *p,\n7658: \tenum vd_path_e vd_path,\n7659: \tenum hdr_type_e *source_type)\n7660: {\n7661: \tint need_adjust_contrast_saturation = 0;\n7662: \n7663: \t/* decided by edid or panel info or user setting */\n7664: \tif ((csc_type == VPP_MATRIX_BT2020YUV_BT2020RGB) &&\n7665: \t\t(hdr_process_mode[vd_path] == PROC_MATCH) &&\n7666: \t\t(hlg_process_mode[vd_path] == PROC_MATCH)) {\n7667: \t\t/* hdr->sdr hlg->sdr */\n7668: \t\tif ((signal_change_flag &\n7669: \t\t\t\t(SIG_CS_CHG |\n7670: \t\t\t\tSIG_PRI_INFO |\n7671: \t\t\t\tSIG_KNEE_FACTOR |\n7672: \t\t\t\tSIG_HDR_MODE |\n7673: \t\t\t\tSIG_HDR_SUPPORT |\n7674: \t\t\t\tSIG_HLG_MODE |\n7675: \t\t\t\tSIG_HDR_OOTF_CHG |\n7676: \t\t\t\tSIG_CUVA_HDR_MODE)\n7677: \t\t\t) ||\n7678: \t\t\t(cur_csc_type[vd_path] <\n7679: \t\t\t\tVPP_MATRIX_BT2020YUV_BT2020RGB)) {\n7680: \t\t\tif (get_hdr_type() & HLG_FLAG)\n7681: \t\t\t\tneed_adjust_contrast_saturation =\n7682: \t\t\t\t\thlg_process(csc_type, vinfo, p,\n7683: \t\t\t\t\t\tvd_path, source_type);\n7684: \t\t\telse\n7685: \t\t\t\tneed_adjust_contrast_saturation\n7686: \t\t\t\t= hdr_process(\n7687: \t\t\t\t\tcsc_type, vinfo, p, vd_path,\n7688: \t\t\t\t\tsource_type);\n7689: \t\t\tpr_csc(1, \"vd_path = %d\\n\"\n7690: \t\t\t\t\"hdr_process_mode = 0x%x\\n\""
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 7778,
+      "end": 7820,
+      "source": "7778: \t\t\t(cur_csc_type[vd_path] !=\n7779: \t\t\tVPP_MATRIX_BT2020YUV_BT2020RGB_DYNAMIC)) {\n7780: \t\t\t// TODO: hdr10_plus_process(vf, mode, vd_path);\n7781: \t\t\tif (hdr10_plus_process_mode[vd_path] == PROC_MATCH) {\n7782: \t\t\t\thdr10p_process(\n7783: \t\t\t\t\tcsc_type, vinfo, p,\n7784: \t\t\t\t\tvd_path, source_type);\n7785: \t\t\t\t/* hdr10_plus_process(vf); */\n7786: \t\t\t} else {\n7787: \t\t\t\tbypass_hdr_process(\n7788: \t\t\t\t\tcsc_type, vinfo, p,\n7789: \t\t\t\t\tvd_path, source_type);\n7790: \t\t\t}\n7791: \t\t}\n7792: \t\tpr_csc(1, \"vd_path = %d\\nhdr10_plus_process.\\n\",\n7793: \t\t\tvd_path + 1);\n7794: \t} else {\n7795: \t\tif ((csc_type < VPP_MATRIX_BT2020YUV_BT2020RGB) &&\n7796: \t\t\tsdr_process_mode[vd_path])\n7797: \t\t\t/* for gxl and gxm SDR to HDR process */\n7798: \t\t\tsdr_hdr_process(\n7799: \t\t\t\tcsc_type,\n7800: \t\t\t\tvinfo, p, vd_path, source_type);\n7801: \t\telse {\n7802: \t\t\t/* for gxtvbb and gxl HDR bypass process */\n7803: \t\t\tif (((sink_hdr_support(vinfo) &\n7804: \t\t\t\tHDR_SUPPORT) ||\n7805: \t\t\t\t(sink_hdr_support(vinfo) &\n7806: \t\t\t\tHLG_SUPPORT)) &&\n7807: \t\t\t\t(csc_type <\n7808: \t\t\t\tVPP_MATRIX_BT2020YUV_BT2020RGB)\n7809: \t\t\t\t&& tx_op_color_primary)\n7810: \t\t\t\tset_bt2020csc_process(csc_type,\n7811: \t\t\t\tvinfo, p, vd_path);\n7812: \t\t\telse {\n7813: \t\t\t\tbypass_hdr_process(\n7814: \t\t\t\t\tcsc_type,\n7815: \t\t\t\t\tvinfo, p,\n7816: \t\t\t\t\tvd_path, source_type);\n7817: \t\t\t}\n7818: \t\t\tpr_csc(1, \"vd_path = %d\\n\"\n7819: \t\t\t\t\"\\tcsc_type = 0x%x\\n\"\n7820: \t\t\t\t\"\\thdr_process_mode = %d.\\n\""
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 7898,
+      "end": 7920,
+      "source": "7898: \tif (need_adjust_contrast_saturation & 1) {\n7899: \t\tif (lut_289_en &&\n7900: \t\t\t(get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB))\n7901: \t\t\tvd1_contrast_offset = 0;\n7902: \t\telse\n7903: \t\t\tvd1_contrast_offset =\n7904: \t\t\tcalculate_contrast_adj(p->luminance[0] / 10000);\n7905: \t\tvecm_latch_flag |= FLAG_VADJ1_CON;\n7906: \t} else {\n7907: \t\tvd1_contrast_offset = 0;\n7908: \t\tvecm_latch_flag |= FLAG_VADJ1_CON;\n7909: \t}\n7910: \tif (need_adjust_contrast_saturation & 2) {\n7911: \t\tvecm_latch_flag |= FLAG_VADJ1_COLOR;\n7912: \t} else {\n7913: \t\tif (((get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB) ||\n7914: \t\t\t(get_cpu_type() == MESON_CPU_MAJOR_ID_TXL)) &&\n7915: \t\t\t(sdr_process_mode[vd_path] == PROC_SDR_TO_HDR))\n7916: \t\t\tsaturation_offset = sdr_saturation_offset;\n7917: \t\telse\n7918: \t\t\tsaturation_offset = 0;\n7919: \t\tvecm_latch_flag |= FLAG_VADJ1_COLOR;\n7920: \t}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 8215,
+      "end": 8240,
+      "source": "8215: \tif (meson_vpp_has_g12a_layout()) {\n8216: \t\tenum vd_path_e oth_path =\n8217: \t\t\t(vd_path == VD1_PATH) ? VD2_PATH : VD1_PATH;\n8218: \n8219: \t\tif (get_hdr_policy() != cur_hdr_policy) {\n8220: \t\t\tpr_csc(4, \"policy changed from %d to %d.\\n\",\n8221: \t\t\t       cur_hdr_policy,\n8222: \t\t\t       get_hdr_policy());\n8223: \t\t\tsignal_change_flag |= SIG_HDR_MODE;\n8224: \t\t}\n8225: \n8226: \t\tif (get_primary_policy() != cur_primary_policy) {\n8227: \t\t\tpr_csc(4, \"primary policy changed from %d to %d.\\n\",\n8228: \t\t\t       cur_primary_policy,\n8229: \t\t\t       get_primary_policy());\n8230: \t\t\tsignal_change_flag |= SIG_HDR_MODE;\n8231: \t\t}\n8232: \n8233: \t\tsource_format[VD1_PATH] = get_source_type(VD1_PATH);\n8234: \t\tsource_format[VD2_PATH] = get_source_type(VD2_PATH);\n8235: \t\tget_cur_vd_signal_type(vd_path);\n8236: \t\tsignal_change_flag |=\n8237: \t\t\thdr_policy_process(vinfo, source_format, vd_path);\n8238: \t\tif (signal_change_flag & SIG_OUTPUT_MODE_CHG) {\n8239: \t\t\tif (!is_video_layer_on(vd_path))\n8240: \t\t\t\tvideo_layer_wait_on[vd_path] = true;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 8324,
+      "end": 8359,
+      "source": "8324: \tif ((cur_csc_type[vd_path] != csc_type)\n8325: \t|| (signal_change_flag\n8326: \t& (SIG_CS_CHG | SIG_PRI_INFO | SIG_KNEE_FACTOR | SIG_HDR_MODE |\n8327: \t\tSIG_HDR_SUPPORT | SIG_HLG_MODE | SIG_OP_CHG |\n8328: \t\tSIG_SRC_OUTPUT_CHG | SIG_HDR10_PLUS_MODE |\n8329: \t\tSIG_SRC_CHG | SIG_HDR_OOTF_CHG | SIG_FORCE_CHG | SIG_RANGE_CHG |\n8330: \t\tSIG_CUVA_HDR_MODE))) {\n8331: \t\tif (meson_vpp_has_g12a_layout() &&\n8332: \t\t(get_cpu_type() != MESON_CPU_MAJOR_ID_TL1)) {\n8333: \t\t\tif (vd_path == VD1_PATH && e900_edge_tracking()) {\n8334: \t\t\t\te900_csc_last_branch = 1; e900_csc_post_count++;\n8335: \t\t\t}\n8336: \t\t\tif (e900_hdr_force) {\n8337: \t\t\t\te900_hdr_post_calls++;\n8338: \t\t\t\te900_hdr_log(\"post_call\", e900_hdr_generation);\n8339: \t\t\t}\n8340: \t\t\tif (vd_path == VD1_PATH)\n8341: \t\t\t\te900_playback_note(E900_PB_LIFE, E900_PB_STATE,\n8342: \t\t\t\t\te900_hdr_recovery_video_session(), 0, 0,\n8343: \t\t\t\t\tE900_PB_CSC_POST, csc_type,\n8344: \t\t\t\t\tsignal_change_flag);\n8345: \t\t\tvideo_post_process(\n8346: \t\t\t\tvf, csc_type, vinfo,\n8347: \t\t\t\tvd_path, p, source_format);\n8348: \t\t} else {\n8349: \t\t\tif (vd_path == VD1_PATH && e900_edge_tracking()) {\n8350: \t\t\t\te900_csc_last_branch = 2; e900_csc_legacy_count++;\n8351: \t\t\t}\n8352: \t\t\tvideo_process(\n8353: \t\t\t\tvf, csc_type, signal_change_flag,\n8354: \t\t\t\tvinfo, p, vd_path, source_format);\n8355: \t\t}\n8356: \t\tcur_hdr_policy = get_hdr_policy();\n8357: \t\tcur_primary_policy = get_primary_policy();\n8358: \t}\n8359: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "start": 338,
+      "end": 359,
+      "source": "338: \t\t\t\t(source_format[vd_path] == HDRTYPE_HLG))\n339: \t\t\t\t\ttarget_format[vd_path] = BT2020;\n340: \t\t\t\telse\n341: \t\t\t\t\ttarget_format[vd_path] = BT709;\n342: \t\t\t}\n343: \t\t} else if ((sink_hdr_support(vinfo) & HDR_SUPPORT) &&\n344: \t\t\t((source_format[vd_path] != HDRTYPE_HLG) ||\n345: \t\t\t((source_format[vd_path] == HDRTYPE_HLG) &&\n346: \t\t\t(hdr_flag & 0x10)))) {\n347: \t\t\t/* *->hdr */\n348: \t\t\tsdr_process_mode[vd_path] = PROC_SDR_TO_HDR;\n349: \t\t\thdr_process_mode[vd_path] = PROC_BYPASS;\n350: \t\t\thlg_process_mode[vd_path] = PROC_HLG_TO_HDR;\n351: \t\t\thdr10_plus_process_mode[vd_path] =\n352: \t\t\t\tPROC_HDRP_TO_HDR;\n353: \t\t\tcuva_hdr_process_mode[vd_path] =\n354: \t\t\t\t\tPROC_CUVA_TO_HDR;\n355: \t\t\ttarget_format[vd_path] = BT2020_PQ;\n356: \t\t} else {\n357: \t\t\t/* *->sdr */\n358: \t\t\tsdr_process_mode[vd_path] = PROC_BYPASS;\n359: \t\t\tif (source_format[vd_path] == HDRTYPE_SDR &&"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "start": 486,
+      "end": 510,
+      "source": "486: \t\t\t\t(target_format[oth_path] ==\n487: \t\t\t\tBT2020_PQ_DYNAMIC))) {\n488: \t\t\t\t\t/* hlg->hdr */\n489: \t\t\t\t\thlg_process_mode[vd_path] =\n490: \t\t\t\t\t\tPROC_HLG_TO_HDR;\n491: \t\t\t\t\ttarget_format[vd_path] =\n492: \t\t\t\t\t\tBT2020_PQ;\n493: \t\t\t\t} else if (hdr_mode == 0 && sink_hdr_support(vinfo)\n494: \t\t\t\t& HLG_SUPPORT) {\n495: \t\t\t\t\t/* hlg->hlg */\n496: \t\t\t\t\thlg_process_mode[vd_path] =\n497: \t\t\t\t\t\tPROC_BYPASS;\n498: \t\t\t\t\ttarget_format[vd_path] =\n499: \t\t\t\t\t\tBT2020_HLG;\n500: \t\t\t\t} else if (hdr_mode == 0 && (sink_hdr_support(vinfo)\n501: \t\t\t\t& HDR_SUPPORT) && (hdr_flag & 0x10)) {\n502: \t\t\t\t\t/* hlg->hdr */\n503: \t\t\t\t\thlg_process_mode[vd_path] =\n504: \t\t\t\t\t\tPROC_HLG_TO_HDR;\n505: \t\t\t\t\ttarget_format[vd_path] =\n506: \t\t\t\t\t\tBT2020_PQ;\n507: \t\t\t\t} else if (cuva_support) {\n508: \t\t\t\t\t/* hlg->cuva */\n509: \t\t\t\t\thlg_process_mode[vd_path] =\n510: \t\t\t\t\t\tPROC_HLG_TO_CUVA;"
+    },
+    {
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "start": 35,
+      "end": 42,
+      "source": "35:  * pre-G12 subfamily as GXL, nor implement every VPP capability query.\n36:  */\n37: static inline bool meson_vpp_has_g12a_layout(void)\n38: {\n39: \treturn cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) &&\n40: \t\t!is_meson_gxlx2_cpu();\n41: }\n42: #endif"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 350,
+      "end": 358,
+      "source": "350: /* bit 0: enable csc */\n351: /* bit 1: enable osd csc */\n352: /* bit 2: enable video csc */\n353: /* bit 4: csc delay one frame */\n354: static uint csc_en = 0x7;\n355: module_param(csc_en, uint, 0664);\n356: MODULE_PARM_DESC(csc_en, \"\\n csc_en\\n\");\n357: \n358: /* white balance adjust */"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "start": 860,
+      "end": 867,
+      "source": "860: \n861: /* sat offset when > 1200 and <= 1200 */\n862: static uint num_extra_sat_lut = 2;\n863: static uint extra_sat_lut[] = {16, 32};\n864: module_param_array(extra_sat_lut, uint,\n865: \t&num_extra_sat_lut, 0664);\n866: MODULE_PARM_DESC(extra_sat_lut,\n867: \t \"\\n lookup table for saturation match source luminance.\\n\");"
+    }
+  ],
+  "references": [
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 611,
+      "text": "uint hdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 612,
+      "text": "module_param(hdr_flag, uint, 0664);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 613,
+      "text": "MODULE_PARM_DESC(hdr_flag, \"\\n set hdr_flag\\n\");"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 4676,
+      "text": "\tif (hdr_flag & 1) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 4753,
+      "text": "\tif ((v->master_display_info.present_flag) && (hdr_flag & 2)) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5236,
+      "text": "\t\tif (hdr_flag & 8) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5244,
+      "text": "\t\t\t\tif (hdr_flag & 4)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5246,
+      "text": "\t\t\t\tif (hdr_flag & 8)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5512,
+      "text": "\t\tif (hdr_flag & 8) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5520,
+      "text": "\t\t\t\tif (hdr_flag & 4)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 5522,
+      "text": "\t\t\t\tif (hdr_flag & 8)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 8980,
+      "text": "\t\t\"hdr_flag:0x%x, fg_vf_sw_dbg:0x%x\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "line": 8981,
+      "text": "\t\thdr_flag, fg_vf_sw_dbg);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.h",
+      "line": 156,
+      "text": "extern uint hdr_flag;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "line": 346,
+      "text": "\t\t\t(hdr_flag & 0x10)))) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "line": 501,
+      "text": "\t\t\t\t& HDR_SUPPORT) && (hdr_flag & 0x10)) {"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 9069,
+      "text": "\t\thdr_flag = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 9071,
+      "text": "\t\thdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);"
+    },
+    {
+      "path": "drivers/amlogic/media/vin/tvin/vdin/vdin_sm.c",
+      "line": 362,
+      "text": "\t\t\t\tpr_info(\"[smr.%d] fmt(%d->%d), hdr_flag(%d->%d), csc_cfg:0x%x\\n\","
+    }
+  ],
+  "boundary": "Word references include comments/log strings; not all references are readers. Local media-tree scope, no runtime state."
+}

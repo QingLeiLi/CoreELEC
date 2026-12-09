@@ -59,3 +59,7 @@
 ## 位深/转换字段来源
 
 [A4-02](A4-02-BITDEPTH-CONTRACT.md)整理1a07的bypass/extend、1d93的路径/dither、1d94/95的pre/post 14位u2s/s2u字段。1a0c是DOLBY_PATH_CTRL，不能与1d93混同。GXLX2未命中probe位深profile，默认视频延迟配置也不重置这些模式，不能把继承值当0或固定8/10/12位。MIF helper按精确G12A/B选地址，2a已选legacy；VD1输入位深不能直接推导DATA1格式。字段解释属于源码合同，尚非本板硬件认证。
+
+## hdr_flag 与硬件地址分发分开
+
+[A4-03](A4-03-HDR-FLAGS.md)：软件hdr_flag默认GXL/GXM=0xf、GXLX2=0x13。bit0/1控制primary选择；2/3参与legacy HDR/HLG的可选亮度offset；4在PIP输出策略中消费，调用受layout保护，不是HDR2寄存器使能。legacy另由hdr_support_process处理HLG策略。不要为切legacy直接把flag换成0xf；offset/latch仍需追到真实写入和恢复。

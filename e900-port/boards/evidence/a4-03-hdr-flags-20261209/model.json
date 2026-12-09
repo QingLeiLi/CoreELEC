@@ -1,0 +1,10 @@
+{
+  "primary_cases": 48,
+  "adjustment_cases": 72,
+  "same_primary_pairs": 24,
+  "adjustment_fragments_identical": true,
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51"
+  },
+  "boundary": "Actual primary function and adjustment fragments only. Not full HDR/HLG processing or MMIO. Fragments execute only after caller/csc_en/CPU gates; no claim on early-return paths or actual colors."
+}
