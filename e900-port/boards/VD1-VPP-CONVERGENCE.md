@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A4-05发现legacy PQ表保护的明确缺陷（2026-12-09）**：真实VADJ2使能在CTRL.bit2，过滤器却检查Y.bit0；VADJ1还提前return，双方关闭只保护bit0，表项可重新打开VADJ2。12288组实际原/候选函数检查通过，候选仅存证据目录未选入补丁。直接COLOR与显式开关模型可呈0→1→0→1，控制优先级另待定；DV恢复重应用软件pq_cfg，非硬件快照。当前黑屏关联未证，0067仍先验，下一A4-06白平衡/矩阵共享位。[反例、候选及边界](soc-gxlx2/A4-05-PQ-CONTROL.md)。
+
 **A4-04 VADJ锁存与恢复条件已审（2026-12-09）**：默认2a对比度/色度均选legacy，恢复请求需有效VD1帧消费；预检可出现offset已0、latch待处理、硬件仍旧值。32阶段模型下一帧可恢复同用户基准。越界对比度会清latch但不写，默认合法来源尚未证明触发；色度移位普通C报错，但内核已有-fno-strict-overflow合同，不能当ARM实错。下一A4-05 PQ使能/覆盖/恢复，未改行为，0067仍先验。[证据及限制](soc-gxlx2/A4-04-VADJ-LIFECYCLE.md)。
 
 **A4-03 hdr_flag消费者已审（2026-12-09）**：0xf/0x13不是HDR2/layout开关；低两位相同，2a关闭legacy HDR/HLG可选亮度相关offset。bit4有PIP策略消费者，但其调用受G12 layout保护，默认2a不进；legacy另有HLG策略，不能据此说不支持转换。48+72实际函数/片段模型通过，无默认值修改。下一A4-04追VADJ offset/latch及SDR恢复，0067仍先验。[消费者和边界](soc-gxlx2/A4-03-HDR-FLAGS.md)。

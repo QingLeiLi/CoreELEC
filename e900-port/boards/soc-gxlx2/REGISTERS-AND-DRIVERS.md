@@ -67,3 +67,7 @@
 ## VADJ消费与恢复条件
 
 [A4-04](A4-04-VADJ-LIFECYCLE.md)：legacy VADJ_CTRL=1d40、Y=1d41、MA_MB=1d42、MC_MD=1d43。默认2a用这套地址；Y低8位存(cont+1024)>>3，色度写矩阵并使能CTRL bit0。offset和FLAG锁存是软件状态；CHECK_OUTPUT/无帧不消费，下一有效VD1帧才提交。越界对比度会先清latch后拒绝写入，实际可达性仍待证。色度解包需保留内核-fno-strict-overflow编译合同，普通C报错不代表当前ARM行为。
+
+## PQ关闭保护与真正使能位
+
+[A4-05](A4-05-PQ-CONTROL.md)交叉核对两个实际写者：legacy VADJ1/2均在1d40，分别bit0/bit2；1d44是VADJ2_Y而非使能。现有表过滤器用错地址/位，且VADJ1提前返回，候选合并legacy控制mask已验证但未安装。过滤保护只阻止表修改特定位，不是主动修复已有硬件状态；直接COLOR/显式VADJ/PQ配置仍可互相覆盖。DV恢复应用pq_cfg软件配置，不是恢复任意旧寄存器快照。

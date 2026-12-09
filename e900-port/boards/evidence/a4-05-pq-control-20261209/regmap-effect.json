@@ -1,0 +1,10 @@
+{
+  "initial": 0,
+  "request_mask": 5,
+  "request_value": 5,
+  "baseline_protected": 1,
+  "candidate_protected": 5,
+  "baseline_result": 4,
+  "candidate_result": 0,
+  "boundary": "Arithmetic consequence of actual filter masks and masked VCBUS write, not an execution of full amcm or hardware."
+}

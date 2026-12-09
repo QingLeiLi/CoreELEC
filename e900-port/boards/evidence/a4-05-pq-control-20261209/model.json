@@ -1,0 +1,33 @@
+{
+  "filter_cases": 12288,
+  "changed_cases": 820,
+  "enable_sequence": {
+    "0": 0,
+    "1": 1,
+    "2": 0,
+    "3": 1
+  },
+  "dv_sequence": {
+    "0": [
+      1,
+      2
+    ],
+    "1": [
+      0,
+      1
+    ],
+    "2": [
+      5,
+      0
+    ]
+  },
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amve.c": "ebecdd48c4d09de89728fa7a2b4841878d39eda5bb629f1f81c7db9de6c72b90",
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amve.h": "ee7c7f6381ecde92fa68bee1b5d51dfb318ecacdea630795e4e4216f0a4affed",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "include/linux/amlogic/media/amvecm/amvecm.h": "9306f9caad7c55e30b74de8b91177f4390557e41c7c0a3116fc7aa440786d577"
+  },
+  "candidate": "candidate.diff is NOT in patches/linux and NOT selected by installer",
+  "boundary": "Actual functions; PQ child modules and register MMIO mocked. Candidate filter only, no full amcm/RDMA execution. Sequence demonstrates competing explicit writers, not a current-device observation."
+}
