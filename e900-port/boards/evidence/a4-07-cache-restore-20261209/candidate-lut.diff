@@ -1,0 +1,38 @@
+--- a/drivers/amlogic/media/enhancement/amvecm/amcsc.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amcsc.c
+@@ -3120,7 +3120,7 @@
+ 		if (g && g_map)
+ 			for (i = 0; i < OSD_OETF_LUT_SIZE; i++)
+ 				g_map[i] = g[i];
+-		if (r && r_map)
++		if (b && b_map)
+ 			for (i = 0; i < OSD_OETF_LUT_SIZE; i++)
+ 				b_map[i] = b[i];
+ 
+@@ -3186,7 +3186,7 @@
+ 		if (g && g_map)
+ 			for (i = 0; i < EOTF_LUT_SIZE; i++)
+ 				g_map[i] = g[i];
+-		if (r && r_map)
++		if (b && b_map)
+ 			for (i = 0; i < EOTF_LUT_SIZE; i++)
+ 				b_map[i] = b[i];
+ 
+@@ -3244,7 +3244,7 @@
+ 		if (g && g_map)
+ 			for (i = 0; i < EOTF_LUT_SIZE; i++)
+ 				g_map[i] = g[i];
+-		if (r && r_map)
++		if (b && b_map)
+ 			for (i = 0; i < EOTF_LUT_SIZE; i++)
+ 				b_map[i] = b[i];
+ 		/*txlx add eotf latch ctl bit 26*/
+@@ -3291,7 +3291,7 @@
+ 		if (g && g_map)
+ 			for (i = 0; i < VIDEO_OETF_LUT_SIZE; i++)
+ 				g_map[i] = g[i];
+-		if (r && r_map)
++		if (b && b_map)
+ 			for (i = 0; i < VIDEO_OETF_LUT_SIZE; i++)
+ 				b_map[i] = b[i];
+ 		if (on) {

@@ -1,0 +1,12 @@
+{
+  "dvll_cases": 24,
+  "lut_cases": 64,
+  "baseline_null_failures": 8,
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.c": "3a5da90f1337948caf70043d0f54871e40c422e0f091bee7e6d887ce4c677f51",
+    "drivers/amlogic/media/enhancement/amvecm/amcsc.h": "11e8124a12bd3a8c7110bd335bfed2853f49140a4d028bada502fc6a05d7acd2",
+    "include/linux/amlogic/media/amvecm/ve.h": "8545d26097b55d76558891c68226fdb51243e32c35ecd39bc787021ea0e463da"
+  },
+  "candidates": "Two .diff files are evidence only, NOT selected",
+  "boundary": "DVLL actual function with matrix state setters mocked; LUT actual copy fragments only, no RAM-port/OSD delivery/RDMA/pixels. Partial channel null tests are API edge cases, not evidence of live callers."
+}

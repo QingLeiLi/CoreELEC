@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A4-07 矩阵/LUT缓存提交与恢复（2026-12-09）**：核mtx_en_mux、直接MMIO与VSYNC提交时序、重载/关层恢复，不能将缓存当最终实值。A4-06归档DT默认WB关闭/独立增益，发现可选selector宽度缺陷。[本批结果](soc-gxlx2/A4-06-WHITEBALANCE.md)。
+- [ ] **A5-01 OSD匹配/寄存器/CPU分支**：用户要求跳过A4-07后转下一阶段，先核设备数据身份与全局CPU身份，列出真实分歧写者。
+- [ ] **A4-07已保存，后续依用户要求跳过**：24组DVLL恢复/64组LUT通道模型已完成，两个候选仅归档；调用者/RDMA/ARM/设备未验。[恢复入口](soc-gxlx2/A4-07-CACHE-RESTORE-STATE.md)。
 - [ ] **可选矩阵WB selector候选待合入**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；candidate.diff仅归档，4608组对照/dry-run通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。
 - [ ] **已证legacy PQ过滤缺陷待合入**：skip_pq_ctrl_load错误保护VADJ2_Y.bit0、漏CTRL.bit2；VADJ1提前返回还漏共同mask。candidate.diff未安装，12288组主机对照/dry-run通过；后续独立源码补丁/ARM验证，不与0067因果混淆。直接COLOR和PQ/VADJ开关优先级另待合同确认。
 - [ ] **VADJ条件性输入/编译合同**：越界合成对比度会消耗latch且不重试，尚未证明默认合法源可触发；色度有符号解包依赖内核-fno-strict-overflow，普通C诊断不能当ARM黑屏根因。修改基础参数与旧offset交错、非默认RGB路线切换及跨编译器行为待单独审。

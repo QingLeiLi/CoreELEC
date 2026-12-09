@@ -1,0 +1,510 @@
+{
+  "cases": [
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 0 0 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 0 0 2 1000 100 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 0 0 4 1000 2000 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 0 0 5 1 2000 200\n"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 0 0 6 1000 100 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 0 0 7 1 100 200\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 0 1 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 1,
+      "exit": 0,
+      "output": "L 0 1 1 1 2000 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 0 1 2 1000 100 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 3,
+      "exit": 0,
+      "output": "L 0 1 3 1 100 3000\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 0 1 4 1000 2000 200\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 0 1 5 1 2000 200\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 0 1 6 1000 100 200\n"
+    },
+    {
+      "branch": 0,
+      "impl": 1,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 0 1 7 1 100 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 1 0 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 1 0 2 1000 100 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 1 0 4 1000 2000 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 1 0 5 1 2000 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 1 0 6 1000 100 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 1 0 7 1 100 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 1 1 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 1,
+      "exit": 0,
+      "output": "L 1 1 1 1 2000 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 1 1 2 1000 100 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 3,
+      "exit": 0,
+      "output": "L 1 1 3 1 100 3000\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 1 1 4 1000 2000 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 1 1 5 1 2000 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 1 1 6 1000 100 200\n"
+    },
+    {
+      "branch": 1,
+      "impl": 1,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 1 1 7 1 100 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 2 0 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 2 0 2 1000 100 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 2 0 4 1000 2000 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 2 0 5 1 2000 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 2 0 6 1000 100 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 2 0 7 1 100 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 2 1 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 1,
+      "exit": 0,
+      "output": "L 2 1 1 1 2000 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 2 1 2 1000 100 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 3,
+      "exit": 0,
+      "output": "L 2 1 3 1 100 3000\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 2 1 4 1000 2000 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 2 1 5 1 2000 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 2 1 6 1000 100 200\n"
+    },
+    {
+      "branch": 2,
+      "impl": 1,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 2 1 7 1 100 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 3 0 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 3 0 2 1000 100 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "output": ""
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 3 0 4 1000 2000 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 3 0 5 1 2000 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 3 0 6 1000 100 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 3 0 7 1 100 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 0,
+      "exit": 0,
+      "output": "L 3 1 0 1000 2000 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 1,
+      "exit": 0,
+      "output": "L 3 1 1 1 2000 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 2,
+      "exit": 0,
+      "output": "L 3 1 2 1000 100 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 3,
+      "exit": 0,
+      "output": "L 3 1 3 1 100 3000\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 4,
+      "exit": 0,
+      "output": "L 3 1 4 1000 2000 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 5,
+      "exit": 0,
+      "output": "L 3 1 5 1 2000 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 6,
+      "exit": 0,
+      "output": "L 3 1 6 1000 100 200\n"
+    },
+    {
+      "branch": 3,
+      "impl": 1,
+      "mask": 7,
+      "exit": 0,
+      "output": "L 3 1 7 1 100 200\n"
+    }
+  ],
+  "expected_baseline_asan_failures": [
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9878==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x0001086fe0d5 bp 0x7ff7b78029f0 sp 0x7ff7b7802950 T0)\n==9878==The signal is caused by a READ memory access.\n==9878==Hint: address points to the zero page.\n==9878==WARNING: Can't read from symbolizer at fd 4\n==9878==WARNING: external symbolizer didn't start up correctly!\n==9878==WARNING: Can't write to symbolizer at fd 5\n==9878==WARNING: external symbolizer didn't start up correctly!\n==9878==WARNING: Can't write to symbolizer at fd 6\n==9878==WARNING: external symbolizer didn't start up correctly!\n==9878==WARNING: Can't write to symbolizer at fd 7\n==9878==WARNING: Failed to use and restart external symbolizer!\n    #0 0x1086fe0d5 in copy_0_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x1000050d5)\n    #1 0x108700336 in main+0xbc6 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100007336)\n    #2 0x1099f752d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9878==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7b7805d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7b7802a60  rsi = 0x0000000000000000  rbp = 0x00007ff7b78029f0  rsp = 0x00007ff7b7802950  \n r8 = 0x00007ff7b7804c60   r9 = 0x00007ff7b78054e"
+    },
+    {
+      "branch": 0,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9887==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00010a6c40d5 bp 0x7ff7b583c9f0 sp 0x7ff7b583c950 T0)\n==9887==The signal is caused by a READ memory access.\n==9887==Hint: address points to the zero page.\n==9887==WARNING: external symbolizer didn't start up correctly!\n==9887==WARNING: Can't write to symbolizer at fd 4\n==9887==WARNING: external symbolizer didn't start up correctly!\n==9887==WARNING: Can't write to symbolizer at fd 5\n==9887==WARNING: external symbolizer didn't start up correctly!\n==9887==WARNING: Can't write to symbolizer at fd 6\n==9887==WARNING: external symbolizer didn't start up correctly!\n==9887==WARNING: Can't write to symbolizer at fd 7\n==9887==WARNING: external symbolizer didn't start up correctly!\n==9887==WARNING: Failed to use and restart external symbolizer!\n    #0 0x10a6c40d5 in copy_0_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x1000050d5)\n    #1 0x10a6c6336 in main+0xbc6 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100007336)\n    #2 0x111bb052d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9887==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7b583fd60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7b583ca60  r"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9910==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00010244f715 bp 0x7ff7bdab19f0 sp 0x7ff7bdab1950 T0)\n==9910==The signal is caused by a READ memory access.\n==9910==Hint: address points to the zero page.\n==9910==WARNING: external symbolizer didn't start up correctly!\n==9910==WARNING: Can't write to symbolizer at fd 4\n==9910==WARNING: external symbolizer didn't start up correctly!\n==9910==WARNING: Can't write to symbolizer at fd 5\n==9910==WARNING: external symbolizer didn't start up correctly!\n==9910==WARNING: Can't write to symbolizer at fd 6\n==9910==WARNING: external symbolizer didn't start up correctly!\n==9910==WARNING: Can't write to symbolizer at fd 7\n==9910==WARNING: external symbolizer didn't start up correctly!\n==9910==WARNING: Failed to use and restart external symbolizer!\n    #0 0x10244f715 in copy_1_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100005715)\n    #1 0x102451515 in main+0xda5 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100007515)\n    #2 0x10e3fa52d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9910==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7bdab4d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7bdab1a60  r"
+    },
+    {
+      "branch": 1,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9917==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x0001098a7715 bp 0x7ff7b66599f0 sp 0x7ff7b6659950 T0)\n==9917==The signal is caused by a READ memory access.\n==9917==Hint: address points to the zero page.\n==9917==WARNING: external symbolizer didn't start up correctly!\n==9917==WARNING: Can't write to symbolizer at fd 4\n==9917==WARNING: external symbolizer didn't start up correctly!\n==9917==WARNING: Can't write to symbolizer at fd 5\n==9917==WARNING: external symbolizer didn't start up correctly!\n==9917==WARNING: Can't write to symbolizer at fd 6\n==9917==WARNING: external symbolizer didn't start up correctly!\n==9917==WARNING: Can't write to symbolizer at fd 7\n==9917==WARNING: external symbolizer didn't start up correctly!\n==9917==WARNING: Failed to use and restart external symbolizer!\n    #0 0x1098a7715 in copy_1_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100005715)\n    #1 0x1098a9515 in main+0xda5 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100007515)\n    #2 0x10dabd52d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9917==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7b665cd60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7b6659a60  r"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9936==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00010b381d55 bp 0x7ff7b4b7f9f0 sp 0x7ff7b4b7f950 T0)\n==9936==The signal is caused by a READ memory access.\n==9936==Hint: address points to the zero page.\n==9936==WARNING: external symbolizer didn't start up correctly!\n==9936==WARNING: Can't write to symbolizer at fd 4\n==9936==WARNING: external symbolizer didn't start up correctly!\n==9936==WARNING: Can't write to symbolizer at fd 5\n==9936==WARNING: external symbolizer didn't start up correctly!\n==9936==WARNING: Can't write to symbolizer at fd 6\n==9936==WARNING: external symbolizer didn't start up correctly!\n==9936==WARNING: Can't write to symbolizer at fd 7\n==9936==WARNING: external symbolizer didn't start up correctly!\n==9936==WARNING: Failed to use and restart external symbolizer!\n    #0 0x10b381d55 in copy_2_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100005d55)\n    #1 0x10b3836f4 in main+0xf84 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x1000076f4)\n    #2 0x10dbb552d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9936==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7b4b82d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7b4b7fa60  r"
+    },
+    {
+      "branch": 2,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9943==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00010df4ad55 bp 0x7ff7b1fb69f0 sp 0x7ff7b1fb6950 T0)\n==9943==The signal is caused by a READ memory access.\n==9943==Hint: address points to the zero page.\n==9943==WARNING: external symbolizer didn't start up correctly!\n==9943==WARNING: Can't write to symbolizer at fd 4\n==9943==WARNING: external symbolizer didn't start up correctly!\n==9943==WARNING: Can't write to symbolizer at fd 5\n==9943==WARNING: external symbolizer didn't start up correctly!\n==9943==WARNING: Can't write to symbolizer at fd 6\n==9943==WARNING: external symbolizer didn't start up correctly!\n==9943==WARNING: Can't write to symbolizer at fd 7\n==9943==WARNING: external symbolizer didn't start up correctly!\n==9943==WARNING: Failed to use and restart external symbolizer!\n    #0 0x10df4ad55 in copy_2_0+0x285 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x100005d55)\n    #1 0x10df4c6f4 in main+0xf84 (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x1000076f4)\n    #2 0x11b6ec52d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9943==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7b1fb9d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7b1fb6a60  r"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 1,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9965==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00010254239e bp 0x7ff7bd9bf9f0 sp 0x7ff7bd9bf950 T0)\n==9965==The signal is caused by a READ memory access.\n==9965==Hint: address points to the zero page.\n==9965==WARNING: external symbolizer didn't start up correctly!\n==9965==WARNING: Can't write to symbolizer at fd 4\n==9965==WARNING: external symbolizer didn't start up correctly!\n==9965==WARNING: Can't write to symbolizer at fd 5\n==9965==WARNING: external symbolizer didn't start up correctly!\n==9965==WARNING: Can't write to symbolizer at fd 6\n==9965==WARNING: Can't read from symbolizer at fd 7\n==9965==WARNING: external symbolizer didn't start up correctly!\n==9965==WARNING: Failed to use and restart external symbolizer!\n    #0 0x10254239e in copy_3_0+0x28e (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x10000639e)\n    #1 0x10254388e in main+0x111e (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x10000788e)\n    #2 0x108bd752d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9965==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7bd9c2d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7bd9bfa60  rsi = 0x0000000000000000  rbp = 0x00007ff7bd9bf9f0  rsp = 0x000"
+    },
+    {
+      "branch": 3,
+      "impl": 0,
+      "mask": 3,
+      "exit": -6,
+      "diagnostic": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==9972==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x000104ba239e bp 0x7ff7bb35f9f0 sp 0x7ff7bb35f950 T0)\n==9972==The signal is caused by a READ memory access.\n==9972==Hint: address points to the zero page.\n==9972==WARNING: external symbolizer didn't start up correctly!\n==9972==WARNING: Can't write to symbolizer at fd 4\n==9972==WARNING: external symbolizer didn't start up correctly!\n==9972==WARNING: Can't write to symbolizer at fd 5\n==9972==WARNING: external symbolizer didn't start up correctly!\n==9972==WARNING: Can't write to symbolizer at fd 6\n==9972==WARNING: external symbolizer didn't start up correctly!\n==9972==WARNING: Can't write to symbolizer at fd 7\n==9972==WARNING: external symbolizer didn't start up correctly!\n==9972==WARNING: Failed to use and restart external symbolizer!\n    #0 0x104ba239e in copy_3_0+0x28e (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x10000639e)\n    #1 0x104ba388e in main+0x111e (/private/var/folders/5p/_ynd3wy52_vfspwl08g6_1680000gn/T/e900-cache-q_j38jof/test:x86_64+0x10000788e)\n    #2 0x10ef0e52d  (/usr/lib/dyld:x86_64+0x552d)\n\n==9972==Register values:\nrax = 0x0000000000000000  rbx = 0x00007ff7bb362d60  rcx = 0x0000100000000000  rdx = 0x0000000000000000  \nrdi = 0x00007ff7bb35fa60  "
+    }
+  ]
+}

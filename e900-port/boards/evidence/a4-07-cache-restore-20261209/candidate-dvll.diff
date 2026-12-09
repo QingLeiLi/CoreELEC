@@ -1,0 +1,11 @@
+--- a/drivers/amlogic/media/enhancement/amvecm/amcsc.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amcsc.c
+@@ -2862,7 +2862,7 @@
+ 		set_vpp_matrix(VPP_MATRIX_OSD,
+ 			cur_osd_mtx, CSC_OFF);
+ 		set_vpp_matrix(VPP_MATRIX_VD1,
+-			vd1_mtx_backup, cur_vd1_on);
++			vd1_mtx_backup, vd1_on_backup);
+ 		set_vpp_matrix(VPP_MATRIX_POST,
+ 			post_mtx_backup, post_on_backup);
+ 		vpp_set_mtx_en_write();
