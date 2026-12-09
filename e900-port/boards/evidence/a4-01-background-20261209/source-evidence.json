@@ -1,0 +1,251 @@
+{
+  "baseline": "739d00a757; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/video_sink/video.c": "2b39a2c47a02f08d3ad5c23c0e069fe7df111a956825cba8d9ab0b012338122e",
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "drivers/amlogic/media/osd/osd_debug.c": "03ff9f7962bd1e412590823360c0e967a8d1b78c1aebf5e6d0d0edac902777d3",
+    "drivers/amlogic/media/enhancement/amvecm/bitdepth.c": "0f959772ae8f56256d7dce52fdd5c8dc447d257dfa3ee75cd9939e91562e9b36"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "start": 9954,
+      "end": 9986,
+      "source": "9954: static u32 eight2ten(u32 yuv)\n9955: {\n9956: \tint y = (yuv >> 16) & 0xff;\n9957: \tint cb = (yuv >> 8) & 0xff;\n9958: \tint cr = yuv & 0xff;\n9959: \tu32 data32;\n9960: \n9961: \t/* txlx need check vd1 path bit width by s2u registers */\n9962: \tif (get_cpu_type() == MESON_CPU_MAJOR_ID_TXLX) {\n9963: \t\tdata32 = READ_VCBUS_REG(0x1d94) & 0xffff;\n9964: \t\tif ((data32 == 0x2000) ||\n9965: \t\t\t(data32 == 0x800))\n9966: \t\t\treturn  ((y << 20)<<2) | ((cb << 10)<<2) | (cr<<2);\n9967: \t\telse\n9968: \t\t\treturn  (y << 20) | (cb << 10) | cr;\n9969: \t} else\n9970: \t\treturn  (y << 20) | (cb << 10) | cr;\n9971: }\n9972: \n9973: static u32 rgb2yuv(u32 rgb)\n9974: {\n9975: \tint r = (rgb >> 16) & 0xff;\n9976: \tint g = (rgb >> 8) & 0xff;\n9977: \tint b = rgb & 0xff;\n9978: \tint y, u, v;\n9979: \n9980: \ty = ((47*r + 157*g + 16*b + 128) >> 8) + 16;\n9981: \tu = ((-26*r - 87*g + 113*b + 128) >> 8) + 128;\n9982: \tv = ((112*r - 102*g - 10*b + 128) >> 8) + 128;\n9983: \n9984: \treturn  (y << 16) | (u << 8) | v;\n9985: }\n9986: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "start": 9987,
+      "end": 10062,
+      "source": "9987: static ssize_t video_test_screen_store(struct class *cla,\n9988: \t\t\t\t       struct class_attribute *attr,\n9989: \t\t\t\t       const char *buf, size_t count)\n9990: {\n9991: \tint r;\n9992: \tunsigned int data = 0x0;\n9993: \n9994: \tr = kstrtoint(buf, 0, &test_screen);\n9995: \tif (r < 0)\n9996: \t\treturn -EINVAL;\n9997: #if 0/*no use now*/\n9998: \t/* vdin0 pre post blend enable or disabled */\n9999: \tdata = READ_VCBUS_REG(VPP_MISC);\n10000: \tif (test_screen & 0x01000000)\n10001: \t\tdata |= VPP_VD1_PREBLEND;\n10002: \telse\n10003: \t\tdata &= (~VPP_VD1_PREBLEND);\n10004: \n10005: \tif (test_screen & 0x02000000)\n10006: \t\tdata |= VPP_VD1_POSTBLEND;\n10007: \telse\n10008: \t\tdata &= (~VPP_VD1_POSTBLEND);\n10009: #endif\n10010: \n10011: #if DEBUG_TMP\n10012: \tif (test_screen & 0x04000000)\n10013: \t\tdata |= VPP_VD2_PREBLEND;\n10014: \telse\n10015: \t\tdata &= (~VPP_VD2_PREBLEND);\n10016: \n10017: \tif (test_screen & 0x08000000)\n10018: \t\tdata |= VPP_VD2_POSTBLEND;\n10019: \telse\n10020: \t\tdata &= (~VPP_VD2_POSTBLEND);\n10021: #endif\n10022: \n10023: \t/* show test screen  YUV blend*/\n10024: \t/* force as black 0x108080 for dolbyvision stb ipt blend */\n10025: \tif (!legacy_vpp) {\n10026: \t\tif (is_dolby_vision_enable() &&\n10027: \t\t\tis_dolby_vision_stb_mode())\n10028: \t\t\tWRITE_VCBUS_REG(\n10029: \t\t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,\n10030: \t\t\t\t0x00108080);\n10031: \t\telse\n10032: \t\tWRITE_VCBUS_REG(\n10033: \t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,\n10034: \t\t\ttest_screen & 0x00ffffff);\n10035: \t}\n10036: \telse if (is_meson_gxm_cpu() ||\n10037: \t\t(get_cpu_type() == MESON_CPU_MAJOR_ID_TXLX))\n10038: \t\t/* bit width change to 10bit in gxm, 10/12 in txlx*/\n10039: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10040: \t\t\teight2ten(test_screen & 0x00ffffff));\n10041: \telse if (get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB)\n10042: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10043: \t\t\tyuv2rgb(test_screen & 0x00ffffff));\n10044: \telse if (get_cpu_type() < MESON_CPU_MAJOR_ID_GXTVBB)\n10045: \t\tif (READ_VCBUS_REG(VIU_OSD1_BLK0_CFG_W0) & 0x80)\n10046: \t\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10047: \t\t\t\ttest_screen & 0x00ffffff);\n10048: \t\telse /* RGB blend */\n10049: \t\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10050: \t\t\t\tyuv2rgb(test_screen & 0x00ffffff));\n10051: \telse\n10052: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10053: \t\t\ttest_screen & 0x00ffffff);\n10054: #if 0/*no use*/\n10055: \tWRITE_VCBUS_REG(VPP_MISC, data);\n10056: #endif\n10057: \tif (debug_flag & DEBUG_FLAG_BASIC_INFO) {\n10058: \t\tpr_info(\"%s write(VPP_MISC,%x) write(VPP_DUMMY_DATA1, %x)\\n\",\n10059: \t\t       __func__, data, test_screen & 0x00ffffff);\n10060: \t}\n10061: \treturn count;\n10062: }"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "start": 10064,
+      "end": 10144,
+      "source": "10064: /* [24]    Flag: enable/disable auto background color */\n10065: /* [23:16] Y */\n10066: /* [15: 8] Cb */\n10067: /* [ 7: 0] Cr */\n10068: static ssize_t video_background_store(struct class *cla,\n10069: \t\t\t\t       struct class_attribute *attr,\n10070: \t\t\t\t       const char *buf, size_t count)\n10071: {\n10072: \tint parsed[2];\n10073: \n10074: \tif (likely(parse_para(buf, 2, parsed) == 2)) {\n10075: \t\tpr_info(\"video bg color, channel(0x%x) no_channel(0x%x)\\n\",\n10076: \t\t\t parsed[0], parsed[1]);\n10077: \t\tvd_layer[0].video_en_bg_color = parsed[0];\n10078: \t\tvd_layer[0].video_dis_bg_color = parsed[1];\n10079: \t} else {\n10080: \t\tpr_err(\"video_background: wrong input params\\n\");\n10081: \t\treturn -EINVAL;\n10082: \t}\n10083: \n10084: \treturn count;\n10085: }\n10086: \n10087: static ssize_t video_rgb_screen_store(struct class *cla,\n10088: \t\t\t\t       struct class_attribute *attr,\n10089: \t\t\t\t       const char *buf, size_t count)\n10090: {\n10091: \tint r;\n10092: \tu32 yuv_eight;\n10093: \n10094: \t/* unsigned data = 0x0; */\n10095: \tr = kstrtoint(buf, 0, &rgb_screen);\n10096: \tif (r < 0)\n10097: \t\treturn -EINVAL;\n10098: \n10099: #if DEBUG_TMP\n10100: \t/* vdin0 pre post blend enable or disabled */\n10101: \n10102: \tdata = READ_VCBUS_REG(VPP_MISC);\n10103: \tif (rgb_screen & 0x01000000)\n10104: \t\tdata |= VPP_VD1_PREBLEND;\n10105: \telse\n10106: \t\tdata &= (~VPP_VD1_PREBLEND);\n10107: \n10108: \tif (rgb_screen & 0x02000000)\n10109: \t\tdata |= VPP_VD1_POSTBLEND;\n10110: \telse\n10111: \t\tdata &= (~VPP_VD1_POSTBLEND);\n10112: \n10113: \tif (test_screen & 0x04000000)\n10114: \t\tdata |= VPP_VD2_PREBLEND;\n10115: \telse\n10116: \t\tdata &= (~VPP_VD2_PREBLEND);\n10117: \n10118: \tif (test_screen & 0x08000000)\n10119: \t\tdata |= VPP_VD2_POSTBLEND;\n10120: \telse\n10121: \t\tdata &= (~VPP_VD2_POSTBLEND);\n10122: #endif\n10123: \t/* show test screen  YUV blend*/\n10124: \tyuv_eight = rgb2yuv(rgb_screen & 0x00ffffff);\n10125: \tif (!legacy_vpp) {\n10126: \t\tWRITE_VCBUS_REG(\n10127: \t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,\n10128: \t\t\tyuv_eight & 0x00ffffff);\n10129: \t} else if (is_meson_gxtvbb_cpu()) {\n10130: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10131: \t\t\trgb_screen & 0x00ffffff);\n10132: \t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n10133: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10134: \t\t\teight2ten(yuv_eight & 0x00ffffff));\n10135: \t}\n10136: \t/* WRITE_VCBUS_REG(VPP_MISC, data); */\n10137: \n10138: \tif (debug_flag & DEBUG_FLAG_BASIC_INFO) {\n10139: \t\tpr_info(\"%s write(VPP_DUMMY_DATA1, %x)\\n\",\n10140: \t\t       __func__, rgb_screen & 0x00ffffff);\n10141: \t}\n10142: \treturn count;\n10143: }\n10144: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "start": 12730,
+      "end": 12742,
+      "source": "12730: \t__ATTR(video_background,\n12731: \t       0644,\n12732: \t       video_background_show,\n12733: \t       video_background_store),\n12734: \t__ATTR(test_screen,\n12735: \t       0644,\n12736: \t       video_test_screen_show,\n12737: \t       video_test_screen_store),\n12738: \t__ATTR(rgb_screen,\n12739: \t       0644,\n12740: \t       video_rgb_screen_show,\n12741: \t       video_rgb_screen_store),\n12742: \t__ATTR(file_name,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 5205,
+      "end": 5228,
+      "source": "5205: static void post_blend_dummy_data_update(void)\n5206: {\n5207: \tu32 bg_color;\n5208: \n5209: \tif (vd_layer[0].enabled)\n5210: \t\tbg_color = vd_layer[0].video_en_bg_color;\n5211: \telse\n5212: \t\tbg_color = vd_layer[0].video_dis_bg_color;\n5213: \n5214: \t/* for channel background setting\n5215: \t * no auto flag, return\n5216: \t */\n5217: \tif (!(bg_color & VIDEO_AUTO_POST_BLEND_DUMMY))\n5218: \t\treturn;\n5219: \n5220: \tif (!legacy_vpp)\n5221: \t\tVSYNC_WR_MPEG_REG(VPP_POST_BLEND_BLEND_DUMMY_DATA,\n5222: \t\t\t\t  bg_color & 0x00ffffff);\n5223: \telse\n5224: \t\tVSYNC_WR_MPEG_REG(VPP_DUMMY_DATA1,\n5225: \t\t\t\t  bg_color & 0x00ffffff);\n5226: }\n5227: \n5228: /* E900 blend boundary: combine requested video/OSD policy and layer on/off"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 5646,
+      "end": 5664,
+      "source": "5646: \t\t\tVPP_MISC + vpp_off,\n5647: \t\t\tvpp_misc_set);\n5648: \t}\n5649: \te900_edge_hook(vinfo, 1, vpp_misc_set, video1_off_req);\n5650: \te900_stage_output(vpp_misc_set);\n5651: \te900_pixel_step(vinfo);\n5652: \tvpp_misc_set_save = vpp_misc_set;\n5653: \tpost_blend_dummy_data_update();\n5654: \n5655: \tif ((vd_layer[1].dispbuf && video2_off_req) ||\n5656: \t    (!vd_layer[1].dispbuf &&\n5657: \t     (video1_off_req || video2_off_req)))\n5658: \t\tdisable_vd2_blend(&vd_layer[1]);\n5659: \n5660: \tif (video1_off_req)\n5661: \t\tdisable_vd1_blend(&vd_layer[0]);\n5662: \tif (is_meson_gxlx2_cpu()) {\n5663: \t\tstatic u32 last_state = ~0U, last_frame_count = ~0U;\n5664: \t\tu32 state = (vd_layer[0].enabled & 1) |"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7331,
+      "end": 7347,
+      "source": "7331: \t/* default 10bit setting for gxm */\n7332: \tif (is_meson_gxm_cpu()) {\n7333: \t\tWRITE_VCBUS_REG_BITS(VIU_MISC_CTRL1, 0xff, 16, 8);\n7334: \t\tWRITE_VCBUS_REG(VPP_DOLBY_CTRL, 0x22000);\n7335: \t\t/*\n7336: \t\t *default setting is black for dummy data1& dumy data0,\n7337: \t\t *for dummy data1 the y/cb/cr data width is 10bit on gxm,\n7338: \t\t *for dummy data the y/cb/cr data width is 8bit but\n7339: \t\t *vpp_dummy_data will be left shift 2bit auto on gxm!!!\n7340: \t\t */\n7341: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1, 0x1020080);\n7342: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x42020);\n7343: \t} else if (is_meson_txlx_cpu() ||\n7344: \t\tcpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n7345: \t\t/*black 10bit*/\n7346: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x4080200);\n7347: \t}"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7557,
+      "end": 7566,
+      "source": "7557: \t/* adaptive config bypass ratio */\n7558: \tvpp_bypass_ratio_config();\n7559: \n7560: \tmemset(vd_layer, 0, sizeof(vd_layer));\n7561: \tfor (i = 0; i < MAX_VD_LAYER; i++) {\n7562: \t\tvd_layer[i].layer_id = i;\n7563: \t\tvd_layer[i].cur_canvas_id = 0;\n7564: #ifdef CONFIG_AMLOGIC_MEDIA_VSYNC_RDMA\n7565: \t\tvd_layer[i].next_canvas_id = 1;\n7566: #endif"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "start": 514,
+      "end": 530,
+      "source": "514: static void osd_test_dummydata(void)\n515: {\n516: \tu32 dummy_data = 0;\n517: \n518: \tdummy_data = osd_reg_read(VPP_DUMMY_DATA1);\n519: \tosd_reset();\n520: \tosd_log_info(\"--- OSD TEST DUMMYDATA ---\\n\");\n521: \tosd_reg_write(VPP_DUMMY_DATA1, 0xFF);\n522: \tmsleep(OSD_TEST_DURATION);\n523: \tosd_reg_write(VPP_DUMMY_DATA1, 0);\n524: \tmsleep(OSD_TEST_DURATION);\n525: \tosd_reg_write(VPP_DUMMY_DATA1, 0xFF00);\n526: \tmsleep(OSD_TEST_DURATION);\n527: \tosd_reg_write(VPP_DUMMY_DATA1, dummy_data);\n528: }\n529: \n530: static void osd_test_rect(void)"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "start": 660,
+      "end": 669,
+      "source": "660: static void osd_debug_auto_test(void)\n661: {\n662: \tif (!osd_hw.osd_meson_dev.osd_ver == OSD_SIMPLE)\n663: \t\tosd_test_colorbar();\n664: \n665: \tosd_test_dummydata();\n666: \n667: \tosd_test_rect();\n668: }\n669: "
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "start": 703,
+      "end": 715,
+      "source": "703: \t\tbreak;\n704: \tcase 'r':\n705: \t\tosd_debug_read_register(argc, argv);\n706: \t\tbreak;\n707: \tcase 'w':\n708: \t\tosd_debug_write_register(argc, argv);\n709: \t\tbreak;\n710: \tcase 't':\n711: \t\tosd_debug_auto_test();\n712: \t\tbreak;\n713: \tcase 's':\n714: \t\toutput_save_info();\n715: \t\tbreak;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "start": 122,
+      "end": 168,
+      "source": "122: \n123: /*u2s: scaler:>>n;offset:-n*/\n124: void vpp_set_pre_u2s(enum data_conv_mode_e conv_mode)\n125: {\n126: \t/*U12-->U10*/\n127: \tif (conv_mode == U12_TO_U10)\n128: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 16, 14);\n129: \t/*U12-->S12*/\n130: \telse if (conv_mode == U12_TO_S12)\n131: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 16, 14);\n132: \telse\n133: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 16, 14);\n134: }\n135: void vpp_set_post_u2s(enum data_conv_mode_e conv_mode)\n136: {\n137: \t/*U12-->U10*/\n138: \tif (conv_mode == U12_TO_U10)\n139: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 16, 14);\n140: \t/*U12-->S12*/\n141: \telse if (conv_mode == U12_TO_S12)\n142: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 16, 14);\n143: \telse\n144: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 16, 14);\n145: }\n146: /*s2u: scaler:<<n;offset:+n*/\n147: void vpp_set_pre_s2u(enum data_conv_mode_e conv_mode)\n148: {\n149: \t/*U10-->U12*/\n150: \tif (conv_mode == U10_TO_U12)\n151: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x2000, 0, 14);\n152: \t/*S12-->U12*/\n153: \telse if (conv_mode == S12_TO_U12)\n154: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0x800, 0, 14);\n155: \telse\n156: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA0, 0, 0, 14);\n157: }\n158: void vpp_set_post_s2u(enum data_conv_mode_e conv_mode)\n159: {\n160: \t/*U10-->U12*/\n161: \tif (conv_mode == U10_TO_U12)\n162: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x2000, 0, 14);\n163: \t/*S12-->U12*/\n164: \telse if (conv_mode == S12_TO_U12)\n165: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0x800, 0, 14);\n166: \telse\n167: \t\tWRITE_VPP_REG_BITS(VPP_DAT_CONV_PARA1, 0, 0, 14);\n168: }"
+    }
+  ],
+  "references": [
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3900,
+      "text": "\t\t\t\tVSYNC_RD_DV_REG(VPP_DUMMY_DATA1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4012,
+      "text": "\t\t\t\t\t(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4086,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DUMMY_DATA1, 0x80200);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4264,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DUMMY_DATA1, 0x80200);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4355,
+      "text": "\t\t\t\tVSYNC_WR_DV_REG(VPP_DUMMY_DATA1, 0x20000000);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 4719,
+      "text": "\t\t\tVSYNC_WR_DV_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 103,
+      "text": "#define VPP_DUMMY_DATA1 0x1d69"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 518,
+      "text": "\tdummy_data = osd_reg_read(VPP_DUMMY_DATA1);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 521,
+      "text": "\tosd_reg_write(VPP_DUMMY_DATA1, 0xFF);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 523,
+      "text": "\tosd_reg_write(VPP_DUMMY_DATA1, 0);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 525,
+      "text": "\tosd_reg_write(VPP_DUMMY_DATA1, 0xFF00);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 527,
+      "text": "\tosd_reg_write(VPP_DUMMY_DATA1, dummy_data);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 311,
+      "text": "#define VPP_DUMMY_DATA1 0x1d69"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 1424,
+      "text": "#define VPP_POST_BLEND_BLEND_DUMMY_DATA            0x3968"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/e900_edge_probe.h",
+      "line": 134,
+      "text": " r->dummy = READ_VCBUS_REG(VPP_DUMMY_DATA1);"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10029,
+      "text": "\t\t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10033,
+      "text": "\t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10039,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10042,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10046,
+      "text": "\t\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10049,
+      "text": "\t\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10052,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10058,
+      "text": "\t\tpr_info(\"%s write(VPP_MISC,%x) write(VPP_DUMMY_DATA1, %x)\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10127,
+      "text": "\t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10130,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10133,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 10139,
+      "text": "\t\tpr_info(\"%s write(VPP_DUMMY_DATA1, %x)\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 5221,
+      "text": "\t\tVSYNC_WR_MPEG_REG(VPP_POST_BLEND_BLEND_DUMMY_DATA,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 5224,
+      "text": "\t\tVSYNC_WR_MPEG_REG(VPP_DUMMY_DATA1,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 7341,
+      "text": "\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1, 0x1020080);"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/hevc_regs.h",
+      "line": 546,
+      "text": "#define HEVC_DBLK_CLIP_CTRL6 0x3968"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "line": 106,
+      "text": "#define VPP_DUMMY_DATA1 0x1d69"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "line": 258,
+      "text": "#define VPP_POST_BLEND_BLEND_DUMMY_DATA 0x3968"
+    }
+  ],
+  "boundary": "Named/literal references are not a complete indirect-write or runtime reachability proof."
+}

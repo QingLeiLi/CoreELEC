@@ -51,3 +51,7 @@
 ## 速度估算不是布局寄存器
 
 [A3-03](A3-03-SPEED-CHECK.md)追到`vpp_bypass_ratio_config`→`vpp_process_speed_check`→skip/滤波重算。bypass_ratio默认GXL125/GXLX2 205；min_skip_ratio默认1250是另一参数。direct DI post与post-write条件不同，不能统称DI输出；前者按源码333MHz估计，后者使用VPU时钟。125/205仅在特定422纵向缩小分支进入公式，不能按legacy布局能力一并替换，也不能把源码估计时钟当实测。
+
+## 背景色地址与打包
+
+[A4-01](A4-01-BACKGROUND.md)：VPP_DUMMY_DATA1=VCBUS 1d69，新混合器POST_BLEND_BLEND_DUMMY_DATA=3968；与不带1的DUMMY_DATA分开。同色黑在GXLX2 test/auto写108080、RGB写1020080。eight2ten普通分支仅按10位字段打包8位数值，TXLX特定转换模式才额外乘4；函数名不是本板有效位宽的证明。video_background的bit24为软件自动标志，真正写硬件时被掩掉；标志关闭则无auto写入。stage/pixel钩子先于auto更新，不能把前置观测当最后写入。

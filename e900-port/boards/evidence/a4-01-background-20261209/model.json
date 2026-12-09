@@ -1,0 +1,89 @@
+{
+  "rows": 1680,
+  "examples": [
+    {
+      "rgb": 0,
+      "yuv": 1081472,
+      "test_word": 1081472,
+      "rgb_word": 16908416,
+      "auto_word": 1081472
+    },
+    {
+      "rgb": 16777215,
+      "yuv": 15433856,
+      "test_word": 15433856,
+      "rgb_word": 246546560,
+      "auto_word": 15433856
+    },
+    {
+      "rgb": 16711680,
+      "yuv": 4155120,
+      "test_word": 4155120,
+      "rgb_word": 66164976,
+      "auto_word": 4155120
+    },
+    {
+      "rgb": 65280,
+      "yuv": 11282714,
+      "test_word": 11282714,
+      "rgb_word": 180397082,
+      "auto_word": 11282714
+    },
+    {
+      "rgb": 255,
+      "yuv": 2158966,
+      "test_word": 2158966,
+      "rgb_word": 33801334,
+      "auto_word": 2158966
+    },
+    {
+      "rgb": 8421504,
+      "yuv": 8290432,
+      "test_word": 8290432,
+      "rgb_word": 132251776,
+      "auto_word": 8290432
+    },
+    {
+      "rgb": 1052688,
+      "yuv": 1998976,
+      "test_word": 1998976,
+      "rgb_word": 31588480,
+      "auto_word": 1998976
+    },
+    {
+      "rgb": 15461355,
+      "yuv": 14319744,
+      "test_word": 14319744,
+      "rgb_word": 228720768,
+      "auto_word": 14319744
+    }
+  ],
+  "stages": [
+    "test_screen with RGB-derived YUV",
+    "rgb_screen with RGB",
+    "auto flag off",
+    "auto enabled/video enabled",
+    "auto enabled/video disabled black"
+  ],
+  "columns": [
+    "cpu_hex",
+    "legacy",
+    "color_index",
+    "dataconv_hex",
+    "stage",
+    "rgb_hex",
+    "yuv_hex",
+    "writes",
+    "write_kind",
+    "register_hex",
+    "value_hex"
+  ],
+  "files": {
+    "drivers/amlogic/media/video_sink/video.c": "2b39a2c47a02f08d3ad5c23c0e069fe7df111a956825cba8d9ab0b012338122e",
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "include/linux/amlogic/media/registers/regs/vpp_regs.h": "8542d7eee935880c08296c87459a04b7d6aea5465ca380229ebaf2094b2f9782",
+    "include/linux/amlogic/media/registers/regs/viu_regs.h": "9fdbee2fd53e92c77ac5bd30e082746c159fdd6f438649e00f620dd28ecb378e"
+  },
+  "boundary": "Real converters/store/update; small positive integer parser mock, Dolby disabled, no VSYNC/RDMA execution or hardware pixel validation."
+}
