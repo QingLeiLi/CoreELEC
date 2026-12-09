@@ -1,0 +1,30 @@
+{
+  "rows": 24576,
+  "gxl_gxlx2_pairs": 48,
+  "columns": [
+    "cpu_hex",
+    "layer",
+    "dvel",
+    "dimensions",
+    "pre_flags",
+    "initial_bit24",
+    "step",
+    "support",
+    "last_line_fix",
+    "write_kind",
+    "register_hex",
+    "result_hex"
+  ],
+  "steps": [
+    "normal",
+    "bypass-request",
+    "normal"
+  ],
+  "files": {
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "include/linux/amlogic/media/video_sink/video.h": "edfe7a79e7767ba793a61ce1c93f08c689ad3b250145a47db8e39dd2610422c7",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "include/linux/amlogic/media/registers/regs/vpp_regs.h": "8542d7eee935880c08296c87459a04b7d6aea5465ca380229ebaf2094b2f9782"
+  },
+  "boundary": "Synthetic PPS fields; actual config and SC_MISC blocks, no coefficients/phase/pixel/RDMA simulation. Legacy support modeled as VD1=1 VD2=0."
+}

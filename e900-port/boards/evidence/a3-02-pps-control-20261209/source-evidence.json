@@ -1,0 +1,100 @@
+{
+  "baseline": "71e9665cf3; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "drivers/amlogic/media/video_sink/vpp.c": "5d805841ac0ffeb2b870eaf37ff02be4608a851876585af5947f004842fb1c12",
+    "include/linux/amlogic/media/video_sink/video.h": "edfe7a79e7767ba793a61ce1c93f08c689ad3b250145a47db8e39dd2610422c7"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 1558,
+      "end": 1570,
+      "source": "1558: \t\t\t\tvd2_mif_reg->viu_vd_fmt_ctrl,\n1559: \t\t\t\thformatter | vformatter);\n1560: \t\t}\n1561: \t}\n1562: \n1563: \tif (is_meson_txlx_cpu()\t||\n1564: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1565: \t\tVSYNC_WR_MPEG_REG_BITS(\n1566: \t\t\tvd_mif_reg->viu_vd_fmt_ctrl,\n1567: \t\t\t1, 29, 1);\n1568: \n1569: \t/* LOOP/SKIP pattern */\n1570: \tpat = vpat[frame_par->vscale_skip_count];"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 1989,
+      "end": 1998,
+      "source": "1989: \t\t\thformatter | vformatter);\n1990: \t}\n1991: \tif (is_meson_txlx_cpu()\t||\n1992: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1993: \t\tVSYNC_WR_MPEG_REG_BITS(\n1994: \t\t\tvd2_mif_reg->viu_vd_fmt_ctrl,\n1995: \t\t\t1, 29, 1);\n1996: \t/* LOOP/SKIP pattern */\n1997: \tpat = vpat[frame_par->vscale_skip_count];\n1998: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 2670,
+      "end": 2691,
+      "source": "2670: \t\t\tsc_misc_val |= ((vpp_filter->vpp_vert_coeff[0] & 7)\n2671: \t\t\t\t<< VPP_SC_VBANK_LENGTH_BIT);\n2672: \t\t}\n2673: \n2674: \t\tif (setting->last_line_fix)\n2675: \t\t\tsc_misc_val |= VPP_PPS_LAST_LINE_FIX;\n2676: \n2677: \t\tVSYNC_WR_MPEG_REG(\n2678: \t\t\tVPP_SC_MISC + misc_off,\n2679: \t\t\tsc_misc_val);\n2680: \t} else {\n2681: \t\tsetting->sc_v_enable = false;\n2682: \t\tsetting->sc_h_enable = false;\n2683: \t\tVSYNC_WR_MPEG_REG_BITS(\n2684: \t\t\tVPP_SC_MISC + misc_off,\n2685: \t\t\t0, VPP_SC_TOP_EN_BIT,\n2686: \t\t\tVPP_SC_TOP_EN_WID);\n2687: \t}\n2688: \n2689: \t/* horitontal filter settings */\n2690: \tif (setting->sc_h_enable) {\n2691: \t\tbit9_mode = vpp_filter->vpp_horz_coeff[1] & 0x8000;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 3138,
+      "end": 3159,
+      "source": "3138: \t\t\t\t<< VPP_SC_VBANK_LENGTH_BIT);\n3139: \t\t}\n3140: \n3141: \t\tif (setting->last_line_fix)\n3142: \t\t\tsc_misc_val |= VPP_PPS_LAST_LINE_FIX;\n3143: \n3144: \t\tVSYNC_WR_MPEG_REG(\n3145: \t\t\tVD2_SC_MISC + misc_off,\n3146: \t\t\tsc_misc_val);\n3147: \t} else {\n3148: \t\tsetting->sc_v_enable = false;\n3149: \t\tsetting->sc_h_enable = false;\n3150: \t\tVSYNC_WR_MPEG_REG_BITS(\n3151: \t\t\tVD2_SC_MISC + misc_off,\n3152: \t\t\t0, VPP_SC_TOP_EN_BIT,\n3153: \t\t\tVPP_SC_TOP_EN_WID);\n3154: \t}\n3155: \n3156: \t/* horitontal filter settings */\n3157: \tif (setting->sc_h_enable) {\n3158: \t\tbit9_mode = vpp_filter->vpp_horz_coeff[1] & 0x8000;\n3159: \t\tif (hscaler_8tap_enable[1]) {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 3524,
+      "end": 3628,
+      "source": "3524: static void proc_vd1_vsc_phase_per_vsync(\n3525: \tstruct video_layer_s *layer,\n3526: \tstruct vpp_frame_par_s *frame_par,\n3527: \tstruct vframe_s *vf)\n3528: {\n3529: \tstruct f2v_vphase_s *vphase;\n3530: \tu32 misc_off, vin_type;\n3531: \tstruct vppfilter_mode_s *vpp_filter;\n3532: \n3533: \tif (!layer || !frame_par || !vf)\n3534: \t\treturn;\n3535: \n3536: \tvpp_filter = &frame_par->vpp_filter;\n3537: \tmisc_off = layer->misc_reg_offt;\n3538: \tvin_type = vf->type & VIDTYPE_TYPEMASK;\n3539: \t/* vertical phase */\n3540: \tvphase = &frame_par->VPP_vf_ini_phase_\n3541: \t\t[vpp_phase_table[vin_type]\n3542: \t\t[layer->vout_type]];\n3543: \tVSYNC_WR_MPEG_REG(\n3544: \t\tVPP_VSC_INI_PHASE + misc_off,\n3545: \t\t((u32)(vphase->phase) << 8));\n3546: \n3547: \tif (vphase->repeat_skip >= 0) {\n3548: \t\t/* skip lines */\n3549: \t\tVSYNC_WR_MPEG_REG_BITS(\n3550: \t\t\tVPP_VSC_PHASE_CTRL + misc_off,\n3551: \t\t\tskip_tab[vphase->repeat_skip],\n3552: \t\t\tVPP_PHASECTL_INIRCVNUMT_BIT,\n3553: \t\t\tVPP_PHASECTL_INIRCVNUM_WID +\n3554: \t\t\tVPP_PHASECTL_INIRPTNUM_WID);\n3555: \t} else {\n3556: \t\t/* repeat first line */\n3557: \t\tVSYNC_WR_MPEG_REG_BITS(\n3558: \t\t\tVPP_VSC_PHASE_CTRL + misc_off,\n3559: \t\t\t4,\n3560: \t\t\tVPP_PHASECTL_INIRCVNUMT_BIT,\n3561: \t\t\tVPP_PHASECTL_INIRCVNUM_WID);\n3562: \t\tVSYNC_WR_MPEG_REG_BITS(\n3563: \t\t\tVPP_VSC_PHASE_CTRL + misc_off,\n3564: \t\t\t1 - vphase->repeat_skip,\n3565: \t\t\tVPP_PHASECTL_INIRPTNUMT_BIT,\n3566: \t\t\tVPP_PHASECTL_INIRPTNUM_WID);\n3567: \t}\n3568: \n3569: \tVSYNC_WR_MPEG_REG_BITS(\n3570: \t\tVPP_VSC_PHASE_CTRL + misc_off,\n3571: \t\t(vpp_filter->vpp_vert_coeff[0] == 2) ? 1 : 0,\n3572: \t\tVPP_PHASECTL_DOUBLELINE_BIT,\n3573: \t\tVPP_PHASECTL_DOUBLELINE_WID);\n3574: }\n3575: \n3576: static void proc_vd2_vsc_phase_per_vsync(\n3577: \tstruct video_layer_s *layer,\n3578: \tstruct vpp_frame_par_s *frame_par,\n3579: \tstruct vframe_s *vf)\n3580: {\n3581: \tstruct f2v_vphase_s *vphase;\n3582: \tu32 misc_off, vin_type;\n3583: \tstruct vppfilter_mode_s *vpp_filter;\n3584: \n3585: \tif (!layer || !frame_par || !vf)\n3586: \t\treturn;\n3587: \n3588: \tvpp_filter = &frame_par->vpp_filter;\n3589: \tmisc_off = layer->misc_reg_offt;\n3590: \tvin_type = vf->type & VIDTYPE_TYPEMASK;\n3591: \t/* vertical phase */\n3592: \tvphase = &frame_par->VPP_vf_ini_phase_\n3593: \t\t[vpp_phase_table[vin_type]\n3594: \t\t[layer->vout_type]];\n3595: \tVSYNC_WR_MPEG_REG(\n3596: \t\tVD2_VSC_INI_PHASE + misc_off,\n3597: \t\t((u32)(vphase->phase) << 8));\n3598: \n3599: \tif (vphase->repeat_skip >= 0) {\n3600: \t\t/* skip lines */\n3601: \t\tVSYNC_WR_MPEG_REG_BITS(\n3602: \t\t\tVD2_VSC_PHASE_CTRL + misc_off,\n3603: \t\t\tskip_tab[vphase->repeat_skip],\n3604: \t\t\tVPP_PHASECTL_INIRCVNUMT_BIT,\n3605: \t\t\tVPP_PHASECTL_INIRCVNUM_WID +\n3606: \t\t\tVPP_PHASECTL_INIRPTNUM_WID);\n3607: \t} else {\n3608: \t\t/* repeat first line */\n3609: \t\tVSYNC_WR_MPEG_REG_BITS(\n3610: \t\t\tVD2_VSC_PHASE_CTRL + misc_off,\n3611: \t\t\t4,\n3612: \t\t\tVPP_PHASECTL_INIRCVNUMT_BIT,\n3613: \t\t\tVPP_PHASECTL_INIRCVNUM_WID);\n3614: \t\tVSYNC_WR_MPEG_REG_BITS(\n3615: \t\t\tVD2_VSC_PHASE_CTRL + misc_off,\n3616: \t\t\t1 - vphase->repeat_skip,\n3617: \t\t\tVPP_PHASECTL_INIRPTNUMT_BIT,\n3618: \t\t\tVPP_PHASECTL_INIRPTNUM_WID);\n3619: \t}\n3620: \n3621: \tVSYNC_WR_MPEG_REG_BITS(\n3622: \t\tVD2_VSC_PHASE_CTRL + misc_off,\n3623: \t\t(vpp_filter->vpp_vert_coeff[0] == 2) ? 1 : 0,\n3624: \t\tVPP_PHASECTL_DOUBLELINE_BIT,\n3625: \t\tVPP_PHASECTL_DOUBLELINE_WID);\n3626: }\n3627: \n3628: static void disable_vd1_blend(struct video_layer_s *layer)"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 4010,
+      "end": 4040,
+      "source": "4010: s32 config_dvel_pps(\n4011: \tstruct video_layer_s *layer,\n4012: \tstruct scaler_setting_s *setting,\n4013: \tconst struct vinfo_s *info)\n4014: {\n4015: \tif (!layer || !layer->cur_frame_par ||\n4016: \t    !setting || !info)\n4017: \t\treturn -1;\n4018: \n4019: \tsetting->support =\n4020: \t\tglayer_info[1].pps_support;\n4021: \tsetting->frame_par = layer->cur_frame_par;\n4022: \tsetting->id = 1;\n4023: \tsetting->misc_reg_offt = vd_layer[1].misc_reg_offt;\n4024: \n4025: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))\n4026: \t\tsetting->last_line_fix = true;\n4027: \telse\n4028: \t\tsetting->last_line_fix = false;\n4029: \n4030: \tsetting->sc_top_enable = false;\n4031: \n4032: \tsetting->vinfo_width = info->width;\n4033: \tsetting->vinfo_height = info->height;\n4034: \treturn 0;\n4035: }\n4036: \n4037: s32 config_dvel_blend(\n4038: \tstruct video_layer_s *layer,\n4039: \tstruct blend_setting_s *setting,\n4040: \tstruct vframe_s *dvel_vf)"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 4716,
+      "end": 4770,
+      "source": "4716: /* E900 scaler control: derive PPS setting fields from the chosen frame\n4717:  * parameters. Returning success means software configuration is available;\n4718:  * it does not expose the scaler's internal pixel stream or prove output.\n4719:  */\n4720: s32 config_vd_pps(\n4721: \tstruct video_layer_s *layer,\n4722: \tstruct scaler_setting_s *setting,\n4723: \tconst struct vinfo_s *info)\n4724: {\n4725: \tstruct vppfilter_mode_s *vpp_filter;\n4726: \tstruct vpp_frame_par_s *cur_frame_par;\n4727: \ts32 src_w, src_h, dst_w, dst_h;\n4728: \n4729: \tif (!layer || !layer->cur_frame_par || !setting || !info)\n4730: \t\treturn -1;\n4731: \n4732: \tsetting->support = glayer_info[layer->layer_id].pps_support;\n4733: \tcur_frame_par = layer->cur_frame_par;\n4734: \tvpp_filter = &cur_frame_par->vpp_filter;\n4735: \tsetting->frame_par = cur_frame_par;\n4736: \tsetting->id = layer->layer_id;\n4737: \tsetting->misc_reg_offt = layer->misc_reg_offt;\n4738: \t/* enable pps as default */\n4739: \tsetting->sc_top_enable = true;\n4740: \tsetting->sc_h_enable = true;\n4741: \tsetting->sc_v_enable = true;\n4742: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))\n4743: \t\tsetting->last_line_fix = true;\n4744: \telse\n4745: \t\tsetting->last_line_fix = false;\n4746: \n4747: \tsrc_w = cur_frame_par->video_input_w <<\n4748: \t\tcur_frame_par->supsc0_hori_ratio;\n4749: \tsrc_h = cur_frame_par->video_input_h <<\n4750: \t\tcur_frame_par->supsc0_vert_ratio;\n4751: \tdst_w = cur_frame_par->VPP_hsc_endp - cur_frame_par->VPP_hsc_startp + 1;\n4752: \tdst_h = cur_frame_par->VPP_vsc_endp - cur_frame_par->VPP_vsc_startp + 1;\n4753: \tif ((vpp_filter->vpp_hsc_start_phase_step == 0x1000000) &&\n4754: \t    (vpp_filter->vpp_vsc_start_phase_step == 0x1000000) &&\n4755: \t    (vpp_filter->vpp_hsc_start_phase_step ==\n4756: \t     vpp_filter->vpp_hf_start_phase_step) &&\n4757: \t    (src_w == dst_w) &&\n4758: \t    (src_h == dst_h) &&\n4759: \t    !vpp_filter->vpp_pre_vsc_en &&\n4760: \t    !vpp_filter->vpp_pre_hsc_en &&\n4761: \t    layer->bypass_pps)\n4762: \t\tsetting->sc_top_enable = false;\n4763: \n4764: \tsetting->vinfo_width = info->width;\n4765: \tsetting->vinfo_height = info->height;\n4766: \treturn 0;\n4767: }\n4768: \n4769: s32 config_vd_blend(\n4770: \tstruct video_layer_s *layer,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 4948,
+      "end": 4971,
+      "source": "4948: void vd_scaler_setting(\n4949: \tu8 layer_id,\n4950: \tstruct scaler_setting_s *setting)\n4951: {\n4952: \tif (layer_id == 0)\n4953: \t\te900_playback_note(1, 2, e900_hdr_recovery_video_session(),\n4954: \t\t\t0, 0, 13, 0, 0);\n4955: \n4956: \tif (setting && !setting->support) {\n4957: \t\tif (layer_id == 0)\n4958: \t\t\te900_playback_note(1, 2, e900_hdr_recovery_video_session(), 0, 0, 15, 0, 0);\n4959: \t\treturn;\n4960: \t}\n4961: \n4962: \tif (layer_id == 0)\n4963: \t\tvd1_scaler_setting(setting);\n4964: \telse\n4965: \t\tvd2_scaler_setting(setting);\n4966: \n4967: \tif (layer_id == 0)\n4968: \t\te900_playback_note(1, 2, e900_hdr_recovery_video_session(),\n4969: \t\t\t0, 0, 14, 0, 0);\n4970: }\n4971: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 4996,
+      "end": 5013,
+      "source": "4996: void proc_vd_vsc_phase_per_vsync(\n4997: \tu8 layer_id,\n4998: \tstruct video_layer_s *layer,\n4999: \tstruct vpp_frame_par_s *frame_par,\n5000: \tstruct vframe_s *vf)\n5001: {\n5002: \tif (!glayer_info[layer_id].pps_support)\n5003: \t\treturn;\n5004: \tif (layer_id == 0)\n5005: \t\tproc_vd1_vsc_phase_per_vsync(\n5006: \t\t\tlayer, frame_par, vf);\n5007: \telse\n5008: \t\tproc_vd2_vsc_phase_per_vsync(\n5009: \t\t\tlayer, frame_par, vf);\n5010: }\n5011: \n5012: void set_video_ipt(u8 layer_id, u32 enable)\n5013: {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7583,
+      "end": 7614,
+      "source": "7583: \t\tglayer_info[i].last_sel_port = i;\n7584: \t\tglayer_info[i].display_path_id = VFM_PATH_DEF;\n7585: \t\tglayer_info[i].need_no_compress = false;\n7586: \t\tif (legacy_vpp) {\n7587: \t\t\tglayer_info[i].afbc_support = true;\n7588: \t\t\tglayer_info[i].pps_support =\n7589: \t\t\t\t(i == 0) ? true : false;\n7590: \t\t} else if (is_meson_tl1_cpu()) {\n7591: \t\t\tglayer_info[i].afbc_support =\n7592: \t\t\t\t(i == 0) ? true : false;\n7593: \t\t\tglayer_info[i].pps_support =\n7594: \t\t\t\t(i == 0) ? true : false;\n7595: \t\t\t/* force bypass dolby for TL1/T5, no dolby function */\n7596: \t\t\tp_amvideo->dv_support = 0;\n7597: \t\t} else if (is_meson_tm2_cpu()) {\n7598: \t\t\tglayer_info[i].afbc_support =\n7599: \t\t\t\t(i == 0) ? true : false;\n7600: \t\t\tglayer_info[i].pps_support = true;\n7601: \t\t} else if (is_meson_g12a_cpu() ||\n7602: \t\t\tis_meson_g12b_cpu() ||\n7603: \t\t\tis_meson_sm1_cpu()) {\n7604: \t\t\tglayer_info[i].afbc_support = true;\n7605: \t\t\tglayer_info[i].pps_support = true;\n7606: \t\t} else {\n7607: \t\t\t/* after tm2 revb */\n7608: \t\t\tglayer_info[i].afbc_support =\n7609: \t\t\t\tp_amvideo->afbc_support[i];\n7610: \t\t\tglayer_info[i].pps_support =\n7611: \t\t\t\tp_amvideo->pps_support[i];\n7612: \t\t}\n7613: \t\tif (p_amvideo->dv_support)\n7614: \t\t\tglayer_info[i].dv_support = true;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 490,
+      "end": 529,
+      "source": "490: \tbool interlace, int combing_lev)\n491: {\n492: \tuint coeff_select = 0;\n493: \tuint coeff_type = 0;\n494: \n495: \tif (ratio >= (3 << 24))\n496: \t\tcoeff_select = 4;\n497: \telse if (ratio >= (2 << 24))\n498: \t\tcoeff_select = 3;\n499: \telse if (ratio > (1 << 24))\n500: \t\tcoeff_select = 2;\n501: \telse if (ratio == (1 << 24)) {\n502: \t\tif (phase == 0)\n503: \t\t\tcoeff_select = 1;\n504: \t\telse\n505: \t\t\tcoeff_select = 2;\n506: \t}\n507: \tcoeff_type = settings[coeff_select];\n508: \t/* TODO: add future TV chips */\n509: \tif (is_meson_gxtvbb_cpu() || is_meson_txl_cpu() ||\n510: \t\tis_meson_txlx_cpu()) {\n511: \t\tif (coeff_type == COEF_BICUBIC_SHARP)\n512: \t\t\tcoeff_type = COEF_BICUBIC;\n513: \t} else {\n514: \t\t/*\n515: \t\t *gxtvbb use dejaggy in SR0 to reduce intelace combing\n516: \t\t *other chip no dejaggy, need swtich to more blur filter\n517: \t\t */\n518: \t\tif (interlace && (coeff_select < 3) && vpp_filter_fix)\n519: \t\t\tcoeff_type = COEF_4POINT_BSPLINE;\n520: \t\t/* use bicubic for static scene */\n521: \t\tif (combing_lev == 0)\n522: \t\t\tcoeff_type = COEF_BICUBIC;\n523: \t}\n524: \treturn coeff_type;\n525: }\n526: \n527: static uint coeff_sc2(uint *settings, uint ratio)\n528: {\n529: \tuint coeff_select = 0;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 1034,
+      "end": 1058,
+      "source": "1034: \n1035: \t\t\t\tif ((cur_ratio > min_ratio_1000) &&\n1036: \t\t\t\t\t(vf->source_type !=\n1037: \t\t\t\t\tVFRAME_SOURCE_TYPE_TUNER) &&\n1038: \t\t\t\t\t(vf->source_type !=\n1039: \t\t\t\t\tVFRAME_SOURCE_TYPE_CVBS))\n1040: \t\t\t\t\treturn SPEED_CHECK_VSKIP;\n1041: \t\t\t}\n1042: \t\t\tif (vf->type & VIDTYPE_VIU_422) {\n1043: \t\t\t\t/*TODO vpu */\n1044: \t\t\t\tif (height_out == 0 ||\n1045: \t\t\t\t\tdiv_u64((u64)VPP_SPEED_FACTOR *\n1046: \t\t\t\t\t(u64)width_in *\n1047: \t\t\t\t\t(u64)height_in *\n1048: \t\t\t\t\t(u64)vinfo->sync_duration_num *\n1049: \t\t\t\t\t(u64)vtotal,\n1050: \t\t\t\t\theight_out *\n1051: \t\t\t\t\tsync_duration_den *\n1052: \t\t\t\t\tbypass_ratio) > clk_in_pps)\n1053: \t\t\t\t\treturn SPEED_CHECK_VSKIP;\n1054: \t\t\t\telse\n1055: \t\t\t\t\treturn SPEED_CHECK_DONE;\n1056: \t\t\t} else {\n1057: \t\t\t\t/*TODO vpu */\n1058: \t\t\t\tif (height_out == 0 ||"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 1883,
+      "end": 1916,
+      "source": "1883: \t\t|| !next_frame_par->hscale_skip_count)\n1884: \t\t&& (!(vpp_flags & VPP_FLAG_VSCALE_DISABLE))) {\n1885: \t\tint skip = vpp_process_speed_check(\n1886: \t\t\tinput->layer_id,\n1887: \t\t\t(next_frame_par->VPP_hd_end_lines_ -\n1888: \t\t\t next_frame_par->VPP_hd_start_lines_ + 1) /\n1889: \t\t\t(next_frame_par->hscale_skip_count + 1),\n1890: \t\t\t(next_frame_par->VPP_vd_end_lines_ -\n1891: \t\t\tnext_frame_par->VPP_vd_start_lines_ + 1) /\n1892: \t\t\t(next_frame_par->vscale_skip_count + 1),\n1893: \t\t\t(next_frame_par->VPP_vsc_endp -\n1894: \t\t\tnext_frame_par->VPP_vsc_startp + 1),\n1895: \t\t\tvinfo->height >>\n1896: \t\t\t((vpp_flags & VPP_FLAG_INTERLACE_OUT) ? 1 : 0),\n1897: \t\t\tspeed_check_width,\n1898: \t\t\tspeed_check_height,\n1899: \t\t\tnext_frame_par,\n1900: \t\t\tvinfo, vf, vpp_flags);\n1901: \n1902: \t\tif (skip == SPEED_CHECK_VSKIP) {\n1903: \t\t\tu32 next_vskip =\n1904: \t\t\t\tnext_frame_par->vscale_skip_count + vskip_step;\n1905: \n1906: \t\t\tif (next_vskip <= MAX_VSKIP_COUNT) {\n1907: \t\t\t\tnext_frame_par->vscale_skip_count = next_vskip;\n1908: \t\t\t\tgoto RESTART;\n1909: \t\t\t} else\n1910: \t\t\t\tnext_frame_par->hscale_skip_count = 1;\n1911: \t\t} else if (skip == SPEED_CHECK_HSKIP)\n1912: \t\t\tnext_frame_par->hscale_skip_count = 1;\n1913: \t}\n1914: \n1915: \tif ((vf->type & VIDTYPE_COMPRESS) &&\n1916: \t\t!(vf->type & VIDTYPE_NO_DW) &&"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 3983,
+      "end": 3998,
+      "source": "3983: \n3984: /*for gxlx only have core1 which will affact pip line*/\n3985: void vpp_bypass_ratio_config(void)\n3986: {\n3987: \tif (is_meson_gxbb_cpu() || is_meson_gxl_cpu() ||\n3988: \t\tis_meson_gxm_cpu())\n3989: \t\tbypass_ratio = 125;\n3990: \telse if (is_meson_txlx_cpu())\n3991: \t\t/*change from 247 to 210 for bandwidth @20180627*/\n3992: \t\tbypass_ratio = 210;\n3993: \telse if (is_meson_txl_cpu())\n3994: \t\tbypass_ratio = 247;/*0x110 * (100/110)=0xf7*/\n3995: \telse\n3996: \t\tbypass_ratio = 205;\n3997: }\n3998: "
+    },
+    {
+      "path": "include/linux/amlogic/media/video_sink/video.h",
+      "start": 175,
+      "end": 202,
+      "source": "175: #define VPP_PHASECTL_INIRPTNUMB_BIT 13\n176: #define VPP_PHASECTL_INIRCVNUM_MASK 0xf\n177: #define VPP_PHASECTL_INIRCVNUM_WID  5\n178: #define VPP_PHASECTL_INIRCVNUMB_BIT 8\n179: #define VPP_PHASECTL_VSL0T          (1<<7)\n180: #define VPP_PHASECTL_INIRPTNUMT_BIT 5\n181: #define VPP_PHASECTL_INIRCVNUMT_BIT 0\n182: \n183: #define VPP_PPS_LAST_LINE_FIX_BIT     24\n184: #define VPP_SC_PREHORZ_EN_BIT_OLD       23\n185: #define VPP_LINE_BUFFER_EN_BIT          21\n186: #define VPP_SC_PREHORZ_EN_BIT           20\n187: #define VPP_SC_PREVERT_EN_BIT           19\n188: #define VPP_PPS_LAST_LINE_FIX      BIT(24)\n189: #define VPP_LINE_BUFFER_EN          (1 << 21)\n190: #define VPP_SC_PREHORZ_EN           (1 << 20)\n191: #define VPP_SC_PREVERT_EN           (1 << 19)\n192: #define VPP_SC_VERT_EN              (1 << 18)\n193: #define VPP_SC_HORZ_EN              (1 << 17)\n194: #define VPP_SC_TOP_EN               (1 << 16)\n195: #define VPP_SC_V1OUT_EN             (1 << 15)\n196: #define VPP_SC_RGN14_HNOLINEAR      (1 << 12)\n197: #define VPP_SC_TOP_EN_WID\t    1\n198: #define VPP_SC_TOP_EN_BIT\t    16\n199: #define VPP_SC_BANK_LENGTH_WID      3\n200: #define VPP_SC_BANK_LENGTH_MASK     0x7\n201: #define VPP_SC_HBANK_LENGTH_BIT     8\n202: #define VPP_SC_RGN14_VNOLINEAR      (1 << 4)"
+    }
+  ]
+}

@@ -43,3 +43,7 @@
 ## SR 寄存器窗口与VPP总控
 
 [A3-01](A3-01-SR-LIFECYCLE.md)区分VPP总控1d91/1d92与SR内部HVSIZE/SR2/SYNC。video头的SR0 HVSIZE=3200、SR1=3280；amvecm头分别定义3e00/3f00，GXLX2经offset helper映射到相同地址。不要跨头文件照抄裸地址或把VPP总控清零写入认作内部窗口访问。GXLX2默认不走精确型号限定的PQ SR表初始化；手工调试/动态表仍另计。
+
+## PPS/格式器与速度策略
+
+[A3-02](A3-02-PPS-CONTROL.md)：VPP_SC_MISC=VCBUS 1d19、VD2_SC_MISC=3958，均还需加当前misc_off。video.h定义bit24为LAST_LINE_FIX、bit16为TOP_EN。旁路只清bit16，再启用整字重写；残留bit24不是PPS正在处理的证明。当前legacy配置仅VD1支持PPS。VIU_VD1/2_FMT_CTRL旧表为1a68/1a88，bit29物理含义仍未证，保留此前单独清除仍黑的阴性。逐场phase写者没有CPU排序判断；上游速度估算bypass_ratio是软件负载策略，不属于寄存器布局能力，下一单独审查。
