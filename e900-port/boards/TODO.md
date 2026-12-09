@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A2-02路径bit5写者审查（2026-12-09）**：A2-01已证OUT/PSR同址、默认全屏无SR尺寸相同，暂不改；下一追VPP_VE_ENABLE_CTRL bit5的置位/清位/整字恢复、动态regmap及调用条件，未证明故障根因。无新构建需求，先保留0067单独验收。[A2-01结果](soc-gxlx2/A2-01-VPP-OUTPUT-REVIEW.md)。
+- [ ] **A2-02剩余条件核查（2026-12-09）**：静态bit5/整字写者已归档；下一补本板Dolby DT/启用条件和PQ表来源，尚无实际bit5故障证据，不改默认策略。0067仍单独待验。[本批结果](soc-gxlx2/A2-02-VE-CONTROL-REVIEW.md)、[寄存器与驱动参考](soc-gxlx2/REGISTERS-AND-DRIVERS.md)。
 
 - [ ] **按能力审查计划逐批推进（2026-12-09）**：[A0–A12总表](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md)。当前A1/0067待新image实测；可先白盒推进A2输出尺寸/路径，暂不混入新行为补丁。后续覆盖SR/PPS、色彩、OSD/HDMI、解码、HDR、基础设施、板级与用户态；不能以三组候选代表剩余全部范围。
 

@@ -1,0 +1,37 @@
+# GXLX2 寄存器与驱动参考
+
+更新：2026-12-09。随审查增补；这是项目维护的说明，不是晶晨官方 GXLX2 完整手册。未取得能直接覆盖本芯片所有模块的公开手册，不用其他 SoC 的位定义替代本机验证。
+
+## 来源与使用规则
+
+每个条目区分：**手册定义、固定版本源码行为、实机证据、尚待确认**。驱动的注释也可能只适用于部分代际；源码写了某位，不代表该位在 GXLX2 上有相同物理作用。地址先注明总线和索引，不能直接当物理地址；RMW、W1C、RDMA 排队、直接 MMIO 分别记录。
+
+固定内核：[CoreELEC/linux-amlogic 50c8e815](https://github.com/CoreELEC/linux-amlogic/tree/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41)。本项目有效源码还包含 `e900-port/patches/linux/`，不能只看链接中的上游文件。逐批证据保存有效文件 SHA256、行号和原文，后续变动据此追踪。
+
+现有公开资料入口：
+
+- [S905X 数据手册 v0.2](https://www.scs.stanford.edu/~zyedidia/docs/amlogic/s905x.pdf)：旧代参考，不是 GXLX2 手册。
+- [S922X 数据手册 v0.2](https://www.scs.stanford.edu/~zyedidia/docs/amlogic/s922x.pdf#page=437)：DI 中断字段参考；其保留位定义不能直接推广到本芯片。
+- [A311D2 数据手册](https://dl.khadas.com/products/vim4/datasheet/a311d2-datasheet-rev-c-0.2.pdf#page=665)：DI 中断模式交叉参考，不代表本板使用该芯片布局。
+
+这些是已有研究的资料入口，未在本次重新下载 PDF；已核对的具体字段和实机适用性见下面专项证据。
+
+## 当前已整理寄存器
+
+| 寄存器 | 地址与已知字段 | 驱动、写入和限制 | 专项记录 |
+| --- | --- | --- | --- |
+| DI_INTR_CTRL | VCBUS 索引 `0x1730`；本项目物理映射 `0xd0105cc0`。低位完成状态含 W1C 语义；16/17 为屏蔽；bit31 为本机单次试验支持的中断汇总选择 | `deinterlace` 初始化、pre/post IRQ ACK 及可选检测 ACK 必须同步保留模式。不能用普通读改写把低位状态误清掉 | [0067 修复与实测](../DI-IRQ-ONEPULSE-20261206.md)；持续运行待新构建验收 |
+| VPP_VE_ENABLE_CTRL | VCBUS 索引 `0x1da1`。源码：bit2 DNLP、bit3 black extension、bit4 chroma correction；bit5 被注释为 SR4 在 postblend 前/后的位置选择 | `video_sink/vpp.c`、`amvecm`、特定 Dolby 路径。bit5 的 GXLX2 物理定义及当前故障关联未证；不能把清零当修复 | [A2-02 写者和调用条件](A2-02-VE-CONTROL-REVIEW.md) |
+| VPP_VE_H_V_SIZE | VCBUS 索引 `0x1da4`；驱动按高16位宽、低16位高写入 | `vpp_set_super_scaler_regs`；比较的是实际写值，不以寄存器有值判像素有效 | [A2-01](A2-01-VPP-OUTPUT-REVIEW.md) |
+| VPP_OUT_H_V_SIZE / VPP_PSR_H_V_SIZE | 两个符号均为 VCBUS 索引 `0x1da5`；驱动使用高16位宽、低16位高 | scaler 写后，blend 还会写输出宽/field_height；不同名字不代表两处硬件 | [A2-01 写序列模型](A2-01-VPP-OUTPUT-REVIEW.md) |
+
+表中 VE 位含义依据源码字段名、调用和注释，尚不是独立手册认证。未列出的位保留未知，不据此写寄存器。
+
+## 驱动调用关系与阅读顺序
+
+1. **显示尺寸与路径**：`video_hw.c:config_vd_pps` 准备参数，`vd_scaler_setting` / `vd1_scaler_setting` 调用 `vpp.c:vpp_set_super_scaler_regs`；`vpp_blend_update` 后续提交混合尺寸。VSYNC 宏表达准备/排队意图，不能替代落地读取或像素证据。
+2. **PQ/色彩控制**：`amvecm` 接受配置和 ioctl，`amcm` 处理寄存器表，`amve` 处理 PQ 使能/屏蔽。动态表必须核对实际 addr/mask/value，不能只枚举寄存器符号。
+3. **Dolby**：`amdolby_vision` 的局部 `cpu_id` 来自 DT match data；不是全局 `get_cpu_type()`。先确认设备匹配、功能启用和调用条件，再判定整字备份/恢复可达。
+4. **DI**：将数据通路、硬件完成标志、中断汇总、GIC 投递、软件 ACK 分开追踪。0067 正是数据路径保持 legacy、IRQ 能力独立的例子。
+
+全链路 Canvas/MIF/PPS 的既有材料见 [VPP-MIF-PPS-NOTES](VPP-MIF-PPS-NOTES.md)。每批新增寄存器需补：地址来源、字段证据、所有有效写者、初始化/提交/完成/关闭/恢复路径、读取副作用、正常/异常对照及未决项。没有新证据时，不能将“源码审过”升级成“硬件已验证”。

@@ -1,5 +1,7 @@
 # GXLX2 / E900V21C 硬件与兼容性档案
 
+寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
+
 已推进：[A2-01 VPP输出尺寸与路径白盒](A2-01-VPP-OUTPUT-REVIEW.md)。
 
 执行计划：[分阶段能力审查总表 A0–A12](CPU-CAPABILITY-AUDIT-PLAN.md)。
