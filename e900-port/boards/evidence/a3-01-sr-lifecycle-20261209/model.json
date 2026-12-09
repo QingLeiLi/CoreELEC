@@ -1,0 +1,21 @@
+{
+  "files": {
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "include/linux/amlogic/cpu_version.h": "12df3e26696810db6ce4d567c071309a38936f95bcf2e895a2090859426cb718",
+    "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h": "05410952b997a4d66ea700ad46397257f3c36a29ca0a2ae66c6898f85742958b",
+    "drivers/amlogic/media/enhancement/amvecm/arch/ve_regs.h": "179450d14e09206bac89a58bb80168556a9b903f86ad4845dda0fc73f8b1ec43",
+    "drivers/amlogic/media/enhancement/amvecm/arch/cm_regs.h": "a90d7d4cd0173e9f341577673ced5a36cbcab8d523013a21b22ba78af55b6dd1"
+  },
+  "cases": 512,
+  "gxlx2_init": [
+    "call init_pq_control 0",
+    "call ai_detect_scene_init",
+    "call adaptive_param_init"
+  ],
+  "gxlx2_close": [
+    "write 1d91 0",
+    "write 1d92 0"
+  ],
+  "boundary": "Direct function/block effects only; child calls and MMIO mocked. No actual RDMA, physical capability or safe-access proof."
+}

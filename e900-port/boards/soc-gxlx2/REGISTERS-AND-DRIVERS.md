@@ -39,3 +39,7 @@
 ## 2026-12-09 条件补充
 
 [A2-03](A2-03-VE-REACHABILITY.md)核对了实际归档DT与内置表：无Dolby节点匹配；31个表实例经C初始化和raw GXLX2地址映射，没有VE控制寄存器目标。不能把TXLX整字恢复或内置PQ表当作当前bit5实际写者；外部动态表和显式调试入口仍需独立证据。此结果只缩小写者范围，不确认VE bit5有硬件故障。
+
+## SR 寄存器窗口与VPP总控
+
+[A3-01](A3-01-SR-LIFECYCLE.md)区分VPP总控1d91/1d92与SR内部HVSIZE/SR2/SYNC。video头的SR0 HVSIZE=3200、SR1=3280；amvecm头分别定义3e00/3f00，GXLX2经offset helper映射到相同地址。不要跨头文件照抄裸地址或把VPP总控清零写入认作内部窗口访问。GXLX2默认不走精确型号限定的PQ SR表初始化；手工调试/动态表仍另计。

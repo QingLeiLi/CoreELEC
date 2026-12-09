@@ -2,7 +2,9 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-最新小批：[A2-03 Dolby匹配与PQ表内容](A2-03-VE-REACHABILITY.md)。归档DT无Dolby匹配；内置表检查未发现VE目标，动态输入仍未决。
+最新小批：[A3-01 SR生命周期及窗口/总控区别](A3-01-SR-LIFECYCLE.md)。默认初始化/提交/关闭已审首批；未全审手工入口和恢复。
+
+前一小批：[A2-03 Dolby匹配与PQ表内容](A2-03-VE-REACHABILITY.md)。归档DT无Dolby匹配；内置表检查未发现VE目标，动态输入仍未决。
 
 已推进：[A2-01 VPP输出尺寸与路径白盒](A2-01-VPP-OUTPUT-REVIEW.md)。
 

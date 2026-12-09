@@ -1,0 +1,170 @@
+{
+  "baseline": "8ee630a417; effective kernel through0067",
+  "files": {
+    "drivers/amlogic/media/video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+    "drivers/amlogic/media/video_sink/vpp.c": "5d805841ac0ffeb2b870eaf37ff02be4608a851876585af5947f004842fb1c12",
+    "drivers/amlogic/media/enhancement/amvecm/amvecm.c": "2b256d704a1435f138878d2348957bb11928f8a3ddcce6bb53ca8e66a2147691",
+    "drivers/amlogic/media/enhancement/amvecm/amcm.c": "b5e6d37556626fc1d2e1ed5de205936ffff5e17599abf066b48790163f75ca0a",
+    "drivers/amlogic/media/enhancement/amvecm/amve.c": "ebecdd48c4d09de89728fa7a2b4841878d39eda5bb629f1f81c7db9de6c72b90",
+    "drivers/amlogic/media/enhancement/amvecm/ai_pq/ai_pq.c": "ef440f13556291b863a0c6c3ee4c210a277c4eaa38c5f4e17223753de5170697",
+    "drivers/amlogic/media/video_sink/vpp_pq_process.c": "63cd5c8482855617b21a617ac96f047414c6cbccb839f026f35f04c271bca58f"
+  },
+  "excerpts": [
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 2584,
+      "end": 2626,
+      "source": "2584: static void vd1_scaler_setting(\n2585: \tstruct scaler_setting_s *setting)\n2586: {\n2587: \tu32 misc_off, i;\n2588: \tu32 r1, r2, r3;\n2589: \tstruct vpp_frame_par_s *frame_par;\n2590: \tstruct vppfilter_mode_s *vpp_filter;\n2591: \tu32 hsc_rpt_p0_num0 = 1;\n2592: \tu32 hsc_init_rev_num0 = 4;\n2593: \tu32 bit9_mode = 0;\n2594: \n2595: \tif (!setting || !setting->frame_par) {\n2596: \t\te900_playback_note(1, 2, e900_hdr_recovery_video_session(), 0, 0, 17, !setting ? 1 : 2, 0);\n2597: \t\treturn;\n2598: \t}\n2599: \n2600: \tframe_par = setting->frame_par;\n2601: \tmisc_off = setting->misc_reg_offt;\n2602: \t/* vpp super scaler */\n2603: \tvpp_set_super_scaler_regs(\n2604: \t\tframe_par->supscl_path,\n2605: \t\tframe_par->supsc0_enable,\n2606: \t\tframe_par->spsc0_w_in,\n2607: \t\tframe_par->spsc0_h_in,\n2608: \t\tframe_par->supsc0_hori_ratio,\n2609: \t\tframe_par->supsc0_vert_ratio,\n2610: \t\tframe_par->supsc1_enable,\n2611: \t\tframe_par->spsc1_w_in,\n2612: \t\tframe_par->spsc1_h_in,\n2613: \t\tframe_par->supsc1_hori_ratio,\n2614: \t\tframe_par->supsc1_vert_ratio,\n2615: \t\tsetting->vinfo_width,\n2616: \t\tsetting->vinfo_height);\n2617: \n2618: \tif (is_dolby_vision_on() &&\n2619: \t    is_dolby_vision_stb_mode() &&\n2620: \t    !frame_par->supsc0_enable &&\n2621: \t    !frame_par->supsc1_enable) {\n2622: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n2623: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n2624: \t}\n2625: \n2626: \tvpp_filter = &frame_par->vpp_filter;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 3630,
+      "end": 3670,
+      "source": "3630: \tu32 misc_off;\n3631: \n3632: \tif (!layer)\n3633: \t\treturn;\n3634: \tmisc_off = layer->misc_reg_offt;\n3635: \tif (layer->global_debug & DEBUG_FLAG_BASIC_INFO)\n3636: \t\tpr_info(\"VIDEO: VD1 AFBC off now. dispbuf:%p vf_ext:%p, *dispbuf_mapping:%p, local: %p, %p, %p, %p\\n\",\n3637: \t\t\tlayer->dispbuf,\n3638: \t\t\tlayer->vf_ext,\n3639: \t\t\tlayer->dispbuf_mapping ?\n3640: \t\t\t*layer->dispbuf_mapping : NULL,\n3641: \t\t\t&vf_local, &local_pip,\n3642: \t\t\tgvideo_recv[0] ? &gvideo_recv[0]->local_buf : NULL,\n3643: \t\t\tgvideo_recv[1] ? &gvideo_recv[1]->local_buf : NULL);\n3644: \tif (layer->vd1_vd2_mux) {\n3645: \t\tVSYNC_WR_MPEG_REG(vd_layer[1].vd_mif_reg.vd_if0_gen_reg, 0);\n3646: \t} else {\n3647: \t\tVSYNC_WR_MPEG_REG(layer->vd_afbc_reg.afbc_enable, 0);\n3648: \t\tVSYNC_WR_MPEG_REG(layer->vd_mif_reg.vd_if0_gen_reg, 0);\n3649: \t}\n3650: \n3651: \tif (is_dolby_vision_enable()) {\n3652: \t\tif (is_meson_txlx_cpu() ||\n3653: \t\t    is_meson_gxm_cpu())\n3654: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3655: \t\t\t\tVIU_MISC_CTRL1 + misc_off,\n3656: \t\t\t\t3, 16, 2); /* bypass core1 */\n3657: \t\telse if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n3658: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3659: \t\t\t\tDOLBY_PATH_CTRL + misc_off,\n3660: \t\t\t\t3, 0, 2);\n3661: \t}\n3662: \n3663: \t/*auto disable sr when video off*/\n3664: \tif (!is_meson_txl_cpu() &&\n3665: \t    !is_meson_txlx_cpu()) {\n3666: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n3667: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n3668: \t}\n3669: \n3670: \tif (layer->dispbuf &&"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7090,
+      "end": 7145,
+      "source": "7090: static int gxlx2_video_hw_apply(void)\n7091: {\n7092: \tu32 hold, ofifo, vd1_start, vd2_start;\n7093: \n7094: \tif (!gxlx2_hw_pending || gxlx2_hw_done ||\n7095: \t    gxlx2_hw_attempted || !gxlx2_hw_probe_ready)\n7096: \t\treturn 0;\n7097: \tif (!codec_reg_bus_ready(IO_VC_BUS) ||\n7098: \t    !codec_reg_bus_ready(IO_HHI_BUS) ||\n7099: \t    !codec_reg_bus_ready(IO_DMC_BUS))\n7100: \t\treturn -EAGAIN;\n7101: \tif (gxlx2_hw_init_wait && !gxlx2_hw_manual_release) {\n7102: \t\tpr_info(\"e900-hw-init: waiting for verified network logging and explicit release\\n\");\n7103: \t\treturn -EAGAIN;\n7104: \t}\n7105: \tgxlx2_hw_attempted = true;\n7106: \tif (!legacy_vpp) {\n7107: \t\tgxlx2_hw_init_status = -EINVAL;\n7108: \t\tpr_err(\"e900-hw-init: refusing non-legacy VPP configuration\\n\");\n7109: \t\treturn -EINVAL;\n7110: \t}\n7111: \n7112: \tif (glayer_info[0].fgrain_support || glayer_info[1].fgrain_support) {\n7113: \t\tgxlx2_hw_init_status = -EOPNOTSUPP;\n7114: \t\tpr_err(\"e900-hw-init: unexpected film-grain configuration\\n\");\n7115: \t\treturn -EOPNOTSUPP;\n7116: \t}\n7117: \n7118: \t/* Exactly the existing GXLX2 branch's nine writes, not a new G12 profile.\n7119: \t * Do not repeat arb power, DI bookkeeping, security or IRQ registration.\n7120: \t */\n7121: \tpr_info(\"e900-hw-init: begin fixed video register completion\\n\");\n7122: \tgxlx2_hw_update_bits(1, VPP_OFIFO_SIZE, 0xfff,\n7123: \t\tVPP_OFIFO_SIZE_BIT, VPP_OFIFO_SIZE_WID);\n7124: \tgxlx2_hw_write(2, VPP_PREBLEND_VD1_H_START_END, 4096);\n7125: \tgxlx2_hw_write(3, VPP_BLEND_VD2_H_START_END, 4096);\n7126: \tgxlx2_hw_write(4, VPP_DUMMY_DATA, 0x4080200);\n7127: \tpr_info(\"e900-hw-init: fifo/windows/dummy submitted\\n\");\n7128: \tgxlx2_hw_write(5, VPP_SRSHARP0_CTRL, 0);\n7129: \tgxlx2_hw_write(6, VPP_SRSHARP1_CTRL, 0);\n7130: \t/* Numeric ID 0x2a is not evidence that G12B SR0 exists. Use the\n7131: \t * capability mask populated by vpp_sr_init, not core_support's enum.\n7132: \t */\n7133: \tif (sr_info.sr_support & SUPER_CORE0_SUPPORT) {\n7134: \t\tgxlx2_hw_update_bits(7, sr_info.sr0_sharp_sync_ctrl, 1, 0, 1);\n7135: \t\tgxlx2_hw_update_bits(8, sr_info.sr0_sharp_sync_ctrl, 1, 8, 1);\n7136: \t} else {\n7137: \t\tpr_info(\"e900-hw-init: step=7/8 skip SR0 sync; sr_support=%x\\n\",\n7138: \t\t\tsr_info.sr_support);\n7139: \t}\n7140: \tif (!glayer_info[0].dv_support)\n7141: \t\tgxlx2_hw_update_bits(9, DOLBY_PATH_CTRL, 0xf, 0, 6);\n7142: \tpr_info(\"e900-hw-init: sharp/bypass submitted\\n\");\n7143: \n7144: \t/* Do not consume the dispatcher's fake zero before publication.\n7145: \t * This is a real read, not an invented mainline/default hold-line value."
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7358,
+      "end": 7365,
+      "source": "7358: \t}\n7359: \t/* temp: enable VPU arb mem */\n7360: \tswitch_vpu_mem_pd_vmod(VPU_VPU_ARB, VPU_MEM_POWER_ON);\n7361: \t/*disable sr default when power up*/\n7362: \tWRITE_VCBUS_REG(VPP_SRSHARP0_CTRL, 0);\n7363: \tWRITE_VCBUS_REG(VPP_SRSHARP1_CTRL, 0);\n7364: \n7365: \tcur_hold_line = READ_VCBUS_REG(VPP_HOLD_LINES + cur_dev->vpp_off);"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7394,
+      "end": 7407,
+      "source": "7394: \t\t\tsr_info.sr1_sharp_sync_ctrl,\n7395: \t\t\t1, 8, 1);\n7396: \t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B) &&\n7397: \t\t   (!is_meson_gxlx2_cpu() ||\n7398: \t\t    (sr_info.sr_support & SUPER_CORE0_SUPPORT))) {\n7399: \t\tWRITE_VCBUS_REG_BITS(\n7400: \t\t\tsr_info.sr0_sharp_sync_ctrl,\n7401: \t\t\t1, 0, 1);\n7402: \t\tWRITE_VCBUS_REG_BITS(\n7403: \t\t\tsr_info.sr0_sharp_sync_ctrl,\n7404: \t\t\t1, 8, 1);\n7405: \t}\n7406: \t/* force bypass dolby for TL1/T5, no dolby function */\n7407: \tif (!glayer_info[0].dv_support)"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7422,
+      "end": 7454,
+      "source": "7422: static int get_sr_core_support(struct amvideo_device_data_s *p_amvideo)\n7423: {\n7424: \tu32 core_support = 0;\n7425: \n7426: \tif ((p_amvideo->sr0_support == 0xff) &&\n7427: \t\t(p_amvideo->sr1_support == 0xff)) {\n7428: \t\t/* chip before tm2 revb, used old logic */\n7429: \t\tif (is_meson_tl1_cpu() ||\n7430: \t\t\tis_meson_tm2_cpu())\n7431: \t\t\tcore_support = NEW_CORE0_CORE1;\n7432: \t\telse if (is_meson_txhd_cpu() ||\n7433: \t\t\tis_meson_g12a_cpu() ||\n7434: \t\t\tis_meson_g12b_cpu() ||\n7435: \t\t\tis_meson_sm1_cpu())\n7436: \t\t\tcore_support = ONLY_CORE0;\n7437: \t\telse if (is_meson_gxlx_cpu())\n7438: \t\t\tcore_support = ONLY_CORE1;\n7439: \t\telse if (is_meson_txlx_cpu() ||\n7440: \t\t\tis_meson_txl_cpu() ||\n7441: \t\t\tis_meson_gxtvbb_cpu())\n7442: \t\t\tcore_support = OLD_CORE0_CORE1;\n7443: \t\treturn core_support;\n7444: \t} else if ((p_amvideo->sr0_support == 1) &&\n7445: \t\t(p_amvideo->sr1_support == 1)) {\n7446: \t\tcore_support = NEW_CORE0_CORE1;\n7447: \t} else if (p_amvideo->sr0_support == 1) {\n7448: \t\tcore_support = ONLY_CORE0;\n7449: \t} else if (p_amvideo->sr1_support == 1) {\n7450: \t\tcore_support = ONLY_CORE1;\n7451: \t}\n7452: \treturn core_support;\n7453: }\n7454: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "start": 7455,
+      "end": 7552,
+      "source": "7455: static void vpp_sr_init(struct amvideo_device_data_s *p_amvideo)\n7456: {\n7457: \tstruct sr_info_s *sr;\n7458: \n7459: \tsr = &sr_info;\n7460: \t/* sr_info */\n7461: \tif (is_meson_g12a_cpu() ||\n7462: \t    is_meson_g12b_cpu() ||\n7463: \t    is_meson_sm1_cpu()) {\n7464: \t\tsr->sr_reg_offt = 0xc00;\n7465: \t\tsr->sr_reg_offt2 = 0x00;\n7466: \t} else if (is_meson_tl1_cpu() ||\n7467: \t\t   is_meson_tm2_cpu()) {\n7468: \t\tsr->sr_reg_offt = 0xc00;\n7469: \t\tsr->sr_reg_offt2 = 0xc80;\n7470: \t} else {\n7471: \t\tsr->sr_reg_offt = 0;\n7472: \t\tsr->sr_reg_offt2 = 0x00;\n7473: \t}\n7474: \n7475: \tif (p_amvideo->sr_reg_offt != 0xff) {\n7476: \t\tsr->sr_reg_offt = p_amvideo->sr_reg_offt;\n7477: \t\tsr->sr0_sharp_sync_ctrl =\n7478: \t\t\tTM2REVB_SRSHARP0_SHARP_SYNC_CTRL;\n7479: \t} else {\n7480: \t\tsr->sr0_sharp_sync_ctrl =\n7481: \t\t\tSRSHARP0_SHARP_SYNC_CTRL;\n7482: \t}\n7483: \tif (p_amvideo->sr_reg_offt2 != 0xff) {\n7484: \t\tsr->sr_reg_offt2 = p_amvideo->sr_reg_offt2;\n7485: \t\tsr->sr1_sharp_sync_ctrl =\n7486: \t\t\tTM2REVB_SRSHARP1_SHARP_SYNC_CTRL;\n7487: \t} else {\n7488: \t\tsr->sr1_sharp_sync_ctrl =\n7489: \t\t\tSRSHARP1_SHARP_SYNC_CTRL;\n7490: \t}\n7491: \n7492: \tif ((p_amvideo->sr0_support == 0xff) &&\n7493: \t\t(p_amvideo->sr1_support == 0xff)) {\n7494: \t\tif (is_meson_gxlx_cpu()) {\n7495: \t\t\tsr->sr_support &= ~SUPER_CORE0_SUPPORT;\n7496: \t\t\tsr->sr_support |= SUPER_CORE1_SUPPORT;\n7497: \t\t\tsr->core1_v_disable_width_max = 4096;\n7498: \t\t\tsr->core1_v_enable_width_max = 2048;\n7499: \t\t} else if (is_meson_txhd_cpu()) {\n7500: \t\t\t/* 2k pannal */\n7501: \t\t\tsr->sr_support |= SUPER_CORE0_SUPPORT;\n7502: \t\t\tsr->sr_support &= ~SUPER_CORE1_SUPPORT;\n7503: \t\t\tsr->core0_v_disable_width_max = 2048;\n7504: \t\t\tsr->core0_v_enable_width_max = 1024;\n7505: \t\t} else if (is_meson_g12a_cpu() ||\n7506: \t\t\tis_meson_g12b_cpu() ||\n7507: \t\t\tis_meson_sm1_cpu()) {\n7508: \t\t\tsr->sr_support |= SUPER_CORE0_SUPPORT;\n7509: \t\t\tsr->sr_support &= ~SUPER_CORE1_SUPPORT;\n7510: \t\t\tsr->core0_v_disable_width_max = 4096;\n7511: \t\t\tsr->core0_v_enable_width_max = 2048;\n7512: \t\t} else if (is_meson_gxtvbb_cpu() ||\n7513: \t\t\t   is_meson_txl_cpu() ||\n7514: \t\t\t   is_meson_txlx_cpu() ||\n7515: \t\t\t   is_meson_tl1_cpu() ||\n7516: \t\t\t   is_meson_tm2_cpu()) {\n7517: \t\t\tsr->sr_support |= SUPER_CORE0_SUPPORT;\n7518: \t\t\tsr->sr_support |= SUPER_CORE1_SUPPORT;\n7519: \t\t\tsr->core0_v_disable_width_max = 2048;\n7520: \t\t\tsr->core0_v_enable_width_max = 1024;\n7521: \t\t\tsr->core1_v_disable_width_max = 4096;\n7522: \t\t\tsr->core1_v_enable_width_max = 2048;\n7523: \t\t} else {\n7524: \t\t\tsr->sr_support &= ~SUPER_CORE0_SUPPORT;\n7525: \t\t\tsr->sr_support &= ~SUPER_CORE1_SUPPORT;\n7526: \t\t}\n7527: \t} else {\n7528: \t\tif (p_amvideo->sr0_support == 1) {\n7529: \t\t\tsr->sr_support |= SUPER_CORE0_SUPPORT;\n7530: \t\t\tsr->core0_v_disable_width_max =\n7531: \t\t\t\tp_amvideo->core_v_disable_width_max[0];\n7532: \t\t\tsr->core0_v_enable_width_max =\n7533: \t\t\t\tp_amvideo->core_v_enable_width_max[0];\n7534: \t\t}\n7535: \t\tif (p_amvideo->sr1_support == 1) {\n7536: \t\t\tsr->sr_support |= SUPER_CORE1_SUPPORT;\n7537: \t\t\tsr->core1_v_disable_width_max =\n7538: \t\t\t\tp_amvideo->core_v_disable_width_max[1];\n7539: \t\t\tsr->core1_v_enable_width_max =\n7540: \t\t\t\tp_amvideo->core_v_enable_width_max[1];\n7541: \t\t}\n7542: \t}\n7543: \tsr->supscl_path = p_amvideo->supscl_path;\n7544: \tsr->core_support = get_sr_core_support(p_amvideo);\n7545: }\n7546: \n7547: int video_early_init(struct amvideo_device_data_s *p_amvideo)\n7548: {\n7549: \tint r = 0, i;\n7550: \n7551: \t/* P291 uses the legacy VPP/OSD profile despite its numeric CPU ID. */\n7552: \tif (meson_vpp_has_g12a_layout())"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 2256,
+      "end": 2307,
+      "source": "2256: \t/* GXLX2 may advertise no SR cores despite its high numeric CPU ID.\n2257: \t * The runtime PPS refresh also reaches this function while blend output\n2258: \t * is disabled. Guard SR-only accesses; preserve common VE/output sizing.\n2259: \t * Use the physical mask so super_scaler=0 still disables existing cores.\n2260: \t */\n2261: \tsr = &sr_info;\n2262: \tsr_support = sr->sr_support;\n2263: \te900_note_pps(sr->sr_support, sr0_sr1_refresh);\n2264: \te900_playback_note(E900_PB_LIFE, E900_PB_STATE,\n2265: \t\te900_hdr_recovery_video_session(), 0, 0,\n2266: \t\tE900_PB_PPS, sr->sr_support, sr0_sr1_refresh);\n2267: \tif (super_scaler == 0) {\n2268: \t\tsr_support &= ~SUPER_CORE0_SUPPORT;\n2269: \t\tsr_support &= ~SUPER_CORE1_SUPPORT;\n2270: \t}\n2271: \tsr_reg_offt = sr->sr_reg_offt;\n2272: \tsr_reg_offt2 = sr->sr_reg_offt2;\n2273: \t/* just work around for g12a not to disable sr core2 bit2 */\n2274: \tif (reg_srscl0_vert_ratio == 0)\n2275: \t\tsr_core0_max_width = sr->core0_v_disable_width_max;\n2276: \telse\n2277: \t\tsr_core0_max_width = sr->core0_v_enable_width_max;\n2278: \n2279: \tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE0_SUPPORT)) {\n2280: \t\t/* top config */\n2281: \t\ttmp_data = VSYNC_RD_MPEG_REG(VPP_SRSHARP0_CTRL);\n2282: \t\tif (sr0_sr1_refresh) {\n2283: \t\t\tif (reg_srscl0_hsize > sr_core0_max_width) {\n2284: \t\t\t\tif (((tmp_data >> 1) & 0x1) != 0)\n2285: \t\t\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_SRSHARP0_CTRL,\n2286: \t\t\t\t\t\t0, 1, 1);\n2287: \t\t\t} else {\n2288: \t\t\t\tif (((tmp_data >> 1) & 0x1) != 1)\n2289: \t\t\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_SRSHARP0_CTRL,\n2290: \t\t\t\t\t\t1, 1, 1);\n2291: \t\t\t}\n2292: \t\t\tif ((tmp_data & 0x1) != 1)\n2293: \t\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_SRSHARP0_CTRL, 1, 0, 1);\n2294: \t\t}\n2295: \t}\n2296: \tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE1_SUPPORT)) {\n2297: \t\ttmp_data = VSYNC_RD_MPEG_REG(VPP_SRSHARP1_CTRL);\n2298: \t\tif (sr0_sr1_refresh) {\n2299: \t\t\tif (((tmp_data >> 1) & 0x1) != 1)\n2300: \t\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_SRSHARP1_CTRL, 1, 1, 1);\n2301: \t\t\tif ((tmp_data & 0x1) != 1)\n2302: \t\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_SRSHARP1_CTRL, 1, 0, 1);\n2303: \t\t}\n2304: \t}\n2305: \tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE0_SUPPORT)) {\n2306: \t\t/* core0 config */\n2307: \t\ttmp_data = VSYNC_RD_MPEG_REG("
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "start": 2458,
+      "end": 2470,
+      "source": "2458: \t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,\n2459: \t\t\t\t1, data_path_chose, 1);\n2460: \t\t}\n2461: \t}\n2462: \tif (super_scaler == 0) {\n2463: \t\tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE0_SUPPORT))\n2464: \t\t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n2465: \t\tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE1_SUPPORT))\n2466: \t\t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n2467: \t}\n2468: \n2469: \treturn 0;\n2470: }"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 1116,
+      "end": 1153,
+      "source": "1116: void amvecm_dejaggy_patch(struct vframe_s *vf)\n1117: {\n1118: \tint gmv;\n1119: \tif (!vf) {\n1120: \t\tif (pd_detect_en)\n1121: \t\t\tpd_detect_en = 0;\n1122: \t\treturn;\n1123: \t}\n1124: \tgmv = vf->di_gmv / 10000;\n1125: \n1126: \tif ((vf->height == 1080) &&\n1127: \t    (vf->width == 1920) &&\n1128: \t    (vf->di_pulldown & (1 << 3)) &&\n1129: \t    ((vf->di_pulldown & 0x7) || (gmv >= gmv_th))) {\n1130: \t\tif (pd_detect_en == 1)\n1131: \t\t\treturn;\n1132: \t\tpd_detect_en = 1;\n1133: \n1134: \t\tpd_combing_fix_patch(pd_fix_lvl);\n1135: \t\tpr_amvecm_dbg(\"pd_detect_en1 = %d; level = %d, gmv %d\\n\",\n1136: \t\t\t      pd_detect_en, pd_fix_lvl, gmv);\n1137: \t} else if ((vf->height == 1080) &&\n1138: \t\t (vf->width == 1920) &&\n1139: \t\t (vf->di_pulldown & (1 << 3)) &&\n1140: \t\t (gmv >= gmv_weak_th)) {\n1141: \t\tif (pd_detect_en == 2)\n1142: \t\t\treturn;\n1143: \t\tpd_detect_en = 2;\n1144: \n1145: \t\tpd_combing_fix_patch(pd_weak_fix_lvl);\n1146: \t\tpr_amvecm_dbg(\"pd_detect_en2 = %d; level = %d, gmv %d\\n\",\n1147: \t\t\t      pd_detect_en, pd_weak_fix_lvl, gmv);\n1148: \t} else if (pd_detect_en) {\n1149: \t\tpd_detect_en = 0;\n1150: \t\tpd_combing_fix_patch(PD_DEF_LVL);\n1151: \t\tpr_amvecm_dbg(\"pd_detect_en = %d; pd_fix_lvl = %d\\n\",\n1152: \t\t\tpd_detect_en, pd_fix_lvl);\n1153: \t}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 1499,
+      "end": 1510,
+      "source": "1499: \tif (vd_path != VD1_PATH)\n1500: \t\treturn result;\n1501: \n1502: \t/* add some flag to trigger */\n1503: \tif (vf) {\n1504: \t\t/*gxlx sharpness adaptive setting*/\n1505: \t\tif (is_meson_gxlx_cpu())\n1506: \t\t\tamve_sharpness_adaptive_setting(vf,\n1507: \t\t\t\tsps_h_en, sps_v_en);\n1508: \n1509: \t\tamvecm_bricon_process(\n1510: \t\t\tvd1_brightness,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 5411,
+      "end": 5432,
+      "source": "5411: void amvecm_sharpness_enable(int sel)\n5412: {\n5413: \t/*0:peaking enable   1:peaking disable*/\n5414: \t/*2:lti/cti enable   3:lti/cti disable*/\n5415: \tswitch (sel) {\n5416: \tcase 0:\n5417: \t\tWRITE_VPP_REG_BITS(SRSHARP0_PK_NR_ENABLE,\n5418: \t\t\t\t   1, 1, 1);\n5419: \t\tWRITE_VPP_REG_BITS(SRSHARP1_PK_NR_ENABLE,\n5420: \t\t\t\t   1, 1, 1);\n5421: \t\tbreak;\n5422: \tcase 1:\n5423: \t\tWRITE_VPP_REG_BITS(SRSHARP0_PK_NR_ENABLE,\n5424: \t\t\t\t   0, 1, 1);\n5425: \t\tWRITE_VPP_REG_BITS(SRSHARP1_PK_NR_ENABLE,\n5426: \t\t\t\t   0, 1, 1);\n5427: \t\tbreak;\n5428: \tcase 2:\n5429: \t\tWRITE_VPP_REG_BITS(SRSHARP0_HCTI_FLT_CLP_DC,\n5430: \t\t\t\t   1, 28, 1);\n5431: \t\tWRITE_VPP_REG_BITS(SRSHARP0_HLTI_FLT_CLP_DC,\n5432: \t\t\t\t   1, 28, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 6444,
+      "end": 6448,
+      "source": "6444: static void sr_init_config(void)\n6445: {\n6446: \tam_set_regmap(&sr0_default);\n6447: \tam_set_regmap(&sr1_default);\n6448: }"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 6563,
+      "end": 6571,
+      "source": "6563: \t} else if (!strncmp(parm[0], \"sr\", 2)) {\n6564: \t\tif (!strncmp(parm[1], \"peaking_en\", 10)) {\n6565: \t\t\tamvecm_sharpness_enable(0);\n6566: \t\t\tpr_info(\"enable peaking\\n\");\n6567: \t\t} else if (!strncmp(parm[1], \"peaking_dis\", 11)) {\n6568: \t\t\tamvecm_sharpness_enable(1);\n6569: \t\t\tpr_info(\"disable peaking\\n\");\n6570: \t\t} else if (!strncmp(parm[1], \"lcti_en\", 7)) {\n6571: \t\t\tamvecm_sharpness_enable(2);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8334,
+      "end": 8350,
+      "source": "8334: void init_pq_control(unsigned int enable)\n8335: {\n8336: \tif (enable) {\n8337: \t\tmemcpy(\n8338: \t\t\t&pq_cfg, &pq_cfg_init[TV_CFG_DEF],\n8339: \t\t\tsizeof(struct pq_ctrl_s));\n8340: \t\tmemcpy(\n8341: \t\t\t&dv_cfg_bypass, &pq_cfg_init[TV_DV_BYPASS],\n8342: \t\t\tsizeof(struct pq_ctrl_s));\n8343: \t} else {\n8344: \t\tmemcpy(\n8345: \t\t\t&pq_cfg, &pq_cfg_init[OTT_CFG_DEF],\n8346: \t\t\tsizeof(struct pq_ctrl_s));\n8347: \t\tmemcpy(\n8348: \t\t\t&dv_cfg_bypass, &pq_cfg_init[OTT_DV_BYPASS],\n8349: \t\t\tsizeof(struct pq_ctrl_s));\n8350: \t}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 8365,
+      "end": 8469,
+      "source": "8365: void init_pq_setting(void)\n8366: {\n8367: \tint bitdepth;\n8368: \n8369: \tif (vinfo_lcd_support())\n8370: \t\tinit_pq_control(PQ_TV);\n8371: \telse\n8372: \t\tinit_pq_control(PQ_BOX);\n8373: \n8374: \t/*ai pq interface*/\n8375: \tai_detect_scene_init();\n8376: \tadaptive_param_init();\n8377: \n8378: \tif (is_meson_gxtvbb_cpu() || is_meson_txl_cpu() ||\n8379: \t\tis_meson_txlx_cpu() || is_meson_txhd_cpu() ||\n8380: \t\tis_meson_tl1_cpu() || is_meson_tm2_cpu())\n8381: \t\tgoto tvchip_pq_setting;\n8382: \telse if (is_meson_g12a_cpu() || is_meson_g12b_cpu() ||\n8383: \t\tis_meson_sm1_cpu()) {\n8384: \t\tbitdepth = 12;\n8385: \t\t/*confirm with vlsi-Lunhai.Chen, for G12A/G12B,\n8386: \t\t *VPP_GCLK_CTRL1 must enable\n8387: \t\t */\n8388: \t\tWRITE_VPP_REG_BITS(VPP_GCLK_CTRL1, 0xf, 0, 4);\n8389: \t\tsr_init_config();\n8390: \t\tdnlp_init_config();\n8391: \t\tcm_init_config(bitdepth);\n8392: \t\t/*dnlp off*/\n8393: \t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0,\n8394: \t\t\t\t   DNLP_EN_BIT, DNLP_EN_WID);\n8395: \t\t/*sr0  chroma filter bypass*/\n8396: \t\tWRITE_VPP_REG(SRSHARP0_SHARP_SR2_CBIC_HCOEF0,\n8397: \t\t\t      0x4000);\n8398: \t\tWRITE_VPP_REG(SRSHARP0_SHARP_SR2_CBIC_VCOEF0,\n8399: \t\t\t      0x4000);\n8400: \n8401: \t\t/*kernel sdr2hdr match uboot setting*/\n8402: \t\tdef_hdr_sdr_mode();\n8403: \t\tvpp_pq_ctrl_config(pq_cfg);\n8404: \t}\n8405: \treturn;\n8406: \n8407: tvchip_pq_setting:\n8408: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {\n8409: \t\tif (is_meson_tl1_cpu())\n8410: \t\t\tbitdepth = 10;\n8411: \t\telse if (is_meson_tm2_cpu())\n8412: \t\t\tbitdepth = 12;\n8413: \t\telse\n8414: \t\t\tbitdepth = 12;\n8415: \n8416: \t\tsr_init_config();\n8417: \t\tdnlp_init_config();\n8418: \t\tcm_init_config(bitdepth);\n8419: \t\t/*lc init*/\n8420: \t\tlc_init(bitdepth);\n8421: \n8422: \t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TM2))\n8423: \t\t\thdr_hist_config_int();\n8424: \t}\n8425: \n8426: \t/* enable vadj1 by default */\n8427: \tif ((meson_vpp_has_g12a_layout()))\n8428: \t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n8429: \telse\n8430: \t\tVSYNC_WRITE_VPP_REG(VPP_VADJ_CTRL, 0xd);\n8431: \n8432: \t/*probe close sr0 peaking for switch on video*/\n8433: \tWRITE_VPP_REG_BITS(VPP_SRSHARP0_CTRL, 1, 0, 1);\n8434: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {\n8435: \t\tWRITE_VPP_REG_BITS(VPP_SRSHARP1_CTRL, 0, 0, 1);\n8436: \t\t/*VPP_VADJ1_MISC bit1: minus black level enable for vadj1*/\n8437: \t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 1, 1);\n8438: \t} else\n8439: \t\tWRITE_VPP_REG_BITS(VPP_SRSHARP1_CTRL, 1, 0, 1);\n8440: \t/*default dnlp off*/\n8441: \tWRITE_VPP_REG_BITS(SRSHARP0_PK_NR_ENABLE,\n8442: \t\t\t   0, 1, 1);\n8443: \tWRITE_VPP_REG_BITS(SRSHARP1_PK_NR_ENABLE,\n8444: \t\t\t   0, 1, 1);\n8445: \tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, DNLP_EN_BIT, DNLP_EN_WID);\n8446: \t/*end*/\n8447: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n8448: \t\tWRITE_VPP_REG_BITS(SRSHARP1_PK_FINALGAIN_HP_BP,\n8449: \t\t\t\t   2, 16, 2);\n8450: \n8451: \t\t/*sr0 sr1 chroma filter bypass*/\n8452: \t\tWRITE_VPP_REG(SRSHARP0_SHARP_SR2_CBIC_HCOEF0,\n8453: \t\t\t      0x4000);\n8454: \t\tWRITE_VPP_REG(SRSHARP0_SHARP_SR2_CBIC_VCOEF0,\n8455: \t\t\t      0x4000);\n8456: \t\tWRITE_VPP_REG(SRSHARP1_SHARP_SR2_CBIC_HCOEF0,\n8457: \t\t\t      0x4000);\n8458: \t\tWRITE_VPP_REG(SRSHARP1_SHARP_SR2_CBIC_VCOEF0,\n8459: \t\t\t      0x4000);\n8460: \t}\n8461: \tif (is_meson_gxlx_cpu())\n8462: \t\tamve_sharpness_init();\n8463: \n8464: \t/*dnlp alg parameters init*/\n8465: \tdnlp_alg_param_init();\n8466: \tvpp_pq_ctrl_config(pq_cfg);\n8467: }\n8468: /* #endif*/\n8469: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "start": 9066,
+      "end": 9078,
+      "source": "9066: \t/* disable contrast and saturation adjustment for HDR on TV */\n9067: \t/* disable SDR to HDR convert on TV */\n9068: \tif (is_meson_gxl_cpu() || is_meson_gxm_cpu())\n9069: \t\thdr_flag = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);\n9070: \telse\n9071: \t\thdr_flag = (1 << 0) | (1 << 1) | (0 << 2) | (0 << 3) | (1 << 4);\n9072: \n9073: \thdr_init(&amvecm_dev.hdr_d);\n9074: \taml_vecm_dt_parse(pdev);\n9075: \n9076: \tinit_pq_setting();\n9077: \taml_vecm_viu2_vsync_irq_init();\n9078: \tlc_curve_isr_defined = 0;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "start": 400,
+      "end": 429,
+      "source": "400: \tWRITE_VPP_REG(VPP_CHROMA_DATA_PORT, 0);\n401: \n402: \tcm_en_flag = true;\n403: }\n404: \n405: void pd_combing_fix_patch(enum pd_comb_fix_lvl_e level)\n406: {\n407: \tint i, dejaggy_reg_count;\n408: \tstruct am_reg_s *dejaggy_reg;\n409: \n410: \t/* p212 g12a and so on no related register lead to crash*/\n411: \t/* so skip the function */\n412: \tif (!(is_meson_tl1_cpu() || is_meson_txlx_cpu() ||\n413: \t      is_meson_tm2_cpu() || is_meson_txl_cpu() ||\n414: \t      is_meson_txhd_cpu()))\n415: \t\treturn;\n416: \n417: \tpr_amcm_dbg(\"\\n[amcm..] pd fix lvl = %d\\n\", level);\n418: \n419: \tdejaggy_reg_count = sr0_dej_setting[level].length;\n420: \tdejaggy_reg = sr0_dej_setting[level].am_reg;\n421: \tfor (i = 0; i < dejaggy_reg_count; i++) {\n422: \t\tVSYNC_WRITE_VPP_REG(\n423: \t\tdejaggy_reg[i].addr,\n424: \t\t(READ_VPP_REG(dejaggy_reg[i].addr) &\n425: \t\t(~(dejaggy_reg[i].mask))) |\n426: \t\t(dejaggy_reg[i].val & dejaggy_reg[i].mask));\n427: \t}\n428: }\n429: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 1486,
+      "end": 1506,
+      "source": "1486: static void amve_sr_reg_setting(unsigned int adaptive_level)\n1487: {\n1488: \tif (adaptive_level & SR_SD_SCALE_LEVEL)\n1489: \t\tam_set_regmap(&sr1reg_sd_scale);\n1490: \telse if (adaptive_level & SR_HD_SCALE_LEVEL)\n1491: \t\tam_set_regmap(&sr1reg_hd_scale);\n1492: \telse if (adaptive_level & SR_4k_LEVEL) {\n1493: \t\tamvecm_sharpness_enable(1);/*peaking*/\n1494: \t\tamvecm_sharpness_enable(3);/*lcti*/\n1495: \t\tamvecm_sharpness_enable(5);/*drtlpf theta*/\n1496: \t\tamvecm_sharpness_enable(7);/*debanding*/\n1497: \t\tamvecm_sharpness_enable(9);/*dejaggy*/\n1498: \t\tamvecm_sharpness_enable(11);/*dering*/\n1499: \t\tamvecm_sharpness_enable(13);/*drlpf*/\n1500: \t} else if (adaptive_level & SR_CVBS_LEVEL)\n1501: \t\tam_set_regmap(&sr1reg_cvbs);\n1502: \telse if (adaptive_level & SR_NOSCALE_LEVEL)\n1503: \t\tam_set_regmap(&sr1reg_hv_noscale);\n1504: }\n1505: \n1506: void amve_sharpness_adaptive_setting(struct vframe_s *vf,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "start": 1553,
+      "end": 1558,
+      "source": "1553: /*gxlx sr init*/\n1554: void amve_sharpness_init(void)\n1555: {\n1556: \tam_set_regmap(&sr1reg_sd_scale);\n1557: }\n1558: "
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/ai_pq/ai_pq.c",
+      "start": 230,
+      "end": 260,
+      "source": "230: int peaking_scene_process(int offset, int enable)\n231: {\n232: \tint bld_rs = 1;\n233: \tstatic int reg_val[4];\n234: \tint base_val[4];\n235: \tint bld_offset[4];\n236: \tstatic int first_frame = 1;\n237: \tint i;\n238: \t/*sr0 hp,bp gain*/\n239: \tbase_val[0] = adap_param->peaking_param.sr0_hp_final_gain;\n240: \tbase_val[1] = adap_param->peaking_param.sr0_bp_final_gain;\n241: \t/*sr1 hp,bp gain*/\n242: \tbase_val[2] = adap_param->peaking_param.sr1_hp_final_gain;\n243: \tbase_val[3] = adap_param->peaking_param.sr1_bp_final_gain;\n244: \tadap_param->satur_param.offset = offset;\n245: \n246: \tif (!enable || !(aipq_en & (1 << PEAKING_SCENE))) {\n247: \t\tVSYNC_WRITE_VPP_REG_BITS(\n248: \t\t\tSRSHARP0_PK_FINALGAIN_HP_BP,\n249: \t\t\tbase_val[0] << 8 | base_val[1],\n250: \t\t\t0, 16);\n251: \t\tVSYNC_WRITE_VPP_REG_BITS(\n252: \t\t\tSRSHARP1_PK_FINALGAIN_HP_BP,\n253: \t\t\tbase_val[2] << 8 | base_val[3],\n254: \t\t\t0, 16);\n255: \t\tfirst_frame = 1;\n256: \t\treturn 0;\n257: \t}\n258: \n259: \tif (first_frame == 1) {\n260: \t\tfor (i = 0; i < 4; i++)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/ai_pq/ai_pq.c",
+      "start": 498,
+      "end": 519,
+      "source": "498: int adaptive_param_init(void)\n499: {\n500: \tadap_param = &adaptive_param;\n501: \t/*dnlp parameters*/\n502: \tadap_param->dnlp_param.offset = 0;\n503: \tadap_param->dnlp_param.dnlp_final_gain = 8;\n504: \t/*saturation parameters*/\n505: \tadap_param->satur_param.offset = 0;\n506: \tadap_param->satur_param.satur_hue_mab = 0x1000000;\n507: \t/*peaking parameters*/\n508: \tadap_param->peaking_param.offset = 0;\n509: \tadap_param->peaking_param.sr0_hp_final_gain = 0;\n510: \tadap_param->peaking_param.sr0_bp_final_gain = 0;\n511: \tadap_param->peaking_param.sr1_hp_final_gain = 0;\n512: \tadap_param->peaking_param.sr1_bp_final_gain = 0;\n513: \n514: \t/*blue/green/skintone in cm,default def_sat_via_hs[3][32]*/\n515: \treturn 0;\n516: }\n517: \n518: /*temporary solution for base param get from db*/\n519: int aipq_base_dnlp_param(unsigned int final_gain)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/ai_pq/ai_pq.c",
+      "start": 558,
+      "end": 600,
+      "source": "558: int ai_detect_scene_init(void)\n559: {\n560: \tenum detect_scene_e det_scs;\n561: \n562: \tfor (det_scs = BLUE_SCENE; det_scs <= SCENE_MAX; det_scs++) {\n563: \t\tswitch (det_scs) {\n564: \t\tcase BLUE_SCENE:\n565: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n566: \t\t\tdetected_scenes[det_scs].func = blue_scene_process;\n567: \t\t\tbreak;\n568: \t\tcase GREEN_SCENE:\n569: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n570: \t\t\tdetected_scenes[det_scs].func = green_scene_process;\n571: \t\t\tbreak;\n572: \t\tcase SKIN_TONE_SCENE:\n573: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n574: \t\t\tdetected_scenes[det_scs].func = skintone_scene_process;\n575: \t\t\tbreak;\n576: \t\tcase PEAKING_SCENE:\n577: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n578: \t\t\tdetected_scenes[det_scs].func = peaking_scene_process;\n579: \t\t\tbreak;\n580: \t\tcase SATURATION_SCENE:\n581: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n582: \t\t\tdetected_scenes[det_scs].func =\n583: \t\t\t\tsaturation_scene_process;\n584: \t\t\tbreak;\n585: \t\tcase DYNAMIC_CONTRAST_SCENE:\n586: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n587: \t\t\tdetected_scenes[det_scs].func = contrast_scene_process;\n588: \t\t\tbreak;\n589: \t\tcase NOISE_SCENE:\n590: \t\t\tdetected_scenes[det_scs].enable = ENABLE;\n591: \t\t\tdetected_scenes[det_scs].func = noise_scene_process;\n592: \t\t\tbreak;\n593: \t\tdefault:\n594: \t\t\tbreak;\n595: \t\t}\n596: \t}\n597: \n598: \treturn 0;\n599: }\n600: "
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp_pq_process.c",
+      "start": 113,
+      "end": 120,
+      "source": "113: \n114: /*scene_prob[0]: scene, scene_prob[1]: prob*/\n115: int scene_prob[2] = {0, 0};\n116: \n117: #ifdef BUILD_ERR\n118: enum iir_policy_e aipq_tiir_policy_proc(\n119: \tint (*prob)[2], int sc_chg, int *pq_debug, int *kp_flag)\n120: {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp_pq_process.c",
+      "start": 422,
+      "end": 454,
+      "source": "422: void vf_pq_process(struct vframe_s *vf,\n423: \t\t   struct ai_scenes_pq *vpp_scenes,\n424: \t\t   int *pq_debug)\n425: {\n426: \tint pq_value;\n427: \tint i = 0;\n428: \tint prob[3][2];\n429: \tint bld_ofst[SCENES_VALUE];\n430: \tstatic int en_flag;\n431: \n432: \tif ((vf->ai_pq_enable) && (!en_flag))\n433: \t\ten_flag = 1;\n434: \n435: \tif (!en_flag) {\n436: \t\tif (pq_debug[2] == 0x1)\n437: \t\t\tpr_info(\"vf->ai_pq_enable = %d\\n\", vf->ai_pq_enable);\n438: \t\treturn;\n439: \t}\n440: \n441: \tif (en_flag) {\n442: \t\tif (!vf->ai_pq_enable) {\n443: \t\t\ti = 0;\n444: \t\t\twhile (i < SCENE_MAX) {\n445: \t\t\t\tdetected_scenes[i].func(0, 0);\n446: \t\t\t\ti++;\n447: \t\t\t}\n448: \t\t\ten_flag = 0;\n449: \n450: \t\t\tscene_prob[0] = 0;\n451: \t\t\tscene_prob[1] = 0;\n452: \t\t\tif (pq_debug[2] == 0x1)\n453: \t\t\t\tpr_info(\"disable nn detect\\n\");\n454: \t\t}"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp_pq_process.c",
+      "start": 500,
+      "end": 507,
+      "source": "500: }\n501: #else\n502: void vf_pq_process(struct vframe_s *vf,\n503: \t\t   struct ai_scenes_pq *vpp_scenes,\n504: \t\t   int *pq_debug)\n505: {\n506: }\n507: #endif"
+    }
+  ]
+}

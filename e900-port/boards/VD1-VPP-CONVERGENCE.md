@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A3-01 SR生命周期白盒完成首批（2026-12-09）**：GXLX2不进精确名单限定的SR表初始化；0030保护播放内部窗口。关层仅清VPP总控1d91/1d92，与初始化一致，不能当SR0内部窗口遗漏。实际PQ初始化/关闭块512阶段模型通过；显式SR调试接口可绕过mask，作为独立加固项。AI帧处理默认BUILD_ERR未定义时为空stub，不以回调定义推断执行。下一A3-02 PPS last_line_fix/格式器，0067验收顺序不变。[代码、地址与证据](soc-gxlx2/A3-01-SR-LIFECYCLE.md)。
+
 **A2-03可达性进一步收敛（2026-12-09）**：run47465732933真实DTB无Dolby compatible匹配，正常DT probe不会选择TXLX整字恢复。实际C编译31表实例/1506项及622个offset地址映射，内置表无VE控制寄存器目标；用户态加载/替换表仍未排除。无新硬件根因/策略补丁，下一只读A3-01 SR生命周期，0067单独验收不变。[证据与边界](soc-gxlx2/A2-03-VE-REACHABILITY.md)。
 
 **A2-02静态写者已归档，寄存器/驱动参考已建立（2026-12-09）**：VE bit5除scaler外存在显式bitdepth/hist_test、动态PQ表和TXLX设备数据限定的Dolby整字写入；不能按全局CPU2a断言Dolby执行。尚缺本板匹配/实际表项及同boot故障对照，不新增行为改动；0067验收顺序不变。[写者/条件与未决项](soc-gxlx2/A2-02-VE-CONTROL-REVIEW.md)、[手册/源码/实机分级参考](soc-gxlx2/REGISTERS-AND-DRIVERS.md)。
