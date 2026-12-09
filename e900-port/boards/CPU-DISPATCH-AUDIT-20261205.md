@@ -1,5 +1,7 @@
 # CPU 代际判断审计：第一阶段（2026-12-05）
 
+**12月9日第二阶段**：[剩余分支、DT绑定与优先级](soc-gxlx2/LEGACY-BRANCH-FOLLOWUP-20261209.md)。已刷新全量清单，确认4个DI原始判断与GXL同值、di_multi无本板DT匹配、OSD取GXL设备数据；新列VPP公共输出尺寸/路径、SR关层能力覆盖、背景色位宽三组候选。本轮无行为修改，先验0067，不混装新VPP实验。
+
 详细资料已归入[SoC兼容性档案](soc-gxlx2/README.md)；构建期间的只读白盒结果见[VPP/MIF/PPS记录](soc-gxlx2/VPP-MIF-PPS-NOTES.md)。本轮未增加固件行为修改。
 
 ## 已完成与范围

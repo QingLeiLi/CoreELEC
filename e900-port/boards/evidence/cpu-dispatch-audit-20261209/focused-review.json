@@ -1,0 +1,293 @@
+{
+  "source": "kernel pinned archive plus all linux patches through0067",
+  "base_commit": "340787ca22",
+  "source_archive_sha256": "762acf23f0b3722122c22de625009d7b1ce0b20ad5d6e0b1c15585428642b68c",
+  "kernel_patch_hashes": {
+    "0001-gxlx2-identity.patch": "472e360f8b19cd09ea655c131a4e645193052a71c0fe5700c19360c5e408a81c",
+    "0002-gxlx2-opt-in-hdmi-transport.patch": "5f6a7aadb5c78a98ded8fe036df9fe5736a5eaa45c773ab015dd9edabea932d2",
+    "0003-e900v21c-usb-board.patch": "3d24c90e4c193fff98e92be1792421fc574ff0fd38123f26180ed9087cf2f989",
+    "0004-e900-source-boot-trace.patch": "867f7d93184caffdea08afaf328419a06744e9f660f219feea9112b383a81035",
+    "0005-gxlx2-optional-di-clock.patch": "1867bb6a432783ccb0402ce085d200c8bcb27d96dca96c2cfc7b0c92e9ce3a93",
+    "0006-gxlx2-direct-media-register-buses.patch": "126ac044877e6cb6d0f61ad4ef5b96c3e4d86fb5e249d11fb18cb834fd3d4824",
+    "0007-gxlx2-post2-matrix-guard.patch": "2d31b442731219ef3bbee9b32ca0b6a31f4e2977acaf7137fefbced9880c20a8",
+    "0008-gxlx2-legacy-video-pipeline.patch": "9d75363de3fba0c29b8ef50ecf726d5fa0df2229ae6183f3748b160a5ebd4a92",
+    "0009-gxlx2-mif-selection-probe.patch": "f5b7d7b9de01e81fdf6abbc94e232f05a631aa534e0e1d92680eed09b00b2554",
+    "0010-gxlx2-late-video-init-probe.patch": "889cdf47e359bc12fcd593a32ea5e3550d38b6cba894cff46ca3c778b723fc81",
+    "0011-gxlx2-synchronous-frame-capture.patch": "d673c08feecc8f02289d8b5fc391ff6929faf852844f79ffb2dd94696b70e514",
+    "0012-gxlx2-vdin-routing.patch": "023e29081434d9bcf42c4f49f17d87e8fad907df91e2a8a447c99e498a8c3f09",
+    "0013-gxlx2-vdin-dma-lifecycle.patch": "4b9a81d2a4e3a5c436df8a6f1bc0c60c3d4d0d1d4e546a2768794dc3ccf955d5",
+    "0014-gxlx2-vdin-ready-snapshot.patch": "36e43d6e3e524617444c1189dd3424b89944b6b75abd06899028d9db7797a500",
+    "0015-e900-vdin-clock-bindings.patch": "affd96bd7414cd64a04af8b86bf09ca69835908cda7cd65585d78ad895ddcdb6",
+    "0016-gxlx2-vdin-builtin-linkage.patch": "7fa7d33a4cb4c97af9028e6705ecd6f6baa57062bfc11cf528d29cb555ddade2",
+    "0017-gxlx2-display-stage-hooks.patch": "c442961377e3eb81519c5ff6b0e1745cdd37d1c73897ec61a44f4785c05030f5",
+    "0018-gxlx2-vdin-observe-before-ack.patch": "e331282a56cca164dc2007c048886d43d45ef3b5bb9ea5354eb81f5894f5af06",
+    "0019-gxlx2-deferred-video-register-init.patch": "8b028ca560b76e51bfb700bac40d89a2287d7099fc7ef9d260c9bd8d3e632917",
+    "0020-gxlx2-netpoll-no-sleep.patch": "66207a99ff72d3f2ccbe22b421051b74a9f460cdcd5909ea33fd6af67fde071c",
+    "0021-gxlx2-sr0-capability-guard.patch": "fa0ffcc70b08a146cbeb41d61b296195d7d961a6e71ffef393450722ca076a6c",
+    "0022-gxlx2-debug-foundation.patch": "c1f39e726740f3f847116df3ce6e08601f65f2258222127a199b09d29c0d7040",
+    "0023-gxlx2-gen3-source-experiment.patch": "97d5c8abfbfe9a7aae7ee4afa4b99307a30ee21fa2237ab9fa238e26ea5d7c44",
+    "0024-gxlx2-rmw-and-osd-diagnostics.patch": "f4789924f6f8f48ec4dda6aeabb7697494c32afaec7d286046407aa1a8437a62",
+    "0025-gxlx2-display-transition-evidence.patch": "8e5925997050fd490ebdfe202793cc501197895344e4e35f61398778bea5b8ef",
+    "0026-gxlx2-vdin-fresh-request-evidence.patch": "749a8f0713c14ef0e9fc72682d28aa22b2ba69f16f262f54428cd9bc7b401ce7",
+    "0027-gxlx2-intermediate-pixel-probes.patch": "6b077b1bae620f2a0ddcf109b066a1e916905502c33f47c9731d63af26ce6ccb",
+    "0028-gxlx2-blend-boundary-experiment.patch": "b6b0503ccfd2b41868e2ef1eebe2c72cfd9883041e6daae486d5a1e026141dbd",
+    "0029-gxlx2-blend-transition-recorder.patch": "8c9166a34fb79c487976ab2220582931adb9d998edf8ee7e1fcf54b58091888c",
+    "0030-gxlx2-runtime-sr-capability-guard.patch": "77aa042d6f5f03f8eecbfd1cc9de1290377d2c7988c626142e99e62adc45ecf1",
+    "0031-gxlx2-pps-csc-transition-evidence.patch": "0c69f17a376aef81e7cb3ef5117748570b1a2c4d068cc6d4f54adf91c3a79ff5",
+    "0032-gxlx2-independent-video-rdma-watchdog.patch": "c3d32ace98da4bf412da1230c59f613ed023ee9c31f808cd611637722b88d46c",
+    "0033-gxlx2-hdr-submission-evidence.patch": "365703567a207a82cac777cbb12cf6fe5adc2ec521b43002a569f6d1426897e6",
+    "0035-gxlx2-pps-hdr-submission-tables.patch": "324ee9f2a0c73d22ffa9cc14bab18982feea1ef10e44f60659c60b3e4dcdf074",
+    "0036-gxlx2-register-only-transition-observations.patch": "5bbad2a2dbdbabec27f9a95bbb1b6b281e8e627cb99ae2fa65b817f41b0e35e9",
+    "0037-gxlx2-force-hdr2-reconfig-on-global-output-recovery.patch": "a8724f73dfe5e3719522613383c2698476dfb8d10a4d509bccbf2110c39471a4",
+    "0038-gxlx2-playback-timeline.patch": "eb44ac87757109df4adc1d5bb05f529115517f04a9b7b85ecbc52170294116ba",
+    "0039-gxlx2-vdin-slot-completion-evidence.patch": "22111e8973af7b3f42ab497dcddebbc1fb47d3d7a298361912526f25d4d25c54",
+    "0040-gxlx2-active-hdr-control-readback.patch": "870780254eb081aed098f5946a1b290582e9c5986855c82c39ee7a90964bf16c",
+    "0041-gxlx2-vd1-call-boundaries.patch": "05601c56c0ddefb40dcb2593bf8cebf7f8206e0e0d0473088f521b81d2bf6b47",
+    "0042-gxlx2-downstream-return-reasons.patch": "40f8aab89f0e906027a0a9639bb5a0d459c274645318e5bfad8e8f287db75206",
+    "0043-gxlx2-live-playback-windows.patch": "78818bb8b5e91b3e39ea8a5554d81d0882147104cdbe9a303baaf75b3f117a98",
+    "0044-gxlx2-legacy-sdr-csc-routing.patch": "de3157aab531b9972dd04ab95a7c39fa31501c2314aed016b1af79597ee47f2b",
+    "0045-gxlx2-all-output-legacy-csc-pq.patch": "eabdbbf3a201aa03f4089868d137ef53b1f8e65d8a79c229e074fb63bbe38ecc",
+    "0046-gxlx2-idle-diagnostic-fast-paths.patch": "0ee1d9dab19684310f50b33bbf3e6d03eef5118fe8d724fde3f26d94a8219626",
+    "0047-aml-bt-optional-host-wake.patch": "f17af223bede469053d3c47cdac1a1e27c9cf92193fd4e2271ddc58ce0bcc35f",
+    "0048-gxlx2-osd-bus-ready-rearm.patch": "828d28c7c58932e4caec34d1e6915f555a43371849ddf5cbc0088a84095538c4",
+    "0049-e900-internal-phy-wol.patch": "51070ad135e802428d0e3db80cccf088c6a2369aa827d21ef937f2c76d8c0828",
+    "0050-e900-verified-sdio-highspeed.patch": "ad3e235fdbbc2ab7a49b5657cf9627c8ca7a2fc35ebfa4bf4150d5f361f7d4d0",
+    "0051-gxlx2-sdio-bounded-tuning.patch": "1f4cb10ad36480313fe6058b802bcc895742747972f96ba169f91da7d82e14f7",
+    "0052-gxlx2-sdio-verified-window.patch": "e4c9d7e21b5b6ca9f909d085c6ab3e22fa6c9ff6cfb7d11050257d14fbb1d883",
+    "0053-gxlx2-emmc-readonly-probe.patch": "bd0bb969b974f344b07ca2e15784af7618404452b795c5b5e2605b644604099b",
+    "0054-gxlx2-sdio-lower-uhs-modes.patch": "92c9463164629b9ef7e43b9923c1b8f50d456b9c89a62fa0b81f98da342e5bf0",
+    "0055-gxlx2-suspend-result.patch": "8cda5439e2fddcbf0f0a8b3cccd53507764b80f953985410839f2a99d1bfb1ec",
+    "0056-gxlx2-hdmi-resume-reset-isolation.patch": "752a51e7c895a3df5e19305dad0ec634f5dfa53db83529d74a51cfca788801f9",
+    "0057-gxlx2-pm-timeout-diagnostics.patch": "06abdb83f48d1dc87b304b0825474abc6ffd517a31b04ba8ad642396f10bc0ff",
+    "0058-gxlx2-one-shot-wake-deadline.patch": "57f57f1260fe20b93c11f9fd79c65e36d3cd20f0f36f5ef5a5927b578f26f1a6",
+    "0059-gxlx2-controlled-emmc-mpt.patch": "e7d866560c53de9a79b343cef866498e37b00ca7b5ef532908347e49cbcce6aa",
+    "0060-gxlx2-emmc-resume-result.patch": "dc354e31494acadc5d92bb5ece876e8df34d16cce91a6ec4dd80613397c5f214",
+    "0061-gxlx2-hdmi-suspend-phy-order.patch": "8c9a97ec9275eb28d2aaf1255dc9ca982295b0c40505f10fa1c6e425d98b1fb0",
+    "0062-gxlx2-hdmi-before-legacy-phy-off.patch": "8c1833b0ca78a5d8a99676489433abbb93c68e433ad36044df542055ac399790",
+    "0063-gxlx2-emmc-v3-contract.patch": "9bdb6d8868b2b1c289f7a7b2f892f3f8229924054e0fea1de95f7f7b30fd6ebf",
+    "0064-e900-poweroff-wol-opt-in.patch": "13632e30c38eddb1eb483825b42aa85710a4a4059a15c0f796abca709343581c",
+    "0065-gxlx2-legacy-di-capabilities.patch": "a73e9c82856f0802d126cc72d411947bbcbeac112fb001902b7354e5be6c7986",
+    "0066-gxlx2-central-media-capabilities.patch": "b5e0a34d056b775e5157645feba5caadc5c69642002feca543e7c3c8d058d1c2",
+    "0067-gxlx2-di-irq-aggregation.patch": "439b9f47b9e65930a20528d86c2fb99dd8e06d1b2ecf6179164851368e3076db"
+  },
+  "cases": [
+    {
+      "id": "DI-PPS",
+      "path": "drivers/amlogic/media/deinterlace/di_pps.c",
+      "sha256": "96b7de6532160600b128d64ca846bb44cebabf1b075b218c7df9aa010af36d6b",
+      "matches": [
+        {
+          "line": 595,
+          "context": "592: \tu32 screen_aspect = 0;\n593: \tbool skip_policy_check = true;\n594: \n595: \tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_GXTVBB) {\n596: \t\tif ((likely(w_in >\n597: \t\t\t(video_source_crop_left + video_source_crop_right)))\n598: \t\t\t&& (super_scaler == 0)) {\n599: \t\t\tw_in -= video_source_crop_left;\n600: \t\t\tw_in -= video_source_crop_right;\n601: \t\t\th_crop_enable = true;\n602: \t\t}\n603: \n604: \t\tif ((likely(h_in >\n605: \t\t\t(video_source_crop_top + video_source_crop_bottom)))\n606: \t\t\t&& (super_scaler == 0)) {\n607: \t\t\th_in -= video_source_crop_top;"
+        },
+        {
+          "line": 706,
+          "context": "703: \t\t\tvideo_height = osd_layer_height;\n704: \t\t}\n705: \t} else {\n706: \t\tif ((get_cpu_type() >= MESON_CPU_MAJOR_ID_GXTVBB) &&\n707: \t\t\tnext_frame_par->supscl_path == sup0_pp_sp1_scpath) {\n708: \t\t\tvideo_top = (video_layer_top >> next_frame_par->\n709: \t\t\t\t supsc1_vert_ratio);\n710: \t\t\tvideo_height = (video_layer_height >> next_frame_par->\n711: \t\t\t\t supsc1_vert_ratio);\n712: \t\t\tvideo_left = (video_layer_left >> next_frame_par->\n713: \t\t\t\t supsc1_hori_ratio);\n714: \t\t\tvideo_width = (video_layer_width >> next_frame_par->\n715: \t\t\t\t supsc1_hori_ratio);\n716: \t\t} else {\n717: \t\t\tvideo_top = video_layer_top;\n718: \t\t\tvideo_left = video_layer_left;"
+        },
+        {
+          "line": 1189,
+          "context": "1186: \t/*pre hsc&vsc in pps for scaler down*/\n1187: \tif ((filter->vpp_hf_start_phase_step >= 0x2000000) &&\n1188: \t\t(filter->vpp_vsc_start_phase_step >= 0x2000000) &&\n1189: \t\t(get_cpu_type() != MESON_CPU_MAJOR_ID_GXBB) &&\n1190: \t\tpre_scaler_en) {\n1191: \t\tfilter->vpp_pre_vsc_en = 1;\n1192: \t\tfilter->vpp_vsc_start_phase_step >>= 1;\n1193: \t\tratio_y >>= 1;\n1194: \t\tf2v_get_vertical_phase(ratio_y, ini_vphase,\n1195: \t\tnext_frame_par->VPP_vf_ini_phase_,\n1196: \t\tvpp_flags & VPP_FLAG_INTERLACE_OUT);\n1197: \n1198: \t} else\n1199: \t\tfilter->vpp_pre_vsc_en = 0;\n1200: \n1201: \tif ((filter->vpp_hf_start_phase_step >= 0x2000000) &&"
+        },
+        {
+          "line": 1202,
+          "context": "1199: \t\tfilter->vpp_pre_vsc_en = 0;\n1200: \n1201: \tif ((filter->vpp_hf_start_phase_step >= 0x2000000) &&\n1202: \t\t(get_cpu_type() != MESON_CPU_MAJOR_ID_GXBB) &&\n1203: \t\tpre_scaler_en) {\n1204: \t\tfilter->vpp_pre_hsc_en = 1;\n1205: \t\tfilter->vpp_hf_start_phase_step >>= 1;\n1206: \t\tfilter->vpp_hsc_start_phase_step >>= 1;\n1207: \t} else\n1208: \t\tfilter->vpp_pre_hsc_en = 0;\n1209: \n1210: \tnext_frame_par->VPP_hf_ini_phase_ = vpp_zoom_center_x & 0xff;\n1211: \n1212: \t/* overwrite filter setting for interlace output*/\n1213: \t/* TODO: not reasonable when 4K input to 480i output */\n1214: \tif (vpp_flags & VPP_FLAG_INTERLACE_OUT) {"
+        }
+      ]
+    },
+    {
+      "id": "SR-TEARDOWN",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+      "matches": [
+        {
+          "line": 2622,
+          "context": "2619: \t    is_dolby_vision_stb_mode() &&\n2620: \t    !frame_par->supsc0_enable &&\n2621: \t    !frame_par->supsc1_enable) {\n2622: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n2623: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n2624: \t}\n2625: \n2626: \tvpp_filter = &frame_par->vpp_filter;\n2627: \n2628: \tif (setting->sc_top_enable) {\n2629: \t\tu32 sc_misc_val;\n2630: \n2631: \t\tsc_misc_val = VPP_SC_TOP_EN | VPP_SC_V1OUT_EN;\n2632: \t\tif (setting->sc_h_enable) {\n2633: \t\t\tif (has_pre_hscaler_ntap(0)) {\n2634: \t\t\t\t/* for sc2/t5 support hscaler 8 tap */"
+        },
+        {
+          "line": 3628,
+          "context": "3625: \t\tVPP_PHASECTL_DOUBLELINE_WID);\n3626: }\n3627: \n3628: static void disable_vd1_blend(struct video_layer_s *layer)\n3629: {\n3630: \tu32 misc_off;\n3631: \n3632: \tif (!layer)\n3633: \t\treturn;\n3634: \tmisc_off = layer->misc_reg_offt;\n3635: \tif (layer->global_debug & DEBUG_FLAG_BASIC_INFO)\n3636: \t\tpr_info(\"VIDEO: VD1 AFBC off now. dispbuf:%p vf_ext:%p, *dispbuf_mapping:%p, local: %p, %p, %p, %p\\n\",\n3637: \t\t\tlayer->dispbuf,\n3638: \t\t\tlayer->vf_ext,\n3639: \t\t\tlayer->dispbuf_mapping ?\n3640: \t\t\t*layer->dispbuf_mapping : NULL,"
+        },
+        {
+          "line": 3666,
+          "context": "3663: \t/*auto disable sr when video off*/\n3664: \tif (!is_meson_txl_cpu() &&\n3665: \t    !is_meson_txlx_cpu()) {\n3666: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n3667: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n3668: \t}\n3669: \n3670: \tif (layer->dispbuf &&\n3671: \t    is_local_vf(layer->dispbuf)) {\n3672: \t\tlayer->dispbuf = NULL;\n3673: \t\tlayer->vf_ext = NULL;\n3674: \t}\n3675: \tif (layer->dispbuf_mapping) {\n3676: \t\tif (*layer->dispbuf_mapping &&\n3677: \t\t    is_local_vf(*layer->dispbuf_mapping))\n3678: \t\t\t*layer->dispbuf_mapping = NULL;"
+        }
+      ]
+    },
+    {
+      "id": "PPS-LAST-LINE",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+      "matches": [
+        {
+          "line": 4026,
+          "context": "4023: \tsetting->misc_reg_offt = vd_layer[1].misc_reg_offt;\n4024: \n4025: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))\n4026: \t\tsetting->last_line_fix = true;\n4027: \telse\n4028: \t\tsetting->last_line_fix = false;\n4029: \n4030: \tsetting->sc_top_enable = false;\n4031: \n4032: \tsetting->vinfo_width = info->width;\n4033: \tsetting->vinfo_height = info->height;\n4034: \treturn 0;\n4035: }\n4036: \n4037: s32 config_dvel_blend(\n4038: \tstruct video_layer_s *layer,"
+        },
+        {
+          "line": 4743,
+          "context": "4740: \tsetting->sc_h_enable = true;\n4741: \tsetting->sc_v_enable = true;\n4742: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12B))\n4743: \t\tsetting->last_line_fix = true;\n4744: \telse\n4745: \t\tsetting->last_line_fix = false;\n4746: \n4747: \tsrc_w = cur_frame_par->video_input_w <<\n4748: \t\tcur_frame_par->supsc0_hori_ratio;\n4749: \tsrc_h = cur_frame_par->video_input_h <<\n4750: \t\tcur_frame_par->supsc0_vert_ratio;\n4751: \tdst_w = cur_frame_par->VPP_hsc_endp - cur_frame_par->VPP_hsc_startp + 1;\n4752: \tdst_h = cur_frame_par->VPP_vsc_endp - cur_frame_par->VPP_vsc_startp + 1;\n4753: \tif ((vpp_filter->vpp_hsc_start_phase_step == 0x1000000) &&\n4754: \t    (vpp_filter->vpp_vsc_start_phase_step == 0x1000000) &&\n4755: \t    (vpp_filter->vpp_hsc_start_phase_step =="
+        }
+      ]
+    },
+    {
+      "id": "FORMATTER",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+      "matches": [
+        {
+          "line": 1563,
+          "context": "1560: \t\t}\n1561: \t}\n1562: \n1563: \tif (is_meson_txlx_cpu()\t||\n1564: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1565: \t\tVSYNC_WR_MPEG_REG_BITS(\n1566: \t\t\tvd_mif_reg->viu_vd_fmt_ctrl,\n1567: \t\t\t1, 29, 1);\n1568: \n1569: \t/* LOOP/SKIP pattern */\n1570: \tpat = vpat[frame_par->vscale_skip_count];\n1571: \n1572: \tif (type & VIDTYPE_VIU_FIELD) {\n1573: \t\tloop = 0;\n1574: \n1575: \t\tif (type & VIDTYPE_INTERLACE)"
+        },
+        {
+          "line": 1564,
+          "context": "1561: \t}\n1562: \n1563: \tif (is_meson_txlx_cpu()\t||\n1564: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1565: \t\tVSYNC_WR_MPEG_REG_BITS(\n1566: \t\t\tvd_mif_reg->viu_vd_fmt_ctrl,\n1567: \t\t\t1, 29, 1);\n1568: \n1569: \t/* LOOP/SKIP pattern */\n1570: \tpat = vpat[frame_par->vscale_skip_count];\n1571: \n1572: \tif (type & VIDTYPE_VIU_FIELD) {\n1573: \t\tloop = 0;\n1574: \n1575: \t\tif (type & VIDTYPE_INTERLACE)\n1576: \t\t\tpat = vpat[frame_par->vscale_skip_count >> 1];"
+        },
+        {
+          "line": 1991,
+          "context": "1988: \t\t\tvd2_mif_reg->viu_vd_fmt_ctrl,\n1989: \t\t\thformatter | vformatter);\n1990: \t}\n1991: \tif (is_meson_txlx_cpu()\t||\n1992: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1993: \t\tVSYNC_WR_MPEG_REG_BITS(\n1994: \t\t\tvd2_mif_reg->viu_vd_fmt_ctrl,\n1995: \t\t\t1, 29, 1);\n1996: \t/* LOOP/SKIP pattern */\n1997: \tpat = vpat[frame_par->vscale_skip_count];\n1998: \n1999: \tif (type & VIDTYPE_VIU_FIELD) {\n2000: \t\tloop = 0;\n2001: \n2002: \t\tif (type & VIDTYPE_INTERLACE)\n2003: \t\t\tpat = vpat[frame_par->vscale_skip_count >> 1];"
+        },
+        {
+          "line": 1992,
+          "context": "1989: \t\t\thformatter | vformatter);\n1990: \t}\n1991: \tif (is_meson_txlx_cpu()\t||\n1992: \t    cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n1993: \t\tVSYNC_WR_MPEG_REG_BITS(\n1994: \t\t\tvd2_mif_reg->viu_vd_fmt_ctrl,\n1995: \t\t\t1, 29, 1);\n1996: \t/* LOOP/SKIP pattern */\n1997: \tpat = vpat[frame_par->vscale_skip_count];\n1998: \n1999: \tif (type & VIDTYPE_VIU_FIELD) {\n2000: \t\tloop = 0;\n2001: \n2002: \t\tif (type & VIDTYPE_INTERLACE)\n2003: \t\t\tpat = vpat[frame_par->vscale_skip_count >> 1];\n2004: \t} else if (is_mvc) {"
+        },
+        {
+          "line": 3657,
+          "context": "3654: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3655: \t\t\t\tVIU_MISC_CTRL1 + misc_off,\n3656: \t\t\t\t3, 16, 2); /* bypass core1 */\n3657: \t\telse if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n3658: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3659: \t\t\t\tDOLBY_PATH_CTRL + misc_off,\n3660: \t\t\t\t3, 0, 2);\n3661: \t}\n3662: \n3663: \t/*auto disable sr when video off*/\n3664: \tif (!is_meson_txl_cpu() &&\n3665: \t    !is_meson_txlx_cpu()) {\n3666: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP0_CTRL, 0);\n3667: \t\tVSYNC_WR_MPEG_REG(VPP_SRSHARP1_CTRL, 0);\n3668: \t}\n3669: "
+        },
+        {
+          "line": 6983,
+          "context": "6980: \n6981: void vpp_probe_en_set(u32 enable)\n6982: {\n6983: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n6984: \t\tif (enable)\n6985: \t\t\t__invoke_psci_fn_smc(0x82000080, 1, 0, 0);\n6986: \t\telse\n6987: \t\t\t__invoke_psci_fn_smc(0x82000080, 0, 0, 0);\n6988: \t}\n6989: }\n6990: \n6991: void di_used_vd1_afbc(bool di_used)\n6992: {\n6993: \tif (di_used)\n6994: \t\tWRITE_VCBUS_REG_BITS(VD1_AFBCD0_MISC_CTRL, 1, 1, 1);\n6995: \telse"
+        },
+        {
+          "line": 7344,
+          "context": "7341: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1, 0x1020080);\n7342: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x42020);\n7343: \t} else if (is_meson_txlx_cpu() ||\n7344: \t\tcpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n7345: \t\t/*black 10bit*/\n7346: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA, 0x4080200);\n7347: \t}\n7348: \t/* select afbcd output to di pre */\n7349: \tif (video_is_meson_t5d_revb_cpu()) {\n7350: \t\t/* default false */\n7351: \t\tvd1_vd2_mux = false;\n7352: \t\tvd_layer[0].vd1_vd2_mux = false;\n7353: \t\tdi_used_vd1_afbc(false);\n7354: \t} else {\n7355: \t\tvd1_vd2_mux = false;\n7356: \t\tvd_layer[0].vd1_vd2_mux = false;"
+        }
+      ]
+    },
+    {
+      "id": "SR-OUTPUT-SIZE",
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "sha256": "5d805841ac0ffeb2b870eaf37ff02be4608a851876585af5947f004842fb1c12",
+      "matches": [
+        {
+          "line": 2420,
+          "context": "2417: \ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_VE_H_V_SIZE);\n2418: \tif (tmp_data != tmp_data2)\n2419: \t\tVSYNC_WR_MPEG_REG(VPP_VE_H_V_SIZE, tmp_data);\n2420: \t/*chroma blue stretch size setting*/\n2421: \tif (is_meson_txlx_cpu() || is_meson_txhd_cpu()\n2422: \t\t|| (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))) {\n2423: \t\ttmp_data = (((vpp_postblend_out_width & 0x1fff) << 16) |\n2424: \t\t\t(vpp_postblend_out_height & 0x1fff));\n2425: \t\tVSYNC_WR_MPEG_REG(VPP_OUT_H_V_SIZE, tmp_data);\n2426: \t} else {\n2427: \t\tif (scaler_path_sel == CORE0_PPS_CORE1) {\n2428: \t\t\ttmp_data = (((reg_srscl1_hsize & 0x1fff) <<\n2429: \t\t\t\treg_srscl1_hori_ratio) << 16) |\n2430: \t\t\t\t((reg_srscl1_vsize & 0x1fff) <<\n2431: \t\t\t\treg_srscl1_vert_ratio);\n2432: \t\t\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_PSR_H_V_SIZE);"
+        },
+        {
+          "line": 2451,
+          "context": "2448: \t\tdata_path_chose = 6;\n2449: \telse\n2450: \t\tdata_path_chose = 5;\n2451: \tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_TXHD) {\n2452: \t\tif ((scaler_path_sel == CORE0_PPS_CORE1) ||\n2453: \t\t\t(scaler_path_sel == CORE1_BEFORE_PPS) ||\n2454: \t\t\t(scaler_path_sel == CORE0_BEFORE_PPS)) {\n2455: \t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,\n2456: \t\t\t\t0, data_path_chose, 1);\n2457: \t\t} else {\n2458: \t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,\n2459: \t\t\t\t1, data_path_chose, 1);\n2460: \t\t}\n2461: \t}\n2462: \tif (super_scaler == 0) {\n2463: \t\tif (!is_meson_gxlx2_cpu() || (sr->sr_support & SUPER_CORE0_SUPPORT))"
+        }
+      ]
+    },
+    {
+      "id": "BACKGROUND",
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "sha256": "2b39a2c47a02f08d3ad5c23c0e069fe7df111a956825cba8d9ab0b012338122e",
+      "matches": [
+        {
+          "line": 10036,
+          "context": "10033: \t\t\tVPP_POST_BLEND_BLEND_DUMMY_DATA,\n10034: \t\t\ttest_screen & 0x00ffffff);\n10035: \t}\n10036: \telse if (is_meson_gxm_cpu() ||\n10037: \t\t(get_cpu_type() == MESON_CPU_MAJOR_ID_TXLX))\n10038: \t\t/* bit width change to 10bit in gxm, 10/12 in txlx*/\n10039: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10040: \t\t\teight2ten(test_screen & 0x00ffffff));\n10041: \telse if (get_cpu_type() == MESON_CPU_MAJOR_ID_GXTVBB)\n10042: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10043: \t\t\tyuv2rgb(test_screen & 0x00ffffff));\n10044: \telse if (get_cpu_type() < MESON_CPU_MAJOR_ID_GXTVBB)\n10045: \t\tif (READ_VCBUS_REG(VIU_OSD1_BLK0_CFG_W0) & 0x80)\n10046: \t\t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10047: \t\t\t\ttest_screen & 0x00ffffff);\n10048: \t\telse /* RGB blend */"
+        },
+        {
+          "line": 10132,
+          "context": "10129: \t} else if (is_meson_gxtvbb_cpu()) {\n10130: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10131: \t\t\trgb_screen & 0x00ffffff);\n10132: \t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n10133: \t\tWRITE_VCBUS_REG(VPP_DUMMY_DATA1,\n10134: \t\t\teight2ten(yuv_eight & 0x00ffffff));\n10135: \t}\n10136: \t/* WRITE_VCBUS_REG(VPP_MISC, data); */\n10137: \n10138: \tif (debug_flag & DEBUG_FLAG_BASIC_INFO) {\n10139: \t\tpr_info(\"%s write(VPP_DUMMY_DATA1, %x)\\n\",\n10140: \t\t       __func__, rgb_screen & 0x00ffffff);\n10141: \t}\n10142: \treturn count;\n10143: }\n10144: "
+        }
+      ]
+    },
+    {
+      "id": "SMC-PROBE",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+      "matches": [
+        {
+          "line": 6981,
+          "context": "6978: \treturn res.a0;\n6979: }\n6980: \n6981: void vpp_probe_en_set(u32 enable)\n6982: {\n6983: \tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n6984: \t\tif (enable)\n6985: \t\t\t__invoke_psci_fn_smc(0x82000080, 1, 0, 0);\n6986: \t\telse\n6987: \t\t\t__invoke_psci_fn_smc(0x82000080, 0, 0, 0);\n6988: \t}\n6989: }\n6990: \n6991: void di_used_vd1_afbc(bool di_used)\n6992: {\n6993: \tif (di_used)"
+        }
+      ]
+    },
+    {
+      "id": "DOLBY-OFF",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "sha256": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b",
+      "matches": [
+        {
+          "line": 3651,
+          "context": "3648: \t\tVSYNC_WR_MPEG_REG(layer->vd_mif_reg.vd_if0_gen_reg, 0);\n3649: \t}\n3650: \n3651: \tif (is_dolby_vision_enable()) {\n3652: \t\tif (is_meson_txlx_cpu() ||\n3653: \t\t    is_meson_gxm_cpu())\n3654: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3655: \t\t\t\tVIU_MISC_CTRL1 + misc_off,\n3656: \t\t\t\t3, 16, 2); /* bypass core1 */\n3657: \t\telse if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n3658: \t\t\tVSYNC_WR_MPEG_REG_BITS(\n3659: \t\t\t\tDOLBY_PATH_CTRL + misc_off,\n3660: \t\t\t\t3, 0, 2);\n3661: \t}\n3662: \n3663: \t/*auto disable sr when video off*/"
+        }
+      ]
+    },
+    {
+      "id": "DI-BINDING",
+      "path": "drivers/amlogic/media/di_multi/di_sys.c",
+      "sha256": "6f6a64b1ce927b29a105360f2a6706fbf250177605361cc402a32c9f76e70c4b",
+      "matches": [
+        {
+          "line": 3696,
+          "context": "3693: };\n3694: \n3695: /* #ifdef CONFIG_USE_OF */\n3696: static const struct of_device_id amlogic_deinterlace_dt_match[] = {\n3697: \t/*{ .compatible = \"amlogic, deinterlace\", },*/\n3698: \t{\t.compatible = \"amlogic, dim-g12a\",\n3699: \t\t.data = &data_g12a,\n3700: \t}, {\t.compatible = \"amlogic, dim-g12b\",\n3701: \t\t.data = &data_g12b,\n3702: \t}, {\t.compatible = \"amlogic, dim-sm1\",\n3703: \t\t.data = &data_sm1,\n3704: \t}, {\t.compatible = \"amlogic, dim-tl1\",\n3705: \t\t.data = &data_tl1,\n3706: \t}, {\t.compatible = \"amlogic, dim-tm2vb\",\n3707: \t\t.data = &data_tm2_vb,\n3708: \t}, {\t.compatible = \"amlogic, dim-sc2\","
+        }
+      ]
+    },
+    {
+      "id": "LEGACY-BINDING",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "sha256": "798b33a3a6321df695059a2e9987b4a0d90e74a3173669e036c4174b942c6e55",
+      "matches": [
+        {
+          "line": 9347,
+          "context": "9344: \t.ic_id\t= DI_IC_ID_TM2B,\n9345: };\n9346: \n9347: static const struct of_device_id amlogic_deinterlace_dt_match[] = {\n9348: \t{\n9349: \t\t.compatible = \"amlogic, deinterlace\",\n9350: \t\t.data = &deinterlace,\n9351: \t},\n9352: \t{\n9353: \t\t.compatible = \"amlogic, deinterlace_di_tm2b\",\n9354: \t\t.data = &deinterlace_tm2_revb,\n9355: \t},\n9356: \t{}\n9357: };\n9358: \n9359: bool is_meson_tm2b(void)"
+        },
+        {
+          "line": 9839,
+          "context": "9836: \n9837: /* #ifdef CONFIG_USE_OF */\n9838: #ifdef MARK_HIS\n9839: static const struct of_device_id amlogic_deinterlace_dt_match[] = {\n9840: \t{ .compatible = \"amlogic, deinterlace\", },\n9841: \t{},\n9842: };\n9843: #endif\n9844: /* #else */\n9845: /* #define amlogic_deinterlace_dt_match NULL */\n9846: /* #endif */\n9847: \n9848: static struct platform_driver di_driver = {\n9849: \t.probe\t\t\t= di_probe,\n9850: \t.remove\t\t\t= di_remove,\n9851: \t.shutdown\t\t= di_shutdown,"
+        }
+      ]
+    },
+    {
+      "id": "OSD-DATA",
+      "path": "drivers/amlogic/media/osd/osd_fb.c",
+      "sha256": "7357698c0b88761da4e6f85be1e92159b013fb498a0b2a1a02c80bb1b71e36c9",
+      "matches": [
+        {
+          "line": 4143,
+          "context": "4140: \t.osd0_sc_independ = 0,\n4141: };\n4142: \n4143: static struct osd_device_data_s osd_gxl = {\n4144: \t.cpu_id = __MESON_CPU_MAJOR_ID_GXL,\n4145: \t.osd_ver = OSD_NORMAL,\n4146: \t.afbc_type = NO_AFBC,\n4147: \t.osd_count = 2,\n4148: \t.has_deband = 0,\n4149: \t.has_lut = 0,\n4150: \t.has_rdma = 1,\n4151: \t.has_dolby_vision = 0,\n4152: \t.osd_fifo_len = 32,\n4153: \t.vpp_fifo_len = 0x77f,\n4154: \t.dummy_data = 0x00808000,\n4155: \t.has_viu2 = 0,"
+        }
+      ]
+    }
+  ],
+  "legacy_di_raw_references": [
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_pps.c",
+      "line": 595,
+      "code": "if (get_cpu_type() >= MESON_CPU_MAJOR_ID_GXTVBB) {"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_pps.c",
+      "line": 706,
+      "code": "if ((get_cpu_type() >= MESON_CPU_MAJOR_ID_GXTVBB) &&"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_pps.c",
+      "line": 1189,
+      "code": "(get_cpu_type() != MESON_CPU_MAJOR_ID_GXBB) &&"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/di_pps.c",
+      "line": 1202,
+      "code": "(get_cpu_type() != MESON_CPU_MAJOR_ID_GXBB) &&"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "line": 9276,
+      "code": "get_cpu_type(), e900_di_cpu_type(), e900_di_legacy,"
+    }
+  ],
+  "compiled_dtb_sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+  "compiled_dtb_nodes": {
+    "/meson-fb": {
+      "compatible": "amlogic, meson-gxl"
+    },
+    "/deinterlace": {
+      "compatible": "amlogic, deinterlace"
+    }
+  },
+  "scope": "code/DT evidence only; no new device observations or behavior modifications"
+}
