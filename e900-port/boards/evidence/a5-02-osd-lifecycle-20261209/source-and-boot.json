@@ -1,0 +1,100 @@
+{
+  "kernel": {
+    "base": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "patched_through": "0067",
+    "source_sha256": {
+      "osd/osd_rdma.c": "abbcd3ce7f4e105a6540075575f1f039974e73cbe87095155a416b9337807d27",
+      "osd/osd_hw.c": "6d9acb9f16d7b8445f1d5494edf3410709e9e095c17183260a5c0f76bb1901d6",
+      "osd/osd_hw_def.h": "3a2a41ad5c46944265b1eb11d43ea6e380d10f525eb66212b5d154dfd5511400",
+      "osd/osd_fb.c": "7357698c0b88761da4e6f85be1e92159b013fb498a0b2a1a02c80bb1b71e36c9",
+      "osd/osd_reg.h": "cabae8ef2762632a9a4c544960581e5104b19ea40d42bdfec53555dfc1691d87",
+      "common/rdma/rdma_mgr.c": "12bb777be656965f74da456c84456ef600e60ff0e9a9cb2e07649520f3b61254",
+      "common/rdma/e900_playback_trace.h": "c77a1f0889c23c03956ab996bbf301f01a30d49be56aee067414d6a7082c1546",
+      "common/arch/registers/register_ops.c": "f227ef66f988d808540accd8dbcf9a1418bd5d3db1435bc29f8c08b16a64cbf6",
+      "video_sink/video.c": "2b39a2c47a02f08d3ad5c23c0e069fe7df111a956825cba8d9ab0b012338122e",
+      "video_sink/video_hw.c": "e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b"
+    }
+  },
+  "historical_boot": {
+    "path": "boot-chain-20261203/current-boot.txt",
+    "sha256": "d9e17a1ce961d9c30e916cb4c091fdb06a7290d7310300a7f4aa4aec9c0fd12f",
+    "matches": [
+      {
+        "line": 48,
+        "text": "Dec 02 17:37:01 CoreELEC python3[3722]: {\"boot\": \"42370926-fbbc-4651-9785-0eb11f0e4551\", \"monotonic\": 13.222456296, \"check\": false, \"hpd\": 1, \"irq_before\": [514, 521], \"result\": \"already-completing\"}"
+      },
+      {
+        "line": 221,
+        "text": "[    0.523437@2]- fb: osd_rdma_init:osd reset rdma handle = 2."
+      },
+      {
+        "line": 224,
+        "text": "[    0.523529@2]- fb: osd_rdma_init:osd rdma handle = 3."
+      },
+      {
+        "line": 235,
+        "text": "[    0.534462@2]- fb: e900-osd-wait: timeout task=swapper/0 elapsed_ms=12"
+      },
+      {
+        "line": 398,
+        "text": "[    0.937746@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 458,
+        "text": "[    1.410378@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 461,
+        "text": "[    1.760365@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 464,
+        "text": "[    2.110368@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 467,
+        "text": "[    2.460364@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 470,
+        "text": "[    2.810365@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 490,
+        "text": "[    3.160384@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 509,
+        "text": "[    3.267006@3]- e900-hw-init: notify.exit ret=-11"
+      },
+      {
+        "line": 557,
+        "text": "[    3.460386@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 599,
+        "text": "[    3.793715@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 631,
+        "text": "[    4.127511@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 678,
+        "text": "[    4.460375@0]h fb: osd rdma restart! 0x0"
+      },
+      {
+        "line": 718,
+        "text": "[    4.684845@0]- e900-hw-init: step=12 read.end reg=1d1a value=1000"
+      },
+      {
+        "line": 722,
+        "text": "[    4.709165@0]- e900-hw-init: notify.exit ret=0"
+      },
+      {
+        "line": 723,
+        "text": "[    4.713607@0]d fb: e900-osd-rearm: replay status=2 handle=3 range=34e10000..34e1000f auto=120->10001a0 irq=0"
+      }
+    ]
+  }
+}

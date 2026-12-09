@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A5-02 OSD RDMA 与开关层恢复**：核 rearm 发布、取消和完成，以及 blank/unblank 的 fetch 与 blend 恢复。A5-01 已确认设备匹配、地址和备份分发。[记录](soc-gxlx2/A5-01-OSD-BINDING.md)。
+- [ ] **A5-03 HDMI 分发与热插拔**：下一审 chip_type、访问器、PHY/PLL 与 HPD。A5-02 已核对普通 OSD 与 reset RDMA，解绑排空缺口单独待查，blank 实机对照仍待补。[A5-02 记录](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。
 - [ ] **可选矩阵WB selector候选待合入**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；candidate.diff仅归档，4608组对照/dry-run通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。
 - [ ] **已证legacy PQ过滤缺陷待合入**：skip_pq_ctrl_load错误保护VADJ2_Y.bit0、漏CTRL.bit2；VADJ1提前返回还漏共同mask。candidate.diff未安装，12288组主机对照/dry-run通过；后续独立源码补丁/ARM验证，不与0067因果混淆。直接COLOR和PQ/VADJ开关优先级另待合同确认。
