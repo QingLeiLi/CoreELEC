@@ -1,0 +1,61 @@
+{
+  "kind": "actual two source blocks; synchronous mocked writes, no RDMA or hardware claims",
+  "rows": [
+    {
+      "cpu": 33,
+      "windowed": 0,
+      "interlaced_output": 0,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125830200
+    },
+    {
+      "cpu": 42,
+      "windowed": 0,
+      "interlaced_output": 0,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125830200
+    },
+    {
+      "cpu": 33,
+      "windowed": 0,
+      "interlaced_output": 1,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125829660
+    },
+    {
+      "cpu": 42,
+      "windowed": 0,
+      "interlaced_output": 1,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125829660
+    },
+    {
+      "cpu": 33,
+      "windowed": 1,
+      "interlaced_output": 0,
+      "after_scaler_1da5": 83886800,
+      "after_blend_1da5": 125830200
+    },
+    {
+      "cpu": 42,
+      "windowed": 1,
+      "interlaced_output": 0,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125830200
+    },
+    {
+      "cpu": 33,
+      "windowed": 1,
+      "interlaced_output": 1,
+      "after_scaler_1da5": 83886800,
+      "after_blend_1da5": 125829660
+    },
+    {
+      "cpu": 42,
+      "windowed": 1,
+      "interlaced_output": 1,
+      "after_scaler_1da5": 125830200,
+      "after_blend_1da5": 125829660
+    }
+  ]
+}

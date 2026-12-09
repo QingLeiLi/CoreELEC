@@ -1,0 +1,305 @@
+{
+  "scope": "Effective kernel media C/headers, named/literal references only; dynamic regmaps and aliases require separate review",
+  "rows": [
+    {
+      "path": "drivers/amlogic/media/video_sink/e900_edge_probe.h",
+      "line": 33,
+      "context": "static const u32 e900_edge_reg_addr[E900_EDGE_REG_WORDS] = {\n 0x1a51, 0x1a6d, 0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a69, 0x1a6a,\n 0x1d19, 0x1d01, 0x1d02, 0x1d13, 0x1d08, 0x1d18, 0x1d0d, 0x1da5\n};\nstatic int e900_edge_mem;\nstatic u32 e900_pps_calls, e900_sr_support, e900_sr_refresh;"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "line": 11503,
+      "context": "\t\t\t\tWRITE_VCBUS_REG(VPP_VADJ_CTRL, 0);\n\t\t\t\tWRITE_VCBUS_REG(VPP_GAINOFF_CTRL0, 0);\n\t\t\t\tWRITE_VCBUS_REG(VPP_VE_ENABLE_CTRL, 0);\n\t\t\t\tWRITE_VCBUS_REG(XVYCC_VD1_RGB_CTRST, 0);\n\t\t\t\tif (ginfo) {\n\t\t\t\t\tif (ginfo->width >"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 5266,
+      "context": "\t\t\t\t((vinfo->field_height << 16) | vinfo->width));\n\t\tVSYNC_WR_MPEG_REG(\n\t\t\tVPP_OUT_H_V_SIZE + vpp_off,\n\t\t\tvinfo->width << 16 |\n\t\t\tvinfo->field_height);\n\t} else if (vinfo) {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "line": 5277,
+      "context": "\t\t\t\tvinfo->width);\n\t\tVSYNC_WR_MPEG_REG(\n\t\t\tVPP_OUT_H_V_SIZE + vpp_off,\n\t\t\tvinfo->width << 16 |\n\t\t\tvinfo->field_height);\n\t}"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2417,
+      "context": "\t\ttmp_data = ((reg_srscl1_hsize & 0x1fff) << 16) |\n\t\t\t(reg_srscl1_vsize & 0x1fff);\n\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_VE_H_V_SIZE);\n\tif (tmp_data != tmp_data2)\n\t\tVSYNC_WR_MPEG_REG(VPP_VE_H_V_SIZE, tmp_data);\n\t/*chroma blue stretch size setting*/"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2419,
+      "context": "\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_VE_H_V_SIZE);\n\tif (tmp_data != tmp_data2)\n\t\tVSYNC_WR_MPEG_REG(VPP_VE_H_V_SIZE, tmp_data);\n\t/*chroma blue stretch size setting*/\n\tif (is_meson_txlx_cpu() || is_meson_txhd_cpu()\n\t\t|| (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))) {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2425,
+      "context": "\t\ttmp_data = (((vpp_postblend_out_width & 0x1fff) << 16) |\n\t\t\t(vpp_postblend_out_height & 0x1fff));\n\t\tVSYNC_WR_MPEG_REG(VPP_OUT_H_V_SIZE, tmp_data);\n\t} else {\n\t\tif (scaler_path_sel == CORE0_PPS_CORE1) {\n\t\t\ttmp_data = (((reg_srscl1_hsize & 0x1fff) <<"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2432,
+      "context": "\t\t\t\t((reg_srscl1_vsize & 0x1fff) <<\n\t\t\t\treg_srscl1_vert_ratio);\n\t\t\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_PSR_H_V_SIZE);\n\t\t\tif (tmp_data != tmp_data2)\n\t\t\t\tVSYNC_WR_MPEG_REG(VPP_PSR_H_V_SIZE, tmp_data);\n\t\t} else if ((scaler_path_sel == CORE0_CORE1_PPS) ||"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2434,
+      "context": "\t\t\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_PSR_H_V_SIZE);\n\t\t\tif (tmp_data != tmp_data2)\n\t\t\t\tVSYNC_WR_MPEG_REG(VPP_PSR_H_V_SIZE, tmp_data);\n\t\t} else if ((scaler_path_sel == CORE0_CORE1_PPS) ||\n\t\t\t(scaler_path_sel == CORE1_BEFORE_PPS) ||\n\t\t\t(scaler_path_sel == CORE1_AFTER_PPS)) {"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2440,
+      "context": "\t\t\ttmp_data = ((reg_srscl1_hsize & 0x1fff) << 16) |\n\t\t\t\t\t   (reg_srscl1_vsize & 0x1fff);\n\t\t\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_PSR_H_V_SIZE);\n\t\t\tif (tmp_data != tmp_data2)\n\t\t\t\tVSYNC_WR_MPEG_REG(VPP_PSR_H_V_SIZE, tmp_data);\n\t\t}"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2442,
+      "context": "\t\t\ttmp_data2 = VSYNC_RD_MPEG_REG(VPP_PSR_H_V_SIZE);\n\t\t\tif (tmp_data != tmp_data2)\n\t\t\t\tVSYNC_WR_MPEG_REG(VPP_PSR_H_V_SIZE, tmp_data);\n\t\t}\n\t}\n"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2455,
+      "context": "\t\t\t(scaler_path_sel == CORE1_BEFORE_PPS) ||\n\t\t\t(scaler_path_sel == CORE0_BEFORE_PPS)) {\n\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,\n\t\t\t\t0, data_path_chose, 1);\n\t\t} else {\n\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "line": 2458,
+      "context": "\t\t\t\t0, data_path_chose, 1);\n\t\t} else {\n\t\t\tVSYNC_WR_MPEG_REG_BITS(VPP_VE_ENABLE_CTRL,\n\t\t\t\t1, data_path_chose, 1);\n\t\t}\n\t}"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 355,
+      "context": "#define VPP_BLUE_STRETCH_3 0x1d9e\n#define VPP_CCORING_CTRL 0x1da0\n#define VPP_VE_ENABLE_CTRL 0x1da1\n#define VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH 0x1da2\n#define VPP_VE_DEMO_CENTER_BAR 0x1da3\n#define VPP_VE_H_V_SIZE 0x1da4"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 358,
+      "context": "#define VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH 0x1da2\n#define VPP_VE_DEMO_CENTER_BAR 0x1da3\n#define VPP_VE_H_V_SIZE 0x1da4\n#define VPP_VDO_MEAS_CTRL 0x1da8\n#define VPP_VDO_MEAS_VS_COUNT_HI 0x1da9\n#define VPP_VDO_MEAS_VS_COUNT_LO 0x1daa"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_reg.h",
+      "line": 1407,
+      "context": "#define VIU_OSD_BLEND_RO_CURRENT_XY                0x39bf\n\n#define VPP_OUT_H_V_SIZE                           0x1da5\n\n#define VPP_VD2_HDR_IN_SIZE                        0x1df0\n#define VPP_OSD1_IN_SIZE                           0x1df1"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_debug.c",
+      "line": 213,
+      "context": "\t\treg = VPP_POSTBLEND_H_SIZE;\n\t\tosd_log_info(\"reg[0x%x]: 0x%08x\\n\", reg, osd_reg_read(reg));\n\t\treg = VPP_OUT_H_V_SIZE;\n\t\tosd_log_info(\"reg[0x%x]: 0x%08x\\n\", reg, osd_reg_read(reg));\n\n\t\treg = OSD1_HDR2_MATRIXI_EN_CTRL;"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "line": 2533,
+      "context": "\treg_value[10] = osd_reg_read(0x1df6);\n\treg_value[11] = osd_reg_read(0x1d21);\n\treg_value[12] = osd_reg_read(0x1da5);\n\n\tfor (i = 0; i < 12; i++)\n\t\treg_value[13 + i] = osd_reg_read(0x1dc0 + i);"
+    },
+    {
+      "path": "drivers/amlogic/media/osd/osd_hw.c",
+      "line": 2597,
+      "context": "\t\t\t\t\treg_value_pre[i], reg_value[i]);\n\t\t\telse if (i == 12)\n\t\t\t\tpr_info(\"Debug [0x1da5] changed,pre:%x, now:%x\\n\",\n\t\t\t\t\treg_value_pre[i], reg_value[i]);\n\t\t\telse if (i == 68)\n\t\t\t\tpr_info(\"Debug [0x1a1b] changed,pre:%x, now:%x\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/keystone_correction.c",
+      "line": 195,
+      "context": "\t/*config input h&w*/\n\t/*txlx new add,same addr,diferrent usage*/\n\tWRITE_VPP_REG_BITS(VPP_OUT_H_V_SIZE, vks_input_width, 16, 13);\n\tWRITE_VPP_REG_BITS(VPP_OUT_H_V_SIZE, vks_input_height, 0, 13);\n\t/*H-start&H-end*/\n\tWRITE_VPP_REG_BITS(VKS_IWIN_HSIZE, (vks_input_width - 1), 0, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/keystone_correction.c",
+      "line": 196,
+      "context": "\t/*txlx new add,same addr,diferrent usage*/\n\tWRITE_VPP_REG_BITS(VPP_OUT_H_V_SIZE, vks_input_width, 16, 13);\n\tWRITE_VPP_REG_BITS(VPP_OUT_H_V_SIZE, vks_input_height, 0, 13);\n\t/*H-start&H-end*/\n\tWRITE_VPP_REG_BITS(VKS_IWIN_HSIZE, (vks_input_width - 1), 0, 14);\n\tWRITE_VPP_REG_BITS(VKS_IWIN_HSIZE, 0, 16, 14);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 690,
+      "context": "\t} else\n\t\t/* #endif */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL,\n\t\t\t\t   1, DNLP_EN_BIT, DNLP_EN_WID);\n}\n"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 706,
+      "context": "\t\t\tWRITE_VPP_REG_BITS(SRSHARP0_DNLP_EN, 0, 0, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL,\n\t\t\t\t   0, DNLP_EN_BIT, DNLP_EN_WID);\n}\n"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 810,
+      "context": "\tunsigned int vpp_size = height | (width << 16);\n\n\tif (READ_VPP_REG(VPP_VE_H_V_SIZE) != vpp_size)\n\t\tWRITE_VPP_REG(VPP_VE_H_V_SIZE, vpp_size);\n}\n"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 811,
+      "context": "\n\tif (READ_VPP_REG(VPP_VE_H_V_SIZE) != vpp_size)\n\t\tWRITE_VPP_REG(VPP_VE_H_V_SIZE, vpp_size);\n}\n\nvoid ve_dnlp_latch_process(void)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 2260,
+      "context": "\n\tVSYNC_WRITE_VPP_REG_BITS(\n\t\tVPP_VE_ENABLE_CTRL,\n\t\tpq_cfg.black_ext_en, 3, 1);\n\n\tVSYNC_WRITE_VPP_REG_BITS("
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 2264,
+      "context": "\n\tVSYNC_WRITE_VPP_REG_BITS(\n\t\tVPP_VE_ENABLE_CTRL,\n\t\tpq_cfg.chroma_cor_en, 4, 1);\n\n\treturn 0;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "line": 2352,
+      "context": "\t}\n\n\tif (p->addr == VPP_VE_ENABLE_CTRL) {\n\t\tif (!cfg.black_ext_en)\n\t\t\tret |= 1 << 3;\n\t\tif (!cfg.chroma_cor_en)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 1084,
+      "context": "\t/*dnlp demo config*/\n\tif (vecm_latch_flag2 & VPP_DEMO_DNLP_EN) {\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 18, 1);\n\t\t/*bit14-15   left: 2   right: 3*/\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 2, 14, 2);\n\t\treg_value = READ_VPP_REG_BITS(VPP_SRSHARP1_CTRL, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 1086,
+      "context": "\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 18, 1);\n\t\t/*bit14-15   left: 2   right: 3*/\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 2, 14, 2);\n\t\treg_value = READ_VPP_REG_BITS(VPP_SRSHARP1_CTRL, 0, 1);\n\t\tif (((vf->height > 1080) && (vf->width > 1920)) ||\n\t\t\t(reg_value == 0))"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 1097,
+      "context": "\t\tvecm_latch_flag2 &= ~VPP_DEMO_DNLP_EN;\n\t} else if (vecm_latch_flag2 & VPP_DEMO_DNLP_DIS) {\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 18, 1);\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 14, 2);\n\t\tWRITE_VPP_REG_BITS(VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH,\n\t\t\t\t0xfff, 0, 12);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 1098,
+      "context": "\t} else if (vecm_latch_flag2 & VPP_DEMO_DNLP_DIS) {\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 18, 1);\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 14, 2);\n\t\tWRITE_VPP_REG_BITS(VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH,\n\t\t\t\t0xfff, 0, 12);\n\t\tvecm_latch_flag2 &= ~VPP_DEMO_DNLP_DIS;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 4962,
+      "context": "{\n\tif (enable)\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 3, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 3, 1);\n}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 4964,
+      "context": "\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 3, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 3, 1);\n}\n\nvoid amvecm_black_ext_start_adj(unsigned int value)"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5370,
+      "context": "\t\t\t\t\t     16, 13);\n\tpostblend_hsize = READ_VPP_REG_BITS(VPP_POSTBLEND_H_SIZE, 0, 13);\n\tve_hsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 16, 13);\n\tve_vsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 0, 13);\n\tpsr_hsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 16, 13);\n\tpsr_vsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 0, 13);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5371,
+      "context": "\tpostblend_hsize = READ_VPP_REG_BITS(VPP_POSTBLEND_H_SIZE, 0, 13);\n\tve_hsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 16, 13);\n\tve_vsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 0, 13);\n\tpsr_hsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 16, 13);\n\tpsr_vsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 0, 13);\n\tWRITE_VPP_REG(VPP_CHROMA_ADDR_PORT, 0x205);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5372,
+      "context": "\tve_hsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 16, 13);\n\tve_vsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 0, 13);\n\tpsr_hsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 16, 13);\n\tpsr_vsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 0, 13);\n\tWRITE_VPP_REG(VPP_CHROMA_ADDR_PORT, 0x205);\n\tcm_hsize = READ_VPP_REG(VPP_CHROMA_DATA_PORT);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5373,
+      "context": "\tve_vsize = READ_VPP_REG_BITS(VPP_VE_H_V_SIZE, 0, 13);\n\tpsr_hsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 16, 13);\n\tpsr_vsize = READ_VPP_REG_BITS(VPP_PSR_H_V_SIZE, 0, 13);\n\tWRITE_VPP_REG(VPP_CHROMA_ADDR_PORT, 0x205);\n\tcm_hsize = READ_VPP_REG(VPP_CHROMA_DATA_PORT);\n\tcm_vsize = (cm_hsize >> 16) & 0xffff;"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5605,
+      "context": "\t\tlc_en = 1;\n\t\t/* black_ext_en */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 3, 1);\n\t\t/* chroma_coring */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 4, 1);\n\t\tve_enable_dnlp();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5607,
+      "context": "\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 3, 1);\n\t\t/* chroma_coring */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 1, 4, 1);\n\t\tve_enable_dnlp();\n#ifdef CONFIG_AMLOGIC_MEDIA_ENHANCEMENT_DOLBYVISION\n\t\tif (!is_dolby_vision_enable())"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5729,
+      "context": "\t\tlc_en = 0;\n\t\t/* black_ext_en */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 3, 1);\n\t\t/* chroma_coring */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 4, 1);\n\t\tve_disable_dnlp();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 5731,
+      "context": "\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 3, 1);\n\t\t/* chroma_coring */\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 4, 1);\n\t\tve_disable_dnlp();\n\n\t\tamcm_disable();"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 8393,
+      "context": "\t\tcm_init_config(bitdepth);\n\t\t/*dnlp off*/\n\t\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0,\n\t\t\t\t   DNLP_EN_BIT, DNLP_EN_WID);\n\t\t/*sr0  chroma filter bypass*/\n\t\tWRITE_VPP_REG(SRSHARP0_SHARP_SR2_CBIC_HCOEF0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "line": 8445,
+      "context": "\tWRITE_VPP_REG_BITS(SRSHARP1_PK_NR_ENABLE,\n\t\t\t   0, 1, 1);\n\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, DNLP_EN_BIT, DNLP_EN_WID);\n\t/*end*/\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n\t\tWRITE_VPP_REG_BITS(SRSHARP1_PK_FINALGAIN_HP_BP,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 171,
+      "context": "static void vpp_blackext_en(bool flag)\n{\n\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, flag, 3, 1);\n}\nstatic void vpp_chroma_coring_en(bool flag)\n{"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 175,
+      "context": "static void vpp_chroma_coring_en(bool flag)\n{\n\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, flag, 4, 1);\n}\nstatic void vpp_bluestretch_en(bool flag)\n{"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 179,
+      "context": "static void vpp_bluestretch_en(bool flag)\n{\n\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, flag, 0, 1);\n}\nstatic void vpp_vadj1_en(bool flag)\n{"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 554,
+      "context": "\n\t/*config sr4 position:0:before postblend,1:after postblend*/\n\tWRITE_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 5, 1);\n\n\t/*config vpp dolby contrl*/\n\tWRITE_VPP_REG_BITS(VPP_DOLBY_CTRL, vpp_dpath_sel0, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 698,
+      "context": "\twatermark_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 2, 1);\n\tgainoff_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 1);\n\tblack_ext_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 3, 1);\n\tchroma_coring_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 4, 1);\n\tbluestretch_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 1);\n\tvadj1_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 699,
+      "context": "\tgainoff_switch = READ_VPP_REG_BITS(VPP_DOLBY_CTRL, 1, 1);\n\tblack_ext_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 3, 1);\n\tchroma_coring_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 4, 1);\n\tbluestretch_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 1);\n\tvadj1_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 1);\n\tvadj2_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 2, 1);"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/bitdepth.c",
+      "line": 700,
+      "context": "\tblack_ext_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 3, 1);\n\tchroma_coring_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 4, 1);\n\tbluestretch_en = READ_VPP_REG_BITS(VPP_VE_ENABLE_CTRL, 0, 1);\n\tvadj1_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 1);\n\tvadj2_en = READ_VPP_REG_BITS(VPP_VADJ_CTRL, 2, 1);\n\tpr_info(\"vd1_out_format(%d):%d(0:8bit;1:10bit_yuv422;2:10bit_yuv444,3:10bit_yuv422_fullpack)\\n\","
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3682,
+      "context": "\t\t\t\t\tVSYNC_RD_DV_REG(XVYCC_VD1_RGB_CTRST);\n\t\t\t\tvpp_ve_enable_ctrl_backup =\n\t\t\t\t\tVSYNC_RD_DV_REG(VPP_VE_ENABLE_CTRL);\n\t\t\t\tvpp_gainoff_backup =\n\t\t\t\t\tVSYNC_RD_DV_REG(VPP_GAINOFF_CTRL0);\n\t\t\t}"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3694,
+      "context": "\t\t\tVSYNC_WR_DV_REG(VPP_VADJ_CTRL, 0);\n\t\t\tVSYNC_WR_DV_REG(XVYCC_VD1_RGB_CTRST, 0);\n\t\t\tVSYNC_WR_DV_REG(VPP_VE_ENABLE_CTRL, 0);\n\t\t\tVSYNC_WR_DV_REG(VPP_GAINOFF_CTRL0, 0);\n\t\t} else {\n\t\t\tif ((dolby_vision_flags & FLAG_CERTIFICAION) ||"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amdolby_vision/amdolby_vision.c",
+      "line": 3721,
+      "context": "\t\t\t\t xvycc_vd1_rgb_ctrst_backup);\n\t\t\tVSYNC_WR_DV_REG\n\t\t\t\t(VPP_VE_ENABLE_CTRL,\n\t\t\t\tvpp_ve_enable_ctrl_backup);\n\t\t\tVSYNC_WR_DV_REG\n\t\t\t\t(VPP_GAINOFF_CTRL0,"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 147,
+      "context": "#define VPP_BLUE_STRETCH_3 0x1d9e\n#define VPP_CCORING_CTRL 0x1da0\n#define VPP_VE_ENABLE_CTRL 0x1da1\n#define VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH 0x1da2\n#define VPP_VE_DEMO_CENTER_BAR 0x1da3\n#define VPP_VE_H_V_SIZE 0x1da4"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 150,
+      "context": "#define VPP_VE_DEMO_LEFT_TOP_SCREEN_WIDTH 0x1da2\n#define VPP_VE_DEMO_CENTER_BAR 0x1da3\n#define VPP_VE_H_V_SIZE 0x1da4\n#define VPP_PSR_H_V_SIZE 0x1da5\n#define VPP_OUT_H_V_SIZE 0x1da5\n#define VPP_VDO_MEAS_CTRL 0x1da8"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 151,
+      "context": "#define VPP_VE_DEMO_CENTER_BAR 0x1da3\n#define VPP_VE_H_V_SIZE 0x1da4\n#define VPP_PSR_H_V_SIZE 0x1da5\n#define VPP_OUT_H_V_SIZE 0x1da5\n#define VPP_VDO_MEAS_CTRL 0x1da8\n#define VPP_VDO_MEAS_VS_COUNT_HI 0x1da9"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/vpp_regs.h",
+      "line": 152,
+      "context": "#define VPP_VE_H_V_SIZE 0x1da4\n#define VPP_PSR_H_V_SIZE 0x1da5\n#define VPP_OUT_H_V_SIZE 0x1da5\n#define VPP_VDO_MEAS_CTRL 0x1da8\n#define VPP_VDO_MEAS_VS_COUNT_HI 0x1da9\n#define VPP_VDO_MEAS_VS_COUNT_LO 0x1daa"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/ve_regs.h",
+      "line": 408,
+      "context": "#define CCOR_SLOPE_WID          4\n\n/* #define VPP_VE_ENABLE_CTRL            0x1da1 */\n#define DEMO_CCOR_BIT          20\n#define DEMO_CCOR_WID           1\n#define DEMO_BEXT_BIT          19"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/arch/ve_regs.h",
+      "line": 508,
+      "context": "#define PEAKING_FILTER_SEL_WID      4\n\n#define VPP_VE_H_V_SIZE             0x1da4\n\n#define SRSHARP0_DNLP_00\t\t\t\t\t0x3246\n#define SRSHARP0_DNLP_01\t\t\t\t\t0x3247"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # GXLX2 / E900V21C 硬件与兼容性档案
 
+已推进：[A2-01 VPP输出尺寸与路径白盒](A2-01-VPP-OUTPUT-REVIEW.md)。
+
 执行计划：[分阶段能力审查总表 A0–A12](CPU-CAPABILITY-AUDIT-PLAN.md)。
 
 最新：[2026-12-09剩余非legacy分支逐项审计](LEGACY-BRANCH-FOLLOWUP-20261209.md)。
