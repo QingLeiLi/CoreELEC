@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] **按能力审查计划逐批推进（2026-12-09）**：[A0–A12总表](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md)。当前A1/0067待新image实测；可先白盒推进A2输出尺寸/路径，暂不混入新行为补丁。后续覆盖SR/PPS、色彩、OSD/HDMI、解码、HDR、基础设施、板级与用户态；不能以三组候选代表剩余全部范围。
+
 - [ ] **CPU分支第二阶段白盒（2026-12-09）**：已刷新完整盘点，新增VPP公共输出尺寸/路径、SR关层绕过能力掩码、两套背景色位宽候选；DI余4判断同值、di_multi DT不匹配和OSD GXL设备数据已分流。无行为修改，不因本轮文档重构建；先实测0067，再按证据改下一批。[逐项清单/出处](soc-gxlx2/LEGACY-BRANCH-FOLLOWUP-20261209.md)。
 
 - [ ] **构建验证DI IRQ修复0067（2026-12-09）**：bit31单次实测IRQ25→26、ready0→1；初始化与ACK已同步独立mode2，主机检查通过。下一decoder/image构建后默认bypass0，验首帧IRQ在超时前到达、持续ready/seq、Stop/replay及隔行画质。当前无设备操作，不把单IRQ阳性当完整修复。[计划/原始证据](DI-IRQ-ONEPULSE-20261206.md)。
