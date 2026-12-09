@@ -24,7 +24,7 @@ GXL=0x21、G12A=0x28、G12B=0x29、GXLX2=0x2a、SM1=0x2b，是固定源码中的
 | 模块 | 代码/实机依据 | 当前选择 | 不可推广的结论 |
 |---|---|---|---|
 | SoC身份 | 内核0001和media0001显式加入GXLX2匹配，板级CPU compatible独立 | 保留0x2a | 不全局改GXL，也不全局改G12A |
-| DI去隔行 | 首帧pre busy、ready0、IRQ0，G12相关ARB/HOLD/MTN值；临时旁路后可见 | 0065本地GXL能力策略；0066把video侧两处DI寄存器写者接同一查询 | 新源码仍待默认DI实测；旁路成功不等于去隔行修好 |
+| DI数据通路 / IRQ分离 | 0065 legacy写值落地后完成位0→3仍缺IRQ；单bit31使IRQ25→26、ready0→1 | MIF/NR继续0065/66 legacy；0067独立IRQ汇总mode2，初始化与ACK同步 | 单pulse支持首个IRQ阻塞点；持续默认DI/重播/质量仍待新构建 |
 | VPP/CSC/PQ | 全legacy策略的历史播放对照；0066合并55处现有例外 | G12A寄存器边界统一走公共函数，GXLX2返回false | 55处是等价重构；其它TXL/TXLX/G12B细分判断没有因此全部证明正确 |
 | VD1 MIF | 原legacy地址与G12探针曾分别测试；G12 VD1 GEN0x3200与旧SR0 size地址冲突曾实测 | 当前保留既有legacy MIF与SR能力保护，详见0008/0009/0021/0030 | 不能混用一个模块的新寄存器表和另一个模块的旧写者；数值地址可映射不等于安全访问 |
 | HDMI | 0002保持GXL逻辑chip_type，另加GXLX2直接寄存器访问；现机已有菜单/声音 | 保留逻辑身份与访问方式分离 | 直接映射访问不意味着PHY、VPP、DI都变成G12 |
@@ -38,10 +38,11 @@ GXL=0x21、G12A=0x28、G12B=0x29、GXLX2=0x2a、SM1=0x2b，是固定源码中的
 0066生成内核公共头`include/linux/amlogic/media/utils/meson_compat.h`：
 
 - `meson_di_capability_id(legacy_gxlx2)`：仅DI寄存器能力等级；开启时GXLX2局部返回GXL，关闭时返回真实CPU；全局识别不变。
+- `meson_di_irq_mode(legacy_gxlx2)`：0067新增，GXLX2 legacy模式使用2（bit31=1、bit30=0），与MIF/NR代际独立；其余CPU及显式opt-out保留原raw阈值。首个中断/ready有单bit实证，持续播放待验。
 - `di_get_capability_id()`：DI导出的查询，video侧DI写者使用，避免局部模块开关与下游消费者分裂。
 - `meson_vpp_has_g12a_layout()`：集中已有VPP/CSC G12A边界例外。GXLX2现在已返回false，不等下一阶段再统一翻转。
 
-新硬件差异要增加清晰的能力定义或设备数据，不扩大这两个函数的含义。SR0是否可用仍由SR能力位决定；HDMI访问仍由其独立匹配数据决定；外置解码器仍须按自己的IP能力审计。
+新硬件差异要增加清晰的能力定义或设备数据，不扩大各能力函数的含义。SR0是否可用仍由SR能力位决定；HDMI访问仍由其独立匹配数据决定；外置解码器仍须按自己的IP能力审计。
 
 ## 4. 证据等级与复用规则
 

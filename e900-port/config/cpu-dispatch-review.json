@@ -1555,6 +1555,33 @@
       "path": "drivers/frame_provider/decoder/utils/vdec.c",
       "code": "if(get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_G12A&&",
       "count": 2
+    },
+    {
+      "patch": "linux/0067-gxlx2-di-irq-aggregation.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "if(legacy_gxlx2&&is_meson_gxlx2_cpu())",
+      "count": 1,
+      "reviewed": "2026-12-06",
+      "reason": "IRQ capability only: measured bit31 pulse caused IRQ25->26 and ready0->1; retain legacy data-path policy, bit30 zero.",
+      "evidence": "boards/DI-IRQ-ONEPULSE-20261206.md"
+    },
+    {
+      "patch": "linux/0067-gxlx2-di-irq-aggregation.patch",
+      "path": "include/linux/amlogic/media/utils/meson_compat.h",
+      "code": "returncpu_after_eq(MESON_CPU_MAJOR_ID_G12A)?3:0;",
+      "count": 1,
+      "reviewed": "2026-12-06",
+      "reason": "Fallback preserves upstream IRQ control for every non-GXLX2 CPU and legacy opt-out; real setup/ACK tests cover CPU0..255.",
+      "evidence": "boards/DI-IRQ-ONEPULSE-20261206.md"
+    },
+    {
+      "patch": "linux/0067-gxlx2-di-irq-aggregation.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "if(e900_di_legacy&&is_meson_gxlx2_cpu())",
+      "count": 1,
+      "reviewed": "2026-12-06",
+      "reason": "Preserve aggregation in optional full-register ACKs on this target only; low30/W1C and all other CPU writes unchanged.",
+      "evidence": "boards/DI-IRQ-ONEPULSE-20261206.md"
     }
   ]
 }

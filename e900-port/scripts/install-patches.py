@@ -81,6 +81,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0064-e900-poweroff-wol-opt-in.patch",
                                          "linux/0065-gxlx2-legacy-di-capabilities.patch",
                                          "linux/0066-gxlx2-central-media-capabilities.patch",
+                                         "linux/0067-gxlx2-di-irq-aggregation.patch",
                                          "wireless/0001-wcnlog-dynamic-major.patch",
                                          "wireless/0002-gxlx2-hci-bounded-wait.patch",
                                          "wireless/0003-gxlx2-wcn-wake-error-state.patch",

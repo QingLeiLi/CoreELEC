@@ -1,0 +1,127 @@
+Subject: [E900] retain independent DI IRQ aggregation through setup and ACK
+
+E900 bit31-only trial: pending completion caused IRQ 25->26 and ready 0->1.
+Keep the legacy MIF/NR path; use control mode 2 for GXLX2 only, avoiding
+reserved bit30. All non-GXLX2 and explicit legacy opt-out paths are unchanged.
+This fixes the observed first IRQ gate; sustained playback remains pending.
+
+diff --git a/include/linux/amlogic/media/utils/meson_compat.h b/include/linux/amlogic/media/utils/meson_compat.h
+--- a/include/linux/amlogic/media/utils/meson_compat.h
++++ b/include/linux/amlogic/media/utils/meson_compat.h
+@@ -17,6 +17,19 @@
+ 		MESON_CPU_MAJOR_ID_GXL : actual;
+ }
+ 
++/* IRQ aggregation is independent of the DI MIF/NR register generation.
++ * On E900, one bit31 pulse changed IRQ 25->26 and ready 0->1 with all
++ * legacy data-path controls retained. Keep bit30 zero (reserved in the
++ * same-IP register manual). Both interrupt setup and ACK must use this.
++ * legacy_gxlx2=false retains the original raw-CPU dispatch for rollback.
++ */
++static inline unsigned int meson_di_irq_mode(bool legacy_gxlx2)
++{
++	if (legacy_gxlx2 && is_meson_gxlx2_cpu())
++		return 2; /* DI_INTR_CTRL[31]=aggregate, [30]=0 */
++	return cpu_after_eq(MESON_CPU_MAJOR_ID_G12A) ? 3 : 0;
++}
++
+ /* Shared G12A register-layout boundary for VPP and its CSC/PQ blocks.
+  * Preserves the established E900 per-call guards; does not classify every
+  * pre-G12 subfamily as GXL, nor implement every VPP capability query.
+diff --git a/drivers/amlogic/media/deinterlace/e900_di_cpu.h b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+--- a/drivers/amlogic/media/deinterlace/e900_di_cpu.h
++++ b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+@@ -5,14 +5,30 @@
+ 
+ /* DI capability policy only: never change the global SoC identity.
+  * GXLX2 (0x2a) is numerically newer than G12B, but E900 uses the
+- * legacy DI register layout. Keep init, MIF/reset, IRQ, NR and teardown
+- * on the same generation. Other SoCs retain their original predicates.
++ * legacy DI MIF/NR layout. IRQ aggregation is a separate capability;
++ * never derive it from the data-path generation. Other SoCs are unchanged.
+  * Read-only after boot: changing generation on an active DI is unsafe.
+  */
+ extern bool e900_di_legacy;
+ static inline unsigned int e900_di_cpu_type(void)
+ {
+ 	return meson_di_capability_id(e900_di_legacy);
++}
++
++static inline unsigned int e900_di_irq_mode(void)
++{
++	return meson_di_irq_mode(e900_di_legacy);
++}
++
++/* DET3D ACKs also write the full register after stripping the high bits.
++ * Restore only E900's reviewed control mode, preserving all status/W1C
++ * bits exactly as the original ACK intended. Other families are untouched.
++ */
++static inline unsigned int e900_di_preserve_irq_mode(unsigned int value)
++{
++	if (e900_di_legacy && is_meson_gxlx2_cpu())
++		return (value & 0x3fffffffU) | (e900_di_irq_mode() << 30);
++	return value;
+ }
+ 
+ static inline bool e900_di_cpu_after_eq(unsigned int id)
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace.c b/drivers/amlogic/media/deinterlace/deinterlace.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -5563,18 +5563,18 @@
+ #ifdef DET3D
+ 	if (det3d_en) {
+ 		if ((data32 & 0x100) && !(mask32 & 0x100) && flag) {
+-			DI_Wr(DI_INTR_CTRL, data32);
++			DI_Wr(DI_INTR_CTRL, e900_di_preserve_irq_mode(data32));
+ 			det3d_irq();
+ 		} else {
+ 			goto end;
+ 		}
+ 	} else {
+-		DI_Wr(DI_INTR_CTRL, data32);
++		DI_Wr(DI_INTR_CTRL, e900_di_preserve_irq_mode(data32));
+ 	}
+ #else
+ 	if (flag) {
+ 		di_hpre_gl_sw(false);
+-		DI_Wr(DI_INTR_CTRL, (data32&0xfffffffb)|(intr_mode<<30));
++		DI_Wr(DI_INTR_CTRL, (data32&0xfffffffb)|((unsigned int)intr_mode << 30));
+ 	}
+ #endif
+ 
+@@ -5639,7 +5639,7 @@
+ 			(cur_to_msecs() - di_post_stru.irq_time);
+ 		di_tr_ops.post(di_post_stru.post_wr_cnt,
+ 				di_post_stru.irq_time);
+-		DI_Wr(DI_INTR_CTRL, (data32&0xffff0004)|(intr_mode<<30));
++		DI_Wr(DI_INTR_CTRL, (data32&0xffff0004)|((unsigned int)intr_mode << 30));
+ 		/* disable wr back avoid pps sreay in g12a */
+ 		DI_Wr_reg_bits(DI_POST_CTRL, 0, 7, 1);
+ 	}
+@@ -9229,8 +9229,8 @@
+ 		|| is_meson_sm1_cpu())
+ 		pulldown_enable = true;
+ 
+-	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+-		intr_mode = 3;
++	/* Setup and every full-register ACK must retain IRQ aggregation. */
++	intr_mode = e900_di_irq_mode();
+ 	if (di_pre_rdma_enable) {
+ 		pldn_dly = 1;
+ 		pldn_dly1 = 1;
+diff --git a/drivers/amlogic/media/deinterlace/deinterlace_hw.c b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -946,10 +946,8 @@
+ 	RDMA_WR_BITS(DI_INTR_CTRL, nrds_en?0:1, 25, 1);
+ 	/* clean all pending interrupt bits */
+ 	RDMA_WR_BITS(DI_INTR_CTRL, 0xffff, 0, 16);
+-	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))
+-		RDMA_WR_BITS(DI_INTR_CTRL, 3, 30, 2);
+-	else
+-		RDMA_WR_BITS(DI_INTR_CTRL, 0, 30, 2);
++	/* DI IRQ wiring is not the legacy MIF/NR register-layout boundary. */
++	RDMA_WR_BITS(DI_INTR_CTRL, e900_di_irq_mode(), 30, 2);
+ }
+ 
+ static unsigned int pre_ctrl;

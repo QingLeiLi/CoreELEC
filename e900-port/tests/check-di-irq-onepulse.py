@@ -60,6 +60,26 @@ for value in (0x012c0000, 0x012c0001, 0x012d0003, 0x012e0003, 0x412c0003, 0x812c
 for key, value in [('init_flag', 0), ('in_seq', 2), ('pre_ready_seq', 1), ('pre_de_busy', 0), ('pre_de_process_done', 1)]:
     assert not m.eligible(0x012c0003, dict(state, **{key:value}))
 
+# Real readiness loop must wait on software state BEFORE touching MMIO.
+states = iter([dict(state, init_flag=0, in_seq=0), state])
+with mock.patch.object(m, 'state_read', side_effect=lambda:next(states)), \
+        mock.patch.object(m, 'snapshot', return_value={'register':0x012c0003, 'state':state}) as sampler, \
+        mock.patch.object(m.time, 'sleep') as sleeper:
+    assert m.wait_stall()['register'] == 0x012c0003
+    sampler.assert_called_once()
+    sleeper.assert_called_once_with(.1)
+with mock.patch.object(m, 'state_read', return_value=dict(state, init_flag=0)), \
+        mock.patch.object(m, 'snapshot') as sampler, \
+        mock.patch.object(m.time, 'monotonic', side_effect=[0,0,9]), \
+        mock.patch.object(m.time, 'sleep'):
+    try:
+        m.wait_stall()
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError('Missing DI readiness did not time out')
+    sampler.assert_not_called()
+
 for qualifies in (True, False):
     with tempfile.TemporaryDirectory(prefix='e900-di-irq-onepulse-') as tmp:
         root = Path(tmp)

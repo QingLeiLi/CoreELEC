@@ -1,5 +1,7 @@
 # GXLX2 隔行 DI 代际策略修正（2026-12-05）
 
+**12月6日更新**：0065/66已实机，数据通路legacy寄存器生效但IRQ未恢复；单bit31获得IRQ/ready阳性，IRQ汇总能力必须与数据通路代际分开。0067已修初始化和ACK保持mode2，待ARM/持续默认播放验收。以下是0065原始设计，不能再把“所有DI控制均按GXL”当最终硬件结论；[新证据和补丁](DI-IRQ-ONEPULSE-20261206.md)。
+
 ## 依据与范围
 
 本机 build20261204061256、bootb20a456f：CCTV14隔行流进入DI后首帧pre无完成，pre IRQ0、ready0，ARB/HOLD/MTN实读对应G12/G12B分支；临时DI旁路恢复画面，换CCTV1用户确认画面/声音正常。源内测试图与设备叠加已分开。证据见[evidence](evidence/iptv-first-20261205/README.md)与[白盒](evidence/iptv-first-20261205/DI-WHITEBOX.md)。这些证据支持修复DI代际分发，但尚未证明哪个寄存器是唯一根因。

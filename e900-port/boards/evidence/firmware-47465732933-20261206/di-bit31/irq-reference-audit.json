@@ -1,0 +1,311 @@
+{
+  "source": "linux-amlogic 50c8e8154c5aba3c7cd8438d04dd5fdd51733e41 full archive",
+  "kind": "textual named/literal references, not dynamic-write proof",
+  "kernel": [
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "references": [
+        {
+          "line": 5492,
+          "code": "unsigned int data32 = Rd(DI_INTR_CTRL);"
+        },
+        {
+          "line": 5518,
+          "code": "DI_Wr(DI_INTR_CTRL, data32);"
+        },
+        {
+          "line": 5524,
+          "code": "DI_Wr(DI_INTR_CTRL, data32);"
+        },
+        {
+          "line": 5529,
+          "code": "DI_Wr(DI_INTR_CTRL, (data32&0xfffffffb)|(intr_mode<<30));"
+        },
+        {
+          "line": 5537,
+          "code": "Rd(DI_INTR_CTRL));"
+        },
+        {
+          "line": 5578,
+          "code": "unsigned int data32 = Rd(DI_INTR_CTRL);"
+        },
+        {
+          "line": 5594,
+          "code": "DI_Wr(DI_INTR_CTRL, (data32&0xffff0004)|(intr_mode<<30));"
+        },
+        {
+          "line": 7803,
+          "code": "unsigned int data32 = Rd(DI_INTR_CTRL);"
+        },
+        {
+          "line": 7804,
+          "code": "/*DI_INTR_CTRL[bit 0], NRWR_done, set by"
+        },
+        {
+          "line": 7810,
+          "code": "* DI_INTR_CTRL[16](NRW irq mask, 0 to enable"
+        },
+        {
+          "line": 7811,
+          "code": "* irq) and DI_INTR_CTRL[17]"
+        },
+        {
+          "line": 7814,
+          "code": "* DI_INTR_CTRL[16] and DI_INTR_CTRL[17] are 0"
+        },
+        {
+          "line": 7822,
+          "code": "RDMA_WR(DI_INTR_CTRL, data32);"
+        },
+        {
+          "line": 7936,
+          "code": "Rd(DI_INTR_CTRL),"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "references": [
+        {
+          "line": 934,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, ma_en?0:1, 17, 1);"
+        },
+        {
+          "line": 935,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, ma_en?0:1, 20, 1);"
+        },
+        {
+          "line": 936,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, mc_en?0:3, 22, 2);"
+        },
+        {
+          "line": 938,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 0, 16, 1);"
+        },
+        {
+          "line": 939,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, post_wr?0:1, 18, 1);"
+        },
+        {
+          "line": 941,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 1, 21, 1);"
+        },
+        {
+          "line": 943,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 1, 19, 1);"
+        },
+        {
+          "line": 944,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, det3d_en?0:1, 24, 1);"
+        },
+        {
+          "line": 945,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, nrds_en?0:1, 25, 1);"
+        },
+        {
+          "line": 947,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 0xffff, 0, 16);"
+        },
+        {
+          "line": 949,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 3, 30, 2);"
+        },
+        {
+          "line": 951,
+          "code": "RDMA_WR_BITS(DI_INTR_CTRL, 0, 30, 2);"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/register.h",
+      "references": [
+        {
+          "line": 563,
+          "code": "#define DI_INTR_CTRL                      ((0x1730)) /* << 2) + 0xd0100000) */"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/deinterlace.c",
+      "references": [
+        {
+          "line": 6479,
+          "code": "unsigned int data32 = RD(DI_INTR_CTRL);"
+        },
+        {
+          "line": 6515,
+          "code": "DIM_DI_WR(DI_INTR_CTRL,"
+        },
+        {
+          "line": 6524,
+          "code": "DI_INTR_CTRL,"
+        },
+        {
+          "line": 6525,
+          "code": "RD(DI_INTR_CTRL),"
+        },
+        {
+          "line": 6601,
+          "code": "unsigned int data32 = RD(DI_INTR_CTRL);"
+        },
+        {
+          "line": 6645,
+          "code": "DIM_DI_WR(DI_INTR_CTRL,"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/deinterlace_hw.c",
+      "references": [
+        {
+          "line": 784,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, ma_en ? 0 : 1, 17, 1);"
+        },
+        {
+          "line": 785,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, ma_en ? 0 : 1, 20, 1);"
+        },
+        {
+          "line": 786,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, mc_en ? 0 : 3, 22, 2);"
+        },
+        {
+          "line": 788,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 0, 16, 1);"
+        },
+        {
+          "line": 789,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, post_wr ? 0 : 1, 18, 1);"
+        },
+        {
+          "line": 791,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 1, 21, 1);"
+        },
+        {
+          "line": 793,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 1, 19, 1);"
+        },
+        {
+          "line": 794,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, det3d_en ? 0 : 1, 24, 1);"
+        },
+        {
+          "line": 795,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, nrds_en ? 0 : 1, 25, 1);"
+        },
+        {
+          "line": 797,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 0xffff, 0, 16);"
+        },
+        {
+          "line": 799,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 3, 30, 2);"
+        },
+        {
+          "line": 801,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, 0, 30, 2);"
+        },
+        {
+          "line": 826,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, ma_en ? 0 : 1, 17, 1);"
+        },
+        {
+          "line": 827,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, ma_en ? 0 : 1, 20, 1);"
+        },
+        {
+          "line": 831,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, mc_en ? 0 : 3, 22, 2);"
+        },
+        {
+          "line": 836,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, post_wr ? 0 : 1, 18, 1);"
+        },
+        {
+          "line": 841,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, det3d_en ? 0 : 1, 24, 1);"
+        },
+        {
+          "line": 846,
+          "code": "DIM_RDMA_WR_BITS(DI_INTR_CTRL, nrds_en ? 0 : 1, 25, 1);"
+        },
+        {
+          "line": 3716,
+          "code": "DIM_RDMA_WR(DI_INTR_CTRL, 0xcffe0000);"
+        },
+        {
+          "line": 4144,
+          "code": "data32 = RD(DI_INTR_CTRL);"
+        },
+        {
+          "line": 4146,
+          "code": "DIM_DI_WR(DI_INTR_CTRL, (data32 & 0xffff0004) | (3 << 30));"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/di_pre.c",
+      "references": [
+        {
+          "line": 455,
+          "code": "/*DI_INTR_CTRL[bit 0], NRWR_done, set by"
+        },
+        {
+          "line": 461,
+          "code": "* DI_INTR_CTRL[16](NRW irq mask, 0 to enable"
+        },
+        {
+          "line": 462,
+          "code": "* irq) and DI_INTR_CTRL[17]"
+        },
+        {
+          "line": 465,
+          "code": "* DI_INTR_CTRL[16] and DI_INTR_CTRL[17] are 0"
+        },
+        {
+          "line": 551,
+          "code": "RD(DI_INTR_CTRL),"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/register.h",
+      "references": [
+        {
+          "line": 580,
+          "code": "#define DI_INTR_CTRL                      ((0x1730)) /* << 2) + 0xd0100000) */"
+        }
+      ]
+    },
+    {
+      "path": "drivers/amlogic/media/di_multi/sc2/di_hw_v3.c",
+      "references": [
+        {
+          "line": 3399,
+          "code": "op->wr(DI_INTR_CTRL, (0 << 16) |       // mask nrwr interrupt."
+        },
+        {
+          "line": 3643,
+          "code": "op->wr(DI_INTR_CTRL, (0 << 16) |       // mask nrwr interrupt."
+        },
+        {
+          "line": 3834,
+          "code": "op->wr(DI_INTR_CTRL, (1 << 16) |       // mask nrwr interrupt."
+        },
+        {
+          "line": 4407,
+          "code": "//op->wr(DI_INTR_CTRL,0xcfff0000);"
+        },
+        {
+          "line": 4408,
+          "code": "op->wr(DI_INTR_CTRL, 0xcffe0000);"
+        },
+        {
+          "line": 4415,
+          "code": "PR_INF(\"\\t0x%x:0x%x\\n\", DI_INTR_CTRL, op->rd(DI_INTR_CTRL));"
+        }
+      ]
+    }
+  ],
+  "external_media_matches": []
+}

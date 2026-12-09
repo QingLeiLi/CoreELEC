@@ -94,6 +94,24 @@ def snapshot():
                 vdec=Path('/sys/class/vdec/vdec_status').read_text())
 
 
+def wait_stall():
+    # IPTV needs a keyframe/PMT before DI sees any vframe. A fixed 1s sleep
+    # was insufficient on hardware. Never use MMIO while init_flag is zero.
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        state = state_read()
+        if state['init_flag'] == 1 and state['in_seq']:
+            assert state['in_seq'] == 1 and state['pre_ready_seq'] == 0, 'Expected stall not reproduced'
+            if state['pre_de_busy'] == 1 and state['pre_de_process_done'] == 0:
+                candidate = snapshot()
+                sampled = candidate['state']
+                assert sampled['in_seq'] == 1 and sampled['pre_ready_seq'] == 0, 'Expected stall not reproduced'
+                if eligible(candidate['register'], sampled):
+                    return candidate
+        time.sleep(.1)
+    raise TimeoutError('No qualified live DI stall within 8s; no experimental write')
+
+
 def stop():
     for player in rpc('Player.GetActivePlayers'):
         rpc('Player.Stop', dict(playerid=player['playerid']))
@@ -127,10 +145,10 @@ def run(output):
         # Refresh each 5s rate bucket before the FIRST active frame.
         time.sleep(5.2)
         report['open'] = rpc('Player.Open', dict(item=dict(channelid=44)))
-        time.sleep(1)
+        time.sleep(1)  # Allow Kodi's asynchronous open to publish the channel.
         current = rpc('Player.GetItem', dict(playerid=1))['item']
         assert current.get('type') == 'channel' and current.get('id') == 44
-        before = snapshot()
+        before = wait_stall()
         report['before'] = before
         assert eligible(before['register'], before['state']), 'Expected stall not reproduced'
         word = write_word(before['register'], True)

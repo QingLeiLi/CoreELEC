@@ -1,0 +1,88 @@
+{
+  "boot": "c7decc5a-38b3-48aa-b224-ab14815022fe",
+  "channel": {
+    "id": 44,
+    "label": "CCTV-1高清",
+    "title": "生活圈",
+    "type": "channel"
+  },
+  "status": "observed-not-a-permanent-fix",
+  "register": 3490733248,
+  "open": "OK",
+  "before": {
+    "uptime": "2291.34 8488.00\n",
+    "state": {
+      "init_flag": 1,
+      "in_seq": 1,
+      "pre_ready_seq": 0,
+      "pre_de_busy": 1,
+      "pre_de_process_done": 0,
+      "pre_de_irq_timeout_count": 2
+    },
+    "register": 19660803,
+    "irq": [
+      " 42:          0         25          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 16\n   drop count : 0\nfra err count : 0\n hw err count : 0\n   total data : 0 KB\nratio_control : 9000\n\n"
+  },
+  "write": {
+    "word": 2167144448,
+    "note": "one bit31 set; low16 W1C zero"
+  },
+  "immediate": {
+    "uptime": "2291.35 8488.02\n",
+    "state": {
+      "init_flag": 1,
+      "in_seq": 1,
+      "pre_ready_seq": 1,
+      "pre_de_busy": 0,
+      "pre_de_process_done": 0,
+      "pre_de_irq_timeout_count": 3
+    },
+    "register": 19660800,
+    "irq": [
+      " 42:          0         26          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 16\n   drop count : 0\nfra err count : 0\n hw err count : 0\n   total data : 0 KB\nratio_control : 9000\n\n"
+  },
+  "after_200ms": {
+    "uptime": "2291.56 8488.82\n",
+    "state": {
+      "init_flag": 1,
+      "in_seq": 1,
+      "pre_ready_seq": 1,
+      "pre_de_busy": 0,
+      "pre_de_process_done": 0,
+      "pre_de_irq_timeout_count": 3
+    },
+    "register": 19660800,
+    "irq": [
+      " 42:          0         26          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 16\n   drop count : 0\nfra err count : 0\n hw err count : 0\n   total data : 0 KB\nratio_control : 9000\n\n"
+  },
+  "after_1200ms": {
+    "uptime": "2292.57 8492.66\n",
+    "state": {
+      "init_flag": 1,
+      "in_seq": 1,
+      "pre_ready_seq": 1,
+      "pre_de_busy": 0,
+      "pre_de_process_done": 0,
+      "pre_de_irq_timeout_count": 3
+    },
+    "register": 19660800,
+    "irq": [
+      " 42:          0         26          0          0     GIC-0  78 Edge      pre_di"
+    ],
+    "vdec": "vdec channel 0 statistics:\n  device name : ammvdec_h264-00\n  frame width : 1920\n frame height : 1080\n   frame rate : 25 fps\n     bit rate : 0 kbps\n       status : 6\n    frame dur : 3840\n   frame data : 0 KB\n  frame count : 16\n   drop count : 0\nfra err count : 0\n hw err count : 0\n   total data : 0 KB\nratio_control : 9000\n\n"
+  },
+  "cleanup": {
+    "before_control_restore": 19660800,
+    "after_control_restore": 19660800,
+    "dmesg_saved": true,
+    "reopen": "OK",
+    "bypass": "1",
+    "trace": "N"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "boot": "c7decc5a-38b3-48aa-b224-ab14815022fe",
+  "channel": {
+    "id": 44,
+    "label": "CCTV-1高清",
+    "title": "生活圈",
+    "type": "channel"
+  },
+  "status": "failed-or-invalid",
+  "register": 3490733248,
+  "open": "OK",
+  "error": "AssertionError('DI is not live; do not access hardware')",
+  "cleanup": {
+    "dmesg_saved": true,
+    "reopen": "OK",
+    "bypass": "1",
+    "trace": "N"
+  }
+}
