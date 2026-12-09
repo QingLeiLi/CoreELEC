@@ -30,3 +30,5 @@ VCBUS 项可走 VSYNC 写或直接 `aml_write_vcbus_s`，取决于 `pq_reg_wr_rd
 原始证据：[有效源码 SHA256、摘录、34处命名/地址引用](../evidence/a2-02-ve-control-20261209/source-evidence.json)。34是引用数量，不是写者数量或完整语义覆盖。没有新增执行代码，因此只检查证据和文档链接；ARM/设备试验未做。
 
 寄存器和驱动说明统一维护在[参考索引](REGISTERS-AND-DRIVERS.md)。
+
+后续：[A2-03](A2-03-VE-REACHABILITY.md)已补归档DT匹配和内置表实际内容。上述“待核”须与后续结果一起阅读，外部动态输入/当前实机值仍未决。

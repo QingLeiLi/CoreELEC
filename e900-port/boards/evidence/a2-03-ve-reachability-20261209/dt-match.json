@@ -1,0 +1,540 @@
+{
+  "dtb": "cloud-artifacts/47465732933/native-readback/dtb.img",
+  "sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+  "node_count": 389,
+  "driver_compatibles": [
+    "amlogic, dolby_vision_gxm",
+    "amlogic, dolby_vision_txlx",
+    "amlogic, dolby_vision_g12a",
+    "amlogic, dolby_vision_g12b",
+    "amlogic, dolby_vision_sm1",
+    "amlogic, dolby_vision_tm2",
+    "amlogic, dolby_vision_tm2_revb",
+    "amlogic, dolby_vision_sc2"
+  ],
+  "matching_nodes": {},
+  "compatible_nodes": {
+    "/": {
+      "compatible": "skyworth,e900v21c\u0000amlogic,gxlx2\u0000amlogic, Gxl"
+    },
+    "/mali@d00c0000": {
+      "compatible": "arm,mali-450"
+    },
+    "/cpus/cpu@0": {
+      "compatible": "arm,cortex-a53\u0000arm,armv8"
+    },
+    "/cpus/cpu@1": {
+      "compatible": "arm,cortex-a53\u0000arm,armv8"
+    },
+    "/cpus/cpu@2": {
+      "compatible": "arm,cortex-a53\u0000arm,armv8"
+    },
+    "/cpus/cpu@3": {
+      "compatible": "arm,cortex-a53\u0000arm,armv8"
+    },
+    "/cpus/idle-states/system-sleep-0": {
+      "compatible": "arm,idle-state"
+    },
+    "/timer": {
+      "compatible": "arm,armv8-timer"
+    },
+    "/timer_bc": {
+      "compatible": "arm, meson-bc-timer"
+    },
+    "/arm_pmu": {
+      "compatible": "arm,armv8-pmuv3"
+    },
+    "/interrupt-controller@2c001000": {
+      "compatible": "arm,cortex-a15-gic\u0000arm,cortex-a9-gic"
+    },
+    "/psci": {
+      "compatible": "arm,psci-0.2"
+    },
+    "/aml_pm": {
+      "compatible": "amlogic, pm",
+      "status": "okay"
+    },
+    "/secmon": {
+      "compatible": "amlogic, secmon"
+    },
+    "/vcodec_dec": {
+      "compatible": "amlogic, vcodec-dec",
+      "status": "disable"
+    },
+    "/securitykey": {
+      "compatible": "aml, securitykey"
+    },
+    "/cpu_iomap": {
+      "compatible": "amlogic, iomap"
+    },
+    "/cpu_info": {
+      "compatible": "amlogic, cpuinfo",
+      "status": "okay"
+    },
+    "/watchdog": {
+      "compatible": "amlogic, meson-wdt",
+      "status": "okay"
+    },
+    "/ram-dump": {
+      "compatible": "amlogic, ram_dump",
+      "status": "okay"
+    },
+    "/jtag": {
+      "compatible": "amlogic, jtag",
+      "status": "disabled"
+    },
+    "/mhu@c883c400": {
+      "compatible": "amlogic, meson_mhu"
+    },
+    "/scpi_clocks": {
+      "compatible": "arm, scpi-clks"
+    },
+    "/scpi_clocks/scpi_clocks@0": {
+      "compatible": "arm, scpi-clk-indexed"
+    },
+    "/xtal-clk": {
+      "compatible": "fixed-clock"
+    },
+    "/vpu": {
+      "compatible": "amlogic, vpu-gxl",
+      "status": "okay"
+    },
+    "/meson_uvm": {
+      "compatible": "amlogic, meson_uvm",
+      "status": "okay"
+    },
+    "/video_composer": {
+      "compatible": "amlogic, video_composer",
+      "status": "okay"
+    },
+    "/@c1108d80": {
+      "compatible": "amlogic, spicc",
+      "status": "disabled"
+    },
+    "/serial@c81004c0": {
+      "compatible": "amlogic, meson-uart",
+      "status": "okay"
+    },
+    "/serial@c11084c0": {
+      "compatible": "amlogic, meson-uart",
+      "status": "okay"
+    },
+    "/serial@c11084dc": {
+      "compatible": "amlogic, meson-uart",
+      "status": "disabled"
+    },
+    "/serial@c1108700": {
+      "compatible": "amlogic, meson-uart",
+      "status": "disabled"
+    },
+    "/serial@c81004e0": {
+      "compatible": "amlogic, meson-uart",
+      "status": "disable"
+    },
+    "/pinctrl@14": {
+      "compatible": "amlogic,meson-gxl-aobus-pinctrl"
+    },
+    "/pinctrl@4b0": {
+      "compatible": "amlogic,meson-gxl-periphs-pinctrl"
+    },
+    "/soc": {
+      "compatible": "simple-bus"
+    },
+    "/soc/cbus@c1100000": {
+      "compatible": "simple-bus"
+    },
+    "/soc/cbus@c1100000/interrupt-controller@9880": {
+      "compatible": "amlogic,meson-gpio-intc\u0000amlogic,meson-gxl-gpio-intc",
+      "status": "okay"
+    },
+    "/soc/cbus@c1100000/meson_clk_msr": {
+      "compatible": "amlogic, gxl_measure"
+    },
+    "/soc/cbus@c1100000/i2c@8500": {
+      "compatible": "amlogic,meson-gx-i2c",
+      "status": "disabled"
+    },
+    "/soc/cbus@c1100000/i2c@87c0": {
+      "compatible": "amlogic,meson-gx-i2c",
+      "status": "disabled"
+    },
+    "/soc/cbus@c1100000/i2c@87e0": {
+      "compatible": "amlogic,meson-gx-i2c",
+      "status": "disabled"
+    },
+    "/soc/cbus@c1100000/i2c@8d20": {
+      "compatible": "amlogic,meson-gx-i2c",
+      "status": "disabled"
+    },
+    "/soc/cbus@c1100000/reset-controller@4404": {
+      "compatible": "amlogic,reset"
+    },
+    "/soc/aobus@c8100000": {
+      "compatible": "simple-bus"
+    },
+    "/soc/aobus@c8100000/i2c@0500": {
+      "compatible": "amlogic,meson-gx-i2c",
+      "status": "disabled"
+    },
+    "/soc/aobus@c8100000/meson-irblaster@c0": {
+      "compatible": "amlogic, aml_irblaster",
+      "status": "okay"
+    },
+    "/soc/periphs@c8834000": {
+      "compatible": "simple-bus"
+    },
+    "/soc/periphs@c8834000/rng": {
+      "compatible": "amlogic,meson-rng"
+    },
+    "/soc/hiubus@c883c000": {
+      "compatible": "simple-bus"
+    },
+    "/soc/hiubus@c883c000/clock-controller@0": {
+      "compatible": "amlogic,gxl-clkc"
+    },
+    "/soc/apb@d0000000": {
+      "compatible": "simple-bus"
+    },
+    "/cpu_ver_name": {
+      "compatible": "amlogic, cpu-major-id-gxlx2"
+    },
+    "/vdac": {
+      "compatible": "amlogic, vdac-gxl",
+      "status": "okay"
+    },
+    "/dummy_venc": {
+      "compatible": "amlogic, dummy_venc",
+      "status": "okay"
+    },
+    "/defendkey": {
+      "compatible": "amlogic, defendkey",
+      "status": "okay"
+    },
+    "/aml_dma": {
+      "compatible": "amlogic,aml_gxl_dma"
+    },
+    "/aml_dma/aml_aes": {
+      "compatible": "amlogic,aes_dma",
+      "status": "okay"
+    },
+    "/aml_dma/aml_tdes": {
+      "compatible": "amlogic,des_dma,tdes_dma",
+      "status": "okay"
+    },
+    "/audio_data": {
+      "compatible": "amlogic, audio_data",
+      "status": "okay"
+    },
+    "/saradc": {
+      "compatible": "amlogic,meson-gxl-saradc",
+      "status": "okay"
+    },
+    "/efuse": {
+      "compatible": "amlogic, efuse",
+      "status": "ok"
+    },
+    "/aml_reboot": {
+      "compatible": "aml, reboot"
+    },
+    "/rtc": {
+      "compatible": "amlogic, aml_vrtc",
+      "status": "okay"
+    },
+    "/pwm@c1108550": {
+      "compatible": "amlogic,gx-ee-pwm",
+      "status": "disabled"
+    },
+    "/pwm@c1108640": {
+      "compatible": "amlogic,gx-ee-pwm",
+      "status": "disabled"
+    },
+    "/pwm@c11086c0": {
+      "compatible": "amlogic,gx-ee-pwm",
+      "status": "okay"
+    },
+    "/pwm@c8100550": {
+      "compatible": "amlogic,gx-ao-pwm",
+      "status": "disabled"
+    },
+    "/ddr_bandwidth": {
+      "compatible": "amlogic, ddr-bandwidth",
+      "status": "okay"
+    },
+    "/dmc_monitor": {
+      "compatible": "amlogic, dmc_monitor",
+      "status": "okay"
+    },
+    "/drm-amhdmitx": {
+      "status": "disabled",
+      "compatible": "amlogic,drm-amhdmitx"
+    },
+    "/drm-amcvbsout": {
+      "status": "disabled",
+      "compatible": "amlogic,drm-cvbsout"
+    },
+    "/drm-lcd": {
+      "status": "disabled",
+      "compatible": "amlogic,drm-lcd"
+    },
+    "/drm-vpu@0xff900000": {
+      "status": "disabled",
+      "compatible": "amlogic,meson-gxbb-vpu"
+    },
+    "/drm-subsystem": {
+      "status": "okay",
+      "compatible": "amlogic,drm-subsystem"
+    },
+    "/ion_dev": {
+      "compatible": "amlogic, ion_dev"
+    },
+    "/reserved-memory/linux,secmon": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,secos": {
+      "status": "disable",
+      "compatible": "amlogic, aml_secos_memory"
+    },
+    "/reserved-memory/linux,meson-fb": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,di_cma": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,vdin1_cma": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,ppmgr": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,codec_mm_cma": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,picdec": {
+      "compatible": "shared-dma-pool"
+    },
+    "/reserved-memory/linux,codec_mm_reserved": {
+      "compatible": "amlogic, codec-mm-reserved"
+    },
+    "/reserved-memory/ramoops@0x07400000": {
+      "compatible": "ramoops"
+    },
+    "/reserved-memory/linux,ion-dev": {
+      "compatible": "shared-dma-pool"
+    },
+    "/bt-dev": {
+      "compatible": "amlogic, bt-dev",
+      "status": "okay"
+    },
+    "/wifi": {
+      "compatible": "amlogic, aml_wifi",
+      "status": "okay"
+    },
+    "/emmc@d0074000": {
+      "status": "disabled",
+      "compatible": "amlogic, meson-mmc-gxlx2"
+    },
+    "/sd@d0072000": {
+      "status": "okay",
+      "compatible": "amlogic, meson-mmc-gxl"
+    },
+    "/sdio@d0070000": {
+      "status": "okay",
+      "compatible": "amlogic, meson-mmc-gxl"
+    },
+    "/sdio@d0070000/wifi@1": {
+      "compatible": "sprd,unisoc-wifi"
+    },
+    "/mtd_nand": {
+      "compatible": "amlogic, aml_mtd_nand",
+      "status": "disabled"
+    },
+    "/ethernet@0xc9410000": {
+      "compatible": "amlogic, gxbb-eth-dwmac"
+    },
+    "/aml-sensor@0": {
+      "compatible": "amlogic, aml-thermal"
+    },
+    "/dwc3@c9000000": {
+      "compatible": "synopsys, dwc3"
+    },
+    "/usb2phy@d0078000": {
+      "compatible": "amlogic, amlogic-new-usb2"
+    },
+    "/usb3phy@d0078080": {
+      "compatible": "amlogic, amlogic-new-usb3"
+    },
+    "/dwc2_a": {
+      "compatible": "amlogic, dwc2",
+      "status": "okay"
+    },
+    "/meson-amvideom": {
+      "compatible": "amlogic, amvideom",
+      "status": "okay"
+    },
+    "/vout": {
+      "compatible": "amlogic, vout",
+      "status": "okay"
+    },
+    "/cvbsout": {
+      "compatible": "amlogic, cvbsout-gxl",
+      "status": "okay"
+    },
+    "/amhdmitx": {
+      "compatible": "amlogic, amhdmitx",
+      "status": "okay"
+    },
+    "/aocec": {
+      "compatible": "amlogic, amlogic-aocec",
+      "status": "okay"
+    },
+    "/codec_io": {
+      "compatible": "amlogic, codec_io"
+    },
+    "/codec_mm": {
+      "compatible": "amlogic, codec, mm",
+      "status": "okay"
+    },
+    "/canvas": {
+      "compatible": "amlogic, meson, canvas",
+      "status": "ok"
+    },
+    "/mesonstream": {
+      "compatible": "amlogic, codec, streambuf",
+      "status": "okay"
+    },
+    "/vdec": {
+      "compatible": "amlogic, vdec",
+      "status": "okay"
+    },
+    "/meson-fb": {
+      "compatible": "amlogic, meson-gxl",
+      "status": "okay"
+    },
+    "/ge2d": {
+      "compatible": "amlogic, ge2d-gxl",
+      "status": "okay"
+    },
+    "/I2S": {
+      "compatible": "amlogic, aml-i2s-dai"
+    },
+    "/snd_dmic": {
+      "compatible": "aml, aml_snd_dmic",
+      "status": "disabled"
+    },
+    "/SPDIF": {
+      "compatible": "amlogic, aml-spdif-dai"
+    },
+    "/PCM": {
+      "compatible": "amlogic, aml-pcm-dai"
+    },
+    "/i2s_platform": {
+      "compatible": "amlogic, aml-i2s"
+    },
+    "/pcm_platform": {
+      "compatible": "amlogic, aml-pcm"
+    },
+    "/spdif_codec": {
+      "compatible": "amlogic, aml-spdif-codec"
+    },
+    "/pcm_codec": {
+      "compatible": "amlogic, pcm2BT-codec"
+    },
+    "/dummy": {
+      "compatible": "amlogic, aml_dummy_codec",
+      "status": "disable"
+    },
+    "/t9015": {
+      "compatible": "amlogic, aml_codec_T9015",
+      "status": "okay"
+    },
+    "/aml_sound_meson": {
+      "compatible": "aml, meson-snd-card",
+      "status": "okay"
+    },
+    "/rdma": {
+      "compatible": "amlogic, meson, rdma",
+      "status": "ok"
+    },
+    "/amvenc_avc": {
+      "compatible": "amlogic, amvenc_avc",
+      "status": "okay"
+    },
+    "/hevc_enc": {
+      "compatible": "cnm, HevcEnc",
+      "status": "okay"
+    },
+    "/ppmgr": {
+      "compatible": "amlogic, ppmgr",
+      "status": "okay"
+    },
+    "/deinterlace": {
+      "compatible": "amlogic, deinterlace",
+      "status": "okay"
+    },
+    "/ionvideo": {
+      "compatible": "amlogic, ionvideo",
+      "status": "okay"
+    },
+    "/amlvideo": {
+      "compatible": "amlogic, amlvideo",
+      "status": "okay"
+    },
+    "/amlvideo2_0": {
+      "compatible": "amlogic, amlvideo2",
+      "status": "okay"
+    },
+    "/amlvideo2_1": {
+      "compatible": "amlogic, amlvideo2",
+      "status": "okay"
+    },
+    "/vdin0": {
+      "compatible": "amlogic, vdin",
+      "status": "ok"
+    },
+    "/vdin1": {
+      "compatible": "amlogic, vdin",
+      "status": "ok"
+    },
+    "/amlvecm": {
+      "compatible": "amlogic, vecm",
+      "status": "okay"
+    },
+    "/provisionkey": {
+      "compatible": "amlogic, provisionkey",
+      "status": "okay"
+    },
+    "/unifykey": {
+      "compatible": "amlogic, unifykey",
+      "status": "ok"
+    },
+    "/gpioleds": {
+      "compatible": "gpio-leds",
+      "status": "disabled"
+    },
+    "/meson-ir": {
+      "compatible": "amlogic,meson6-ir",
+      "status": "ok"
+    },
+    "/meson-remote": {
+      "compatible": "amlogic, aml_remote",
+      "status": "ok"
+    },
+    "/amvideocap": {
+      "compatible": "amlogic, amvideocap",
+      "status": "okay"
+    },
+    "/openvfd": {
+      "compatible": "open,vfd",
+      "status": "disabled"
+    },
+    "/gpio_keypad": {
+      "compatible": "amlogic, gpio_keypad",
+      "status": "disabled"
+    },
+    "/smartchip_wifi_driver": {
+      "compatible": "smartchip,disabled",
+      "status": "okay"
+    }
+  },
+  "note": "Archived run47465732933 DTB, not a live-device read. Normal DT-driven probe only; not a proof against arbitrary memory corruption or out-of-tree mutation."
+}

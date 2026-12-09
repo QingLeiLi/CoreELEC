@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A2-03可达性进一步收敛（2026-12-09）**：run47465732933真实DTB无Dolby compatible匹配，正常DT probe不会选择TXLX整字恢复。实际C编译31表实例/1506项及622个offset地址映射，内置表无VE控制寄存器目标；用户态加载/替换表仍未排除。无新硬件根因/策略补丁，下一只读A3-01 SR生命周期，0067单独验收不变。[证据与边界](soc-gxlx2/A2-03-VE-REACHABILITY.md)。
+
 **A2-02静态写者已归档，寄存器/驱动参考已建立（2026-12-09）**：VE bit5除scaler外存在显式bitdepth/hist_test、动态PQ表和TXLX设备数据限定的Dolby整字写入；不能按全局CPU2a断言Dolby执行。尚缺本板匹配/实际表项及同boot故障对照，不新增行为改动；0067验收顺序不变。[写者/条件与未决项](soc-gxlx2/A2-02-VE-CONTROL-REVIEW.md)、[手册/源码/实机分级参考](soc-gxlx2/REGISTERS-AND-DRIVERS.md)。
 
 **A2-01白盒完成，尺寸候选降级、路径位待继续（2026-12-09）**：OUT/PSR同址1da5，默认无SR全屏两CPU尺寸同值；后续blend另写width/field_height，不能按不同符号名判新地址错误。实际源码块704组合+8序列模型通过，不代表RDMA/像素实测。独立bit5在GXL清零/GXLX2保留旧值，下一A2-02审其所有有效写者；无行为改动/设备操作，A1仍待0067实测。[本批证据与界限](soc-gxlx2/A2-01-VPP-OUTPUT-REVIEW.md)。
