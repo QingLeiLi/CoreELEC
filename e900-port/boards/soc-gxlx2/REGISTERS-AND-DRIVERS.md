@@ -24,6 +24,8 @@
 | VPP_VE_ENABLE_CTRL | VCBUS 索引 `0x1da1`。源码：bit2 DNLP、bit3 black extension、bit4 chroma correction；bit5 被注释为 SR4 在 postblend 前/后的位置选择 | `video_sink/vpp.c`、`amvecm`、特定 Dolby 路径。bit5 的 GXLX2 物理定义及当前故障关联未证；不能把清零当修复 | [A2-02 写者和调用条件](A2-02-VE-CONTROL-REVIEW.md) |
 | VPP_VE_H_V_SIZE | VCBUS 索引 `0x1da4`；驱动按高16位宽、低16位高写入 | `vpp_set_super_scaler_regs`；比较的是实际写值，不以寄存器有值判像素有效 | [A2-01](A2-01-VPP-OUTPUT-REVIEW.md) |
 | VPP_OUT_H_V_SIZE / VPP_PSR_H_V_SIZE | 两个符号均为 VCBUS 索引 `0x1da5`；驱动使用高16位宽、低16位高 | scaler 写后，blend 还会写输出宽/field_height；不同名字不代表两处硬件 | [A2-01 写序列模型](A2-01-VPP-OUTPUT-REVIEW.md) |
+| VPP_MATRIX_CTRL | VCBUS `0x1d5f`。矩阵 helper 的使能缓存覆盖 bits 0、4–7，写回经视频 VSYNC API | `amcsc.c` 从总线读，按运行状态直接写或排入视频 RDMA。寄存器读值不能代替软件表状态 | [A4-07](A4-07-CACHE-RESTORE-REVIEW.md) |
+| VIU_OSD1_MATRIX_CTRL / EOTF_CTL / OETF_CTL | VCBUS `0x1a90/0x1ad4/0x1adc`。OSD 恢复对软件副本检查矩阵 bit0、EOTF bit31、OETF bits31:29 | GXL 设备数据选用 OSD reset RDMA，色彩表由单独句柄提交。字段按驱动解释，硬件触发结果仍需实测 | [A4-07](A4-07-CACHE-RESTORE-REVIEW.md) |
 
 表中 VE 位含义依据源码字段名、调用和注释，尚不是独立手册认证。未列出的位保留未知，不据此写寄存器。
 

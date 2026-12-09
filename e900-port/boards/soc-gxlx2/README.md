@@ -2,7 +2,7 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-当前执行：[A4-07已保存并跳过](A4-07-CACHE-RESTORE-STATE.md)，按用户要求转A5-01；不是A4已全部完成。
+[A4-07 矩阵/LUT 已补审](A4-07-CACHE-RESTORE-REVIEW.md)。A5-01 已归档，下一项 A5-02 核对 OSD RDMA 与开关层恢复。
 
 前一小批：[A4-06白平衡与共享矩阵](A4-06-WHITEBALANCE.md)。默认WB关/独立增益；可选矩阵selector有单行未启用候选，缓存交错与系数继承分开记录。
 
