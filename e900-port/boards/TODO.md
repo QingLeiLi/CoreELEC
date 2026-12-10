@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A10-03 Ethernet / PHY**：核有线 DT、网络接管、WOL 起点与关机保留。
+- [ ] **A10-04 蓝牙**：核板级绑定、SDIO/HCI 恢复与遥控器配对/重连。
+- [ ] **有线 PHY 待验**：如重现 reg12 告警，区分 MDIO 读失败、字段清零、复位及 WOL bank 恢复；关机唤醒仍需固件原因和 guard 对照。[A10-03](soc-gxlx2/A10-03-ETHERNET-PHY.md)。
 - [ ] **SDIO / Wi-Fi 待验**：归档自动绑卡为 49.8MHz 普通高速。0054 修正后的真实 SDR25、无线0009 的新模块生命周期及热点断言仍各自待验。[A10-02](soc-gxlx2/A10-02-SDIO-WIFI.md)。
 - [ ] **PSCI/BL31 唤醒证据**：保留已验 0x10000，分开核查关机与休眠、唤醒原因和端到端恢复。写入 suspend_reason 的返回值缺陷仅归档。[A9-05](soc-gxlx2/A9-05-PSCI-BL31-ABI.md)。
 - [ ] **Canvas 分配与释放**：打包释放误清固定槽 0、碎片搜索不前进、非并行低段平面重叠，另核 DI 多组失败回滚。[A9-04](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md)。
