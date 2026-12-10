@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A10-02 SDIO/UHS 与 Wi-Fi**：核实际板级电源/中断、运行驱动与 UHS 降级/恢复。A10-01 已核板级 DT、内部/外置引导以及已有 eMMC/TF 实测；同插优先和 AML 完整线刷仍待验。[A10-01](soc-gxlx2/A10-01-STORAGE-BOOT.md)。
+- [ ] **A10-03 Ethernet / PHY**：核有线 DT、网络接管、WOL 起点与关机保留。
+- [ ] **SDIO / Wi-Fi 待验**：归档自动绑卡为 49.8MHz 普通高速。0054 修正后的真实 SDR25、无线0009 的新模块生命周期及热点断言仍各自待验。[A10-02](soc-gxlx2/A10-02-SDIO-WIFI.md)。
 - [ ] **PSCI/BL31 唤醒证据**：保留已验 0x10000，分开核查关机与休眠、唤醒原因和端到端恢复。写入 suspend_reason 的返回值缺陷仅归档。[A9-05](soc-gxlx2/A9-05-PSCI-BL31-ABI.md)。
 - [ ] **Canvas 分配与释放**：打包释放误清固定槽 0、碎片搜索不前进、非并行低段平面重叠，另核 DI 多组失败回滚。[A9-04](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md)。
 - [ ] **RDMA 共享队列生命周期**：冲突槽错索引、取消保留队列、解绑未排空，需分别验证共享寄存器与提交/IRQ 顺序。[A9-03](soc-gxlx2/A9-03-RDMA-MANAGER.md)。
