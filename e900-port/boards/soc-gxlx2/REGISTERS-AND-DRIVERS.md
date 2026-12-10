@@ -28,6 +28,8 @@
 | VIU_OSD1_MATRIX_CTRL / EOTF_CTL / OETF_CTL | VCBUS `0x1a90/0x1ad4/0x1adc`。OSD 恢复对软件副本检查矩阵 bit0、EOTF bit31、OETF bits31:29 | GXL 设备数据选用 OSD reset RDMA，色彩表由单独句柄提交。字段按驱动解释，硬件触发结果仍需实测 | [A4-07](A4-07-CACHE-RESTORE-REVIEW.md) |
 | VIU_OSD1_CTRL_STAT / VPP_MISC | VCBUS `0x1a10/0x1d26`。fetch 为前者 bit0，OSD1/2 postblend 为后者 bits12/13，共享 postblend 为 bit7 | OSD 请求与视频 legacy 混合均可写入 VPP_MISC。追普通 OSD 表、视频后写和硬件读回 | [A5-02](A5-02-OSD-LIFECYCLE.md) |
 | RDMA_ACCESS_AUTO / RDMA_STATUS | VCBUS `0x1110/0x1115`。P291 RDMA-v1 CH3 配置判据为 AUTO mask `0xff000088` 下的 `0x01000080` | 0048 读回 CH3 配置，manager ISR 按通道消费状态。独立 reset 表的完成看其本身句柄 | [A5-02](A5-02-OSD-LIFECYCLE.md) |
+| HHI_HDMI_PLL_CNTL / HHI_HDMI_PHY_CNTL0/1/3/5 | HHI 索引 `0xc8`、`0xe8/e9/eb/ed`。GXL 挂起代码使用 PLL bits28/30，PHY 关闭写 CTRL0/3/5 | HDMI 芯片类型来自 DT；直连属性不改变 HHI 选择。以实际模式和时序对照旧电视 | [A5-03](A5-03-HDMI-DISPATCH.md) |
+| HDMITX_TOP_INTR_STAT / CLR | TOP 索引 `0x004/0x005`，本板由直连访问器按字读取/确认，HPD 升降沿在 bits1/2 | 处理程序分开维护原始与对外发布的 HPD，具备热插拔通知时仍须观察模式结果 | [A5-03](A5-03-HDMI-DISPATCH.md) |
 
 表中 VE 位含义依据源码字段名、调用和注释，尚不是独立手册认证。未列出的位保留未知，不据此写寄存器。
 

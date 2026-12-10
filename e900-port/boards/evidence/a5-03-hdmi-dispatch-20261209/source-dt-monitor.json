@@ -1,0 +1,102 @@
+{
+  "source_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/Makefile": "5db119058ad2c6094539f8a5b2a596ecfb2cc408db747be5347d8a60037db9fd",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c": "6f86516dfbffff1ccf4c8bb22caea861a5c5329a2170cdce773a4848827ae132",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c": "d94e37ae2b1d3dea3097652246b8738401e6abfbf7d39edce192b16a1f45be22",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": "3add16edb926af6200474ec778d2c1bb016d6386a7735cdd4482d14cae6b863f",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c": "123e4304698d88acb5caf621162a727d23dbbc8bb3166daa566b4b532b80d313",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": "af9bdd3c5d583d617ae9300af0abcc6202d206bda70b6eadbb5ef278fb54f73a",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_gxl.c": "73d87bc6b82ec225b003856c8dd88015a040802c6bd2432abfe6d3adffe8b0b7",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_reg.h": "aee2d07c3499082783f2c84171d6f74e9a50d71a079f4b7b7f0ea28579d08ef3",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/mach_reg.h": "6a225a883fab63a8ffeb38581c939bc255b9b509e69c58dc3d3d22cd68f1e162",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h": "a017017fa665c7daa7ce37d9efd9d45fa504323140ba47148a7f958943816c79"
+  },
+  "userspace_sha256": {
+    "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/kodi/aml-hdmimonitor.sh": "f0c4262b8e8a9db0181dead022b304682ef270decb015f5eaa3f7eccbcf6204d",
+    "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/systemd/system/kodi-aml-hdmimonitor.service": "a513656e7c2683d87ab1e81ca37b54e5bafea60ac2ac47ddceb5042ba5a489c8"
+  },
+  "archive": {
+    "run": 47465732933,
+    "dtb_sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+    "hdmi": {
+      "compatible": "amlogic, amhdmitx",
+      "status": "okay",
+      "ic_type": [
+        3
+      ],
+      "direct": true,
+      "config": [
+        "CONFIG_AMLOGIC_HDMITX=y",
+        "CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND=y"
+      ]
+    }
+  },
+  "monitor_shell_model": [
+    {
+      "case": "present_at_start",
+      "initial": {
+        "hpd": "1",
+        "disp_cap": "1080p60hz"
+      },
+      "after_mock_sleep": {
+        "hpd": "1",
+        "disp_cap": "1080p60hz"
+      },
+      "actions": []
+    },
+    {
+      "case": "initial_disconnect_then_detection",
+      "initial": {
+        "hpd": "0",
+        "disp_cap": ""
+      },
+      "after_mock_sleep": {
+        "hpd": "1",
+        "disp_cap": "1080p60hz"
+      },
+      "actions": [
+        "sleep 2",
+        "systemctl restart kodi"
+      ]
+    },
+    {
+      "case": "stale_capability_while_disconnected",
+      "initial": {
+        "hpd": "0",
+        "disp_cap": "1080p60hz"
+      },
+      "after_mock_sleep": {
+        "hpd": "1",
+        "disp_cap": "1080p60hz"
+      },
+      "actions": []
+    },
+    {
+      "case": "hpd_already_high_but_edid_missing",
+      "initial": {
+        "hpd": "1",
+        "disp_cap": ""
+      },
+      "after_mock_sleep": {
+        "hpd": "1",
+        "disp_cap": "1080p60hz"
+      },
+      "actions": []
+    },
+    {
+      "case": "disconnect_then_hpd_before_edid",
+      "initial": {
+        "hpd": "0",
+        "disp_cap": ""
+      },
+      "after_mock_sleep": {
+        "hpd": "1",
+        "disp_cap": ""
+      },
+      "actions": [
+        "sleep 2",
+        "systemctl restart kodi"
+      ]
+    }
+  ]
+}
