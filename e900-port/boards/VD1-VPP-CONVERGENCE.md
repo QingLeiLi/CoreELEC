@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A9-03 共享 RDMA 已归档（2026-12-10）**。主机证实冲突槽错索引、取消保留 staged 项和部分触发返回不实，另核解绑排空及默认消费者。下一 A9-04，0067 独立验收。[记录](soc-gxlx2/A9-03-RDMA-MANAGER.md)。
+
 **A9-02 媒体复位与供电域已归档（2026-12-10）**。归档使用 legacy DOS 供电和 GXL VPU 表。主机复现 VD 延迟关电停滞及 DOS 供电引用下溢，确认三项 unsupported 请求无 SRAM 写入。下一 A9-03，0067 独立验收。[记录](soc-gxlx2/A9-02-MEDIA-POWER-RESET.md)。
 
 **A9-01 媒体时钟已归档（2026-12-10）**。核对 GXL provider 与 DT，主机复现调速失败后缓存值误报、开钟失败后引用多记。缺后端仍写 DOS 门控，dummy ENCI 构件名不一致。下一 A9-02，0067 独立验收。[记录](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
