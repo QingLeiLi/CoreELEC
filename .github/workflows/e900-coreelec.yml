@@ -336,7 +336,7 @@ jobs:
           key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
 
       - name: Save source download cache
-        if: steps.compile.outcome == 'success' && steps.downloads.outputs.cache-primary-key != ''
+        if: always() && !cancelled() && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure') && steps.downloads.outputs.cache-primary-key != ''
         timeout-minutes: 10
         continue-on-error: true
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830

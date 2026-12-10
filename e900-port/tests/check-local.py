@@ -194,6 +194,7 @@ void hdmitx_wr_reg_normal(unsigned int a, unsigned int d) { (void)a; (void)d; ro
                      "packages/network/wireguard-tools/package.mk",
                      "projects/Amlogic-ce/packages/tools/u-boot-tools/package.mk",
                      "packages/tools/megatools/package.mk",
+                     "packages/tools/nano/package.mk",
                      "config/optimize", "scripts/image", "packages/sysutils/busybox/scripts/init",
                      "projects/Amlogic-ce/devices/Amlogic-ng/initramfs/platform_init",
                      "projects/Amlogic-ce/packages/mediacenter/kodi/scripts/aml-wait-for-dispcap.sh",
@@ -235,6 +236,9 @@ void hdmitx_wr_reg_normal(unsigned int a, unsigned int d) { (void)a; (void)d; ro
         assert 'PKG_SHA256="8dc1ca348633fd49de7eb832b323e8dc295f1c55aefb484d30e6475218558bdb"' in megatools
         assert 'PKG_URL="https://deb.debian.org/debian/pool/main/m/megatools/megatools_${PKG_VERSION}.orig.tar.gz"' in megatools
         assert megatools.count('PKG_SOURCE_NAME="${PKG_NAME}-${PKG_VERSION}.tar.gz"') == 1
+        nano = (checkout / "packages/tools/nano/package.mk").read_text()
+        assert 'PKG_URL="https://mirrors.kernel.org/gnu/nano/${PKG_NAME}-${PKG_VERSION}.tar.xz"' in nano
+        assert 'PKG_SHA256="86f3442768bd2873cec693f83cdf80b4b444ad3cc14760b74361474fc87a4526"' in nano
         marker = json.loads((checkout / ".e900-profile.json").read_text())
         managed = checkout / marker["patches"][0]["destination"]
         managed.write_text(managed.read_text() + "\nlocal user edit\n")

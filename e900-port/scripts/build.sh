@@ -60,5 +60,11 @@ case "$action" in
   shell) exec /bin/bash ;;
   linux) ./scripts/build linux ;;
   media) ./scripts/build media_modules-aml ;;
-  image) make image ;;
+  image)
+    source_log="$WORK_ROOT/logs/source-$profile"
+    mkdir -p "$source_log"
+    ./scripts/pkgjson | ./scripts/genbuildplan.py --with-json "$source_log/plan.json" --build image > "$source_log/plan.txt"
+    python3 "$PORT_ROOT/scripts/prefetch-sources.py" "$source_log/plan.json" "$source_log"
+    make image
+    ;;
 esac

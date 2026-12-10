@@ -424,6 +424,23 @@ def megatools_download_fix(repo):
     return relative, content, metadata
 
 
+def nano_download_fix(repo):
+    relative = "packages/tools/nano/package.mk"
+    original = (repo / relative).read_text()
+    digest = "86f3442768bd2873cec693f83cdf80b4b444ad3cc14760b74361474fc87a4526"
+    upstream = "https://www.nano-editor.org/dist/v${PKG_VERSION%%.*}/${PKG_NAME}-${PKG_VERSION}.tar.xz"
+    mirror = "https://mirrors.kernel.org/gnu/nano/${PKG_NAME}-${PKG_VERSION}.tar.xz"
+    if (re.findall(r'^PKG_VERSION="([^"]*)"$', original, re.M) != ["7.2"]
+            or re.findall(r'^PKG_SHA256="([^"]*)"$', original, re.M) != [digest]
+            or re.findall(r'^PKG_URL="([^"]*)"$', original, re.M) not in [[upstream], [mirror]]):
+        raise RuntimeError("Unexpected nano source configuration; refusing download override")
+    content = original.replace(f'PKG_URL="{upstream}"', f'PKG_URL="{mirror}"')
+    metadata = dict(package="nano", version="7.2", archive_sha256=digest,
+                    url=mirror, destination=relative,
+                    package_file_sha256=hashlib.sha256(content.encode()).hexdigest())
+    return relative, content, metadata
+
+
 def host_codegen_fix(repo):
     relative = "config/optimize"
     original = (repo / relative).read_text()
@@ -599,7 +616,7 @@ def install(repo, profile):
     uwe_fix = uwe_module_install_fix(repo) if profile == "decoder" else None
     source_fixes = [f for f in [keyutils_download_fix(repo), usbutils_download_fix(repo), connman_download_fix(repo),
                     wireguard_download_fix(repo), wireguard_tools_download_fix(repo),
-                    u_boot_tools_download_fix(repo), megatools_download_fix(repo)] if f is not None]
+                    u_boot_tools_download_fix(repo), megatools_download_fix(repo), nano_download_fix(repo)] if f is not None]
     options = PORT / "boards/usb-build.options"
     option_content = options.read_text() if profile == "decoder" else None
     option_destination = repo / ".coreelec/options"
