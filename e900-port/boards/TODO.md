@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A10-05 红外 / 唤醒入口**：核原机映射、Linux 接收和固件唤醒来源。
+- [ ] **A10-06 PM 与唤醒整合**：核浅睡、深睡、关机入口与无线恢复依赖。
+- [ ] **红外待验**：正式 SYSTEM 无用户覆盖的选表、带电关机/深睡实机原因和 RC5/RC6 扩展寄存器恢复边界。[A10-05](soc-gxlx2/A10-05-IR-WAKE.md)。
 - [ ] **蓝牙待验**：正式镜像的同 bond 自然重连和实际 HID；独立跟踪 0008 handle 漂移与板级驱动 drvdata 解绑错误。[A10-04](soc-gxlx2/A10-04-BLUETOOTH.md)。
 - [ ] **有线 PHY 待验**：如重现 reg12 告警，区分 MDIO 读失败、字段清零、复位及 WOL bank 恢复；关机唤醒仍需固件原因和 guard 对照。[A10-03](soc-gxlx2/A10-03-ETHERNET-PHY.md)。
 - [ ] **SDIO / Wi-Fi 待验**：归档自动绑卡为 49.8MHz 普通高速。0054 修正后的真实 SDR25、无线0009 的新模块生命周期及热点断言仍各自待验。[A10-02](soc-gxlx2/A10-02-SDIO-WIFI.md)。
@@ -123,7 +124,7 @@
 | **eMMC读时序不稳定** | 冷启动有CMD18/-84 CRC重试、rx_phase0→1；唤醒后也有CRC，可恶化为大量读取失败并卡住Kodi停止/软重启 | 已归档日志，当前50MHz目标/实际49.8MHz、4bit；**未修改持久存储配置** | 当前O_DIRECT固定区域32MiB重复摘要一致、无新CRC；实际RXphase1（冷启0失败重试到1）。白盒发现卡resume忽略hw_reset返回，尚未证其为CRC根因。0060已入构建：检查复位错误并记录边界/首错配置，主机检查通过。稳定phase1下50/25MHz各32MiB无新错、已恢复50MHz，未证降频修复；下一新构建真实PM日志定位；对照冷启动及恢复后只读一致性/错误计数。尚未证明芯片物理损坏，不能限定为只在resume发生。[冷启动与失败现场](evidence/wcn-irq-polarity-20261203/README.md) |
 | **旧电视恢复后锁黑** | 盒子仍运行，单独断电重启电视可恢复；用户12-03重新要求兼容，8bit对照仍失败 | 与WOL/射频问题分开；未新改HDMI寄存器 | 本地原生PHY预关闭后legacy恢复一次正常（用户确认），无预关闭8bit仍黑；当前菜单正常。预关闭早于整个handler/AVMUTE，非仅PLL因果；0061时点不同仍未验；0062已新增整个legacy组前的独立开关，默认off，主机实际调度检查通过、待decoder+image构建/连续恢复及真实WOL。[验收计划](HDMI-PHY-PREOFF-20261203.md)。manual sticky须重启盒子后才能完整PM。[当前现场](evidence/idle-black-20261202/README.md) |
 | **失效无线路由拖累有线ping/SSH** | 同boot A/B/A：失链wlan0直连路由抢有线回包；开保护恢复、关保护再次失败；MAC不变，无MAC冲突证据 | eth0/wlan0 `ignore_routes_with_linkdown=1`，已持久化并入镜像；`ec7ef172b7` / `706d292450` | **一轮真实WOL已通过有线ping3/3+实际SSH**，无线失链但路由dead不再劫持回包。反向有线断线→无线接管仍未实测；不等于修了射频。[A/B/A](evidence/route-order-20261203/README.md) |
-| **原厂红外映射未进入SYSTEM** | 源码早有备份提取B3键表，但独立云构建只带上游通用表；运行SYSTEM缺文件 | 原厂37键临时用户覆盖已由用户确认全部正常；`29db47cf41`补镜像overlay及加载规则，真实复制测试通过 | **新SYSTEM待构建验收**：检查原生文件/选表，撤销字节一致的用户覆盖后验默认路径。新机器不应手工导入。[根因及证据](evidence/network-ir-20261203/README.md) |
+| **原厂红外映射未进入SYSTEM** | 源码早有备份提取B3键表，但独立云构建只带上游通用表；运行SYSTEM缺文件 | 原厂37键临时用户覆盖已由用户确认全部正常；`29db47cf41`补镜像overlay及加载规则，真实复制测试通过 | **新SYSTEM已核原生文件**：run47465732933 的键表、选表和 udev 规则已回读；无用户覆盖的实际默认路径待验。新机器无需手工导入。[根因及证据](evidence/network-ir-20261203/README.md) |
 
 - [x] 一轮真实mem睡18.982秒，Magic提前唤醒，有线ping/SSH和用户反馈菜单/IR正常；证据提交 `564b2ce0e4`。[验收范围](evidence/wol-ram-retry-20261203/README.md)
 - [ ] 新无线IRQ恢复补丁的ARM构建与真实PM验证。
