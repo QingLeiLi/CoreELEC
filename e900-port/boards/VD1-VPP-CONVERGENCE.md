@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A11-02 首启与升级已归档（2026-12-10）**。归档 SYSTEM 中文模板已回读，IPTV 与自动播放 RPC 来自保留用户数据。当前构建 hook 的入口库清单漏报已复现。下一 A11-03，0067 独立验收。[记录](soc-gxlx2/A11-02-FIRST-BOOT.md)。
+
 **A11-01 Kodi/GPU 已归档（2026-12-10）**。归档 SYSTEM 为 ARMHF Kodi AML/fbdev + Mali-450，81 个直接 GL/EGL 导入完整；选择器和 Utgard 初始化的错误路径已登记。下一 A11-02，0067 独立验收。[记录](soc-gxlx2/A11-01-KODI-GPU.md)。
 
 **A10-06 PM 与唤醒整合已归档（2026-12-10）**。确认有线深睡 reason 10 与无线旧试验 timer reason 7，新 SYSTEM 含默认关闭的 WoWLAN 模块能力，配套 BL 实机待验。下一 A11-01，0067 独立验收。[记录](soc-gxlx2/A10-06-PM-WAKE.md)。
