@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A8-02 Dolby/DVLL**：核匹配、开关、运行时入口及固件依赖。A8-01 已核 HDR10/HLG 的 legacy 分派和默认 SDR sink bypass，当前镜像转换颜色、HDR sink 透传与重播仍待验。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
+- [ ] **A8-03 HDR10+ / CUVA**：核动态元数据、legacy HDMI 信令与回退。A8-02 已核 Dolby 启用边界，归档 DT 未绑定，两个启动条件风险单列。[A8-02](soc-gxlx2/A8-02-DOLBY-DVLL.md)。
+- [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。

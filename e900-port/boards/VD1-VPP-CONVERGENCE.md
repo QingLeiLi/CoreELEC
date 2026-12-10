@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A8-02 Dolby/DVLL 已归档（2026-12-10）**。实际内核内置驱动，两份 E900 DTB 都无匹配；主机复现未 probe 的 GXM 初值别名和启动参数触发的 legacy CSC 早退。部署归档启动行未携带该参数。下一 A8-03，0067 独立验收。[记录](soc-gxlx2/A8-02-DOLBY-DVLL.md)。
+
 **A8-01 HDR10/HLG 已归档（2026-12-10）**。默认模式在 SDR sink bypass，自动模式按 EDID 进入 legacy 转换。96 组主机分支对照通过；历史偏灰不能替代当前镜像颜色验收。下一 A8-02，0067 独立验收。[记录](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
 
 **A7-05 其余解码模块已归档（2026-12-10）**。AVS2 固定包选专用 2a 微码且共享 HEVC reset，MJPEG/VC-1/AVS/RV/MVC 的预期固件和入口已核，归档仅有这些模块的加载记录。下一 A8-01，0067 验收独立。[记录](soc-gxlx2/A7-05-REMAINING-CODECS.md)。
