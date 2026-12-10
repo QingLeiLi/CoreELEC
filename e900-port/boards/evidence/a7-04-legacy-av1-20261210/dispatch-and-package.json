@@ -1,0 +1,305 @@
+{
+  "media_revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+  "git_blobs": {
+    "drivers/frame_provider/decoder/mpeg12/vmpeg12.c": "814d18922b4df21c77bca197b8290914cbef0870",
+    "drivers/frame_provider/decoder/mpeg12/vmpeg12_multi.c": "4fbede4321a4e8877c3d1874c435d310ccc2a9f1",
+    "drivers/frame_provider/decoder/mpeg4/vmpeg4.c": "740c43a2aafd3cde79ae2543c828756b53f69b6c",
+    "drivers/frame_provider/decoder/mpeg4/vmpeg4_multi.c": "03f4a94c11170bbbfb1827a2ea822d58edd8f76b",
+    "drivers/frame_provider/decoder/vav1/vav1.c": "14e3748e4068c36d8411502f86cb9dd9eb403fdd",
+    "drivers/frame_provider/decoder/utils/vdec.c": "8c5f345a6e83f391549cef51efeb574f631426c9",
+    "drivers/common/firmware/firmware_type.c": "7c77d7d0eb0838485c210d1bb69496e7908e4578",
+    "drivers/common/chips/decoder_cpu_ver_info.h": "899017cba2d1b88a546496c4189fdb43acf1908f",
+    "firmware/video_ucode.bin": "4fd3dc09f0e1e47386a66c1dce703921e8d73b2c"
+  },
+  "records": [
+    {
+      "name": "tm2_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "sc2_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "sc2",
+      "cpu_id": 50,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "s4_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "s4",
+      "cpu_id": 0,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "t3_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "t3",
+      "cpu_id": 0,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "t5d_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "t5d",
+      "cpu_id": 0,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "t7_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "t7",
+      "cpu_id": 0,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "s4d_av1_mmu.bin",
+      "format": "av1_mmu",
+      "cpu_tag": "s4d",
+      "cpu_id": 0,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "tm2_mpeg12_multi.bin",
+      "format": "mpeg12_multi",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "sm1_mpeg12_multi.bin",
+      "format": "mpeg12_multi",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    },
+    {
+      "name": "tl1_mpeg12_multi.bin",
+      "format": "mpeg12_multi",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "gxl_mpeg12_multi.bin",
+      "format": "mpeg12_multi",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    },
+    {
+      "name": "tl1_xvid_multi.bin",
+      "format": "xvid_multi",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "tm2_xvid_multi.bin",
+      "format": "xvid_multi",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "sm1_xvid_multi.bin",
+      "format": "xvid_multi",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "gxl_xvid_multi.bin",
+      "format": "xvid_multi",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "tl1_xvid.bin",
+      "format": "xvid",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "tm2_h263.bin",
+      "format": "h263",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "sm1_xvid.bin",
+      "format": "xvid",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "gxl_h263.bin",
+      "format": "h263",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 12288,
+      "duplicate": 0
+    },
+    {
+      "name": "gxl_xvid.bin",
+      "format": "xvid",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    {
+      "name": "sm1_h263.bin",
+      "format": "h263",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 12288,
+      "duplicate": 0
+    },
+    {
+      "name": "tm2_xvid.bin",
+      "format": "xvid",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "tl1_h263.bin",
+      "format": "h263",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "tl1_mpeg12.bin",
+      "format": "mpeg12",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "gxl_mpeg12.bin",
+      "format": "mpeg12",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    },
+    {
+      "name": "tm2_mpeg12.bin",
+      "format": "mpeg12",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "sm1_mpeg12.bin",
+      "format": "mpeg12",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    }
+  ],
+  "expected_package_candidates": {
+    "mpeg12_multi": {
+      "name": "gxl_mpeg12_multi.bin",
+      "format": "mpeg12_multi",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    },
+    "xvid_multi": {
+      "name": "gxl_xvid_multi.bin",
+      "format": "xvid_multi",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    "h263": {
+      "name": "gxl_h263.bin",
+      "format": "h263",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 12288,
+      "duplicate": 0
+    },
+    "xvid": {
+      "name": "gxl_xvid.bin",
+      "format": "xvid",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 16384,
+      "duplicate": 0
+    },
+    "mpeg12": {
+      "name": "gxl_mpeg12.bin",
+      "format": "mpeg12",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 8192,
+      "duplicate": 0
+    }
+  },
+  "av1": {
+    "gxlx2_cpu_id": 42,
+    "tm2_cpu_id": 47,
+    "probe_guards": 2,
+    "result": "GXLX2 rejected before firmware lookup"
+  },
+  "module_log": {
+    "path": "build296/boot738332e0/decoder-modules.txt",
+    "matches": [
+      {
+        "line": 16,
+        "text": "amvdec_av1            172032  0"
+      },
+      {
+        "line": 21,
+        "text": "amvdec_mpeg4           73728  0"
+      },
+      {
+        "line": 22,
+        "text": "amvdec_mpeg12         131072  0"
+      },
+      {
+        "line": 23,
+        "text": "amvdec_mmpeg4          49152  0"
+      },
+      {
+        "line": 24,
+        "text": "amvdec_mmpeg12         53248  0"
+      }
+    ]
+  }
+}
