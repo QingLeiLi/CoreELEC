@@ -1,0 +1,57 @@
+{
+  "source_sha256": {
+    "drivers__frame_provider__decoder__h265__vh265.c": "a09d5afc989ebaf73ed8f1760659049cfa13490127eb3131c122bce9f6a230a4",
+    "drivers__common__media_clock__clk__clkg12.c": "9b4e348a81c276f110d97c9819924a8edb2882004744fcded84e6dec675652d4",
+    "drivers__frame_provider__decoder__utils__vdec_power_ctrl.c": "5ac9b846fea019589efdb1ba3e2beb6da4bf641c65fd48787be15b5e95d037a4",
+    "drivers__common__media_clock__clk__clk.c": "0e9c1fa8a5699c2cd2bb58736f8e3e44dde72d3dbb66a0713f4bc36be1a2745d",
+    "drivers__common__media_clock__clk__clk.h": "dc06e274eac4fa13c140ebbe9ed139ac54d980827ad3c6475c8357879684e402"
+  },
+  "dtb": {
+    "run": 47465732933,
+    "sha256": "f46664458bfc79a11dfca35a05bf4011f2d8eb66dfda1c3ffd7f175108056985",
+    "node": "/mesonstream",
+    "clock_names": [
+      "parser_top",
+      "demux",
+      "vdec",
+      "clk_81",
+      "clk_vdec_mux",
+      "clk_hcodec_mux",
+      "clk_hevc_mux"
+    ]
+  },
+  "boot_log": {
+    "path": "build294/runtime/kernel.log",
+    "sha256": "b664e2fa634bae5f37461bb98c448afd7ccb22008f1152250bdf773a182b4cbc",
+    "matches": [
+      {
+        "line": 940,
+        "text": "6,764,8085591,-;get gate clk_hevc_mux control ok 000000003dd1c3ce"
+      },
+      {
+        "line": 941,
+        "text": "6,765,8085600,-;get gate clk_hevcb_mux control failed           (null)"
+      },
+      {
+        "line": 944,
+        "text": "6,768,8085614,-;get gate clk_hevcf_mux control failed           (null)"
+      },
+      {
+        "line": 1405,
+        "text": "7,1203,52668707,-;the clk_hevcb_mux   clock off, ref cnt: -1"
+      },
+      {
+        "line": 1468,
+        "text": "7,1266,53731961,-;the clk_hevcb_mux   clock off, ref cnt: -2"
+      },
+      {
+        "line": 1680,
+        "text": "7,1478,111672457,-;the clk_hevcb_mux   clock off, ref cnt: -3"
+      }
+    ]
+  },
+  "model": {
+    "result": "4224 SAO/DBLK cases passed; unmatched back-off -3, front cache cleared",
+    "scope": "Real mode selection, active SAO register fragment and back-off helper; mocked VREG and clocks."
+  }
+}

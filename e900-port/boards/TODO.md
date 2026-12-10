@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A7-02 原生 HEVC 能力**：A7-01 已核对输入及 DMC 全部具名操作，统一 mask 候选通过主机对照，尚未选入构建。下一核后端时钟、MMU、SAO 和双写，再决定候选构建批次。[A7-01](soc-gxlx2/A7-01-HEVC-DMC.md)。
+- [ ] **A7-03 VP9**：下一核输入、微码、profile 和实际输出布局。A7-01 DMC 统一 mask 已通过主机对照，候选待单独构建和实测。
+- [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。

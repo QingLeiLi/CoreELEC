@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A7-02 HEVC 时钟、MMU 与 SAO 已补审（2026-12-10）**。归档 DT 缺后端 mux，历史日志计数 −1→−3；Main10 的 `0x2000` 在 720p 解析为双写关闭。4,224 组主机对照通过，后端修复单列，DMC 候选单独待建。下一 A7-03 VP9，0067 实机验收独立。[记录](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
+
 **A7-01 原生 HEVC DMC 已补审（2026-12-10）**。归档 Main10 使用 frame-block，进入 reset 而非流式 drain。集中四处 mask 的候选通过 49,152 组主机对照，保留归档、未选入构建。下一 A7-02 审 HEVC 时钟/MMU/SAO/双写，0067 实机验收独立。[记录](soc-gxlx2/A7-01-HEVC-DMC.md)。
 
 **A6-02 H.264 MMU / 双写白盒完成（2026-12-10）**。media0004 保护 HEVC 启停，独立 reset 和流式 drain 仍触碰 GXLX2 DMC bit8。实际函数模拟完成 36 组 DMC 与 144 组 MMU 条件检查。下一 A7-01 审原生 HEVC 和其它写者，0067 实机验收独立。[记录](soc-gxlx2/A6-02-H264-MMU.md)。

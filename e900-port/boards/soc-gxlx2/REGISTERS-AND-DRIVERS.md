@@ -32,6 +32,7 @@
 | HDMITX_TOP_INTR_STAT / CLR | TOP 索引 `0x004/0x005`，本板由直连访问器按字读取/确认，HPD 升降沿在 bits1/2 | 处理程序分开维护原始与对外发布的 HPD，具备热插拔通知时仍须观察模式结果 | [A5-03](A5-03-HDMI-DISPATCH.md) |
 | VDEC_ASSIST_CANVAS_BLK32 / ANC0_CANVAS_ADDR | DOS 索引 `0x005/0x0990`。普通 H.264 在 2a 为 Y/UV 各发一笔 assist 写，随后写相同 ANC packed 索引 | 外置媒体 `vmh264.c`。功能位义按写入表达式，2a 硬件必要性尚未单独测定 | [A6-01](A6-01-H264-CANVAS.md) |
 | DMC_REQ_CTRL / DMC_CHAN_STS | DMC 索引 `0x00/0x32`，旧现场 DT 基址 `0xc8838000`。2a 的 VLD 修正选 bit13，HEVC 启停修正仅用 bit4 | 复位及流式 drain 尚会写 bit8，历史只恢复 bit8 可恢复 VPU/RDMA。区分准入与 idle，避免把复位尾部值当作间隔全程值 | [A6-02](A6-02-H264-MMU.md) |
+| HEVC_ASSIST_MMU_MAP_ADDR / HEVC_SAO_CTRL1 / HEVC_DBLK_CFGB | DOS 索引 `0x3009/0x3602/0x350b`。2a MMU 选择前者；SAO bits1:0 为双写/压缩禁用，DBLK bits9:8 为双写/压缩使能 | 原生 HEVC SAO 配置保留 bits15:14。已测旧样本走压缩输出，线性双写的硬件 stride 待证 | [A7-02](A7-02-HEVC-CLOCK-SAO.md) |
 
 表中 VE 位含义依据源码字段名、调用和注释，尚不是独立手册认证。未列出的位保留未知，不据此写寄存器。
 
