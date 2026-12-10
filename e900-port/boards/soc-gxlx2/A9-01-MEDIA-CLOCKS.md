@@ -1,0 +1,24 @@
+# A9-01 媒体时钟生产者、消费者与失败路径
+
+2026-12-10，仓库基准 `d340f0d209`，Linux 固定 revision `50c8e8154c5aba3c7cd8438d04dd5fdd51733e41`，媒体包 `60561618f2bf154c1438d3c790b625ff01f215c3` 与 media/0001–0004。板级绑定来自 run47465732933 的实际 DTB，运行日志来自同次部署及另列的 build294。
+
+| 域 | 绑定、启动与消费者 |
+| --- | --- |
+| SoC 时钟控制器 | DT phandle 5 指向 `/soc/hiubus@c883c000/clock-controller@0`，匹配 `amlogic,gxl-clkc`。固定内核的 GXL `clk_media.c` 注册 VDEC/HCODEC/HEVC 的双路径 composite 和最终 mux，VPU/VAPB 使用同一时钟控制器。 |
+| 码流和媒体核 | `/mesonstream` 的 parser_top/demux/vdec/clk_81 分别是 ID 70/53/26/12。VDEC/HCODEC/HEVC mux 为 160/169/178。amstream 在 probe 中装载共享 gate 表，media/0002 在 CPU 分派表登记 2a。VDEC 消费普通 H.264、MPEG、MJPEG 等，HCODEC 消费 H.264/JPEG 编码，HEVC 前端服务 HEVC/VP9/AVS2 等。AV1 在 2a 被 codec probe 拒绝。 |
+| HEVC 后端 | DT 没有 `clk_hevcb_mux`（也没有 SC2 前端名 `clk_hevcf_mux`）。CPU 顺序判断仍将 2a 纳入后端 manager、generic/legacy 开关和 `source_changed`。共享 gate 跳过缺失时钟，随后 back-off 仍减计数并清前端缓存。即使只调速，`vdec_set_clk(VDEC_HEVCB,...)` 也会在判断 mux 存在前整字写 `DOS_GCLK_EN3`。 |
+| VPU 与显示 | `/vpu` 匹配 `amlogic, vpu-gxl`，绑定 vapb/interrupt/gpll/VPU 两路径及最终 mux。归档探测请求 666666667 Hz，读回 664000000 Hz。两段 parent/rate 切换忽略 CCF 返回，probe 也未检验 `set_vpu_clk`。HDMI 的 DT 节点没有命名 clocks，GXL TX 仍走自己的系统时钟与 HDMI PLL 流程。[HDMI PHY/PLL 审查](A5-03-HDMI-DISPATCH.md) |
+| DI / dummy VENC | `/deinterlace` 没有 `vpu_mux`/`vpu_clkb_composite`；0005 只把 2a 的 `-ENOENT` 归为可选，0066 另管 DI 代际门槛。历史 build294 缺钟日志独立于后端解码时钟。dummy VENC 的 `venci_top_gate` 与查询的 `enci_top_gate` 有明确名称不一致，同次部署日志也有 lookup error。该路径属于 dummy ENCI，当前 HDMI 画面/0067 故障关联未建立。 |
+
+## 已证错误传播
+
+- `vdec_set_clk` 查出 mux 空时返回 -1，但前后端 rate helper 仍更新目标 MHz 并返回正值。CCF 的 `clk_set_rate` 拒绝也只记日志，`vdec_set_clk` 仍返回 0。
+- `vdec_source_changed_for_clk_set` 先存前端像素率，再用后端调用覆盖返回值；`hevc_source_changed` 看到相同像素率会直接返回。用真实函数、2a、空后端和模拟 CCF 复现：前端维持 498 MHz，代码返回 500 并缓存前后端各 500；提供者恢复后相同参数仍不重试，变更像素率才再次调频。上述 MHz 用例是主机模型，历史实机证据为前端实际 498→664 MHz、后端空及关停负计数。
+- `amports_gate_clk` 对有效句柄的首次 `clk_prepare_enable` 失败也加引用并报成功。真实函数在模拟失败后计数 1，下次加引用变 2，prepare 只被调用一次，最终关停仍调用 disable。函数上的这类错误影响具名 gate 消费者；未观察到本机确实发生 prepare 失败。
+- 基础 probe 把 `devm_clk_get` 的不同错误都折为 NULL（包括 defer），没有按“必需”或“可选”决定返回值。2a 后端属于已证不存在的钟，不能用它推断所有 lookup 失败都可忽略。
+
+后端能力修复应统一注册、两套 PM、source 几处入口，明确避免缺失后端产生 DOS 写入并保留正常前端。通用 CCF 错误传播、失败后的重试与引用生命周期单独修。验收用同源同 boot 跟踪实际 rate、前端首帧和 stop/replay，并保留真实双核平台对照；本批只完成 DT 和白盒/主机检查。下一 A9-02 核媒体 reset、VPU 内存供电和域边界，0067 独立实机验收。
+
+[实际镜像 DTB 来源](../evidence/firmware-47465732933-20261206/provenance.json) · [同次部署日志](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz) · [build294 时钟证据](../evidence/a7-02-hevc-pipeline-20261210/source-clock-sao.json)
+
+固定内核归档中 `clk_media.c` SHA-256 `d98caf70fc628a83e19c23f143280f0aecf38479400b59fde7ac36e9a9371ea8`，绑定头文件 `ce6bdf108023dc5a89b21bad30afbdd091e13ee0fffb56d94207d03f31a39b89`。

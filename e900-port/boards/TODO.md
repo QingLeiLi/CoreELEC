@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A9-01 媒体时钟**：核生产者、各消费者及错误传播，承接 A7-02。
+- [ ] **A9-02 媒体复位与供电域**：核 reset、VPU 内存电源和媒体域调用。
+- [ ] **媒体时钟错误传播**：调速失败仍缓存、相同参数不重试，开钟失败仍加引用。后端能力修复单列，dummy ENCI gate 名称不一致另行复核。[A9-01](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
 - [ ] **动态 HDR 信令与回退**：CUVA 延迟路径的 DRM 信息未初始化；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
 - [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
