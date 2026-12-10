@@ -1,7 +1,7 @@
 # E900V21C 当前待办
 
 - [ ] **A12 汇总与验收**：逐项对照源码、构建、实机证据及正式发布门槛。
-- [ ] **审查修复首批待 ARM 构建和实测**：`4daf5bb9c0` 含 DWMAC 空映射拒绝、RDMA 冲突槽、CUVA 延迟队列、Canvas 零槽和重复释放记账，以及无线 0008 句柄修复。其余 RDMA/Canvas 生命周期、时钟/供电错误恢复、色彩和板级驱动待分项处理。
+- [ ] **审查修复整合构建**：`052d9b40de` 含前批修复及 VADJ 表保护、白平衡 bank、LUT 空参数、Canvas 碎片搜索、RDMA staged 丢弃。用同一 decoder/image 验收，各观察项留原始证据。[回归顺序](VD1-VPP-CONVERGENCE.md)。
 - [ ] **AML 出处校验**：`8cff443aaa` 已拒绝同 run 不同 commit，主机回归通过，完整线刷仍待验。[A11-03](soc-gxlx2/A11-03-UPDATE-AML.md)。
 - [ ] **IPTV 镜像验收**：`8cff443aaa` 已修最终 hook 的入口库校验；正式预装版的干净首启、插件加载和导入后自动播放待验。[A11-02](soc-gxlx2/A11-02-FIRST-BOOT.md)。
 - [ ] **GPU 错误路径**：Utgard 初始化吞错误、无兼容项时的用户库选择器静默缺链接，分开记录。[A11-01](soc-gxlx2/A11-01-KODI-GPU.md)。
@@ -11,18 +11,18 @@
 - [ ] **有线 PHY 待验**：如重现 reg12 告警，区分 MDIO 读失败、字段清零、复位及 WOL bank 恢复；关机唤醒仍需固件原因和 guard 对照。[A10-03](soc-gxlx2/A10-03-ETHERNET-PHY.md)。
 - [ ] **SDIO / Wi-Fi 待验**：归档自动绑卡为 49.8MHz 普通高速。0054 修正后的真实 SDR25、无线0009 的新模块生命周期及热点断言仍各自待验。[A10-02](soc-gxlx2/A10-02-SDIO-WIFI.md)。
 - [ ] **PSCI/BL31 唤醒证据**：保留已验 0x10000，分开核查关机与休眠、唤醒原因和端到端恢复。写入 suspend_reason 的返回值缺陷仅归档。[A9-05](soc-gxlx2/A9-05-PSCI-BL31-ABI.md)。
-- [ ] **Canvas 分配与释放**：打包释放误清固定槽 0、碎片搜索不前进、非并行低段平面重叠，另核 DI 多组失败回滚。[A9-04](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md)。
-- [ ] **RDMA 共享队列生命周期**：冲突槽错索引、取消保留队列、解绑未排空，需分别验证共享寄存器与提交/IRQ 顺序。[A9-03](soc-gxlx2/A9-03-RDMA-MANAGER.md)。
+- [ ] **Canvas 分配与释放**：0071/0075 已修槽 0、重复释放记账与碎片搜索，待 ARM/实机；非并行低段重叠和 DI 多组失败回滚仍待。[A9-04](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md)。
+- [ ] **RDMA 共享队列生命周期**：0069/0076 已修冲突槽和 clear 后 staged 重提，正在执行的 DMA 与解绑排空仍待。[A9-03](soc-gxlx2/A9-03-RDMA-MANAGER.md)。
 - [ ] **媒体供电生命周期**：VDEC 供电引用早提交且可下溢，VD 延迟关电到期后有条件停滞。分开处理，当前 0067 不混测。[A9-02](soc-gxlx2/A9-02-MEDIA-POWER-RESET.md)。
 - [ ] **媒体时钟错误传播**：调速失败仍缓存、相同参数不重试，开钟失败仍加引用。后端能力修复单列，dummy ENCI gate 名称不一致另行复核。[A9-01](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
-- [ ] **动态 HDR 信令与回退**：CUVA 延迟路径的 DRM 信息未初始化；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
+- [ ] **动态 HDR 信令与回退**：0070 已修 CUVA 延迟路径的未初始化 DRM；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
 - [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
-- [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。
-- [ ] **可选矩阵WB selector候选待合入**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；candidate.diff仅归档，4608组对照/dry-run通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。
-- [ ] **已证legacy PQ过滤缺陷待合入**：skip_pq_ctrl_load错误保护VADJ2_Y.bit0、漏CTRL.bit2；VADJ1提前返回还漏共同mask。candidate.diff未安装，12288组主机对照/dry-run通过；后续独立源码补丁/ARM验证，不与0067因果混淆。直接COLOR和PQ/VADJ开关优先级另待合同确认。
+- [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。0074 已修反向 EOTF 空参数和蓝通道检查；DVLL 恢复候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。
+- [ ] **可选矩阵 WB selector 待实机**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；0073 已合入，4608 组对照通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。
+- [ ] **legacy PQ 过滤待实机**：skip_pq_ctrl_load错误保护VADJ2_Y.bit0、漏CTRL.bit2；VADJ1提前返回还漏共同mask。0072 已合入，12288 组主机对照通过；待 ARM 及外部 PQ 表实测。直接COLOR和PQ/VADJ开关优先级另待合同确认。
 - [ ] **VADJ条件性输入/编译合同**：越界合成对比度会消耗latch且不重试，尚未证明默认合法源可触发；色度有符号解包依赖内核-fno-strict-overflow，普通C诊断不能当ARM黑屏根因。修改基础参数与旧offset交错、非默认RGB路线切换及跨编译器行为待单独审。
 - [ ] **背景位宽硬件合同待验**：同boot固定模式关联1a07、1d93/94/95、VD1 GEN3、blend路由、DATA1落地和新鲜颜色像素；未有完整证据，不改eight2ten或强加GXL位深profile。0067仍先独立验收。
 - [ ] **A3剩余边界**：PPS bit24物理语义、完整phase/系数与索引边界、3D/压缩双写组合及PM恢复未全审；125/205最佳值待有效流参数/吞吐证据。不能因三批白盒完成宣称整个A3硬件验收通过。
