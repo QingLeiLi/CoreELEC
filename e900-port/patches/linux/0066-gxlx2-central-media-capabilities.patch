@@ -6,7 +6,7 @@ No global CPU aliases.
 diff --git a/drivers/amlogic/media/enhancement/amvecm/amcm.c b/drivers/amlogic/media/enhancement/amvecm/amcm.c
 --- a/drivers/amlogic/media/enhancement/amvecm/amcm.c
 +++ b/drivers/amlogic/media/enhancement/amvecm/amcm.c
-@@ -15,7 +15,8 @@
+@@ -15,6 +15,7 @@
   *
   */
  
@@ -14,7 +14,6 @@ diff --git a/drivers/amlogic/media/enhancement/amvecm/amcm.c b/drivers/amlogic/m
  /* #include <mach/am_regs.h> */
  #include <linux/module.h>
  #include <linux/amlogic/cpu_version.h>
- #include <linux/kernel.h>
 @@ -173,8 +174,7 @@
  
  			if (!cm_en) {

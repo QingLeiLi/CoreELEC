@@ -53,7 +53,6 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0036-gxlx2-register-only-transition-observations.patch",
                                          "linux/0037-gxlx2-force-hdr2-reconfig-on-global-output-recovery.patch",
                                          "linux/0038-gxlx2-playback-timeline.patch",
-                                         "linux/0039-gxlx2-vdin-slot-completion-evidence.patch",
                                          "linux/0040-gxlx2-active-hdr-control-readback.patch",
                                          "linux/0041-gxlx2-vd1-call-boundaries.patch",
                                          "linux/0042-gxlx2-downstream-return-reasons.patch",
@@ -117,6 +116,7 @@ CAPTURE_PATCHES = [
     "linux/0016-gxlx2-vdin-builtin-linkage.patch",
     "linux/0018-gxlx2-vdin-observe-before-ack.patch",
     "linux/0026-gxlx2-vdin-fresh-request-evidence.patch",
+    "linux/0039-gxlx2-vdin-slot-completion-evidence.patch",
 ]
 CAPTURE_CONFIG = "projects/Amlogic-ce/devices/Amlogic-ng/linux/linux.aarch64.conf"
 CAPTURE_CONFIG_BASE_SHA256 = "9bf441cc9ed301de8b3be8ab05cdf2e3d0de9fc4fd50f8e02ec848f378088362"
