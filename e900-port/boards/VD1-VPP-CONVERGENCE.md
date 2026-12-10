@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A9-02 媒体复位与供电域已归档（2026-12-10）**。归档使用 legacy DOS 供电和 GXL VPU 表。主机复现 VD 延迟关电停滞及 DOS 供电引用下溢，确认三项 unsupported 请求无 SRAM 写入。下一 A9-03，0067 独立验收。[记录](soc-gxlx2/A9-02-MEDIA-POWER-RESET.md)。
+
 **A9-01 媒体时钟已归档（2026-12-10）**。核对 GXL provider 与 DT，主机复现调速失败后缓存值误报、开钟失败后引用多记。缺后端仍写 DOS 门控，dummy ENCI 构件名不一致。下一 A9-02，0067 独立验收。[记录](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
 
 **A8-03 HDR10+/CUVA 已归档（2026-12-10）**。确认 2a HDR10+ 回退到普通 HDR 转换、CUVA 延迟发包使用未初始化 DRM 信息。7 组主机分派检查通过，动态格式画面及线上包待验。下一 A9-01，0067 独立验收。[记录](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。

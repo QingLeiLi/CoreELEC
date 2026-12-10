@@ -1,0 +1,23 @@
+# A9-02 媒体复位、隔离与内存供电
+
+2026-12-10，仓库基准 `778cd64997`，固定 Linux `50c8e8154c5aba3c7cd8438d04dd5fdd51733e41` 与媒体 `60561618f2bf154c1438d3c790b625ff01f215c3`。核对 run47465732933 的 USB DTB、预备内部 DTB 与部署启动日志。
+
+| 域 | GXLX2 的实际匹配及源码动作 |
+| --- | --- |
+| 解码器整核 | 两份 DTB 的 `/vdec` 都是 `amlogic, vdec`，无 SM1 powerctrl 匹配，部署日志有 `PM: legacy`。软件选 DOS/AO/HIU 路线，不走可选 power-domain/secure PM dispatch。 |
+| 解码器上电 | 2a 选旧 AO mask，VDEC1 sleep/iso 为 `0x0c/0xc0`，HEVC 为 `0xc0/0xc00`。先清 sleep、延时、脉冲 DOS_SW_RESET0/3，再打开时钟、清 DOS_MEM_PD、撤 isolation。关电反向处理隔离、SRAM、时钟、sleep。HCODEC 的旧 mask 为 `0x03/0x30`，独立的 DOS reset/memory。 |
+| 解码器运行复位 | `hevc_reset_core` 仍以 bit4/bit8 冻结 DMC，随后执行 SAO/MMU 与 DOS_SW_RESET3，再等 LMEM 完成。DMC idle 与 LMEM loop 无本地超时，主机对照不能证明硬件一定推进。已归档的 bit8 修复候选与本批公开的电源引用计数缺陷分别验收。amstream 的开机强制 `vdec_power_reset` 仅选精确 G12A，2a 沿用启动上下文。[DMC 证据](A7-01-HEVC-DMC.md) |
+| VPU 整域 | `/vpu` 匹配 `amlogic, vpu-gxl`，选择 `vpu_power_gxb/vpu_iso_gxb/vpu_reset_gx`。GXL 表用 AO_SLEEP0 bit8/9 控域和隔离。上电顺序为开域、SRAM、脉冲 RESET0/1/2/4/7、撤隔离；probe 依据 VPU CLK gate 初态决定是否执行完整上电。域复位及共用 SRAM 写入与解码器 DOS reset 是两条调用链。 |
+| VPU 局部 SRAM | GXL 表的 HIU 索引 0x41 中 OSD1/2 为 bits1:0/3:2，VD1/2 为 bits5:4/7:6，DI PRE/POST 为 bits27:26/29:28；0x42 中 AFBC0 为 bits17:16，VPU ARB 为 bits15:14。写 0 开，字段全 1 关。源代码的 `memory_result` 记录表操作结果，可以和独立读回对照。 |
+
+实际启动日志的模块 57、63、12 分别对应 `VPU_RDMA`、`VPU_HDMI`、`VPU_AFBC_DEC1`。调用来自 RDMA probe、HDMI 硬件初始化、视频层第二路 AFBC 内存管理。三个 ID 均不在 GXL 表，用实际枚举、表和切换函数重放得到 -1、零寄存器写入。公共 switch 返回 void。归档中 RDMA 在同一条警告后已注册，也有 HDMI 输出和播放记录，因此只能确认这些单独的 SRAM 请求不适用于当前表。不能以警告推定整个 RDMA、HDMI 或解码器掉电。[部署日志](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz)
+
+## 生命周期缺陷与边界
+
+- **VDEC 供电引用**。公共 `vdec_poweron` 先加引用再调用 void PM callback，失败或部分完成不回滚，后续引用大于 1 会跳过重试；`vdec_poweroff` 从零继续减且再次执行关电。对实际封装用模拟 callback 复现了失败抑制重试及下溢。E900 的直接寄存器路径缺少完成结果能回传的接口，当前未有现场引用下溢证据。该计数与 A9-01 的 gate 引用独立。
+- **VD 延迟关电**。开启 VD 先撤该层 pending，再给 SRAM 上电。关闭后 shared counter 从 100 个 worker 执行次数倒数，只有归零那轮且相应 PREBLEND 已清才关 SRAM。用实际 worker 的 VD 部分证明，若归零时 PREBLEND 仍为 1，随后它清零时 pending 仍在，但计数不再推进，除非另一关层请求重新设计数。此状态表示关电未完成，不说明 SRAM 掉电致黑屏。关电与重播核对需要同一次的 pending、计数、PREBLEND、SRAM 读回和画面。
+- **DI 与 VD1 共用字段**。`diwr_set_power_control` 可直接切 VD1 和 DI POST。两份归档 DT 都未提供 `post-wr-support`，probe 将支持设置为 0，常规 DI 注册/注销调用受 `post_wr_en && post_wr_support` 保护。视频层的 `DI_POST_PWR` 也未定义。保留其它 DT、显式调试或构建变体的独立边界。
+
+本批未修改固件行为。主机核对覆盖 GXL 表、VD1 延迟 worker 关键路径和 DOS 供电封装，不涵盖硬件复位完成。下一 A9-03 核共享 RDMA 提交及完成，承接 OSD 与有效帧对照。0067 独立验收。
+
+有效源码指纹：`vdec_power_ctrl.c` `5ac9b846fea019589efdb1ba3e2beb6da4bf641c65fd48787be15b5e95d037a4`，`vdec.c` `c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867`，`vpu_ctrl.h` `b0177175bdfd2d31ff06fef54174d4ca94476e43f981130775ef47a23fc3a572`，`video_hw.c` `e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b`。两份 DTB 的来源见[构建归档](../evidence/firmware-47465732933-20261206/provenance.json)和[内部 DTB 归档](../evidence/firmware-47465732933-20261206/internal.dtb.json)。
