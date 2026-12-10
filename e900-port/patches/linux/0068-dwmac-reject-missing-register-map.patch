@@ -1,0 +1,13 @@
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c
+@@ -743,6 +743,10 @@
+ 		dwmac->reg = g12a_network_interface_setup(pdev);
+ 	else
+ 		dwmac->reg = network_interface_setup(pdev);
++	if (IS_ERR_OR_NULL(dwmac->reg)) {
++		ret = dwmac->reg ? PTR_ERR(dwmac->reg) : -ENODEV;
++		goto err_remove_config_dt;
++	}
+ 	/* Custom initialisation (if needed) */
+ 	if (plat_dat->init) {
+ 		ret = plat_dat->init(pdev, plat_dat->bsp_priv);

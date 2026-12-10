@@ -3,13 +3,13 @@ Subject: [PATCH] bound GXLX2 PM disconnect suppression to a valid link lifetime
 A failed internal Disconnect currently arms the vendor RX filter. A later
 successful LE connection can reuse its handle, hiding a real disconnect
 from the host. Reject failed-command ownership and retire the token on
-a new successful connection. Keep other CPUs and accepted PM suppression.
+a new successful connection. Failed completion must not replace its handle.
+Keep other CPUs and accepted PM suppression.
 Observe disconnect events before filtering; no synthetic connection success.
 
 --- a/BT/tty-sdio/hci.c
 +++ b/BT/tty-sdio/hci.c
-@@ -97,7 +97,13 @@
- 
+@@ -98,5 +98,11 @@
      if (hci_cmd.opcode == opcode) {
          if (0x0406 == opcode) {
 -            dis_flag = 0x64;
@@ -22,9 +22,7 @@ Observe disconnect events before filtering; no synthetic connection success.
 +                        status, dis_flag);
          }
  
-         BT_DEBUG("%s hci_cmd.opcode %04X match, need up sem\n", __func__, opcode);
-@@ -183,6 +189,14 @@
-                 break;
+@@ -184,4 +190,12 @@
  
              case 0x05:
 +                /* Observe before the vendor filter: btmon only sees events
@@ -37,11 +35,11 @@ Observe disconnect events before filtering; no synthetic connection success.
 +                            rxmsg[5] == resume_rxmsg[5]);
                  // res = *(rxmsg+6);
                  if ((dis_flag == 0x64) && (*(rxmsg + 4) == resume_rxmsg[4]) && (*(rxmsg + 5) == resume_rxmsg[5])) {
-                     dis_flag = 0;
-@@ -207,6 +221,16 @@
- 
+@@ -208,6 +222,18 @@
                  if (Connection_Complete == sub_code || LE_Enhanced_Connection_Complete == sub_code) {
  
+-                    resume_rxmsg[4] = *(rxmsg + 5);
+-                    resume_rxmsg[5] = *(rxmsg + 6);
 +                    /* Connection handles are reused. A new successful link
 +                     * must not inherit an old PM disconnect suppression token.
 +                     * Failed connection events do not start a new lifetime.
@@ -52,6 +50,9 @@ Observe disconnect events before filtering; no synthetic connection success.
 +                        if (!rxmsg[4])
 +                            dis_flag = 0;
 +                    }
-                     resume_rxmsg[4] = *(rxmsg + 5);
-                     resume_rxmsg[5] = *(rxmsg + 6);
++                    if (!is_meson_gxlx2_cpu() || !rxmsg[4]) {
++                        resume_rxmsg[4] = *(rxmsg + 5);
++                        resume_rxmsg[5] = *(rxmsg + 6);
++                    }
                      if ( *(rxmsg+4) == 0x00 )   //status 
+                      {

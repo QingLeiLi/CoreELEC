@@ -91,6 +91,15 @@ int main(void){
    assert(dis_flag==((FIXED&&family&&!status)?0:0x64));
    disconnect(16);assert(delivered==((FIXED&&family&&!status)?2:1));
   }
+  /* An unsuccessful connection does not own or invalidate a PM handle. */
+  {
+   unsigned char failed_link[22]={4,0x3e,19,1,0x3e,0,0};
+   reset(family);ack(0,complete);
+   rx_data_recv(failed_link,sizeof(failed_link),upper);
+   assert(resume_rxmsg[4]==((FIXED&&family)?16:0));
+   disconnect(16);
+   assert(delivered==((FIXED&&family)?1:2));
+  }
   /* Exact failure/new-handle-reuse chain: baseline hides the real event. */
   reset(family);ack(0x12,complete);link(0,0);disconnect(16);
   assert(delivered==((FIXED&&family)?2:1));

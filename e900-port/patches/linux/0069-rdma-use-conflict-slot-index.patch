@@ -1,0 +1,11 @@
+--- a/drivers/amlogic/media/common/rdma/rdma_mgr.c
++++ b/drivers/amlogic/media/common/rdma/rdma_mgr.c
+@@ -817,7 +817,7 @@
+ 						i);
+ 			}
+ 			for (k = 0; k < MAX_CONFLICT; k++) {
+-				if (!rdma_info.rdma_reg.adr[i]) {
++				if (!rdma_info.rdma_reg.adr[k]) {
+ 					rdma_info.rdma_reg.adr[k] = adr;
+ 					rdma_info.rdma_reg.val[k] =
+ 						oth_ins->reg_buf[(j << 1) + 1];

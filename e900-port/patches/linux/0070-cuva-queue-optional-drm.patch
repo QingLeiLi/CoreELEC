@@ -1,0 +1,48 @@
+--- a/drivers/amlogic/media/enhancement/amvecm/amcsc.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amcsc.c
+@@ -7073,6 +7073,8 @@
+ static struct cuva_hdr_vsif_para hdmitx_vsif_params[VD_PATH_MAX];
+ static struct cuva_hdr_vs_emds_para hdmitx_edms_params[VD_PATH_MAX];
+ static struct cuva_hdr_vsif_para cur_cuva_params;
++static struct master_display_info_s cur_cuva_send_info;
++static bool cuva_drm_pending;
+ static struct cuva_hdr_vs_emds_para cur_edms_params;
+ static uint cuva_pkt_delay = 1; // should set 1, 0 is ok
+ module_param(cuva_pkt_delay, uint, 0664);
+@@ -7159,8 +7161,10 @@
+ 			sizeof(struct cuva_hdr_vsif_para));
+ 		memcpy((void *)&cur_edms_params, edms_params,
+ 			sizeof(struct cuva_hdr_vs_emds_para));
+-		memcpy((void *)&cur_send_info, send_info,
+-					sizeof(struct master_display_info_s));
++		cuva_drm_pending = send_info != NULL;
++		if (cuva_drm_pending)
++			memcpy(&cur_cuva_send_info, send_info,
++			       sizeof(cur_cuva_send_info));
+ 		cuva_pkt_update = CUVA_PKT_UPDATE;
+ 		pr_csc(2, "update_cuva_pkt on\n");
+ 	} else {
+@@ -7261,8 +7265,8 @@
+ 	if (cuva_pkt_update == CUVA_PKT_UPDATE) {
+ 		if (!vdev)
+ 			return;
+-		vdev->fresh_tx_hdr_pkt(
+-			&cur_send_info);
++		if (cuva_drm_pending)
++			vdev->fresh_tx_hdr_pkt(&cur_cuva_send_info);
+ 		if (vinfo->hdr_info.cuva_info.monitor_mode_sup == 1) {
+ 			vdev->fresh_tx_cuva_hdr_vsif(
+ 				&cur_cuva_params);
+@@ -7551,10 +7555,11 @@
+ 			if (vdev) {
+ 				/* source is cuva, send cuva info */
+ 				if (get_cuva_pkt_delay()) {
++					/* Match the immediate legacy path: send CUVA only. */
+ 					update_cuva_pkt(true,
+ 						hdmitx_vsif_param,
+ 						hdmitx_edms_param,
+-						&send_info);
++						NULL);
+ 				} else {
+ 					/* send cuva packet */
+ 				if (vinfo->hdr_info.cuva_info.monitor_mode_sup

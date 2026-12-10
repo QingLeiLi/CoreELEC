@@ -72,4 +72,62 @@ int main(void){
  (r/'test.c').write_text(c)
  for std in ['gnu89','gnu99']:
   subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror',str(r/'test.c'),'-o',str(r/'test')],check=True);subprocess.run([str(r/'test')],check=True)
+ c = r'''
+#include <assert.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <string.h>
+typedef unsigned u32;
+#define RDMA_NUM 8
+#define MAX_CONFLICT 32
+#define pr_info(...) ((void)0)
+struct rdma_instance_s {
+    int rdma_table_size;
+    int rdma_item_count;
+    u32 *reg_buf;
+};
+static struct {
+    struct rdma_instance_s rdma_ins[RDMA_NUM];
+    struct {u32 adr[MAX_CONFLICT], val[MAX_CONFLICT];} rdma_reg;
+} rdma_info;
+static int rdma_trace_num;
+static u32 rdma_trace_reg[4], debug_flag;
+''' + fn(manager, 'rdma_check_conflict') + r'''
+int main(void)
+{
+    u32 staged[] = {0x1d26, 42}, value = 0;
+    struct rdma_instance_s *other = &rdma_info.rdma_ins[2];
+    int slot;
+
+    other->rdma_table_size = sizeof(staged);
+    other->rdma_item_count = 1;
+    other->reg_buf = staged;
+
+    /* Channel index 2 is empty while the first cache slot is occupied. */
+    rdma_info.rdma_reg.adr[0] = 0x1d25;
+    rdma_info.rdma_reg.val[0] = 17;
+    assert(rdma_check_conflict(1, staged[0], &value) && value == 42);
+    assert(rdma_info.rdma_reg.adr[0] == 0x1d25 && rdma_info.rdma_reg.val[0] == 17);
+    assert(rdma_info.rdma_reg.adr[1] == staged[0]);
+    assert(rdma_check_conflict(1, 0x1d25, &value) && value == 17);
+
+    /* A free slot is valid even when the channel-indexed slot is occupied. */
+    memset(&rdma_info.rdma_reg, 0, sizeof(rdma_info.rdma_reg));
+    rdma_info.rdma_reg.adr[2] = 0x1d25;
+    assert(rdma_check_conflict(1, staged[0], &value) && value == 42);
+    assert(rdma_info.rdma_reg.adr[0] == staged[0]);
+
+    for (slot = 0; slot < MAX_CONFLICT; slot++)
+        rdma_info.rdma_reg.adr[slot] = slot + 1;
+    assert(!rdma_check_conflict(1, staged[0], NULL));
+    for (slot = 0; slot < MAX_CONFLICT; slot++)
+        assert(rdma_info.rdma_reg.adr[slot] == (u32)slot + 1);
+    return 0;
+}
+'''
+ (r/'test.c').write_text(c)
+ for std in ['gnu89', 'gnu99']:
+  subprocess.run([shutil.which('clang') or 'cc', '-std='+std, '-Wall', '-Wextra', '-Werror', str(r/'test.c'), '-o', str(r/'test')], check=True)
+  subprocess.run([str(r/'test')], check=True)
+print('PASS: RDMA conflict writes use a free cache slot and preserve existing entries')
 print('PASS: actual shared-watchdog starvation reproduced; independent video retry, healthy IRQ/mode/other-CPU traces unchanged, no hardware reset; ARM pending')

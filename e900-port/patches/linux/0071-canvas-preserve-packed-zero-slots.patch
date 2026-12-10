@@ -1,0 +1,33 @@
+--- a/drivers/amlogic/media/common/canvas/canvas_mgr.c
++++ b/drivers/amlogic/media/common/canvas/canvas_mgr.c
+@@ -199,8 +199,11 @@
+ 	if (!VALID_CANVAS(index))
+ 		return -1;
+ 	cavas_pool_lock(pool);
+-	if (!test_and_clear_bit(index, pool->canvas_map))
++	if (!test_and_clear_bit(index, pool->canvas_map)) {
+ 		pr_warn("canvas is free and freed again! index =%d\n", index);
++		cavas_pool_unlock(pool);
++		return 0;
++	}
+ 	pool->info[index].oldowner = pool->info[index].owner;
+ 	pool->info[index].owner = NULL;
+ 	pool->info[index].alloc_time = 0;
+@@ -327,13 +330,13 @@
+ 		canvas2 = (tab[i] >> 8) & 0xff;
+ 		canvas3 = (tab[i] >> 16) & 0xff;
+ 		canvas4 = (tab[i] >> 24) & 0xff;
+-		if (canvas1 >= 0)
++		if (canvas1 > 0)
+ 			canvas_pool_map_free_canvas(canvas1);
+-		if (canvas2 >= 0 && canvas2 != canvas1)
++		if (canvas2 > 0 && canvas2 != canvas1)
+ 			canvas_pool_map_free_canvas(canvas2);
+-		if (canvas3 >= 0 && canvas3 != canvas2 && canvas3 != canvas1)
++		if (canvas3 > 0 && canvas3 != canvas2 && canvas3 != canvas1)
+ 			canvas_pool_map_free_canvas(canvas3);
+-		if (canvas4 >= 0 && canvas4 != canvas3 && canvas4 != canvas2 &&
++		if (canvas4 > 0 && canvas4 != canvas3 && canvas4 != canvas2 &&
+ 			canvas4 != canvas1)
+ 			canvas_pool_map_free_canvas(canvas4);
+ 	}
