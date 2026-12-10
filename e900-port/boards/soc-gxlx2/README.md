@@ -2,7 +2,7 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-[A4-07 矩阵/LUT 已补审](A4-07-CACHE-RESTORE-REVIEW.md)。[A5-02 已核对 OSD RDMA 与开关层](A5-02-OSD-LIFECYCLE.md)，[A5-03 已核对 HDMI 分发和 PHY/PLL/HPD](A5-03-HDMI-DISPATCH.md)，[A5-04 已核对 Kodi 晚接 HDMI](A5-04-KODI-HOTPLUG.md)。[A6-01 已核对普通 H.264 / Canvas](A6-01-H264-CANVAS.md)。[A6-02 已核对 MMU、双写及 DMC 写者](A6-02-H264-MMU.md)。下一项 A7-01 审原生 HEVC。
+[A4-07 矩阵/LUT 已补审](A4-07-CACHE-RESTORE-REVIEW.md)。[A5-02 已核对 OSD RDMA 与开关层](A5-02-OSD-LIFECYCLE.md)，[A5-03 已核对 HDMI 分发和 PHY/PLL/HPD](A5-03-HDMI-DISPATCH.md)，[A5-04 已核对 Kodi 晚接 HDMI](A5-04-KODI-HOTPLUG.md)。[A6-01 已核对普通 H.264 / Canvas](A6-01-H264-CANVAS.md)。[A6-02 已核对 MMU、双写及 DMC 写者](A6-02-H264-MMU.md)。[A7-01 已核对原生 HEVC DMC](A7-01-HEVC-DMC.md)。下一项 A7-02 审 HEVC 辅助能力。
 
 前一小批：[A4-06白平衡与共享矩阵](A4-06-WHITEBALANCE.md)。默认WB关/独立增益；可选矩阵selector有单行未启用候选，缓存交错与系数继承分开记录。
 

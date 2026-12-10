@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A7-01 原生 HEVC DMC 已补审（2026-12-10）**。归档 Main10 使用 frame-block，进入 reset 而非流式 drain。集中四处 mask 的候选通过 49,152 组主机对照，保留归档、未选入构建。下一 A7-02 审 HEVC 时钟/MMU/SAO/双写，0067 实机验收独立。[记录](soc-gxlx2/A7-01-HEVC-DMC.md)。
+
 **A6-02 H.264 MMU / 双写白盒完成（2026-12-10）**。media0004 保护 HEVC 启停，独立 reset 和流式 drain 仍触碰 GXLX2 DMC bit8。实际函数模拟完成 36 组 DMC 与 144 组 MMU 条件检查。下一 A7-01 审原生 HEVC 和其它写者，0067 实机验收独立。[记录](soc-gxlx2/A6-02-H264-MMU.md)。
 
 **A6-01 普通 H.264 已核对（2026-12-10）**。实机归档选 frame-block 和本地 G12A 标签微码，MMU/双写关闭。24 组主机对照确认 2a 和 G12A 的普通 Canvas 提交同值，较 GXL 多两次 assist 写。保留现有组合，下一 A6-02 MMU/双写；0067 独立实机验收。[记录](soc-gxlx2/A6-01-H264-CANVAS.md)。

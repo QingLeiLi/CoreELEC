@@ -1,0 +1,38 @@
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -686,0 +687,11 @@
++/* GXLX2 bit8 gates the legacy VPU read port. */
++static unsigned int vdec_hevc_dmc_mask(void)
++{
++	int cpu = get_cpu_major_id();
++
++	if (cpu >= AM_MESON_CPU_MAJOR_ID_G12A &&
++	    cpu != AM_MESON_CPU_MAJOR_ID_GXLX2)
++		return (1U << 4) | (1U << 8);
++	return 1U << 4;
++}
++
+@@ -700,5 +711 @@
+-		mask = (1 << 4); /*hevc*/
+-		/* GXLX2 bit8 is the legacy VPU read port, not HEVCB. */
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A &&
+-		    get_cpu_major_id() != AM_MESON_CPU_MAJOR_ID_GXLX2)
+-			mask |= (1 << 8); /*hevcb */
++		mask = vdec_hevc_dmc_mask();
+@@ -742,5 +749 @@
+-		mask = (1 << 4); /*hevc*/
+-		/* GXLX2 bit8 is the legacy VPU read port, not HEVCB. */
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A &&
+-		    get_cpu_major_id() != AM_MESON_CPU_MAJOR_ID_GXLX2)
+-			mask |= (1 << 8); /*hevcb */
++		mask = vdec_hevc_dmc_mask();
+@@ -1955,3 +1958 @@
+-	mask = 1 << 4; /* hevc */
+-	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
+-		mask |= (1 << 8); /* hevcb */
++	mask = vdec_hevc_dmc_mask();
+@@ -4025,3 +4026 @@
+-		mask = 1 << 4; /*bit4: hevc*/
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
+-			mask |= 1 << 8; /*bit8: hevcb*/
++		mask = vdec_hevc_dmc_mask();

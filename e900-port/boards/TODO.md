@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A7-01 原生 HEVC**：H.264 MMU 审查确认原生 HEVC reset 及流式 drain 仍会改 2a 的 DMC bit8，继续核对调用、复位与恢复，再集中处理共享 mask。[证据](soc-gxlx2/A6-02-H264-MMU.md)。
+- [ ] **A7-02 原生 HEVC 能力**：A7-01 已核对输入及 DMC 全部具名操作，统一 mask 候选通过主机对照，尚未选入构建。下一核后端时钟、MMU、SAO 和双写，再决定候选构建批次。[A7-01](soc-gxlx2/A7-01-HEVC-DMC.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。

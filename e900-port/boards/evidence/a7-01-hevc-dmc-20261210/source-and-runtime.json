@@ -1,0 +1,55 @@
+{
+  "source_sha256": {
+    "drivers__frame_provider__decoder__utils__vdec.c": "c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867",
+    "drivers__frame_provider__decoder__utils__amvdec.c": "7ffedf81703933c24f970223404e047a9c8426d4e74775556b9d1c0030b0dd02",
+    "drivers__frame_provider__decoder__utils__vdec_power_ctrl.c": "5ac9b846fea019589efdb1ba3e2beb6da4bf641c65fd48787be15b5e95d037a4",
+    "drivers__frame_provider__decoder__h265__vh265.c": "a09d5afc989ebaf73ed8f1760659049cfa13490127eb3131c122bce9f6a230a4"
+  },
+  "archived_log": {
+    "path": "build294/runtime/kernel.log",
+    "sha256": "b664e2fa634bae5f37461bb98c448afd7ccb22008f1152250bdf773a182b4cbc",
+    "matches": [
+      {
+        "line": 1328,
+        "text": "7,1126,48770424,-;hevc mux clock is 498000000 Hz"
+      },
+      {
+        "line": 1330,
+        "text": "7,1128,48770431,-;hevc back mux clock is 0 Hz"
+      },
+      {
+        "line": 1333,
+        "text": "6,1131,48770571,-;vdec_init, dev_name:ammvdec_h265, vdec_type=VDEC_TYPE_FRAME_BLOCK  id = 0"
+      },
+      {
+        "line": 1336,
+        "text": "7,1134,48776310,-;[0]double_write_mode=8192"
+      },
+      {
+        "line": 1340,
+        "text": "6,1138,48776640,-;e900-gxlx2: firmware format=17 name=g12a_hevc_mmu.bin cpu=g12a source=video_ucode.bin"
+      },
+      {
+        "line": 1341,
+        "text": "7,1139,48776759,-;hevc mux clock is 664000000 Hz"
+      },
+      {
+        "line": 1343,
+        "text": "7,1141,48776768,-;hevc back mux clock is 0 Hz"
+      },
+      {
+        "line": 1351,
+        "text": "7,1149,48781163,-;vdec_init, vf_provider_name = vdec.h265.00, b 0"
+      },
+      {
+        "line": 1362,
+        "text": "7,1160,48789582,-;[0]VH265: output first frame"
+      }
+    ]
+  },
+  "host": {
+    "scenarios": 49152,
+    "gxlx2_reset_drain": 192,
+    "scope": "Compiled real four functions; idle DMC/LMEM mock, no physical reset/IRQ or playback."
+  }
+}
