@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A7-05 盘点余下解码模块**：MPEG-2/MPEG-4 驱动及微码入口已核，实机待验；2a 的 AV1 硬解 probe 明确拒绝。VP9 Profile 0/2 继续待验。[A7-04](soc-gxlx2/A7-04-MPEG-AV1.md)。
+- [ ] **A8-01 HDR10/HLG 分派**：核元数据、2a 格式分派和 HDR2 边界。A7-05 已核剩余媒体模块，AVS2 确认专用 2a 微码且共享 HEVC reset 缺口，非主路径播放待验。[A7-05](soc-gxlx2/A7-05-REMAINING-CODECS.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。

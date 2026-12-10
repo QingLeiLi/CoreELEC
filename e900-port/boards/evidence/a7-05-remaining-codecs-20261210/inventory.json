@@ -1,0 +1,503 @@
+{
+  "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+  "git_blobs": {
+    "drivers/frame_provider/decoder/mjpeg/vmjpeg.c": "a79ff28f2c1d89c7d93efbd44bea394f77ef943e",
+    "drivers/frame_provider/decoder/mjpeg/vmjpeg_multi.c": "83e0fa7a3a91f929f5faad73b81e4576796cc62b",
+    "drivers/frame_provider/decoder/vc1/vvc1.c": "bd2c5b4b09e2c0d5587c41875eb34d0fc74e1064",
+    "drivers/frame_provider/decoder/avs/avs.c": "6e2dd0cec930bb45a4544a9ddd46bb721ebf1cec",
+    "drivers/frame_provider/decoder/avs_multi/avs_multi.c": "91e059f6e754fad707f7ab8b501f634f66e2c2f7",
+    "drivers/frame_provider/decoder/avs2/vavs2.c": "e2b56254d921358df25134b26bbb4e10bc669b9c",
+    "drivers/frame_provider/decoder/real/vreal.c": "d9cf56b2d7bd210c46656c13f14b25c5a4336aff",
+    "drivers/frame_provider/decoder/h264/vh264_mvc.c": "f94cda365895a33231750f9faeb6c5752d0b13d5",
+    "drivers/frame_provider/decoder/utils/vdec.c": "8c5f345a6e83f391549cef51efeb574f631426c9",
+    "drivers/common/firmware/firmware_type.c": "7c77d7d0eb0838485c210d1bb69496e7908e4578",
+    "drivers/common/chips/decoder_cpu_ver_info.h": "899017cba2d1b88a546496c4189fdb43acf1908f",
+    "firmware/video_ucode.bin": "4fd3dc09f0e1e47386a66c1dce703921e8d73b2c"
+  },
+  "package_records": [
+    {
+      "format": "real_v9",
+      "name": "gxl_real_v9.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "e048f601"
+    },
+    {
+      "format": "real_v8",
+      "name": "sm1_real_v8.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "d730274d"
+    },
+    {
+      "format": "real_v8",
+      "name": "tl1_real_v8.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "31ceaf46"
+    },
+    {
+      "format": "real_v9",
+      "name": "tm2_real_v9.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "def636ab"
+    },
+    {
+      "format": "real_v8",
+      "name": "tm2_real_v8.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "d730274d"
+    },
+    {
+      "format": "real_v9",
+      "name": "sm1_real_v9.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "def636ab"
+    },
+    {
+      "format": "real_v8",
+      "name": "gxl_real_v8.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "453b8025"
+    },
+    {
+      "format": "real_v9",
+      "name": "tl1_real_v9.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "ad8c2bcb"
+    },
+    {
+      "format": "real_v8",
+      "name": "txlx_real_v8.bin",
+      "cpu_tag": "txlx",
+      "cpu_id": 36,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "31ceaf46"
+    },
+    {
+      "format": "real_v9",
+      "name": "txlx_real_v9.bin",
+      "cpu_tag": "txlx",
+      "cpu_id": 36,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "ad8c2bcb"
+    },
+    {
+      "format": "avs_multi",
+      "name": "sm1_avs_multi.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "6451f321"
+    },
+    {
+      "format": "avs_multi",
+      "name": "tm2_avs_multi.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "6451f321"
+    },
+    {
+      "format": "avs_multi",
+      "name": "tl1_avs_multi.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "46445067"
+    },
+    {
+      "format": "avs_multi",
+      "name": "gxm_avs_multi.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "46445067"
+    },
+    {
+      "format": "avs_multi",
+      "name": "gxl_avs_multi.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 20480,
+      "duplicate": 0,
+      "crc32": "1f20bf1f"
+    },
+    {
+      "format": "h264_mvc",
+      "name": "tm2_h264_mvc.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "76e939c0"
+    },
+    {
+      "format": "h264_mvc",
+      "name": "gxl_h264_mvc.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "a6bbfc47"
+    },
+    {
+      "format": "h264_mvc",
+      "name": "gxm_h264_mvc.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "e130c7a2"
+    },
+    {
+      "format": "h264_mvc",
+      "name": "sm1_h264_mvc.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "76e939c0"
+    },
+    {
+      "format": "h264_mvc",
+      "name": "tl1_h264_mvc.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "e130c7a2"
+    },
+    {
+      "format": "mjpeg_multi",
+      "name": "g12b_mjpeg_multi.bin",
+      "cpu_tag": "g12b",
+      "cpu_id": 41,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "9b04efe0"
+    },
+    {
+      "format": "mjpeg",
+      "name": "g12b_mjpeg.bin",
+      "cpu_tag": "g12b",
+      "cpu_id": 41,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "2b1a8635"
+    },
+    {
+      "format": "mjpeg",
+      "name": "gxl_mjpeg.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "3603ee5b"
+    },
+    {
+      "format": "mjpeg_multi",
+      "name": "gxl_mjpeg_multi.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "903e31c3"
+    },
+    {
+      "format": "avs2_mmu",
+      "name": "g12a_avs2_mmu.bin",
+      "cpu_tag": "g12a",
+      "cpu_id": 40,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "deea5258"
+    },
+    {
+      "format": "avs2_mmu",
+      "name": "t5_avs2_mmu.bin",
+      "cpu_tag": "t5",
+      "cpu_id": 0,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "7730a051"
+    },
+    {
+      "format": "avs2_mmu",
+      "name": "gxlx2_avs2_mmu.bin",
+      "cpu_tag": "gxlx2",
+      "cpu_id": 42,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "0e11aaa4"
+    },
+    {
+      "format": "avs2_mmu",
+      "name": "t7_avs2_mmu.bin",
+      "cpu_tag": "t7",
+      "cpu_id": 0,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "3730c203"
+    },
+    {
+      "format": "vc1",
+      "name": "tm2_vc1.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "44694caa"
+    },
+    {
+      "format": "vc1",
+      "name": "tl1_vc1.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "0628af22"
+    },
+    {
+      "format": "vc1",
+      "name": "sm1_vc1.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "44694caa"
+    },
+    {
+      "format": "vc1",
+      "name": "g12a_vc1.bin",
+      "cpu_tag": "g12a",
+      "cpu_id": 40,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "0628af22"
+    },
+    {
+      "format": "vc1",
+      "name": "gxl_vc1.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "690614a6"
+    },
+    {
+      "format": "avs",
+      "name": "gxl_avs.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "c8376daf"
+    },
+    {
+      "format": "avs",
+      "name": "sm1_avs.bin",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "bytes": 12288,
+      "duplicate": 0,
+      "crc32": "145452f3"
+    },
+    {
+      "format": "avs",
+      "name": "tm2_avs.bin",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "145452f3"
+    },
+    {
+      "format": "avs",
+      "name": "tl1_avs.bin",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "bytes": 0,
+      "duplicate": 1,
+      "crc32": "dc0b94a2"
+    },
+    {
+      "format": "avs",
+      "name": "gxm_avs.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 12288,
+      "duplicate": 0,
+      "crc32": "dc0b94a2"
+    },
+    {
+      "format": "avs_no_cabac",
+      "name": "gxl_avs_no_cabac.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 12288,
+      "duplicate": 0,
+      "crc32": "16bd4c6c"
+    }
+  ],
+  "predicted_selections": {
+    "real_v9": {
+      "format": "real_v9",
+      "name": "txlx_real_v9.bin",
+      "cpu_tag": "txlx",
+      "cpu_id": 36,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "ad8c2bcb"
+    },
+    "real_v8": {
+      "format": "real_v8",
+      "name": "txlx_real_v8.bin",
+      "cpu_tag": "txlx",
+      "cpu_id": 36,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "31ceaf46"
+    },
+    "avs_multi": {
+      "format": "avs_multi",
+      "name": "gxm_avs_multi.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "46445067"
+    },
+    "h264_mvc": {
+      "format": "h264_mvc",
+      "name": "gxm_h264_mvc.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "e130c7a2"
+    },
+    "mjpeg_multi": {
+      "format": "mjpeg_multi",
+      "name": "g12b_mjpeg_multi.bin",
+      "cpu_tag": "g12b",
+      "cpu_id": 41,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "9b04efe0"
+    },
+    "mjpeg": {
+      "format": "mjpeg",
+      "name": "g12b_mjpeg.bin",
+      "cpu_tag": "g12b",
+      "cpu_id": 41,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "2b1a8635"
+    },
+    "avs2_mmu": {
+      "format": "avs2_mmu",
+      "name": "gxlx2_avs2_mmu.bin",
+      "cpu_tag": "gxlx2",
+      "cpu_id": 42,
+      "bytes": 28672,
+      "duplicate": 0,
+      "crc32": "0e11aaa4"
+    },
+    "vc1": {
+      "format": "vc1",
+      "name": "g12a_vc1.bin",
+      "cpu_tag": "g12a",
+      "cpu_id": 40,
+      "bytes": 16384,
+      "duplicate": 0,
+      "crc32": "0628af22"
+    },
+    "avs": {
+      "format": "avs",
+      "name": "gxm_avs.bin",
+      "cpu_tag": "gxm",
+      "cpu_id": 34,
+      "bytes": 12288,
+      "duplicate": 0,
+      "crc32": "dc0b94a2"
+    },
+    "avs_no_cabac": {
+      "format": "avs_no_cabac",
+      "name": "gxl_avs_no_cabac.bin",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "bytes": 12288,
+      "duplicate": 0,
+      "crc32": "16bd4c6c"
+    }
+  },
+  "absent_formats": [
+    "h264_mvc_gxm",
+    "vc1_g12a"
+  ],
+  "loaded": {
+    "path": "build296/boot738332e0/decoder-modules.txt",
+    "rows": [
+      {
+        "line": 17,
+        "text": "amvdec_vc1             77824  0"
+      },
+      {
+        "line": 18,
+        "text": "amvdec_real            49152  0"
+      },
+      {
+        "line": 25,
+        "text": "amvdec_mmjpeg          32768  0"
+      },
+      {
+        "line": 26,
+        "text": "amvdec_mjpeg           45056  0"
+      },
+      {
+        "line": 29,
+        "text": "amvdec_h264mvc         65536  0"
+      },
+      {
+        "line": 31,
+        "text": "amvdec_mavs            61440  0"
+      },
+      {
+        "line": 32,
+        "text": "amvdec_avs             81920  0"
+      },
+      {
+        "line": 33,
+        "text": "amvdec_avs2           233472  0"
+      }
+    ]
+  }
+}
