@@ -1,0 +1,21 @@
+{
+  "pins": "60561618f2bf154c1438d3c790b625ff01f215c3",
+  "sources": {
+    "drivers/frame_provider/decoder/h264_multi/vmh264.c": "eeae9d62b0de2f35035048bcb172f71218036577f18fbf008699fe7470118252",
+    "drivers/frame_provider/decoder/utils/vdec.c": "c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867"
+  },
+  "effective_vdec_sha256": "77ec6f08f41814566dc6973c6e447d567a48184079ab3a4ad20e656cf5a78887",
+  "patches": {
+    "0001-gxlx2-identity-and-firmware-trace.patch": "4fdb5cdc7ae3957eb1c2aa9991409c77d4447386bcaad56ef6a01b7f2f7b481d",
+    "0002-gxlx2-experimental-clock-registration.patch": "a7da9b1f0093933b141644627fb64f42d803a54da13283124dbcb57219c79c22",
+    "0003-gxlx2-vld-dmc-channel.patch": "eeaec57c49b3b3a9205537ff70bb159b4ba435b35d06931ee5dc6432f7085b03",
+    "0004-gxlx2-hevc-dmc-vpu-port-isolation.patch": "0b92a2567ce191d80bf7c1dedbe2636626a714eeefeb3ce61831cac6363c7fef"
+  },
+  "results": [
+    "GXLX2 deef wait=deef reset=deef->dfff",
+    "GXLX2 dfef wait=deef reset=deef->dfff",
+    "GXLX2 ffff wait=feef reset=feef->ffff",
+    "36 DMC scenarios and 144 MMU policy cases passed"
+  ],
+  "scope": "Actual patched functions with ordinary idle mock registers; no real hardware polling, scheduling, DMA or screen."
+}
