@@ -30,6 +30,7 @@
 | RDMA_ACCESS_AUTO / RDMA_STATUS | VCBUS `0x1110/0x1115`。P291 RDMA-v1 CH3 配置判据为 AUTO mask `0xff000088` 下的 `0x01000080` | 0048 读回 CH3 配置，manager ISR 按通道消费状态。独立 reset 表的完成看其本身句柄 | [A5-02](A5-02-OSD-LIFECYCLE.md) |
 | HHI_HDMI_PLL_CNTL / HHI_HDMI_PHY_CNTL0/1/3/5 | HHI 索引 `0xc8`、`0xe8/e9/eb/ed`。GXL 挂起代码使用 PLL bits28/30，PHY 关闭写 CTRL0/3/5 | HDMI 芯片类型来自 DT；直连属性不改变 HHI 选择。以实际模式和时序对照旧电视 | [A5-03](A5-03-HDMI-DISPATCH.md) |
 | HDMITX_TOP_INTR_STAT / CLR | TOP 索引 `0x004/0x005`，本板由直连访问器按字读取/确认，HPD 升降沿在 bits1/2 | 处理程序分开维护原始与对外发布的 HPD，具备热插拔通知时仍须观察模式结果 | [A5-03](A5-03-HDMI-DISPATCH.md) |
+| VDEC_ASSIST_CANVAS_BLK32 / ANC0_CANVAS_ADDR | DOS 索引 `0x005/0x0990`。普通 H.264 在 2a 为 Y/UV 各发一笔 assist 写，随后写相同 ANC packed 索引 | 外置媒体 `vmh264.c`。功能位义按写入表达式，2a 硬件必要性尚未单独测定 | [A6-01](A6-01-H264-CANVAS.md) |
 
 表中 VE 位含义依据源码字段名、调用和注释，尚不是独立手册认证。未列出的位保留未知，不据此写寄存器。
 

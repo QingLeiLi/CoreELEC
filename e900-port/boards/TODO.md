@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A6-01 普通 H.264 / Canvas**：下一审普通 IPTV H.264 的实际解码入口、微码选择、Canvas 地址与帧提交。A5-04 已定位第二次探测遇到接收端变化，晚接修复单独待办。[A5-04](soc-gxlx2/A5-04-KODI-HOTPLUG.md)。
+- [ ] **A6-02 H.264 MMU / 双写**：下一核配置入口、HEVC 辅助通道、输出缓冲和释放对称。A6-01 归档普通 IPTV 走本地 G12A 标签微码、无 MMU/双写、2a 追加 Canvas 写。[A6-01](soc-gxlx2/A6-01-H264-CANVAS.md)。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。
 - [ ] **可选矩阵WB selector候选待合入**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；candidate.diff仅归档，4608组对照/dry-run通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。

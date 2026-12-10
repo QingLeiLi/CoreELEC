@@ -1,0 +1,73 @@
+{
+  "media_pin": "60561618f2bf154c1438d3c790b625ff01f215c3",
+  "sources": {
+    "media/drivers/stream_input/amports/amstream.c": {
+      "url": "https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/stream_input/amports/amstream.c",
+      "sha256": "43e3c84d95fae008b385597e29bce804858c0dd7daee51a953a00be2b856ccf2",
+      "kind": "pinned upstream reading copy; not patched build tree"
+    },
+    "media/drivers/frame_provider/decoder/utils/amvdec.c": {
+      "url": "https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/frame_provider/decoder/utils/amvdec.c",
+      "sha256": "7ffedf81703933c24f970223404e047a9c8426d4e74775556b9d1c0030b0dd02",
+      "kind": "pinned upstream reading copy; not patched build tree"
+    },
+    "media/drivers/frame_provider/decoder/utils/vdec.c": {
+      "url": "https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/frame_provider/decoder/utils/vdec.c",
+      "sha256": "c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867",
+      "kind": "pinned upstream reading copy; not patched build tree"
+    },
+    "media/drivers/frame_provider/decoder/h264_multi/vmh264.c": {
+      "url": "https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/frame_provider/decoder/h264_multi/vmh264.c",
+      "sha256": "eeae9d62b0de2f35035048bcb172f71218036577f18fbf008699fe7470118252",
+      "kind": "pinned upstream reading copy; not patched build tree"
+    },
+    "drivers__common__chips__chips.c": {
+      "sha256": "79fff5c6b4b94dbcd198eecfbea176679a1321bf4bf55083bd68889673cc7d53",
+      "kind": "pinned media fixture"
+    },
+    "drivers__common__chips__decoder_cpu_ver_info.c": {
+      "sha256": "d601f67fc8115539e85a92f83958bffe502ac6d48894bea006e67e6ef3005882",
+      "kind": "pinned media fixture"
+    },
+    "drivers__common__firmware__firmware_drv.c": {
+      "sha256": "603cfce9f2e1b626ff947aec91da6aa83d00c201bcffa621089cd96169a0d140",
+      "kind": "pinned media fixture"
+    },
+    "drivers__common__chips__decoder_cpu_ver_info.h": {
+      "sha256": "95e0f464e5ad83d5b84c38359f00f1cb98daa319ae9b3b05e8c3bb06ab7a942a",
+      "kind": "pinned media fixture"
+    }
+  },
+  "log_path": "firmware-47465732933-20261206/di-black/paired-window.log",
+  "log_sha256": "0dd0b29062fee04751d69784f81cc5b3c1aa7c5c84e6eb4ca4a9e074e4e2ab03",
+  "log_rows": [
+    {
+      "line": 743,
+      "text": "[  268.512629@2]- vdec_init, dev_name:ammvdec_h264, vdec_type=VDEC_TYPE_FRAME_BLOCK  id = 0"
+    },
+    {
+      "line": 746,
+      "text": "[  268.513326@2]- 0: ammvdec_h264_probe mmu_enable 0 double_write_mode 0x0"
+    },
+    {
+      "line": 751,
+      "text": "[  268.514661@2]- sync_outside=0, use_idr_framerate=0, is_used_v4l: 0"
+    },
+    {
+      "line": 752,
+      "text": "[  268.514712@2]- [LOCAL], the fw (h264_multi) will be loaded."
+    },
+    {
+      "line": 753,
+      "text": "[  268.514718@2]- e900-gxlx2: firmware format=15 name=g12a_h264_multi.bin cpu=g12a source=video_ucode.bin"
+    },
+    {
+      "line": 761,
+      "text": "[  268.519639@2]- vdec_init, vf_provider_name = vdec.h264.00, b 0"
+    }
+  ],
+  "canvas_host_model": {
+    "result": "24 canvas cases passed",
+    "scope": "Real config_decode_canvas with compiled double-write branch omitted; fake canvas and VREG. No DMA, IRQ or frames."
+  }
+}
