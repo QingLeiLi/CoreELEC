@@ -1582,6 +1582,24 @@
       "reviewed": "2026-12-06",
       "reason": "Preserve aggregation in optional full-register ACKs on this target only; low30/W1C and all other CPU writes unchanged.",
       "evidence": "boards/DI-IRQ-ONEPULSE-20261206.md"
+    },
+    {
+      "patch": "linux/0072-vadj-preserve-legacy-pq-enable-bits.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if(!meson_vpp_has_g12a_layout()&&p->addr==VPP_VADJ_CTRL){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0072-vadj-preserve-legacy-pq-enable-bits.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if(!cfg.vadj1_en&&meson_vpp_has_g12a_layout()&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0072-vadj-preserve-legacy-pq-enable-bits.patch",
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "code": "if(!cfg.vadj2_en&&meson_vpp_has_g12a_layout()&&",
+      "count": 1
     }
   ]
 }

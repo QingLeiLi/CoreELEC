@@ -84,15 +84,26 @@ typedef unsigned u32;
 struct rdma_instance_s {
     int rdma_table_size;
     int rdma_item_count;
+    int rdma_write_count;
     u32 *reg_buf;
+    const void *op;
+    struct rdma_regs { int trigger_mask_reg, trigger_mask_reg_bitpos; } *rdma_regadr;
 };
-static struct {
+static struct rdma_device_info {
     struct rdma_instance_s rdma_ins[RDMA_NUM];
     struct {u32 adr[MAX_CONFLICT], val[MAX_CONFLICT];} rdma_reg;
 } rdma_info;
-static int rdma_trace_num;
+static struct {int trigger_mask_len;} rdma_meson_dev;
+static int rdma_lock, rdma_trace_num, clear_writes;
 static u32 rdma_trace_reg[4], debug_flag;
-''' + fn(manager, 'rdma_check_conflict') + r'''
+#define spin_lock_irqsave(lock, flags) ((void)(lock), (flags) = 0)
+#define spin_unlock_irqrestore(lock, flags) ((void)(lock), (void)(flags))
+#define WRITE_VCBUS_REG_BITS(reg, val, p, len) ((void)(reg), (void)(p), (void)(len), assert(!(val)), ++clear_writes)
+static void e900_submit_end(int handle, int kind, int reason)
+{
+    assert(handle == 2 && kind == 1 && reason == 3);
+}
+''' + fn(manager, 'rdma_check_conflict') + fn(manager, 'rdma_clear') + r'''
 int main(void)
 {
     u32 staged[] = {0x1d26, 42}, value = 0;
@@ -122,6 +133,16 @@ int main(void)
     assert(!rdma_check_conflict(1, staged[0], NULL));
     for (slot = 0; slot < MAX_CONFLICT; slot++)
         assert(rdma_info.rdma_reg.adr[slot] == (u32)slot + 1);
+    assert(rdma_clear(2) == -1 && !clear_writes && other->rdma_item_count == 1);
+    {
+        struct rdma_regs regs = {0, 0};
+        other->op = &regs;
+        other->rdma_regadr = &regs;
+        other->rdma_write_count = 1;
+        assert(rdma_clear(2) == 0 && clear_writes == 1);
+        assert(other->rdma_item_count == 0 && other->rdma_write_count == 0);
+        assert(!rdma_check_conflict(1, staged[0], NULL));
+    }
     return 0;
 }
 '''
@@ -129,5 +150,5 @@ int main(void)
  for std in ['gnu89', 'gnu99']:
   subprocess.run([shutil.which('clang') or 'cc', '-std='+std, '-Wall', '-Wextra', '-Werror', str(r/'test.c'), '-o', str(r/'test')], check=True)
   subprocess.run([str(r/'test')], check=True)
-print('PASS: RDMA conflict writes use a free cache slot and preserve existing entries')
+print('PASS: RDMA uses a free conflict slot, preserves existing entries and discards staged writes on clear')
 print('PASS: actual shared-watchdog starvation reproduced; independent video retry, healthy IRQ/mode/other-CPU traces unchanged, no hardware reset; ARM pending')

@@ -1,0 +1,56 @@
+--- a/drivers/amlogic/media/enhancement/amvecm/amve.c
++++ b/drivers/amlogic/media/enhancement/amvecm/amve.c
+@@ -2307,18 +2307,18 @@
+ 		}
+ 	}
+ 
+-	if (!cfg.vadj1_en) {
+-		if ((meson_vpp_has_g12a_layout())) {
+-			if (p->addr == VPP_VADJ1_MISC) {
+-				ret |= 1 << 0;
+-				return ret;
+-			}
+-		} else {
+-			if (p->addr == VPP_VADJ_CTRL) {
+-				ret |= 1 << 0;
+-				return ret;
+-			}
+-		}
++	/* Legacy VADJ1/2 share CTRL; protect both enable bits together. */
++	if (!meson_vpp_has_g12a_layout() && p->addr == VPP_VADJ_CTRL) {
++		if (!cfg.vadj1_en)
++			ret |= 1 << 0;
++		if (!cfg.vadj2_en)
++			ret |= 1 << 2;
++		return ret;
++	}
++	if (!cfg.vadj1_en && meson_vpp_has_g12a_layout() &&
++	    p->addr == VPP_VADJ1_MISC) {
++		ret |= 1 << 0;
++		return ret;
+ 	}
+ 
+ 	if (!cfg.vd1_ctrst_en) {
+@@ -2328,18 +2328,10 @@
+ 		}
+ 	}
+ 
+-	if (!cfg.vadj2_en) {
+-		if ((meson_vpp_has_g12a_layout())) {
+-			if (p->addr == VPP_VADJ2_MISC) {
+-				ret |= 1 << 0;
+-				return ret;
+-			}
+-		} else {
+-			if (p->addr == VPP_VADJ2_Y) {
+-				ret |= 1 << 0;
+-				return ret;
+-			}
+-		}
++	if (!cfg.vadj2_en && meson_vpp_has_g12a_layout() &&
++	    p->addr == VPP_VADJ2_MISC) {
++		ret |= 1 << 0;
++		return ret;
+ 	}
+ 
+ 	if (!cfg.post_ctrst_en) {

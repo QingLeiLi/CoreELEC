@@ -218,6 +218,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-loopback-pair.py"
           python3 "$PORT_ROOT/tests/check-runtime-sr.py"
           python3 "$PORT_ROOT/tests/check-video-rdma-watchdog.py"
+          python3 "$PORT_ROOT/tests/check-canvas-allocation.py"
           python3 "$PORT_ROOT/tests/check-hdr-evidence.py"
           python3 "$PORT_ROOT/tests/check-submit-tables.py"
           python3 "$PORT_ROOT/tests/check-submit-client.py"

@@ -1,0 +1,154 @@
+--- a/drivers/amlogic/media/common/canvas/canvas_mgr.c
++++ b/drivers/amlogic/media/common/canvas/canvas_mgr.c
+@@ -21,6 +21,7 @@
+ #include <linux/fs.h>
+ #include <linux/platform_device.h>
+ #include <linux/spinlock.h>
++#include <linux/bitmap.h>
+ #include <linux/major.h>
+ 
+ #include <linux/amlogic/media/canvas/canvas.h>
+@@ -111,87 +112,44 @@
+ 					  const char *owner, u32 *canvas,
+ 					  enum canvas_map_type_e type)
+ {
+-	int found_retry = 0;
+-	int found = 0;
+-	int canvas1, canvas2, canvas3, canvas4;
+-	int start = pool->next_alloced_index;
+-	u32 canvasval = 0;
+-
+-	do {
+-		canvas1 = canvas2 = canvas3 = canvas4 = 0;
+-		switch (type) {
+-		case CANVAS_MAP_TYPE_4:
+-			canvas1 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas2 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas3 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas4 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			break;
+-		case CANVAS_MAP_TYPE_YUV:
+-			canvas2 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas3 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas4 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			break;
+-		case CANVAS_MAP_TYPE_NV21:
+-			canvas3 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			canvas4 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			break;
+-		case CANVAS_MAP_TYPE_1:
+-			canvas4 = canvas_pool_map_alloc_canvas_in(pool, owner);
+-			break;
+-		default:
+-			break;
+-		}
+-		switch (type) {
+-		case CANVAS_MAP_TYPE_4:
+-			found = (canvas1 > 0) && (canvas2 == canvas1 + 1)
+-				&& (canvas3 == canvas2 + 1)
+-				&& (canvas4 == canvas3 + 1);
+-			canvasval =
+-				canvas1 | (canvas2 << 8) | (canvas3 << 16) |
+-				(canvas4 << 24);
+-			break;
+-		case CANVAS_MAP_TYPE_YUV:
+-			found = (canvas2 > 0) && (canvas3 == canvas2 + 1)
+-				&& (canvas4 == canvas3 + 1);
+-			canvasval = canvas2 | (canvas3 << 8) | (canvas4 << 16);
+-			break;
+-		case CANVAS_MAP_TYPE_NV21:
+-			found = (canvas3 > 0) && (canvas4 == canvas3 + 1);
+-			canvasval = canvas3 | (canvas4 << 8) | (canvas4 << 16);
+-			break;
+-		case CANVAS_MAP_TYPE_1:
+-			found = (canvas4 > 0);
+-			canvasval = canvas4;
+-			break;
+-		default:
+-			break;
+-		}
+-		if (!found) {
+-			if (canvas1 > 0)
+-				canvas_pool_map_free_canvas(canvas1);
+-			if (canvas2 > 0)
+-				canvas_pool_map_free_canvas(canvas2);
+-			if (canvas3 > 0)
+-				canvas_pool_map_free_canvas(canvas3);
+-			if (canvas4 > 0)
+-				canvas_pool_map_free_canvas(canvas4);
+-			cavas_pool_lock(pool);
+-			if (start + 1 < pool->canvas_max - type)
+-				pool->next_alloced_index = start + 1;
+-			else {
+-				pool->next_alloced_index = 1;
+-				/* /ignore canvas 0; */
+-			}
+-			cavas_pool_unlock(pool);
+-			canvasval = 0;
+-		}
+-
+-	} while (!found && (found_retry++ < pool->canvas_max));
+-	if (found) {
+-		*canvas = canvasval;
+-		return 0;
+-	}
+-	return -1;
++	unsigned long index, start;
++	unsigned int i, count = type;
++	u32 packed = 0;
++
++	if (type < CANVAS_MAP_TYPE_1 || type > CANVAS_MAP_TYPE_4)
++		return -EINVAL;
++
++	cavas_pool_lock(pool);
++	start = max_t(unsigned long, pool->next_alloced_index, 1);
++	index = bitmap_find_next_zero_area(pool->canvas_map, pool->canvas_max,
++					   start, count, 0);
++	if (index + count > pool->canvas_max && start > 1)
++		index = bitmap_find_next_zero_area(pool->canvas_map,
++						   pool->canvas_max, 1, count, 0);
++	if (index + count > pool->canvas_max) {
++		cavas_pool_unlock(pool);
++		return -1;
++	}
++
++	for (i = 0; i < count; i++) {
++		unsigned int slot = index + i;
++
++		set_bit(slot, pool->canvas_map);
++		pool->info[slot].oldowner = owner;
++		pool->info[slot].owner = owner;
++		pool->info[slot].alloc_time = jiffies;
++		packed |= (u32)slot << (8 * i);
++	}
++	pool->free_num -= count;
++	pool->next_alloced_index = index + count;
++	if (pool->next_alloced_index >= pool->canvas_max)
++		pool->next_alloced_index = 1;
++	cavas_pool_unlock(pool);
++
++	if (type == CANVAS_MAP_TYPE_NV21)
++		packed |= (u32)(index + 1) << 16;
++	*canvas = packed;
++	return 0;
+ }
+ 
+ static int canvas_pool_map_free_canvas_in(struct canvas_pool *pool, int index)
+@@ -292,7 +250,6 @@
+ 	int i;
+ 	struct canvas_pool *pool = get_canvas_pool();
+ 	int err = 0;
+-	int oldstart = pool->next_alloced_index;
+ 
+ 	for (i = 0; i < size; i++) {
+ 		u32 canvas = 0;
+@@ -311,9 +268,6 @@
+ 			canvas_pool_free_canvas_table(tab, i);
+ 		return err;
+ 	}
+-	pool->next_alloced_index = oldstart + 1;
+-	if (pool->next_alloced_index >= pool->canvas_max)
+-		pool->next_alloced_index = 1;
+ 	return 0;
+ }
+ 
