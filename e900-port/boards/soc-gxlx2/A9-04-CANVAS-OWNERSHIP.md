@@ -1,0 +1,23 @@
+# A9-04 Canvas 槽位、帧交付与释放
+
+2026-12-10，仓库基准 `0594e23cba`，以有效内核 `cpu-followup-20261209/kernel` 及固定媒体包 `60561618f2bf154c1438d3c790b625ff01f215c3` 为准。run47465732933 的两份 DTB 都让 `/canvas` 匹配 `amlogic, meson, canvas`，映射 `0xc8838000` 的 0x400 字节资源。GXLX2 与 GXL 走相同的 GXBB+ LUT 偏移（相对基址 0x48/0x4c/0x50）。这条寄存器接口不依赖 RDMA 通道号。
+
+| 所有者 | 分配与交接 |
+| --- | --- |
+| 256 槽全局池 | probe 默认预留解码器 00–1a/78–bf、VDIN 26–39、OSD 40–48、显示 58–6f、PPMGR 70–77、编码器 e4–ef。全局动态 bitmap 从 0x80 开始查空位，留给 DI 等的动态申请。 |
+| 解码器局部池 | `get_canvas_ex(type,id)` 在解码器静态保留区内记录 core 类型、实例 bitmap 和引用。同一类型的不同实例可以有意共用一槽，同一实例不会再次取得同槽。释放最后一个实例引用才清局部槽，全局预留仍在。该接口依赖调度与帧发布约定，单看槽号不能推定某一帧有效。普通 H.264 固定源码默认 parallel decode，使用此路径。非并行的 `get_canvas(index,base)` 则使用位置编号。 |
+| DI / OSD | legacy DI 固定索引组在 probe 从全局池分配，pre RDMA 关闭时两组 pre 共用索引，post 可分两组。归档记录 DI input 为 219–221，OSD 固定槽为 0x40/0x43。普通帧归还与固定组的分配周期分开。 |
+| 视频显示 | packed Canvas 帧的三槽由 `canvas_copy` 从软件 shadow 复制到显示自己的表，`canvas0Addr=(u32)-1` 则按平面描述建立显示槽；0 抑制 MIF 更新。然后经 VSYNC/RDMA 提交当前显示槽索引。软件表写入、MIF 索引提交、硬件读取和实际像素是不同观测点。 |
+
+`canvas_config_ex` / `canvas_copy` 先验证全局 bitmap，随后由 Canvas 锁串行写 DATAL/DATAH/选择器，并读 DATAH 刷新写入。bitmap 检查和表写没有同一个锁或所有者 token，调用方要在操作期间持有槽位。正常 `canvas_read` 读软件 shadow，无锁。`canvas_read_hw` 自身也未与写者共用 LUT 锁，树内未找到正常调用者；当前采集有意用 shadow，不能扩大为 LUT 实时读回或像素证明。[普通 H.264 帧交付](A6-01-H264-CANVAS.md) [归档启动](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz)
+
+## 主机复现的缺口
+
+- **释放误清槽 0**。`canvas_pool_free_canvas_table` 把四个字节都解释为有效索引。TYPE_1/NV21/YUV 的未使用字节为 0，因此释放动态表会另清固定的解码器槽 0。实际函数模型确认 bitmap 从已预留变为空，`fixed_onwer` 仍为真。重复释放也继续增加 `free_num`。故障回滚同样调用此释放接口；正常连续播放尚无发生记录。
+- **碎片下误报耗尽**。连续分配失败后，游标由首次进入的 `start` 推出，可反复尝试同一组合。实际函数以 32、35、38、39 四个空槽起步，NV21 一直失败；从 38 开始则立刻得到 38/39。这是空闲连续槽存在但搜索未覆盖的可复现情况。
+- **非并行固定槽计算重叠**。高段装满后低段用 `canvas_index / base` 作起点。实际 `get_canvas` 在 base 2 的第 36/37 组、base 3 的第 24/25 组各共享一个平面索引。需要沿具体 codec 的 DPB 容量和非并行使用条件判定影响，不能把该结果应用到归档默认 parallel 路径。并行模型也核对了同类型跨实例共享及最后释放行为。
+- **DI probe 分组回滚缺口**。组内失败后只回收当前申请的部分条目，`di_get_canvas` 在后续组失败不会释放先前已经申请的组，probe 返回错误。正常启动日志已有分配完成的证据，未观察到这次归档触发分配失败。
+
+主机模型编译实际 bitmap 分配/释放和 decoder 槽位函数，使用模拟锁及 bitmap；`check-media-buses.py` 复跑通过。本批保留现有策略。后续应把槽 0 的保留、碎片搜索与非并行索引各自验证，重点看失败回滚、重复释放和最后一帧引用。下一 A9-05 核 SMC/BL31 调用及固件 ABI，0067 独立实机验收。
+
+有效源码 SHA-256：`canvas.c` `560d6da850a566c69955408e72604a6c9406847658537bacfda58f1e8b9f769d`，`canvas_mgr.c` `c7c4ab3c112cc423636527e3c976b3ddf71fc990a3daef1c586566132aafc65e`，`vdec.c` `c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867`。
