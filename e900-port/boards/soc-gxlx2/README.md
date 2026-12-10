@@ -2,7 +2,7 @@
 
 寄存器与驱动说明：[统一参考索引](REGISTERS-AND-DRIVERS.md)。包含字段依据、调用链、手册入口及未决项。
 
-[A4-07 矩阵/LUT 已补审](A4-07-CACHE-RESTORE-REVIEW.md)。[A5-02 已核对 OSD RDMA 与开关层](A5-02-OSD-LIFECYCLE.md)，[A5-03 已核对 HDMI 分发和 PHY/PLL/HPD](A5-03-HDMI-DISPATCH.md)，[A5-04 已核对 Kodi 晚接 HDMI](A5-04-KODI-HOTPLUG.md)。[A6-01 已核对普通 H.264 / Canvas](A6-01-H264-CANVAS.md)。[A6-02 已核对 MMU、双写及 DMC 写者](A6-02-H264-MMU.md)。[A7-01 已核对原生 HEVC DMC](A7-01-HEVC-DMC.md)。[A7-02 已核对 HEVC 时钟、MMU 与 SAO](A7-02-HEVC-CLOCK-SAO.md)。[A7-03 已核对 VP9](A7-03-VP9.md)。[A7-04 已核对 MPEG-2、MPEG-4 与 AV1](A7-04-MPEG-AV1.md)。[A7-05 已盘点余下解码模块](A7-05-REMAINING-CODECS.md)。[A8-01 已核对 HDR10/HLG](A8-01-HDR10-HLG-DISPATCH.md)。[A8-02 已核对 Dolby/DVLL](A8-02-DOLBY-DVLL.md)。下一项 A8-03 审 HDR10+ / CUVA。
+[A4-07 矩阵/LUT 已补审](A4-07-CACHE-RESTORE-REVIEW.md)。[A5-02 已核对 OSD RDMA 与开关层](A5-02-OSD-LIFECYCLE.md)，[A5-03 已核对 HDMI 分发和 PHY/PLL/HPD](A5-03-HDMI-DISPATCH.md)，[A5-04 已核对 Kodi 晚接 HDMI](A5-04-KODI-HOTPLUG.md)。[A6-01 已核对普通 H.264 / Canvas](A6-01-H264-CANVAS.md)。[A6-02 已核对 MMU、双写及 DMC 写者](A6-02-H264-MMU.md)。[A7-01 已核对原生 HEVC DMC](A7-01-HEVC-DMC.md)。[A7-02 已核对 HEVC 时钟、MMU 与 SAO](A7-02-HEVC-CLOCK-SAO.md)。[A7-03 已核对 VP9](A7-03-VP9.md)。[A7-04 已核对 MPEG-2、MPEG-4 与 AV1](A7-04-MPEG-AV1.md)。[A7-05 已盘点余下解码模块](A7-05-REMAINING-CODECS.md)。[A8-01 已核对 HDR10/HLG](A8-01-HDR10-HLG-DISPATCH.md)。[A8-02 已核对 Dolby/DVLL](A8-02-DOLBY-DVLL.md)。[A8-03 已核对动态 HDR](A8-03-DYNAMIC-HDR.md)。下一项 A9-01 审媒体时钟。
 
 前一小批：[A4-06白平衡与共享矩阵](A4-06-WHITEBALANCE.md)。默认WB关/独立增益；可选矩阵selector有单行未启用候选，缓存交错与系数继承分开记录。
 

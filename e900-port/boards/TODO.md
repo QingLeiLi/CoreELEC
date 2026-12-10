@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A8-03 HDR10+ / CUVA**：核动态元数据、legacy HDMI 信令与回退。A8-02 已核 Dolby 启用边界，归档 DT 未绑定，两个启动条件风险单列。[A8-02](soc-gxlx2/A8-02-DOLBY-DVLL.md)。
+- [ ] **A9-01 媒体时钟**：核生产者、各消费者及错误传播，承接 A7-02。
+- [ ] **动态 HDR 信令与回退**：CUVA 延迟路径的 DRM 信息未初始化；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
 - [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
