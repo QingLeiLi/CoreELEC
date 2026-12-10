@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A7-03 VP9**：下一核输入、微码、profile 和实际输出布局。A7-01 DMC 统一 mask 已通过主机对照，候选待单独构建和实测。
+- [ ] **A7-04 MPEG-2、MPEG-4、AV1**：核对驱动入口、固件/能力及输出。A7-03 VP9 待 Profile 0/2 首播、运行及退出实测，V4L2 策略差异单列。[A7-03](soc-gxlx2/A7-03-VP9.md)。
 - [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。

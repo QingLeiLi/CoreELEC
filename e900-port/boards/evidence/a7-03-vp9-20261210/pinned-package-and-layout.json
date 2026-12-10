@@ -1,0 +1,130 @@
+{
+  "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+  "files": {
+    "drivers/frame_provider/decoder/vp9/vvp9.c": {
+      "blob": "39879d73a6ef9fde830e11eaede3cd33afce3ba2",
+      "sha256": "28f4605174fc03c948dd3f588300cec369716165148512cf2d6be1868d7f0866"
+    },
+    "drivers/common/firmware/firmware_drv.c": {
+      "blob": "7253d8fb34403a58ef02ba77f7ecd28d3bfb222a",
+      "sha256": "603cfce9f2e1b626ff947aec91da6aa83d00c201bcffa621089cd96169a0d140"
+    },
+    "drivers/common/firmware/firmware_priv.h": {
+      "blob": "410745b5d7fe311b6b7eb5ca286d9217b0482c01",
+      "sha256": "eb2489ea0f85fe699cd20068656e92eb2e7f69eb1d2a5fefa8d9150c280123ed"
+    },
+    "drivers/common/firmware/firmware_type.c": {
+      "blob": "7c77d7d0eb0838485c210d1bb69496e7908e4578",
+      "sha256": "f92a095f9157b57ff07cda792032b47a27fd697e29205c3d3213fcb0a1bd83e4"
+    },
+    "drivers/common/firmware/firmware_cfg.h": {
+      "blob": "e23ac2ad41dd3c5d7d048917e757cbf540e23c61",
+      "sha256": "a4942e7c0a94431dceb5e3701eeb8b4455d34504327b9f11cc1cabf0fbfc183a"
+    },
+    "drivers/common/chips/decoder_cpu_ver_info.h": {
+      "blob": "899017cba2d1b88a546496c4189fdb43acf1908f",
+      "sha256": "95e0f464e5ad83d5b84c38359f00f1cb98daa319ae9b3b05e8c3bb06ab7a942a"
+    },
+    "firmware/video_ucode.bin": {
+      "blob": "4fd3dc09f0e1e47386a66c1dce703921e8d73b2c",
+      "sha256": "44c660960ba330ccd7f077f92fdc1b7e4f785c97e6eacaa3651e08911e24756b"
+    }
+  },
+  "package_entries": 110,
+  "vp9_records": [
+    {
+      "name": "g12a_vp9.bin",
+      "format": "vp9",
+      "cpu_tag": "g12a",
+      "cpu_id": 40,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "t5d_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "t5d",
+      "cpu_id": 0,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "s4d_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "s4d",
+      "cpu_id": 0,
+      "payload_bytes": 0,
+      "duplicate": 1
+    },
+    {
+      "name": "g12a_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "g12a",
+      "cpu_id": 40,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "gxl_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "gxl_vp9.bin",
+      "format": "vp9",
+      "cpu_tag": "gxl",
+      "cpu_id": 33,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "sm1_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "sm1",
+      "cpu_id": 43,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "tm2_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "tm2",
+      "cpu_id": 47,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "t3_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "t3",
+      "cpu_id": 0,
+      "payload_bytes": 28672,
+      "duplicate": 0
+    },
+    {
+      "name": "tl1_vp9_mmu.bin",
+      "format": "vp9_mmu",
+      "cpu_tag": "tl1",
+      "cpu_id": 46,
+      "payload_bytes": 0,
+      "duplicate": 1
+    }
+  ],
+  "expected_local_candidate": {
+    "name": "g12a_vp9_mmu.bin",
+    "format": "vp9_mmu",
+    "cpu_tag": "g12a",
+    "cpu_id": 40,
+    "payload_bytes": 28672,
+    "duplicate": 0
+  },
+  "model": "120 VP9 policy cases passed",
+  "module_log": {
+    "path": "build296/boot738332e0/decoder-modules.txt",
+    "line": 15,
+    "text": "amvdec_vp9            143360  0"
+  }
+}
