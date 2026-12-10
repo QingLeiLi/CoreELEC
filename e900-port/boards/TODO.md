@@ -1,12 +1,13 @@
 # E900V21C 当前待办
 
 - [ ] **A12 汇总与验收**：逐项对照源码、构建、实机证据及正式发布门槛。
-- [ ] **AML 出处校验**：直接输入清单接口可接受同 run 不同 commit，已复现并登记。[A11-03](soc-gxlx2/A11-03-UPDATE-AML.md)。
-- [ ] **IPTV 镜像验收**：最终 hook 的入口库清单缺口已复现；正式预装版的干净首启、插件加载和导入后自动播放待验。[A11-02](soc-gxlx2/A11-02-FIRST-BOOT.md)。
+- [ ] **审查修复首批待 ARM 构建和实测**：`4daf5bb9c0` 含 DWMAC 空映射拒绝、RDMA 冲突槽、CUVA 延迟队列、Canvas 零槽和重复释放记账，以及无线 0008 句柄修复。其余 RDMA/Canvas 生命周期、时钟/供电错误恢复、色彩和板级驱动待分项处理。
+- [ ] **AML 出处校验**：`8cff443aaa` 已拒绝同 run 不同 commit，主机回归通过，完整线刷仍待验。[A11-03](soc-gxlx2/A11-03-UPDATE-AML.md)。
+- [ ] **IPTV 镜像验收**：`8cff443aaa` 已修最终 hook 的入口库校验；正式预装版的干净首启、插件加载和导入后自动播放待验。[A11-02](soc-gxlx2/A11-02-FIRST-BOOT.md)。
 - [ ] **GPU 错误路径**：Utgard 初始化吞错误、无兼容项时的用户库选择器静默缺链接，分开记录。[A11-01](soc-gxlx2/A11-01-KODI-GPU.md)。
 - [ ] **PM 余项**：timer=0 无包对照、WoWLAN 配套固件实测、带电关机原因与旧电视恢复。[A10-06](soc-gxlx2/A10-06-PM-WAKE.md)。
 - [ ] **红外待验**：正式 SYSTEM 无用户覆盖的选表、带电关机/深睡实机原因和 RC5/RC6 扩展寄存器恢复边界。[A10-05](soc-gxlx2/A10-05-IR-WAKE.md)。
-- [ ] **蓝牙待验**：正式镜像的同 bond 自然重连和实际 HID；独立跟踪 0008 handle 漂移与板级驱动 drvdata 解绑错误。[A10-04](soc-gxlx2/A10-04-BLUETOOTH.md)。
+- [ ] **蓝牙待验**：正式镜像的同 bond 自然重连和实际 HID；0008 对失败 LE completion 的 handle 覆盖已修；多句柄归属及板级 drvdata 解绑仍待处理。[A10-04](soc-gxlx2/A10-04-BLUETOOTH.md)。
 - [ ] **有线 PHY 待验**：如重现 reg12 告警，区分 MDIO 读失败、字段清零、复位及 WOL bank 恢复；关机唤醒仍需固件原因和 guard 对照。[A10-03](soc-gxlx2/A10-03-ETHERNET-PHY.md)。
 - [ ] **SDIO / Wi-Fi 待验**：归档自动绑卡为 49.8MHz 普通高速。0054 修正后的真实 SDR25、无线0009 的新模块生命周期及热点断言仍各自待验。[A10-02](soc-gxlx2/A10-02-SDIO-WIFI.md)。
 - [ ] **PSCI/BL31 唤醒证据**：保留已验 0x10000，分开核查关机与休眠、唤醒原因和端到端恢复。写入 suspend_reason 的返回值缺陷仅归档。[A9-05](soc-gxlx2/A9-05-PSCI-BL31-ABI.md)。
