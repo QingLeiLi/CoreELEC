@@ -1,0 +1,18 @@
+# A11-01 Kodi 显示后端与 Mali 装配
+
+2026-12-10，仓库基准 `8f395ce78e`。CoreELEC `fc61125e8900ab0c2593a29b615980ed0cd5b939`，Kodi `acc0fc66bc6af69c31a93c5d17e36900343263b7`，gpu-aml `be29f1f274e3798d3ab2d7c489e47f8de20e8cf3`，opengl-meson `7bddce621a0c1e0cc12cfc8b707e93eb37fc0f82`。检查 run47465732933 的内部 DTB/SYSTEM 和既有启动记录。
+
+| 层级 | 固定源码与镜像回读 |
+| --- | --- |
+| GPU 核心 | `/mali@d00c0000` 匹配 `arm,mali-450`。实际 DTB 的 `num_of_pp=2`、`sc_mpp=2`、PMU 域及 IRQ 只列 PP0/1，沿用旧机 Android 属性。gpu-aml 配方装入 Utgard r7p0 的 `mali.ko`，另带供其他机型使用的 `mali_kbase.ko`；启动日志证明实际绑定 mali-utgard。早期 P212 三核 DT 触发 PP2 MMU 读外部 abort，MP2 试验启动后 `/dev/mali` 与 EGL 1.4 / Mali-450 MP 可用。 [GPU 实机对照](../C-PROBE-BATCH.md) |
+| 用户库选择 | SYSTEM 内 `libmali.service` 挂在 local-fs.target，After var.mount、Before kodi.service；安装脚本与服务原样回读。链接链为 `libGLESv2.so → /usr/lib/libMali.so → /var/lib/libMali.so`，EGL 别名共享该目标。原脚本按根 compatible 字符串顺序匹配 g12b→gondul、g12a/sc2→dvalin、大小写敏感 Gxl→m450。实际 E900 根同时保留 `skyworth,e900v21c`、`amlogic,gxlx2` 和 `amlogic, Gxl`，主机用同一二进制 compatible 模拟得到 m450。该 Gxl 字符串用于用户库，真实 CPU 仍为 2a。 |
+| 构建与加载 ABI | Amlogic-ng `DISPLAYSERVER=no`、`KODIPLAYER_DRIVER=libamcodec`，固定 Kodi 配方选 `CORE_PLATFORM_NAME=aml` 与 GLES。opengl-meson 的构建 sysroot 用 dvalin 作为链接输入，运行 SYSTEM 各库分开。实际 `kodi.bin` 是 ARM EABI5/armhf，动态需要 `libGLESv2.so`，符号表含 fbdev EGL surface 入口及 EGL 调用；实际 m450 库覆盖了全部 81 个直接 GL/EGL 导入。这个核对不覆盖 `eglGetProcAddress` 的动态扩展或二进制内部实现。 |
+| 呈现与解码的边界 | 固定 AML windowing 注册 `aml`，以 EGL GLES2 创建上下文，调用 AML 父类设模式，再以 fbdev native window 创建 surface 和绑定 context。run47465732933 同一启动记录 Mali 已加载及首个 GUI EGL swap。内核解码帧经 Canvas/VD1/VPP，Kodi GUI 有独立 EGL/OSD 路径。早期实机 EGL 正常但无 HDMI 时截图仍黑，晚接 HDMI 也出现 EGL swap 后桌面仍在缺省模式，不能用这些软件信号推定电视像素。 [实际启动](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz) · [晚接 HDMI 对照](A5-04-KODI-HOTPLUG.md) |
+
+## 已证边界和缺陷
+
+- **选择器静默缺库。** 主机运行真实 selector，只重定向输入和链接路径。E900、G12A/B、SC2 按预期，去掉 E900 的大写 Gxl 别名或使用未知板型，干净目录中未生成目标且返回 0。当前板 DT 校验已要求原字符串，归档固件不存在这个缺库条件。候选是明确失败原因并验证新链接目标，或改用板型/能力映射并保留其他支持机型，不必因此更换 Mali 或伪造 CPU。
+- **Utgard probe 错误被吞。** 固定源码 `platform_gx.c:mali_meson_init_start()` 忽略 DT 和时钟初始化返回，`meson_main2.c:mali_platform_device_init()` 覆盖 GPU 数据获取状态，忽略 scaling 初始化状态后返回 add_data 结果。提取三段实际函数，在 GNU99 注入 DT `-ENODEV`、时钟 `-EIO`、scaling `-ENOMEM` 和 GPU 数据 `-EINVAL`，四种均返回 0 并启用 runtime PM。只有 add_data 失败向上传递。归档 E900 加载成功，现有证据没有把这些错误链与播放黑屏关联。独立修复需逐项核错误回收和已启动资源。
+- **证据边界。** 现有 E900 实机试验已支持 MP2、Mali-450 和 Kodi AML 选择。最新归档没有同一进程的 `/proc/PID/maps`，运行路径由实际 selector 输入、文件与启动日志共同支持。若后续发生图形启动故障，依次取 DT、GPU probe、实际库路径、EGL 初始化/窗口模式与显示返回，不通过切换 libMali 试错。
+
+本批只更新审查记录，无设备操作或驱动变更。下一 A11-02 核中文、时区与 IPTV 在干净首启和保留配置升级时的生效边界。0067 独立验收。
