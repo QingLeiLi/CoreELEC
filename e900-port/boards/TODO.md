@@ -1,6 +1,7 @@
 # E900V21C 当前待办
 
-- [ ] **A10-06 PM 与唤醒整合**：核浅睡、深睡、关机入口与无线恢复依赖。
+- [ ] **A11-01 Kodi / GPU 装配**：核实际 SYSTEM 的 GPU 库选择、窗口后端与固定源码。
+- [ ] **PM 余项**：timer=0 无包对照、WoWLAN 配套固件实测、带电关机原因与旧电视恢复。[A10-06](soc-gxlx2/A10-06-PM-WAKE.md)。
 - [ ] **红外待验**：正式 SYSTEM 无用户覆盖的选表、带电关机/深睡实机原因和 RC5/RC6 扩展寄存器恢复边界。[A10-05](soc-gxlx2/A10-05-IR-WAKE.md)。
 - [ ] **蓝牙待验**：正式镜像的同 bond 自然重连和实际 HID；独立跟踪 0008 handle 漂移与板级驱动 drvdata 解绑错误。[A10-04](soc-gxlx2/A10-04-BLUETOOTH.md)。
 - [ ] **有线 PHY 待验**：如重现 reg12 告警，区分 MDIO 读失败、字段清零、复位及 WOL bank 恢复；关机唤醒仍需固件原因和 guard 对照。[A10-03](soc-gxlx2/A10-03-ETHERNET-PHY.md)。
@@ -85,7 +86,7 @@
 - [x] **Wi-Fi/蓝牙恢复本轮通过**：IRQ47 high类型重放ret0，BT ACK及Wi-Fi回调成功，BTfaultN；新启动和本次PM后双接口绑定网关各2/2。不能代替蓝牙遥控HID或无线唤醒验收。[本轮](evidence/emmc-v3-resume-20261203/README.md)。
 - [x] **双网ARP和失链路由保护已落源码/镜像**：ARP代答A/B/A与失链路由抢回程已对照修复；当前双网普通通信/有线唤醒后通信通过。反向拔线接管仍未测。[ARP](evidence/todo-verification-20261203/README.md)、[路由](evidence/route-order-20261203/README.md)。
 - [x] **WoWLAN失败阶段已分离**：旧版单轮无线Magic没有唤醒，原因7=timer；普通无线恢复成功，不能混算WoWLAN通过。[证据](evidence/wowlan-recheck-20261203/README.md)。
-- [x] **WoWLAN两端候选及本地测试完成**：wireless0007默认off、板型/CPU限定；实验BL补GPIOX7/IRQ9/slot2/reason5，并修复触发/滤波清理。真实Thumb、非零初态9轮、事件竞态、有线回归、loader/receiver/task/封装通过。**当前61df未包含新模块，实验BL也未部署。**[实现和验收](WOWLAN-ADAPTATION-20261203.md)。
+- [x] **WoWLAN两端候选及本地测试完成**：wireless0007默认off、板型/CPU限定；实验BL补GPIOX7/IRQ9/slot2/reason5，并修复触发/滤波清理。真实Thumb、非零初态9轮、事件竞态、有线回归、loader/receiver/task/封装通过。**run47465732933 已回读新模块能力，实验 BL 部署和 opt-in 实机验收待办。**[实现和验收](WOWLAN-ADAPTATION-20261203.md)。
 - [x] **原生IR源文件清理已入新构建**：旧SYSTEM键表含转录/CR的缺陷已修，源/镜像测试通过；61df已部署。当前仍需验证用户覆盖撤掉后的默认选表和物理按键，不再要求为相同修复额外构建。[根因](evidence/network-ir-20261203/README.md)、[源文件清理](evidence/todo-verification-20261203/README.md)。
 - [x] 中文包、hwdb预生成、NTP/上海时区此前已有运行验收；不代表当前无HDMI条件下已验证实际页面。[详细记录](evidence/todo-verification-20261203/README.md)。
 
