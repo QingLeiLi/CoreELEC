@@ -49,7 +49,13 @@ with tempfile.TemporaryDirectory(prefix='e900-aml-inputs-') as temporary:
     rejected(lambda: inputs.create(root/'mixed.json', provenance, metadata, files))
     assert not (root/'mixed.json').exists()
     usb['run_id'] = '123'
+    usb['port_source_commit'] = 'b'*40
     metadata.write_text(json.dumps(usb))
+    rejected(lambda: inputs.create(root/'mixed-commit.json', provenance, metadata, files))
+    assert not (root/'mixed-commit.json').exists()
+    usb['port_source_commit'] = source['commit']
+    metadata.write_text(json.dumps(usb))
+    assert inputs.create(root/'matched-commit.json', provenance, metadata, files)['source']['commit'] == source['commit']
     files['board.dtb'].write_bytes(b'runtime override')
     rejected(lambda: inputs.load(manifest))
     rejected(lambda: inputs.create(root/'override.json', provenance, metadata, files))

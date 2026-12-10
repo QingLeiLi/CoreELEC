@@ -39,6 +39,9 @@ def create(output, provenance, usb_metadata, files):
     validate_source(source)
     if metadata.get('schema') != 2 or str(source['run']) != str(metadata.get('run_id')):
         raise ValueError('Provenance and USB build run mismatch')
+    usb_commit = metadata.get('port_source_commit')
+    if usb_commit not in (None, '') and usb_commit != source['commit']:
+        raise ValueError('Provenance and USB source commit mismatch')
     if metadata.get('board', {}).get('board') != 'gxlx2_p291_1g_e900v21c':
         raise ValueError('Unexpected USB board')
     if not re.fullmatch('[0-9a-f]{64}', str(metadata.get('sha256', ''))):

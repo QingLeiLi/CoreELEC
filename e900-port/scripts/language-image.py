@@ -112,6 +112,12 @@ def prepare_iptv(image, manifest_tree):
                     or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
                 raise ValueError('Modified IPTV image resource: ' + name)
         addon = ET.parse(image / prefix / 'addon.xml').getroot()
+        if addon.get('id') != record['addon'] or addon.get('version') != record['version']:
+            raise ValueError('Unexpected IPTV addon identity')
+        libraries = [node.get('library_linux') for node in addon.findall('extension')
+                     if node.get('library_linux')]
+        if not libraries or any(prefix + library not in record['files'] for library in libraries):
+            raise ValueError('Missing IPTV entry library in image inventory: ' + record['addon'])
         for dep in addon.findall('requires/import'):
             if not dep.get('addon').startswith('kodi.') and dep.get('addon') not in ids and dep.get('optional') != 'true':
                 raise ValueError('Missing bundled IPTV dependency: ' + dep.get('addon'))

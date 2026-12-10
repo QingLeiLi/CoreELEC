@@ -107,6 +107,22 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
         else:
             raise AssertionError('Accepted damaged bundled IPTV library')
         binary.write_bytes(original)
+        inventory = root / 'usr/share/e900/iptv-addons.json'
+        saved_inventory = inventory.read_bytes()
+        records = json.loads(saved_inventory)
+        record = next(item for item in records if item['addon'] == package['addon'])
+        del record['files'][binary.relative_to(root).as_posix()]
+        inventory.write_text(json.dumps(records))
+        binary.unlink()
+        try:
+            language.prepare(root)
+        except ValueError as error:
+            assert 'Missing IPTV entry library in image inventory' in str(error)
+        else:
+            raise AssertionError('Accepted omission of the bundled IPTV entry library')
+        finally:
+            binary.write_bytes(original)
+            inventory.write_bytes(saved_inventory)
     language.prepare(root)
     assert manifest.read_bytes() == once
     assert defaults.read_bytes() == defaults_once and user.read_bytes() == user_before
