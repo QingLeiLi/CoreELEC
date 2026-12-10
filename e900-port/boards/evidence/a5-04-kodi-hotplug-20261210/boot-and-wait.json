@@ -1,0 +1,182 @@
+{
+  "boot": "90c5eb80-56b7-412f-8152-e2af97d974a2",
+  "archive_sha256": "c20f9cc62df3c00a7797f8ee796e51b46ae8234fa4bf6cc395602e188c66cb62",
+  "archived_logs_selected": {
+    "storage/.kodi/temp/kodi.log": [
+      {
+        "line": 2,
+        "text": "2026-12-05 23:13:04.201 T:5216     info <general>: Starting Kodi (21.3 (21.3.0) Git:acc0fc66bc6af69c31a93c5d17e36900343263b7). Platform: Linux ARM 32-bit"
+      },
+      {
+        "line": 124,
+        "text": "2026-12-05 23:13:04.566 T:5216  warning <general>: UpdateResolutions: ProbeResolutions failed."
+      },
+      {
+        "line": 148,
+        "text": "2026-12-05 23:13:04.812 T:5216     info <general>: GUI format 1280x720, Display "
+      }
+    ],
+    "storage/.kodi/temp/kodi.old.log": [
+      {
+        "line": 2,
+        "text": "2026-12-05 23:00:59.440 T:4026     info <general>: Starting Kodi (21.3 (21.3.0) Git:acc0fc66bc6af69c31a93c5d17e36900343263b7). Platform: Linux ARM 32-bit"
+      },
+      {
+        "line": 124,
+        "text": "2026-12-05 23:01:00.020 T:4026  warning <general>: UpdateResolutions: ProbeResolutions failed."
+      },
+      {
+        "line": 164,
+        "text": "2026-12-05 23:01:03.297 T:4026     info <general>: GUI format 1280x720, Display "
+      }
+    ],
+    "tmp/e900-black-dmesg.txt": [
+      {
+        "line": 200,
+        "text": "[    0.533735@0]- hdmitx: system: plugout"
+      },
+      {
+        "line": 939,
+        "text": "[   17.368682@2]- e900-boot: stage=kodi.dispcap_wait.begin uptime=17.32 rc=0"
+      },
+      {
+        "line": 944,
+        "text": "[   78.838154@2]- e900-boot: stage=kodi.dispcap_wait.end uptime=78.79 rc=0"
+      },
+      {
+        "line": 945,
+        "text": "[   78.912108@0]- e900-boot: stage=kodi.service_start uptime=78.86 rc=0"
+      },
+      {
+        "line": 946,
+        "text": "[   80.641645@2]- vout: vmode set to custombuilt"
+      },
+      {
+        "line": 948,
+        "text": "[   80.641695@2]- vout: error: no matched vout mode, exit"
+      },
+      {
+        "line": 951,
+        "text": "[   82.830760@2]- vout: vmode set to custombuilt"
+      },
+      {
+        "line": 953,
+        "text": "[   82.830812@2]- vout: error: no matched vout mode, exit"
+      },
+      {
+        "line": 965,
+        "text": "[   85.717867@3]- e900-boot: stage=kodi.first_gui_egl_swap boottime_ns=85670465977 pid=4026 rc=0"
+      },
+      {
+        "line": 968,
+        "text": "[  799.124567@0]- hdmitx: system: plugin"
+      },
+      {
+        "line": 972,
+        "text": "[  799.369513@0]d hdmitx: edid: set default vic"
+      },
+      {
+        "line": 973,
+        "text": "[  799.369527@0]- hdmitx: edid: raw data are all zeroes"
+      },
+      {
+        "line": 976,
+        "text": "[  799.376582@0]- hdmitx: system: get current mode: 1080p60hz"
+      },
+      {
+        "line": 990,
+        "text": "[  799.448578@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:4 cs: 0"
+      },
+      {
+        "line": 1010,
+        "text": "[  804.168378@3]- e900-boot: stage=kodi.dispcap_wait.begin uptime=804.07 rc=0"
+      },
+      {
+        "line": 1011,
+        "text": "[  804.178574@0]- e900-boot: stage=kodi.dispcap_wait.end uptime=804.08 rc=0"
+      },
+      {
+        "line": 1012,
+        "text": "[  804.256093@2]- e900-boot: stage=kodi.service_start uptime=804.16 rc=0"
+      },
+      {
+        "line": 1015,
+        "text": "[  805.136409@0]- hdmitx: system: plugout"
+      },
+      {
+        "line": 1024,
+        "text": "[  805.198582@1]- vout: vmode set to custombuilt"
+      },
+      {
+        "line": 1026,
+        "text": "[  805.198631@1]- vout: error: no matched vout mode, exit"
+      },
+      {
+        "line": 1027,
+        "text": "[  805.385913@0]- vout: vmode set to custombuilt"
+      },
+      {
+        "line": 1029,
+        "text": "[  805.385965@0]- vout: error: no matched vout mode, exit"
+      },
+      {
+        "line": 1039,
+        "text": "[  806.868696@0]- hdmitx: system: plugin"
+      },
+      {
+        "line": 1042,
+        "text": "[  806.934997@0]d hdmitx: edid: get dtd1 vic: 16"
+      },
+      {
+        "line": 1065,
+        "text": "[  806.942186@0]- hdmitx: system: get current mode: 1080p60hz"
+      },
+      {
+        "line": 1082,
+        "text": "[  806.983215@3]- e900-boot: stage=kodi.first_gui_egl_swap boottime_ns=806894588261 pid=5216 rc=0"
+      },
+      {
+        "line": 1083,
+        "text": "[  807.012708@0]- hdmitx: hw:  config hdmitx IP vic = 16 cd:6 cs: 2"
+      }
+    ]
+  },
+  "wait_script": "projects/Amlogic-ce/packages/mediacenter/kodi/scripts/aml-wait-for-dispcap.sh",
+  "wait_script_sha256": "1b3572b4fda39eb2c01a0ebaf7f0e98ed6614501baa56f5cbe58bd9ce2d703eb",
+  "wait_script_host_model": [
+    {
+      "case": "valid_capability",
+      "wait_iterations": 0,
+      "temporary_fallback": null,
+      "stdout": []
+    },
+    {
+      "case": "null_edid_sentinel",
+      "wait_iterations": 0,
+      "temporary_fallback": null,
+      "stdout": []
+    },
+    {
+      "case": "kernel_default_vics",
+      "wait_iterations": 0,
+      "temporary_fallback": null,
+      "stdout": []
+    },
+    {
+      "case": "empty_capability",
+      "wait_iterations": 61,
+      "temporary_fallback": "1080p60hz",
+      "stdout": [
+        "Display not ready. No disp_cap.",
+        "Timeout: Display still not ready.",
+        "Starting Kodi anyway."
+      ]
+    },
+    {
+      "case": "user_override",
+      "wait_iterations": 0,
+      "temporary_fallback": null,
+      "stdout": []
+    }
+  ]
+}

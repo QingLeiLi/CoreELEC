@@ -1,6 +1,6 @@
 # E900V21C 当前待办
 
-- [ ] **A5-04 HDMI 模式发布与 Kodi 热插拔**：A5-03 已核对 GXL PHY/PLL 和独立直连访问器。下一追 EDID/disp_cap→模式发布→Kodi 探测、图形上下文及监控 unit 时序。[A5-03](soc-gxlx2/A5-03-HDMI-DISPATCH.md)。
+- [ ] **A6-01 普通 H.264 / Canvas**：下一审普通 IPTV H.264 的实际解码入口、微码选择、Canvas 地址与帧提交。A5-04 已定位第二次探测遇到接收端变化，晚接修复单独待办。[A5-04](soc-gxlx2/A5-04-KODI-HOTPLUG.md)。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。反向 EOTF 的空参数重载会解引用空指针，独立加固待办。DVLL/RGB 候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。
 - [ ] **可选矩阵WB selector候选待合入**：vpp_set_rgb_ogo选择bank3只写2位、初态bit10=1时得到7；candidate.diff仅归档，4608组对照/dry-run通过。默认route0不触发，起始高位实际可达性未证。WB初始化/使能不完整装载所有offset，缓存覆盖直接写的真实交错仍待证。
@@ -24,7 +24,7 @@
 
 - [ ] **固件中文/IPTV默认预装验收（2026-12-05）**：中文/Arial/上海/12h首启默认原已落地；现补入官方CoreELEC21.3 ARM32 IPTV Simple及三个必需依赖离线包，同一最终镜像入口登记并校验，保留已有配置/过扫描。实机已恢复中文并导入181频道；不内置个人频道/令牌。待新image构建及干净首启确认插件已安装/启用；现机手动安装不替代新固件验收。[来源与策略](../vendor/kodi/README.md)。
 
-- [ ] **无 HDMI 启动后接线全黑：修复 Kodi 显示初始化/热插拔恢复（2026-12-05）**：本轮内核1080p60、HPD/ready正常，但Kodi报告1280×720@0Hz，日志分辨率探测失败及字体加载失败，应用截图全黑；退出屏保、重载皮肤均无效。保持HDMI插入，仅 `systemctl restart kodi` 后恢复1920×1080@60、截图菜单及电视画面正常，用户确认。**临时恢复可用，源码尚未修复**。下一白盒追探测失败后的分辨率/图形上下文初始化、热插拔重新枚举和现有hdmimonitor覆盖；修复后验证接线开机、无HDMI启动后接入、正常拔插，不能用单次重启恢复代替验收。[完整证据](evidence/hdmi-late-connect-20261205/README.md)。
+- [ ] **无 HDMI 启动后接线全黑：修复 Kodi 显示初始化/热插拔恢复（2026-12-05）**：本轮内核1080p60、HPD/ready正常，但Kodi报告1280×720@0Hz，日志分辨率探测失败及字体加载失败，应用截图全黑；退出屏保、重载皮肤均无效。保持HDMI插入，仅 `systemctl restart kodi` 后恢复1920×1080@60、截图菜单及电视画面正常，用户确认。**临时恢复可用，源码尚未修复**。A5-04 已恢复两次进程启动、EDID变化及模式探测时序，待验证稳定能力列表后的一次恢复或运行时重建；修复后验证接线开机、无HDMI启动后接入、正常拔插，不能用单次重启恢复代替验收。[完整证据](evidence/hdmi-late-connect-20261205/README.md)。
 
 - [ ] **IPTV-Sniffer-Web原版迁移离线通过（2026-12-05）**：固定4e03739c，原生预检/归档/解析/store/导出直接取得181频道，与独立dpkt结果ID+地址完全一致；137时移标志/65回看字段不是回放验收。原版无本样本get_playurl.jsp专用resolver，UIOS session为空，回看/自动刷新保持关闭。已准备原生实例数据及Kodi静态产物，无联网/盒子操作，完整Web后台未启动。下一仅补lookback取链薄适配，ContentID取节目code、响应为数组/Result字符串0；[详细步骤](../tools/iptv-kodi-bridge/SNIFFER-WEB-MIGRATION.md)。
 

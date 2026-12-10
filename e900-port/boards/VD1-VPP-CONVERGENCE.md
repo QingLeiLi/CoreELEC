@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**A5-04 晚接 HDMI 已补审（2026-12-10）**。第一次晚接是全零 EDID，随后 Kodi 有一次重启，但第二次探测时接收端再次掉线。有效 EDID 到达后同 PID 没有证据显示桌面模式刷新。启动等待的非空白检查可被占位文本放行。白盒下一项 A6-01，0067 实机验收独立。[时序与证据](soc-gxlx2/A5-04-KODI-HOTPLUG.md)。
+
 **A5-03 HDMI 已核对**。归档 DTB 选择 GXL PHY/PLL，板级直连属性单独决定 TOP/DWC 访问。HPD worker 不传播 mode-set 返回值，现有 CoreELEC 监控仅一次性检查。三项主机检查及五组脚本分支通过。下一 A5-04 模式发布与 Kodi 重新探测，0067 实机验收顺序不变。[审查记录](soc-gxlx2/A5-03-HDMI-DISPATCH.md)。
 
 **A5-02 OSD RDMA/blank 已补审（2026-12-09）**。历史同 boot CH3 重放后 OSD 完成持续增长。普通表、色彩 reset 表和视频侧共享 VPP_MISC 是三个需要配对的提交点。释放缺少排空保证，普通 blank 不走释放。两项主机检查通过，未复测现场。下一白盒 A5-03 HDMI，0067 单独实机验收顺序不变。[记录与证据](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。

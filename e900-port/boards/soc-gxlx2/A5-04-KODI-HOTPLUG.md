@@ -1,0 +1,26 @@
+# A5-04 晚接 HDMI 的模式探测与 Kodi 窗口恢复
+
+2026-12-10。重新检查 12 月 5 日故障当时归档的 Kodi 与内核日志。Kodi 日志的 Git revision 与项目 pin 一致，为 `acc0fc66bc6af69c31a93c5d17e36900343263b7`。[精简日志、归档哈希与主机脚本对照](../evidence/a5-04-kodi-hotplug-20261210/boot-and-wait.json)
+
+| 同一 boot 的内核时间 | 观察 |
+| --- | --- |
+| 17.369–78.838 秒 | 启动等待约 61 秒。随后 Kodi 进程 4026 启动，探测失败，GUI 报 1280×720，Display 模式字符串为空。 |
+| 799.125–799.459 秒 | 首次晚接触发 plug-in，EDID 全零，驱动填充默认 VIC 并配置 1080p60。 |
+| 804.168–804.256 秒 | 第二次 Kodi 服务启动，能力等待约 10 毫秒就完成。旧归档没有该次等待实际读到的 bytes，也没有能确认是谁发起重启的 systemd journal。 |
+| 805.136–806.935 秒 | 再次 plug-out，启动期间两次请求 `custombuilt` 均被 vout 拒绝。进程 5216 的 Kodi 日志再次出现探测失败与 1280×720 默认状态。接着 plug-in，重新读出实际 DTD，包括 VIC 16。 |
+| 806.942 秒起 | 驱动开始重配 1080p60，同一进程 5216 记录首个 GUI EGL swap，随后 HDMI IP 配置结束。故障快照仍显示 Kodi 720p@0 和应用全黑。保持接线再手动重启才恢复正常窗口与电视菜单。 |
+
+此前只知道手动重启能恢复。本次确认在故障现场之前**已经发生过一次 Kodi 重启**，且第二次探测落在接收端状态变化窗口。不能据进程重启把它归因给现有监控 unit，也不能从单次读到有效 EDID 推出 Kodi 已重建图形状态。[现场恢复对照](../evidence/hdmi-late-connect-20261205/README.md)
+
+## 从 EDID 到 EGL 的条件
+
+- 内核 `hdmitx_get_edid` 读取、有限重试并解析 EDID。空 EDID 可以填四个默认 VIC，`show_disp_cap` 根据 rxcap 生成文本，也可输出 `null edid`。plug-out 会清 rxcap，前一次非空读值可能在下次探测前失效。
+- `aml-wait-for-dispcap.sh` 只检查用户或系统文件有无非空白内容。主机运行实际脚本的五组对照确认，`null edid`、默认 VIC 列表和有效模式均立即通过。空列表重复 61 次后超时并在无用户 `disp_add` 时生成 `/run/disp_add`。当前 Kodi pin 的 AML 探测读取用户目录的 `disp_add`。本仓库未找到把该临时文件接到实际探测输入的消费者，不能把它算作有效 fallback。[AML 探测及模式转换](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/utils/AMLUtils.cpp#L469-L586)
+- `CWinSystemAmlogic::UpdateResolutions` 独立读取可选模式和内核当前模式。只有枚举列表中找到等价项才替换 `RES_DESKTOP`。空列表时记录失败，单独读到内核模式仍无法靠这段代码替换桌面条目。EGL 窗口重建另经 `CreateNewWindow` 检查模式/立体/分数刷新率，重建 surface 并绑定 context。内核发布 HPD 或完成一次 EGL swap 都不代表这些步骤重新执行。[分辨率表](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/windowing/amlogic/WinSystemAmlogic.cpp#L226-L288) · [EGL 窗口入口](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/windowing/amlogic/WinSystemAmlogicGLESContext.cpp#L67-L166)
+- 该 pin 的 `aml_set_display_resolution` 把目标模式与当前 `custom_mode` 直接比较，命中就写 `custombuilt`，相等判断未排除两个空串。现场确有 `custombuilt` 被拒绝，但日志没记录当时两个字符串，保留为独立候选。字体文件存在，字体失败与空桌面模式同现，因果未测。[设置模式源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/utils/AMLUtils.cpp#L588-L648)
+
+## 验收停点
+
+沿用同一显示器、线和模式。先留接线启动正常参考，再分别对照无 HDMI 开机后接入和运行中重新拔插。采同次 HPD/EDID、可解析模式列表、内核 mode-set 结果、Kodi PID 与窗口状态、应用截图和电视画面。若列表稳定前重启，先把启动等待与一次性恢复时序修到能区分临时 EDID；若稳定后仍遗漏刷新，再追 Kodi AML 的运行时事件入口。若应用图像已正常而电视仍黑，另查 PHY/AVMUTE。当前没有完整运行时调用覆盖，不能断言 Kodi 在所有事件下均无重枚举入口。
+
+本轮文档和证据提交，无设备复测。晚接 HDMI 修复仍在 TODO。下一阶段白盒从 A6-01 开始，审普通 H.264 的 Canvas、微码和提交路径。0067 实机验证仍独立安排。
