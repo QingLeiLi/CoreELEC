@@ -93,3 +93,11 @@
 现有 CoreELEC 仍计算正常混合所需的第三个历史场 Canvas，但 IF2 写入判断使用折算后的 GXL `0x21`，它低于 TXL，因而同时跳过完整配置和换场更新。这是独立于 0067 中断修复的具体行为缺失。0078 将 IF2 单列为 GXLX2 能力，恢复常规配置、换场、清理及视频侧位深同步。仍使用原 legacy IF0 寄存器路由和 0067 的 mode 2。没有切换正常混合模式，也没有改变其它 SoC 的写入选择。MC 的代际条件另保留，当前复现场景 `mcpre_en=N`。
 
 本机用固定源码和当前镜像 Kconfig 交叉编译 DI 与视频三份 ARM64 对象，未运行整包构建。上机保持 `bypass_all=0`，先用 CCTV-1 复查画面，再用 0077 核对正常混合时 IF2 Canvas 是否跟随请求更新、停止时是否关闭。此次尚未实证修复了彩闪，旁路仍只用于观看。
+
+### 现有内核上的单场插值阳性对照
+
+同一 boot、现有镜像、CCTV-1 和 1080p60 8-bit YUV444 SDR。经用户确认，停止旁路播放，设置 `bypass_all=0`、`debug_blend_mode=4`（`PULL_DOWN_EI`）并静音重播。读回 `post_blend=4`、`post_ei=1`，DI pre IRQ 在一秒内增加 50，用户确认画面正常。
+
+正常单场插值仍是 `VIU_MISC_CTRL0=0x50000` 的 inline DI post 路由，VD1 帧 type 同为 `0x43800`、depth=0，GEN2/GEN3 与闪烁态相同。三组目视结果为：默认历史场混合闪、绕过 DI 正常、启用 DI 且切单场插值也正常。用相同路由与帧格式把优先范围收窄到 DI post 的历史场输入与混合。单场插值绕开了多场运算，无法单独证明 IF2 缺失就是唯一根因。0078 的默认混合实机验收仍待进行。
+
+临时保留 `debug_blend_mode=4` 供观看，`bypass_all=0`，没有持久化。复测 0078 前确保 `debug_blend_mode=-1`。原始记录为本地构建归档中的 `iptv-replay-ei.log` 和 `iptv-cctv1-di-ei-vd1.log`。
