@@ -1600,6 +1600,51 @@
       "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
       "code": "if(!cfg.vadj2_en&&meson_vpp_has_g12a_layout()&&",
       "count": 1
+    },
+    {
+      "patch": "linux/0077-gxlx2-di-post-handoff-trace.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(!READ_ONCE(e900_di_trace)||!is_meson_gxlx2_cpu()||",
+      "count": 1,
+      "reviewed": "2026-12-11",
+      "reason": "Limit the opt-in post trace to GXLX2. The remaining guards require legacy packed 4:2:2 inline output, a ready VCBUS and the rate limit before reading live routing.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0078-gxlx2-di-post-if2-capability.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "returnis_meson_gxlx2_cpu()||",
+      "count": 1,
+      "reviewed": "2026-12-11",
+      "reason": "GXLX2 vendor setup and field-switch paths program legacy IF2. Preserve IF2 across setup, Canvas switches, reversal and teardown despite the GXL layout mapping.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0078-gxlx2-di-post-if2-capability.patch",
+      "path": "drivers/amlogic/media/deinterlace/e900_di_cpu.h",
+      "code": "e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL);",
+      "count": 1,
+      "reviewed": "2026-12-11",
+      "reason": "Retain the existing TXL threshold for DI-side IF2 on every other CPU.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0078-gxlx2-di-post-if2-capability.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "if(is_meson_gxlx2_cpu()||",
+      "count": 1,
+      "reviewed": "2026-12-11",
+      "reason": "Restore DI_IF2_GEN_REG3 bit-depth synchronization for legacy GXLX2 DI post frames. The IF1 write and the separate IF0 layout check are untouched.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0078-gxlx2-di-post-if2-capability.patch",
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "code": "di_get_capability_id()>=MESON_CPU_MAJOR_ID_TXLX)",
+      "count": 1,
+      "reviewed": "2026-12-11",
+      "reason": "Retain the video-side TXLX threshold for IF2 GEN3 on other CPUs. GXLX2 with legacy opt-out already met this threshold.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
     }
   ]
 }
