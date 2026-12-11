@@ -1,0 +1,18 @@
+Subject: [E900] include DI post setup and field switches in ordered RDMA capture
+
+--- a/drivers/amlogic/media/common/rdma/e900_submit_trace.h
++++ b/drivers/amlogic/media/common/rdma/e900_submit_trace.h
+@@ -18,7 +18,12 @@
+ static u32 e900_submit_pending[RDMA_NUM];
+ static bool e900_submit_selected(u32 reg)
+ {
+- return (reg >= 0x1a50 && reg <= 0x1a6f) || reg == 0x1aa7 ||
++ /* DI post reset, history MIF setup, and the per-field Canvas writes. */
++ return reg == 0x1701 || reg == 0x1702 || reg == 0x170d ||
++        reg == 0x17cd || reg == 0x17e8 || reg == 0x17e9 ||
++        reg == 0x2010 || reg == 0x2011 ||
++        (reg >= 0x201e && reg <= 0x2020) || reg == 0x2022 ||
++        (reg >= 0x1a50 && reg <= 0x1a6f) || reg == 0x1aa7 ||
+         reg == 0x1a06 || reg == 0x1a07 ||
+         (reg >= 0x1d00 && reg <= 0x1dff) ||
+         (reg >= 0x3800 && reg <= 0x38ff) ||

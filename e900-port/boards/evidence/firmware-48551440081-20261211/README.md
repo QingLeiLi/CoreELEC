@@ -221,3 +221,11 @@ CoreELEC 的首场配置和快速换场均从同一个 `blend_mtn_en` 生成 `DI
 ### 同样片的方向、格式实读
 
 boot `e76a7adb-8afa-46c6-8789-9afb22b110dc`，沿用上轮 eMMC 试验内核和默认多场，读取运动图的 bit4 仍关闭。重播同一片，在播放 0.30、0.66、4.55 秒三次读取状态，硬解 8→15→118、错误零。IF1 和 IF2 的 GEN2[3:2] 三次均为 0，排除采样窗口中反向位残留这个解释。两路 FMT_CTRL 均为 `0x00320020`、FMT_W 为 `0x078003c0`、GEN3 为 `0x33` 且 [9:8]=0，repeat loop 为零，符合此样片。GEN bit29 保持为 1，厂商对应 packed 配置未设置。现场已经有方向清理漏调的源码证据，但实读方向没有错误。未切参数、重启或再次写盘，原始日志为 `di-direction-and-format.log`。采样非逐场，未证 GEN29 对历史场取数的实际作用。
+
+### GO_FIELD 与 post reset 的提交顺序
+
+完整配置时，CoreELEC 的 resize 入口先写 `DI_POST_SIZE`，在 `initial_di_post_2()` 写初始 `DI_POST_CTRL`；随后 `enable_di_post_2()` 写 IF1/IF2 GEN 和 Canvas、格式与运动读取，再写带 `[31:30]=3` 的 `DI_POST_CTRL`。快速换场只更新历史场 Canvas 和必要控制，再写同样带 reset 位的 post 控制字，不重写 GEN[29]。厂商初始、完整配置和快速换场也分别写 post 控制字，末尾 reset 位相同，但厂商在这两路 packed GEN 构造中不置 bit29。
+
+在 inline 路径，两边都走 VSYNC 写接口。CoreELEC `rdma_write_reg()` 对完整寄存器写逐条追加，`rdma_config()` 按原顺序拷贝；厂商正常入队分支 `ffffffc0018000fc–ffffffc001800118` 同样从 count 定位追加地址和值，未按寄存器地址去重。CoreELEC 的位写会基于同表最后一条同地址记录就地更新，这是另一种操作，不能把它用于推断两个 `DI_POST_CTRL` 整字写会合并。软件队列能保留两次写，现有 live 寄存器读回看不到脉冲或硬件 GO_FIELD 对历史场的具体作用。
+
+0082 仅扩大已有 `gxlx2_submit_scan` 记录范围，新增 post 控制/大小/混合、运动索引、历史场 GEN/Canvas、IF2 方向和格式等 12 个地址，沿用同一批次的写入次序与完成关联。记录器默认关闭。主机遍历 65536 个寄存器编号核实只新增上述 12 项，Mac 只增量编译 `rdma_mgr.o` 通过，未部署。上机取证应短时采首场与连续换场，收齐 `DI_POST_CTRL` 和 `DI_IF1/2_GEN` 的同批前后关系，再核对历史场及输出。完成 IRQ 只关联提交批次，仍不证明每一条写入或像素生效。
