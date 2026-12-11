@@ -14,6 +14,8 @@
 
 **CI CPU 分派审查（2026-12-11）**。后续用户日志已到主机预检，因 0077／0078 的五行 CPU 判断未登记而停止。本地复现相同五行，逐项审查后补齐台账。0077 只门控默认关闭的 GXLX2 legacy post 取证，0078 将 IF2 与 legacy IF0 布局分开，保留其它 SoC 的 DI 侧 TXL 和 video 侧 TXLX 阈值。门禁复跑通过，452 行均有记录。从补丁抽取的实际代码通过 512 组 0077 模拟读取条件，以及 GNU89／GNU99 下各 512 组 0078 CPU／legacy 对照。对应 ARM 完整构建与默认多场混合实机验收待验证。[0077／0078 源码及现场边界](evidence/firmware-48551440081-20261211/README.md)。
 
+提交 `33aa8c6ab4` 后补跑固定 Linux 样本的主机检查，`check-di-legacy.py`、`check-di-irq-mode.py` 和 `check-media-capabilities.py` 均退出 0。后者核对 IF2 生命周期调用点，并在 GNU89／GNU99 下各通过 4,096 组 video 侧位深写入对照。整套 GitHub Actions 未复跑。
+
 | 顺序 | 同一镜像的验收项 |
 | --- | --- |
 | 1 启动 | 确认实际版本与 boot，菜单/IR 正常，接口能通信，保留用户设置。 |
