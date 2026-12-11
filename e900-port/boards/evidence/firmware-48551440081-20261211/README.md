@@ -149,3 +149,5 @@ boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。EI 开播时 Kodi 自动由 1080p6
 ### 48732273560 二进制快速对照
 
 通过运行中内核只读符号确认 `_text=ffffff8009080000`、`di_post_switch_buffer=ffffff8009960950` 与写函数 `ffffff8009952950`。从精确 SHA-256 匹配的原始 ARM64 Image 生成独立 `e900-Image-kdeint-local-test`，脚本和修改前后反汇编保存在本地构建目录。核实只有九条指令改变，两个换场分支先检查 mode 3 和 blend enable，再复用原 `DI_VSYNC_WR_MPEG_REG_BITS(0x170d, 0x1f, 0, 5)` 调用位置，完整初始化和其它写入机器码保留。此二进制占用了原 pulldown 条件块，仅用于本机 `pulldown_enable=N`、`mcpre_en=N`、legacy inline 的固定样本对照，不能当 0079 的等价发布产物。Mac 已验证指令和镜像差异，尚未启动该二进制或观察播放。原始 Image、盒子和 eMMC 均未改动。
+
+用户授权直接更新 eMMC 后，部署脚本核对原始镜像 SHA-256、两份内核一致性及固定复现场景，备份至设备 `/storage/e900-validation-48732273560/kdeint-binary`，在 `/flash/.e900-kdeint-original` 保留原文件。只替换 `/flash/e900-Image` 及启动分区内对应的一个 512 字节扇区，两份内核均读回 SHA-256 `6c01a2993994c82f51ef1ba3379354a14ba505a3d61506ecc708edbc2999aa96`。软重启到 `3726fa94-e3ad-4ad6-9ebd-6178ea623fb6`，确认 eMMC 挂载、两份内核一致、Kodi RPC pong，legacy=Y、pulldown=N、MC=N、bypass=0、debug_blend_mode=-1。未触发试播，待确认电视画面及正常混合读回。
