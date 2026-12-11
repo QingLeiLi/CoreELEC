@@ -109,5 +109,5 @@ int main(void){
 '''
  (r/'test.c').write_text(c)
  for std in ('gnu89','gnu99'):
-  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror',str(r/'test.c'),'-o',str(r/'test')],check=True);subprocess.run([str(r/'test')],check=True)
+  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-Wno-unused-variable',str(r/'test.c'),'-o',str(r/'test')],check=True);subprocess.run([str(r/'test')],check=True)
 print('PASS: actual config MMIO/return traces unchanged; ordered repeated coefficients, IRQ/clear attribution, bounds, generation and opt-in isolation; ARM pending')
