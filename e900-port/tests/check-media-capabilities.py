@@ -168,3 +168,65 @@ int main(void) {
                   '-I'+str(root/'drivers/amlogic/media/deinterlace'),str(src),'-o',str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
  print('PENDING: full ARM linkage and physical default-DI interlaced playback')
+
+ # Check the actual trial guard and masked write after 0078.
+ trial_patch=P/'patches/linux/0079-gxlx2-di-kdeint-trial.patch'
+ subprocess.run(['git','apply',str(trial_patch)],cwd=root,check=True)
+ trial_hardware=(root/'drivers/amlogic/media/deinterlace/deinterlace_hw.c').read_text()
+ trial_switch=fn(trial_hardware,'di_post_switch_buffer')
+ base_switch=fn(hardware,'di_post_switch_buffer')
+ start=trial_switch.index('\n\n\t/*\n\t * Vendor v3.14 normal field switch')
+ end=trial_switch.index('\n\n\tif (mc_enable)',start)
+ assert trial_switch[:start]+trial_switch[end:]==base_switch
+ assert fn(trial_hardware,'enable_di_post_2')==fn(hardware,'enable_di_post_2')
+ assert 'module_param_named(e900_di_kdeint_trial, e900_di_kdeint_trial, bool, 0444);' in trial_hardware
+ guard=trial_switch[start:end]
+ src.write_text('''
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#define DI_BLEND_CTRL 0x170d
+static bool e900_di_kdeint_trial, e900_di_legacy, gxlx2;
+static uint32_t blend_ctrl;
+static unsigned count;
+static bool is_meson_gxlx2_cpu(void) { return gxlx2; }
+static void DI_VSYNC_WR_MPEG_REG_BITS(unsigned reg, unsigned val,
+                                      unsigned shift, unsigned width)
+{
+ unsigned mask;
+ assert(reg == DI_BLEND_CTRL && val == 31 && shift == 0 && width == 5);
+ mask = ((1u << width) - 1) << shift;
+ blend_ctrl = (blend_ctrl & ~mask) | (val << shift);
+ count++;
+}
+static void switch_coefficient(bool di_vpp_en, bool di_ddr_en,
+                               bool blend_en, bool blend_mtn_en,
+                               int blend_mode, bool pd_enable, bool mc_enable)
+{
+'''+guard+'''
+}
+int main(void)
+{
+ unsigned flags, mode;
+ for (flags = 0; flags < 512; flags++) {
+  e900_di_kdeint_trial = flags & 1;
+  e900_di_legacy = flags & 2;
+  gxlx2 = flags & 4;
+  for (mode = 0; mode < 4; mode++) {
+   bool expected = flags == 0x6f && mode == 3;
+   blend_ctrl = 0x81f000a4;
+   count = 0;
+   switch_coefficient(flags & 8, flags & 16, flags & 32, flags & 64,
+                      mode, flags & 128, flags & 256);
+   assert(count == expected);
+   assert(blend_ctrl == (expected ? 0x81f000bf : 0x81f000a4));
+  }
+ }
+ return 0;
+}
+''')
+ exe=root/'kdeint-trial'
+ subprocess.run([shutil.which('clang') or 'cc','-std=gnu89','-Wall','-Wextra','-Werror',
+                 str(src),'-o',str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)
+ print('PASS: 2048 combinations restrict the kdeint trial to the verified GXLX2 path')

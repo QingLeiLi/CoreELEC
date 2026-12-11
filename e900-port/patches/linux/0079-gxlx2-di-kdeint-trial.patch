@@ -1,0 +1,32 @@
+Subject: [E900] add opt-in legacy DI kdeint comparison on GXLX2
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -2449,6 +2449,11 @@
+ static unsigned int pldn_ctrl_rflsh = 1;
+ module_param(pldn_ctrl_rflsh, uint, 0644);
+ MODULE_PARM_DESC(pldn_ctrl_rflsh, "/n post blend reflesh./n");
++/* Keep this boot-only so an off/on comparison starts from a fresh DI state. */
++static bool e900_di_kdeint_trial;
++module_param_named(e900_di_kdeint_trial, e900_di_kdeint_trial, bool, 0444);
++MODULE_PARM_DESC(e900_di_kdeint_trial, "Trial GXLX2 legacy DI blend coefficient");
++
+ static unsigned int post_ctrl;
+ module_param_named(post_ctrl, post_ctrl, uint, 0644);
+ void di_post_switch_buffer(
+@@ -2541,6 +2546,15 @@
+ 	DI_VSYNC_WR_MPEG_REG_BITS(DI_BLEND_CTRL, blend_mode, 20, 2);
+ 	if ((pldn_ctrl_rflsh == 1) && pd_enable)
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_BLEND_CTRL, 7, 22, 3);
++
++	/*
++	 * Vendor v3.14 normal field switch sets DI_BLEND_CTRL[4:0].
++	 * Reproduce that field only on the observed inline three-field path.
++	 */
++	if (e900_di_kdeint_trial && e900_di_legacy && is_meson_gxlx2_cpu() &&
++	    di_vpp_en && !di_ddr_en && blend_en && blend_mtn_en &&
++	    blend_mode == 3 && !pd_enable && !mc_enable)
++		DI_VSYNC_WR_MPEG_REG_BITS(DI_BLEND_CTRL, 0x1f, 0, 5);
+ 
+ 	if (mc_enable) {
+ 		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))
