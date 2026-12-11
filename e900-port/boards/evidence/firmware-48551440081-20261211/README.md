@@ -43,3 +43,11 @@
 同一播放继续采样。并行收取 5 秒源节目 RTP，4168 个 MPEG-TS 包，序号未见跳变。Mac 对采样开头等到 H.264 参数集后软件解码，后续取得正常 CCTV-1 节目图像。通过现有 `/dev/amvideocap0`/GE2D 同步读取四张显示 Canvas，均返回 state=300、源尺寸 1920×1080、不同时间戳及摘要。四张均为清晰、有正常颜色且不同时间的节目画面，其中两张与源样本的节目场景一致。采样点在 VD1/VPP 之前，没有同帧的电视采集，也未覆盖每一帧；只证明采样窗口内 Canvas 交付了正常画面。源流、四张 Canvas、解码联系表和 60 Hz 状态留在本地此次构建的归档。
 
 下一个单变量实机对照是保持 1080p60、YUV444 和当前 CCTV-1，比较 12-bit 与 8-bit。在当前画面仍复现且用户可观察时执行，并读回实际色深、模式及 HPD，避免把未生效的设置计作结果。若对照无变化，按 VD1/VPP、HDMI TX 和接收端逐段收集像素证据。
+
+### 8-bit 对照及源码边界
+
+同一频道、同一 boot、1080p60 和默认 DI 保持原样。通过既有 attr 接口切换 12→8-bit，读回 YUV444、SDR、BT.709 未变。期间解码 20148→20266、DI pre IRQ 19554→19659，三项解码错误计数均保持 31。用户确认仍闪，色深单变量对照未改善。
+
+实机 VFM 的活动路径为 `vdec.h264.00 → amlvideo → ppmgr → deinterlace → amvideo`。内核源码 `amvideocap_capture_get_frame() → ext_get_cur_video_frame()` 取 `cur_dispbuf`，从活动 VD1 MIF 的 `vd_if0_canvas0` 取 Canvas 编号，再由 GE2D 读取对应像素。四张正常视频抓帧因此约束的是 **经过 DI、已交给 amvideo 的显示缓冲**；没有经过 VD1 正常取数、格式转换或 VPP 混合，不能拿来证明这些级别正确。活动读回 `video/test_screen=0`、`display/bist=0`，只表示两个公开测试接口未处于启用状态。现有 VPP 稀疏像素探针仍是未校准候选，本次未启动。
+
+优先白盒核对 DI 输出格式交给 VD1 的 `type/bitdepth`、Canvas 平面/stride 与 VD1 MIF 的 GEN/GEN2/GEN3、格式控制字是否一致，然后核对 VPP 下游实际像素。0072 只影响 PQ 表写保护，不等于日志中的 Kodi VADJ1 开关直接走了该改动；0076 只改变 `rdma_clear()` 的 staged 队列计数，未证实闪烁期间重复触发。现阶段尚未确定具体寄存器或补丁责任。未继续改变运行参数。
