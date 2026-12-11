@@ -1645,6 +1645,24 @@
       "reviewed": "2026-12-11",
       "reason": "Retain the video-side TXLX threshold for IF2 GEN3 on other CPUs. GXLX2 with legacy opt-out already met this threshold.",
       "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0079-gxlx2-di-kdeint-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_kdeint_trial&&e900_di_legacy&&is_meson_gxlx2_cpu()&&",
+      "count": 1,
+      "reviewed": "2026-12-12",
+      "reason": "Default-off GXLX2 inline mode-3 experiment based on the vendor field switch. The write is limited to DI_BLEND_CTRL[4:0] with pulldown, motion compensation and writeback disabled.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0080-gxlx2-di-field-provenance.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(!READ_ONCE(e900_di_trace)||!is_meson_gxlx2_cpu()||",
+      "count": 1,
+      "reviewed": "2026-12-12",
+      "reason": "Restrict pre-ready identity logging to legacy GXLX2 and the existing opt-in trace. This guard does not change field ownership or register writes.",
+      "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
     }
   ]
 }
