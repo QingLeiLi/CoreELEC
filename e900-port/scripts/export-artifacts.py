@@ -77,6 +77,8 @@ port = pathlib.Path(__file__).resolve().parents[1]
 for relative, source in [
     ("debug-tools/e900-debug.py", port / "scripts/e900-debug.py"),
     ("debug-tools/e900-submit-trace.py", port / "scripts/e900-submit-trace.py"),
+    ("debug-tools/e900-collect-di-motion.sh", port / "scripts/e900-collect-di-motion.sh"),
+    ("debug-tools/DI-POST-RDMA-VALIDATION.md", port / "boards/DI-POST-RDMA-VALIDATION.md"),
     ("debug-tools/e900-playback-audit.py", port / "scripts/e900-playback-audit.py"),
     ("debug-tools/e900-playback-session.py", port / "scripts/e900-playback-session.py"),
     ("debug-tools/PLAYBACK-AUDIT-20261127.md", port / "boards/PLAYBACK-AUDIT-20261127.md"),

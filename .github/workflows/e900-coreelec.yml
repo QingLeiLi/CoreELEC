@@ -296,6 +296,12 @@ jobs:
         continue-on-error: true
         run: python3 "$PORT_ROOT/scripts/diagnose-host-crash.py" "$E900_WORK_ROOT/CoreELEC-$PROFILE"
 
+      - name: Verify linked DI diagnostics
+        if: inputs.profile == 'decoder' && (inputs.target == 'linux' || inputs.target == 'image')
+        run: |
+          python3 "$PORT_ROOT/scripts/verify-di-diagnostics.py" "$E900_WORK_ROOT/CoreELEC-$PROFILE" \
+            --out "$E900_WORK_ROOT/logs/di-diagnostics-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+
       - name: Validate compiled E900 board DTB
         if: inputs.profile == 'decoder'
         run: python3 "$PORT_ROOT/scripts/validate-board.py" "$E900_WORK_ROOT/CoreELEC-$PROFILE"

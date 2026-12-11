@@ -1,0 +1,24 @@
+Subject: [E900] publish read-only versions for DI capture and weave recovery
+
+--- a/drivers/amlogic/media/common/rdma/e900_submit_trace.h
++++ b/drivers/amlogic/media/common/rdma/e900_submit_trace.h
+@@ -16,6 +16,8 @@
+ static unsigned int e900_submit_status, e900_submit_generation, e900_submit_count;
+ static unsigned int e900_submit_overflow, e900_submit_page, e900_submit_batch;
+ static u32 e900_submit_pending[RDMA_NUM];
++static unsigned int e900_submit_di_api = 1;
++module_param_named(gxlx2_submit_di_api, e900_submit_di_api, uint, 0444);
+ static bool e900_submit_selected(u32 reg)
+ {
+  /* DI post reset, history MIF setup, and the per-field Canvas writes. */
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -103,6 +103,8 @@
+ static bool e900_di_trace;
+ module_param(e900_di_trace, bool, 0644);
+ MODULE_PARM_DESC(e900_di_trace, "Rate-limited GXLX2 DI submit/IRQ/timeout snapshots");
++static unsigned int e900_di_weave_ref_api = 1;
++module_param_named(e900_di_weave_ref_api, e900_di_weave_ref_api, uint, 0444);
+ 
+ static struct di_pre_stru_s di_pre_stru;
+ 

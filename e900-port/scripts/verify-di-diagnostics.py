@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Check linked DI diagnostic markers and identify the exact ARM64 Image."""
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+
+MARKERS = {
+    "di.e900_di_weave_ref_api": b"di.e900_di_weave_ref_api\0",
+    "rdma_mgr.gxlx2_submit_di_api": b"rdma_mgr.gxlx2_submit_di_api\0",
+    "di_field_ready": b"E900-DI-FIELD ready seq=",
+    "di_field_request": b"E900-DI-FIELD request call=",
+    "di_field_live": b"E900-DI-FIELD live call=",
+}
+CONFIG = ("CONFIG_AMLOGIC_MEDIA_DEINTERLACE=y", "CONFIG_AMLOGIC_MEDIA_RDMA=y")
+
+
+def verify(image, config):
+    raw = image.read_bytes()
+    if raw[56:60] != b"ARMd":
+        raise ValueError("Expected the raw linked ARM64 Image")
+    entries = set(config.read_text().splitlines())
+    missing_config = set(CONFIG) - entries
+    missing_markers = [name for name, marker in MARKERS.items() if marker not in raw]
+    if missing_config or missing_markers:
+        raise ValueError(
+            f"Missing linked DI diagnostics, config={sorted(missing_config)}, "
+            f"markers={missing_markers}"
+        )
+    return {
+        "schema": 1,
+        "image": str(image),
+        "image_sha256": sha256(raw).hexdigest(),
+        "config_sha256": sha256(config.read_bytes()).hexdigest(),
+        "markers": sorted(MARKERS),
+        "commit": os.environ.get("GITHUB_SHA"),
+        "run_id": os.environ.get("GITHUB_RUN_ID"),
+        "hardware_validation": "pending",
+    }
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    images = list(args.repo.glob("build.*/build/linux-*/arch/arm64/boot/Image"))
+    if len(images) != 1:
+        parser.error(f"Expected one raw ARM64 Image, found {len(images)}")
+    image = images[0]
+    try:
+        report = verify(image, image.parents[3] / ".config")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    print("Verified linked DI markers:", ", ".join(report["markers"]))
+
+
+if __name__ == "__main__":
+    main()

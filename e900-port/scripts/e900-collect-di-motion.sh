@@ -16,8 +16,8 @@ for path in "$params/post_blend" "$params/debug_blend_mode" "$params/bypass_all"
 done
 
 case "$(cat "$params/e900_di_legacy"):$(cat "$params/bypass_all"):$(cat "$params/post_blend")" in
-    Y:0:4|Y:0:5) ;;
-    *) echo 'Collect only during active legacy DI EI or normal blending.' >&2; exit 1 ;;
+    Y:0:3|Y:0:4|Y:0:5) ;;
+    *) echo 'Collect only during active legacy DI weave, EI or normal blending.' >&2; exit 1 ;;
 esac
 
 decoder_before=$(cat "$decoder")

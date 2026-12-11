@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Strict table export and ordered comparison including repeated coefficients."""
-import copy,runpy
+import copy,runpy,tempfile
 from pathlib import Path
 m=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/e900-submit-trace.py'))
 def row(i,b,kind,reg=0,value=0,item=0,h=1):return f'{i} 3 {100+i:x} {b:x} {h:x} {kind:x} {reg:x} {value:x} {item:x}\n'
@@ -38,4 +38,31 @@ for kind,expected in [(3,'canceled'),(None,'pending')]:
  p=page if kind is None else page.replace('1 1 2 0 1000000', '1 1 3 0 1')
  if kind is None:p='\n'.join(page.splitlines()[:4])+'\n'
  s=dict(state,count=4 if kind is None else 5);_,bs=m['decode']([p],s);assert bs[1]['terminal']==expected
+di_page = (row(0, 1, 0, value=1, item=8) +
+           row(1, 1, 1, 0x1701, 0xc0080100, 0) +
+           row(2, 1, 1, 0x17e8, 0x3a465701, 3) +
+           row(3, 1, 1, 0x2010, 0x3a465701, 5) +
+           row(4, 1, 1, 0x1701, 0xc008117d, 7) +
+           row(5, 1, 2, value=1))
+_, di_batches = m['decode']([di_page], dict(state, count=6))
+assert di_batches[1]['words'] == [
+    [0, 0x1701, 0xc0080100], [3, 0x17e8, 0x3a465701],
+    [5, 0x2010, 0x3a465701], [7, 0x1701, 0xc008117d],
+]
 print('PASS: strict sysfs export, duplicate/order/range checks, repeated coefficients, generation replacement, overflow refusal and non-causal comparison')
+
+artifact = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/verify-di-diagnostics.py'))
+with tempfile.TemporaryDirectory() as temporary:
+ root = Path(temporary)
+ image, config = root/'Image', root/'.config'
+ config.write_text('\n'.join(artifact['CONFIG'])+'\n')
+ header = bytes(56) + b'ARMd' + bytes(4)
+ markers = artifact['MARKERS']
+ image.write_bytes(header+b'\0'.join(markers.values()))
+ assert artifact['verify'](image,config)['markers'] == sorted(markers)
+ for missing in markers:
+  image.write_bytes(header+b'\0'.join(v for k,v in markers.items() if k!=missing))
+  try:artifact['verify'](image,config)
+  except ValueError:pass
+  else:raise AssertionError(f'Image missing {missing} was accepted')
+ print('PASS: DI Image marker report and rejection of every missing linked marker')
