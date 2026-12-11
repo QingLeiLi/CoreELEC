@@ -101,3 +101,11 @@
 正常单场插值仍是 `VIU_MISC_CTRL0=0x50000` 的 inline DI post 路由，VD1 帧 type 同为 `0x43800`、depth=0，GEN2/GEN3 与闪烁态相同。三组目视结果为：默认历史场混合闪、绕过 DI 正常、启用 DI 且切单场插值也正常。用相同路由与帧格式把优先范围收窄到 DI post 的历史场输入与混合。单场插值绕开了多场运算，无法单独证明 IF2 缺失就是唯一根因。0078 的默认混合实机验收仍待进行。
 
 临时保留 `debug_blend_mode=4` 供观看，`bypass_all=0`，没有持久化。复测 0078 前确保 `debug_blend_mode=-1`。原始记录为本地构建归档中的 `iptv-replay-ei.log` 和 `iptv-cctv1-di-ei-vd1.log`。
+
+### 0078 实际写入函数的本地重放
+
+从 0078 生效的固定源码抽取 `enable_di_post_2()`、`di_post_switch_buffer()`、`disable_post_deinterlace_2()`、`di_hw_disable()` 和 IF2 配置函数，在模拟寄存器组中重放完整配置→下一场→EI 单场→停播→硬件清理。抽取时只将非 IF2 的读口配置及外部控制函数替换为桩；模拟值不是实机寄存器读回。
+
+GXLX2 在 0078 前不发出这一路的 GEN 和 Canvas 写入。0078 后首场配置 packed 4:2:2 的 IF2、写入第一个测试 Canvas，下一场只更新 IF2 Canvas 并提交新场号；两次 Canvas 写均出现在该场 DI_POST_CTRL 提交前。EI 不再排入 IF2 Canvas 更新。停播与硬件清理均关 IF2。GXL 和 TXL 的原有差异维持。重放脚本位于本地构建归档 `di-android-reference/replay-if2.py`。
+
+实机判据仍是同一 CCTV-1 在默认多场混合下不闪、停止再播仍正常，并以 0077 核对有效场的 IF2。当前运行镜像仍使用临时 EI，没有加载 0078。
