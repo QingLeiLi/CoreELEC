@@ -71,3 +71,9 @@
 新增 `0077-gxlx2-di-post-handoff-trace.patch`。沿用默认关闭的 `di.e900_di_trace`，仅在 GXLX2 legacy、单平面 4:2:2 且不走 DDR 写回的活跃 post 回调中，每五秒最多记录八次。每次先读 live 路由，确认 legacy DI 直出后才读 `DI_POST_CTRL`、`DI_BLEND_CTRL`、尺寸和 IF0/1/2 Canvas。软件请求另带回调编号、帧 index、PTS、完整更新/换缓冲、场号与混合参数。实际读取发生在本回调自己的 post 写操作之前；相邻、无丢号的 request/live 可以用于交叉核对，硬件读回仍不等于证明此前某一 DMA 批次已完成。EI-only 时 IF1/2 可能未使用，不把这些值当作必然失配。
 
 本机用真实新增 helper 编译并检查关闭、异代、DDR 写回、格式错误、总线未就绪、路由不符和限流分支。CI 使用的通用 fixture 检查通过，VDIN 开关两套实际安装补丁均零模糊匹配通过。后续可用 `decoder / image`，两项诊断构建开关保持关闭；仅在采样窗口开启运行时 DI trace。ARM 构建与实机配对待完成。
+
+### 本地 ARM64 单文件验证
+
+从固定 Linux 归档重新套用 CoreELEC 实际补丁顺序，E900 补丁全部以零模糊匹配应用。采用 run48551440081 导出的 `.config`，`olddefconfig` 前后配置项完全一致。以 Apple Clang 交叉编译、LLD 执行对象重定位，`drivers/amlogic/media/deinterlace/deinterlace.o` 生成 ARM AArch64 ELF，包含 E900-DI-POST 的请求与 live 日志字符串。撤掉 0077 后对同一对象复编，比较警告，0077 未引入新警告。完整内核链接、模块打包与硬件运行待验证。
+
+为只验证该对象，临时 Linux 副本跳过与目标无关的旧 vDSO 准备，并只给宿主工具补了 ELF 头。这些宿主适配未进入项目。原始日志、实际内核配置和对象保存在本地构建归档的 `di-single-object` 目录。
