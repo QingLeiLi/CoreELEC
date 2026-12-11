@@ -1,0 +1,76 @@
+Subject: [E900] correlate DI pre-ready and post motion buffers
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -4024,6 +4024,24 @@
+ static int cur_lev = 2;
+ module_param_named(combing_cur_lev, cur_lev, int, 0444);
+ 
++/* Record the buffer about to enter pre-ready, including delayed pre RDMA. */
++static void e900_di_trace_pre_ready(const struct di_buf_s *buf)
++{
++	static DEFINE_RATELIMIT_STATE(rate, 5 * HZ, 24);
++
++	if (!READ_ONCE(e900_di_trace) || !is_meson_gxlx2_cpu() ||
++	    !READ_ONCE(e900_di_legacy) || !buf ||
++	    buf->type != VFRAME_TYPE_LOCAL || !buf->vframe ||
++	    !__ratelimit(&rate))
++		return;
++
++	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d\n",
++		 buf->seq, buf->index, buf->vframe->type, buf->nr_adr,
++		 buf->mtn_adr, buf->canvas_width[MTN_CANVAS],
++		 buf->canvas_height, (unsigned int)di_pre_rdma_enable,
++		 buf->throw_flag);
++}
++
+ static void pre_de_done_buf_config(void)
+ {
+ 	ulong irq_flag2 = 0;
+@@ -4228,6 +4246,7 @@
+ #endif
+ 			}
+ 
++			e900_di_trace_pre_ready(post_wr_buf);
+ 			if (di_pre_stru.di_post_wr_buf)
+ 				queue_in(di_pre_stru.di_post_wr_buf,
+ 					QUEUE_PRE_READY);
+@@ -5939,7 +5958,28 @@
+ 		 call, route, Rd(DI_POST_CTRL), Rd(DI_BLEND_CTRL),
+ 		 Rd(DI_POST_SIZE), Rd(VD1_IF0_CANVAS0), Rd(DI_IF1_CANVAS0),
+ 		 Rd(DI_IF2_CANVAS0));
++	pr_info("E900-DI-FIELD live call=%u mtn_ctrl=%08x mtn_x=%08x mtn_y=%08x\n",
++		 call, Rd(DI_MTNRD_CTRL), Rd(DI_MTNPRD_X), Rd(DI_MTNPRD_Y));
+ 	return true;
++}
++
++static void e900_di_trace_post_fields(unsigned int call,
++				      const struct di_buf_s *post,
++				      unsigned int mtn_canvas)
++{
++	const struct di_buf_s *prev = post->di_buf_dup_p[0];
++	const struct di_buf_s *curr = post->di_buf_dup_p[1];
++	const struct di_buf_s *next = post->di_buf_dup_p[2];
++
++	if (!prev || !curr || !next || !prev->vframe || !curr->vframe ||
++	    !next->vframe)
++		return;
++
++	pr_info("E900-DI-FIELD request call=%u prev=%d/%d/%x/%lx curr=%d/%d/%x/%lx next=%d/%d/%x/%lx mtn=%lx canvas=%02x\n",
++		 call, prev->seq, prev->index, prev->vframe->type, prev->nr_adr,
++		 curr->seq, curr->index, curr->vframe->type, curr->nr_adr,
++		 next->seq, next->index, next->vframe->type, next->nr_adr,
++		 next->mtn_adr, mtn_canvas);
+ }
+ 
+ static int
+@@ -6438,6 +6478,9 @@
+ 			 di_post_stru.di_buf0_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf1_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf2_mif.canvas0_addr0);
++	if (trace_post && post_blend == PULL_DOWN_NORMAL && blend_mtn_en)
++		e900_di_trace_post_fields(trace_call, di_buf,
++					  di_post_stru.di_mtnprd_mif.canvas_num);
+ 	if (di_post_stru.update_post_reg_flag) {
+ 		enable_di_post_2(
+ 			&di_post_stru.di_buf0_mif,
