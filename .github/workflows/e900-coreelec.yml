@@ -175,13 +175,14 @@ jobs:
             e900-toolchain-v1-${{ steps.cache-keys.outputs.compat }}-
             e900-toolchain-v1-${{ steps.cache-keys.outputs.previous_compat }}-
 
-      - name: Apply compatible toolchain fallback
-        if: steps.toolchain-fallback.outputs.cache-matched-key != ''
-        run: python3 "$PORT_ROOT/scripts/toolchain-cache.py" restore "$E900_WORK_ROOT/CoreELEC-$PROFILE"
-
       - name: Prepare pinned upstream source and patches
         id: prepare
         run: bash "$PORT_ROOT/scripts/build.sh" prepare "$PROFILE"
+
+      # Prepare records the portable host policy before build.* can be restored.
+      - name: Apply compatible toolchain fallback
+        if: steps.toolchain-fallback.outputs.cache-matched-key != ''
+        run: python3 "$PORT_ROOT/scripts/toolchain-cache.py" restore "$E900_WORK_ROOT/CoreELEC-$PROFILE"
 
       - name: Fetch verified public test fixtures
         env:
