@@ -51,3 +51,11 @@
 实机 VFM 的活动路径为 `vdec.h264.00 → amlvideo → ppmgr → deinterlace → amvideo`。内核源码 `amvideocap_capture_get_frame() → ext_get_cur_video_frame()` 取 `cur_dispbuf`，从活动 VD1 MIF 的 `vd_if0_canvas0` 取 Canvas 编号，再由 GE2D 读取对应像素。四张正常视频抓帧因此约束的是 **经过 DI、已交给 amvideo 的显示缓冲**；没有经过 VD1 正常取数、格式转换或 VPP 混合，不能拿来证明这些级别正确。活动读回 `video/test_screen=0`、`display/bist=0`，只表示两个公开测试接口未处于启用状态。现有 VPP 稀疏像素探针仍是未校准候选，本次未启动。
 
 优先白盒核对 DI 输出格式交给 VD1 的 `type/bitdepth`、Canvas 平面/stride 与 VD1 MIF 的 GEN/GEN2/GEN3、格式控制字是否一致，然后核对 VPP 下游实际像素。0072 只影响 PQ 表写保护，不等于日志中的 Kodi VADJ1 开关直接走了该改动；0076 只改变 `rdma_clear()` 的 staged 队列计数，未证实闪烁期间重复触发。现阶段尚未确定具体寄存器或补丁责任。未继续改变运行参数。
+
+### 修正 Canvas 定位：活动视频走 DI post 直出
+
+同 boot、同频道的受保护 VD1 采样显示 `type=0x43800`（pre-interlace 标记、逐行输出描述、packed 4:2:2、single-plane、field），`depth=0`。实读 GEN `0x38424041` 对应 packed 4:2:2、MIF enable、未启用分平面，GEN2 `0`，GEN3 `0x33` 的位深字段为 0，符合 8-bit。当前活动 Canvas 的 stride 为 3840 字节、544 行，符合 1920 像素 packed 4:2:2 与半高场的几何，MIF luma Y0 到 539。第二与第三 plane 日志为 packed Canvas 编号的高字节 0，不能当作正在使用的独立色度平面。正常 VPP 混合使能值不作为像素结论。
+
+现机 `post_wr_en=N`、`post_wr_support=0`；活动 `VIU_MISC_CTRL0=0x50000`。固定源码 `deinterlace.c` 的 post 路径在不写回时选择 `di_vpp_en=1 / di_ddr_en=0`，`deinterlace_hw.c` 的 legacy 配置把 `VIU_MISC_CTRL0[18:16]` 置 5 并通过 `set_di_if0_mif()` 使用 VD1 IF0 作为 DI post 的输入。正常的 GE2D 画面因此验证了**被取样的 DI post 输入场缓冲**，并没有回采最终送入 VPP 的后处理画面。VIU 路由实读纠正了上一节仅根据 VFM 拓扑作出的边界判断，DI post 本身仍在故障范围内。
+
+同窗口的 live Canvas `cf/d5` 与 RDMA-aware shadow 交替。由于 legacy DI post 会更新 VD1 IF0，而且快照未绑定 DI post 的 field parity 与实际提交批次，暂不能将乒乓或瞬时 live/shadow 差异定为错误。下一白盒对照 `enable_di_post_2()` / `di_post_switch_buffer()` 的三个输入 Canvas、场序、`DI_POST_CTRL` 和 `DI_BLEND_CTRL` 的实际提交与读回，再关联下游像素。不使用既有全量 dumpreg，其实现会遍历多个寄存器区，且读取结果可能来自 RDMA。原始活动快照保留在本构建日志 `iptv-vd1-live.log`。
