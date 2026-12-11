@@ -83,6 +83,11 @@ with tempfile.TemporaryDirectory(prefix='e900-idle-perf-') as td:
    playback_before=(r/'drivers/amlogic/media/common/rdma/e900_playback_trace.h').read_text()
    submit_before=(r/'drivers/amlogic/media/common/rdma/e900_submit_trace.h').read_text()
   subprocess.run(['git','apply',str(p)],cwd=r,check=True)
+  if p.name.startswith('0046-'):
+   # Snapshot the recorders immediately after 0046; later DI patches also
+   # legitimately touch e900_submit_trace.h.
+   recorders_after={name:(r/'drivers/amlogic/media/common/rdma'/name).read_text()
+                    for name in ('e900_playback_trace.h','e900_submit_trace.h')}
  assert baseline
  outputs=[]
  for label in ('baseline','fast'):
@@ -101,7 +106,7 @@ with tempfile.TemporaryDirectory(prefix='e900-idle-perf-') as td:
  # The recorder changes must be ONLY short-circuit order, no row, lock,
  # lifetime, overflow, phase, batch, IRQ or MMIO policy changes.
  for name,old,status in [('e900_playback_trace.h',playback_before,'e900_playback_status'),('e900_submit_trace.h',submit_before,'e900_submit_status')]:
-  new=(r/'drivers/amlogic/media/common/rdma'/name).read_text()
+  new=recorders_after[name]
   restored=new.replace('READ_ONCE('+status+') != 1 || !is_meson_gxlx2_cpu()', '!is_meson_gxlx2_cpu() || READ_ONCE('+status+') != 1')
   restored=restored.replace('return READ_ONCE(e900_playback_status) == 1 &&\n\t\tis_meson_gxlx2_cpu();', 'return is_meson_gxlx2_cpu() &&\n\t\tREAD_ONCE(e900_playback_status) == 1;')
   assert restored==old,name
