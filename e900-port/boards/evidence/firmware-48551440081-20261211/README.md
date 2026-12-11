@@ -109,3 +109,9 @@
 GXLX2 在 0078 前不发出这一路的 GEN 和 Canvas 写入。0078 后首场配置 packed 4:2:2 的 IF2、写入第一个测试 Canvas，下一场只更新 IF2 Canvas 并提交新场号；两次 Canvas 写均出现在该场 DI_POST_CTRL 提交前。EI 不再排入 IF2 Canvas 更新。停播与硬件清理均关 IF2。GXL 和 TXL 的原有差异维持。重放脚本位于本地构建归档 `di-android-reference/replay-if2.py`。
 
 实机判据仍是同一 CCTV-1 在默认多场混合下不闪、停止再播仍正常，并以 0077 核对有效场的 IF2。当前运行镜像仍使用临时 EI，没有加载 0078。
+
+### 48732273560 上机结果
+
+`daf77bec98` 部署至原 eMMC，运行版本 `20261211070055`，boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。用户确认 CCTV-1 仍闪。取样为 HDMI 1080p50、`bypass_all=0`、`debug_blend_mode=-1`、DI post blend 5。两组共 14 对相邻 request/live，三路 IF Canvas、场序和 blend_mode 均与前一回调请求吻合。IF2 在 `d2/d8` 间更新，legacy post 路由仍为 `0x50000`。0078 恢复了此前遗漏的 IF2 写入，未解决实机闪屏。该窗口未覆盖首场完整配置，也没有确认三个 Canvas 的实际像素或 VPP 输出。
+
+首个 5 秒 UDP 观测出现明显 RTP 序号缺口，同次播放的解码错误也曾增加，但样本不严格同步。网卡入口稍后 5 秒收 4171 包、零跳号，另一次 4 秒同步对照网卡入口与 UDP socket 都收 3334 包、零跳号及零抓取丢包。无法据此归因到网络或排除间歇输入错误。优先复用可本地播放的完整隔行样本，在同一输出模式下做默认混合与 EI 对照，避免把 RTP 连续性与 DI 图像错误混在一起。诊断窗口后 `e900_di_trace=N`，未改变播放参数。原始文件位于本地 `cloud-artifacts/48732273560` 的 `di-post-flash.log`、`transport-flash.log`、`rtp-wire-flash.log` 和 `rtp-same-window.log`。
