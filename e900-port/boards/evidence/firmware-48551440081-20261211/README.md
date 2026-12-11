@@ -155,3 +155,11 @@ boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。EI 开播时 Kodi 自动由 1080p6
 二进制处理组由用户报告仍然闪屏。随即只读采集，boot `3726fa94-e3ad-4ad6-9ebd-6178ea623fb6`，CCTV-1 高清频道 44 活跃，1080p50、默认多场 mode 5，硬解 3274→3284，两类错误计数均保持 14。两次 `DI_BLEND_CTRL=0x81f0001f`，`DI_POST_CTRL` 随场号在 `0x0008117d / 0x2008117d` 间变更。已确认试验实际命中，系数改动不足以消除直播闪屏。处理组未做本地无误码彩条复测，不能把直播结论扩大到该样本。未改变播放。记录位于 `cloud-artifacts/48732273560/di-kdeint-flash-current.log`。
 
 白盒核对已有 `dump_pic`。它支持 NR、post 和 NRDS，普通分支实际取 `nr_adr` 而非 `mtn_adr`，且 `capture_post` 会主动出队后归还 vframe。不能用它旁路抓取正被 post 使用的运动数据。下一阶段采样应以 pre 完成和 post 消费的缓冲身份配对，保留同一分辨率和场序，先证明运动图随场更新，再评价混合后的画面。
+
+
+### 历史通过条件和本地处理组结果
+
+- 12 月 4 日确认正常的是 H.264/HEVC 720p30 逐行样本首播及 Stop/Play，见 [当日结果](../todo-onsite-20261204/playback-result.json)。
+- 12 月 5–6 日 CCTV-1 正常的两份记录均使用临时 `bypass_all=1`，见 [首次 IPTV 对照](../iptv-first-20261205/di-bypass/README.md) 和 [旧构建实机对照](../firmware-47465732933-20261206/DI-BLACK.md)。默认 DI 当时卡在 pre 完成中断。
+- 12 月 11 日 CCTV-1 及同一 1080i50 本地彩条的 DI 正常画面均确认于 EI（`debug_blend_mode=4`），同期默认多场（`post_blend=5`）已有闪屏、浅蓝。0067 通过的是 pre 中断与队列推进，台账没有找到默认多场画面成功的同条件记录。
+- 更新测试内核并重启后，boot `3726fa94-e3ad-4ad6-9ebd-6178ea623fb6` 实读 `debug_blend_mode=-1`，此前临时 EI 未跨重启。此 boot 重新播放同一 1080i50 本地彩条，1080p50 12-bit YUV444 SDR，两次读回均为 `0x81f0001f`，硬解 109→113，软件、硬件错误均为零。用户确认稳定浅蓝。系数不足以修复的结论同时覆盖零误码本地样本与 CCTV-1。原始记录见本地 `di-kdeint-local-play.log`。
