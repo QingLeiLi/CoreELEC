@@ -203,3 +203,17 @@ boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。EI 开播时 Kodi 自动由 1080p6
 CoreELEC 的首场配置和快速换场均从同一个 `blend_mtn_en` 生成 `DI_POST_CTRL[4:3]`。保留的厂商 3.14 内核在 `ffffffc001748a88–ffffffc001748a8c` 和 `ffffffc001748f84–ffffffc001748f88` 同样用一个参数同时设置两位。源码只命名 bit4 为读口允许、bit3 为运动行缓冲允许，没有描述只开缓冲或两位皆关而继续 blend 时硬件怎样取样。当前单独清 bit4 已回读生效且复现浅蓝，尚不能证明运动数据已从混合路径完全隔离。暂停继续切运动位，先建立正常模式跨版本的写值和时序差异。
 
 已核对 IF1/IF2 首场初始化。CoreELEC 的 `set_di_if1_mif()` 和 `set_di_if2_mif()` 都无条件加入 bit29，源码注释 `reset on go field`。厂商 `enable_di_post_2()` 的 IF1 路径在 `ffffffc001748d70–ffffffc001748dc0` 组合 hold、urgent、dummy 与格式字段，没有置 bit29。GXLX2 会进入的 packed IF2 路径在 `ffffffc00174902c–ffffffc001749090` 沿用同一高位配置，同样没有置 bit29。当前 GXLX2 默认混合的 `0x17e8` 和 `0x2010` 实读均为 `0x3a465701`，bit29=1。此项是可复核的正常路径差异；现有对照未采厂商实机值，尚不能证明 GO_FIELD 行为致因。双场直织已经能够输出运动彩条，故不能把 IF1/IF2 共同的位差直接认定为主因。继续对照 IF2 格式、位深、repeat 和 GO_FIELD 的完整写入顺序，再决定要不要做新的实机隔离。
+
+### IF1 / IF2 packed 模式白盒对照
+
+从固定 CoreELEC 内核提取真实 `set_di_if1_mif()`、`set_di_if2_mif()` 和格式函数，在 Mac 用记录写入的桩执行。厂商参照来自 `enable_di_post_2()` 的反汇编，repeat 表直接从其 ELF 虚拟地址 `ffffffc001b15a48` 读取，九项均与 CoreELEC 相同。对照覆盖两路、四种起始 x、三种宽度、urgent、hold 和九种 skip，共 1728 组，复现脚本为同目录 `replay-packed-mif.py`。这是提交值和顺序对照，未模拟硬件取场。
+
+| 检查点 | 结果 |
+| --- | --- |
+| IF1/IF2 配置顺序 | 两边均写 GEN、Canvas、luma/chroma 范围、repeat、dummy、FMT_CTRL、FMT_W。正常快路径只更新 Canvas，运动读口和混合控制随后再提交。 |
+| 偶数 x 的 packed 格式 | IF1/IF2 的 FMT_CTRL 都生成 `0x00320020`，1920 像素的 FMT_W 都为 `0x078003c0`。奇数 x 时 CoreELEC 加水平相位 `0x08000000`，厂商是常量。故障录像 x=0，奇数裁剪差异不命中。 |
+| 位深 | 样片是 8-bit packed，已有的 IF2 GEN3 实读 `0x33`，位宽字段 `[9:8]=0`。CoreELEC inline 从 video sink 路径同步位宽，`post_bit_mode_config()` 用于 DDR 写回；厂商对照的 IF2 配置块未见写 GEN3。现有证据不支持 10-bit 误选，未覆盖 10-bit 样片。 |
+| GO_FIELD | 两个 CoreELEC MIF 的构造值均比相同参数的厂商值多 GEN bit29，其它偶数 x 的配置写项在模型中相同。厂商和 CoreELEC 后续仍都发出 `DI_POST_CTRL[31:30]` 的 post reset。实机 GEN[29] 已读到，不能从静态差异断言复位副作用。 |
+| GEN2 方向 | 厂商的 `de_post_process` 明确按 raw CPU `0x2a` 调 `di_post_read_reverse_irq()`；正向时经 `ffffffc001749abc–ffffffc001749acc` 清 IF2 GEN2[3:2]。CoreELEC 0078 补了函数内部的 IF2 写入条件，但外层逐型号判定没有 `is_meson_gxlx2_cpu()`，这台实际没有走到该清理。这是独立分派遗漏，是否产生故障需看正常播放时 GEN2 是否残留。 |
+
+已抓的窗口包含 IF1/IF2 GEN 实值 `0x3a465701`、IF2 GEN3 和运动控制，采集脚本没保留 GEN2、FMT_CTRL 或 FMT_W。下轮优先从现有驱动接口只读取 IF1/IF2 的方向和格式字段，对齐同一次播放的完整配置与换场窗口。方向位若已为零，外层漏调仍成立，但不能拿它解释当前正向浅蓝。没有改设备、复位位或固件。
