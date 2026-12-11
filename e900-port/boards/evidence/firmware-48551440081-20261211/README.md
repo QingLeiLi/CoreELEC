@@ -115,3 +115,9 @@ GXLX2 在 0078 前不发出这一路的 GEN 和 Canvas 写入。0078 后首场�
 `daf77bec98` 部署至原 eMMC，运行版本 `20261211070055`，boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。用户确认 CCTV-1 仍闪。取样为 HDMI 1080p50、`bypass_all=0`、`debug_blend_mode=-1`、DI post blend 5。两组共 14 对相邻 request/live，三路 IF Canvas、场序和 blend_mode 均与前一回调请求吻合。IF2 在 `d2/d8` 间更新，legacy post 路由仍为 `0x50000`。0078 恢复了此前遗漏的 IF2 写入，未解决实机闪屏。该窗口未覆盖首场完整配置，也没有确认三个 Canvas 的实际像素或 VPP 输出。
 
 首个 5 秒 UDP 观测出现明显 RTP 序号缺口，同次播放的解码错误也曾增加，但样本不严格同步。网卡入口稍后 5 秒收 4171 包、零跳号，另一次 4 秒同步对照网卡入口与 UDP socket 都收 3334 包、零跳号及零抓取丢包。无法据此归因到网络或排除间歇输入错误。优先复用可本地播放的完整隔行样本，在同一输出模式下做默认混合与 EI 对照，避免把 RTP 连续性与 DI 图像错误混在一起。诊断窗口后 `e900_di_trace=N`，未改变播放参数。原始文件位于本地 `cloud-artifacts/48732273560` 的 `di-post-flash.log`、`transport-flash.log`、`rtp-wire-flash.log` 和 `rtp-same-window.log`。
+
+### 本地 1080i50 单文件画面对照
+
+同一 boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。合成两分钟 H.264 MPEG-TS 移动彩色图案，1080i50、底场优先。离线严格解码通过 3000 帧，传入盒子后 SHA-256 校验通过。默认多场混合（`post_blend=5`）用户看到稳定浅蓝色。此时该文件仍正在播放，46.5 秒、硬解 1169 帧，解码错误为 0。首场和后续 IF2 Canvas 请求值已在相邻硬件读回中生效。随后同文件重播，仅切换为 EI（`debug_blend_mode=4`，实读 `post_blend=4`），用户看到彩条；31 秒时硬解 784 帧，错误为 0。两轮均 `bypass_all=0`，HDMI 1080p50、12-bit YUV444 SDR。
+
+现场结果证明多场 DI 错误不依赖直播丢包，且 IF2 的寄存器索引已更新仍不能保证图像正确。下一阶段优先对照多场路径历史场 Canvas 实际映射、运动读口 `DI_MTNRD_CTRL` 和混合器输入；不要把更新索引当作配置或像素完整。EI 运行时模式保留，诊断已关闭。日志在本地构建目录的 `diag-local-default-blue.log`、`diag-local-ei-confirmed.log`。
