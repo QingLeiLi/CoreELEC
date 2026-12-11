@@ -59,3 +59,9 @@
 现机 `post_wr_en=N`、`post_wr_support=0`；活动 `VIU_MISC_CTRL0=0x50000`。固定源码 `deinterlace.c` 的 post 路径在不写回时选择 `di_vpp_en=1 / di_ddr_en=0`，`deinterlace_hw.c` 的 legacy 配置把 `VIU_MISC_CTRL0[18:16]` 置 5 并通过 `set_di_if0_mif()` 使用 VD1 IF0 作为 DI post 的输入。正常的 GE2D 画面因此验证了**被取样的 DI post 输入场缓冲**，并没有回采最终送入 VPP 的后处理画面。VIU 路由实读纠正了上一节仅根据 VFM 拓扑作出的边界判断，DI post 本身仍在故障范围内。
 
 同窗口的 live Canvas `cf/d5` 与 RDMA-aware shadow 交替。由于 legacy DI post 会更新 VD1 IF0，而且快照未绑定 DI post 的 field parity 与实际提交批次，暂不能将乒乓或瞬时 live/shadow 差异定为错误。下一白盒对照 `enable_di_post_2()` / `di_post_switch_buffer()` 的三个输入 Canvas、场序、`DI_POST_CTRL` 和 `DI_BLEND_CTRL` 的实际提交与读回，再关联下游像素。不使用既有全量 dumpreg，其实现会遍历多个寄存器区，且读取结果可能来自 RDMA。原始活动快照保留在本构建日志 `iptv-vd1-live.log`。
+
+### DI post 与视频 VSYNC 提交的白盒核对
+
+`video.c` 在每次 VSYNC 的视频处理路径调用当前活动帧的 DI `process_fun()`。DI post 按本场缓冲的标志确定 `post_field_num`，然后走 `enable_di_post_2()`（完整更新）或 `di_post_switch_buffer()`（换缓冲）。在已确认的直出模式，`DI_VSYNC_WR_MPEG_REG*()` 经公共视频 `VSYNC_WR_MPEG_REG*()` 提交。legacy `set_di_if0_mif()` 会写 VD1 IF0 Canvas、裁剪和重复模式；在直出时保留既有 VD1 IF0 GEN，并由视频侧设定。DI IF1/IF2 用独立历史场，不能仅通过 IF0 的正常抓帧验证。上述共享写者的先后关系也说明，单次读回和软件 shadow 不适合直接配成一场。
+
+优先补同一场的两份观测：在 DI post 写入处记录完整/快速更新分支、PTS、预期场序、三个 Canvas 及混合模式；在下一匹配的视频 VSYNC 用固定安全寄存器读回 IF0/1/2 Canvas、`DI_POST_CTRL[29,12,8:7]` 与 `DI_BLEND_CTRL`，并记录新提交是否已覆盖旧场。已有 `e900_di_trace` 只覆盖 DI pre，现有 `dumpmif` 也没有同场配对，且无条件读另一个 IF0 地址。这一轮只追源码，未执行旧 dump 接口。验收需要区分入队、已提交、实际读回和画面，在取得该配对前不按 Canvas 编号差异修改场序或 RDMA 逻辑。
