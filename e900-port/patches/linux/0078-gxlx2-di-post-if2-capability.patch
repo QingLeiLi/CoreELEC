@@ -1,0 +1,92 @@
+Subject: [E900] preserve legacy DI post IF2 on GXLX2
+
+The GXLX2 vendor kernel configures the legacy IF2 and updates its Canvas
+on field switches. Treat that input independently of the IF0/NR layout.
+
+--- a/drivers/amlogic/media/deinterlace/e900_di_cpu.h
++++ b/drivers/amlogic/media/deinterlace/e900_di_cpu.h
+@@ -36,6 +36,16 @@
+ 	return e900_di_cpu_type() >= id;
+ }
+ 
++/* GXLX2 retains the legacy IF0 route but has the third DI post MIF.
++ * The vendor kernel programmes IF2 on GXLX2 for both post setup and
++ * per-field buffer switches. Do not derive this from the legacy layout.
++ */
++static inline bool e900_di_has_post_if2(void)
++{
++	return is_meson_gxlx2_cpu() ||
++		e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL);
++}
++
+ static inline bool e900_di_is_gxl_cpu(void)
+ {
+ 	return is_meson_gxl_cpu() ||
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -2518,7 +2518,7 @@
+ 			(di_buf1_mif->canvas0_addr2 << 16) |
+ 			(di_buf1_mif->canvas0_addr1 << 8) |
+ 			(di_buf1_mif->canvas0_addr0 << 0));
+-		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_has_post_if2())
+ 			DI_VSYNC_WR_MPEG_REG(DI_IF2_CANVAS0,
+ 				(di_buf2_mif->canvas0_addr2 << 16) |
+ 				(di_buf2_mif->canvas0_addr1 << 8) |
+@@ -2674,7 +2674,7 @@
+ 	}
+ 
+ 	set_di_if1_mif(di_buf1_mif, di_vpp_en, hold_line, vskip_cnt);
+-	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_has_post_if2())
+ 		set_di_if2_mif(di_buf2_mif,
+ 			di_vpp_en, hold_line, vskip_cnt);
+ 	/* motion for current display field. */
+@@ -2742,7 +2742,7 @@
+ 	DI_VSYNC_WR_MPEG_REG(DI_POST_CTRL, 0x3 << 30);
+ 	DI_VSYNC_WR_MPEG_REG(DI_POST_SIZE, (32-1) | ((128-1) << 16));
+ 	DI_VSYNC_WR_MPEG_REG(DI_IF1_GEN_REG, 0x3 << 30);
+-	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_has_post_if2())
+ 		DI_VSYNC_WR_MPEG_REG(DI_IF2_GEN_REG, 0x3 << 30);
+ 	/* disable ma,enable if0 to vpp,enable afbc to vpp */
+ 	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+@@ -2810,7 +2810,7 @@
+ 	enable_di_pre_mif(false, mc_enable);
+ 	DI_Wr(DI_POST_SIZE, (32-1) | ((128-1) << 16));
+ 	DI_Wr_reg_bits(DI_IF1_GEN_REG, 0, 0, 1);
+-	if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++	if (e900_di_has_post_if2())
+ 		DI_Wr_reg_bits(DI_IF2_GEN_REG, 0, 0, 1);
+ 	/* disable ma,enable if0 to vpp,enable afbc to vpp */
+ 	if (!e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
+@@ -3028,7 +3028,7 @@
+ 		}
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_IF1_GEN_REG2,    3, 2, 2);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD2_IF0_GEN_REG2, 0xf, 2, 4);
+-		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_has_post_if2())
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2,  3, 2, 2);
+ 		if (mc_enable) {
+ 			/* motion vector read reverse*/
+@@ -3073,7 +3073,7 @@
+ 		}
+ 		DI_VSYNC_WR_MPEG_REG_BITS(DI_IF1_GEN_REG2,  0, 2, 2);
+ 		DI_VSYNC_WR_MPEG_REG_BITS(VD2_IF0_GEN_REG2, 0, 2, 4);
+-		if (e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))
++		if (e900_di_has_post_if2())
+ 			DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2, 0, 2, 2);
+ 		if (mc_enable) {
+ 			DI_VSYNC_WR_MPEG_REG_BITS(MCDI_MCVECRD_X, 0, 30, 1);
+--- a/drivers/amlogic/media/video_sink/video_hw.c
++++ b/drivers/amlogic/media/video_sink/video_hw.c
+@@ -1391,7 +1391,8 @@
+ 		DI_POST_WR_REG_BITS(
+ 			DI_IF1_GEN_REG3,
+ 			(bit_mode & 0x3), 8, 2);
+-		if ((di_get_capability_id() >= MESON_CPU_MAJOR_ID_TXLX))
++		if (is_meson_gxlx2_cpu() ||
++		    di_get_capability_id() >= MESON_CPU_MAJOR_ID_TXLX)
+ 			DI_POST_WR_REG_BITS(
+ 				DI_IF2_GEN_REG3,
+ 				(bit_mode & 0x3), 8, 2);

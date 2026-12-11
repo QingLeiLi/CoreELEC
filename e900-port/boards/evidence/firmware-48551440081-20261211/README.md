@@ -85,3 +85,11 @@
 默认异常窗口是 packed 4:2:2 半高场，`VIU_MISC_CTRL0=0x50000`，inline DI post。正常旁路窗口是解码器 NV21 场，实读 `VIU_MISC_CTRL0=0`，`GEN2=1`，输出直接取解码器 Canvas。两态取样的 `GEN3=0x33`、VPP blend `0x100054b0` 和 matrix `0x7000` 一致。旁路同时改变输入格式和路由，因此能定位到 **DI post 或其向 VD1/VPP 的交接**，尚不能区分具体寄存器或 field/buffer 错位。对照独立于 0077；未使用该诊断补丁。
 
 给用户保留当前静音播放及临时 `bypass_all=1`，没有修改持久配置。原始回放和正常态寄存器在本地构建归档 `iptv-replay-baseline.log`、`iptv-replay-bypass.log` 与 `iptv-cctv1-di-bypass-vd1.log`。
+
+### 0078 恢复 legacy DI post 的第三路读口
+
+对照保留的 E900V22E Android 3.14.29 内核。CPU 级别查询直接取初始化时缓存的硬件 major ID。按本机 `0x2a` 复核厂商汇编，在完整 post 配置的 `ffffffc001749024` 阈值检查后会写 IF2 GEN/CANVAS（`0x2010/0x2011`），在快速换场的 `ffffffc001748c94` 阈值检查后也会写 IF2 CANVAS。这两条判断都包含 `0x2a`。厂商反汇编在本地归档 `di-android-reference`，没有运行厂商固件或读取其设备内存。
+
+现有 CoreELEC 仍计算正常混合所需的第三个历史场 Canvas，但 IF2 写入判断使用折算后的 GXL `0x21`，它低于 TXL，因而同时跳过完整配置和换场更新。这是独立于 0067 中断修复的具体行为缺失。0078 将 IF2 单列为 GXLX2 能力，恢复常规配置、换场、清理及视频侧位深同步。仍使用原 legacy IF0 寄存器路由和 0067 的 mode 2。没有切换正常混合模式，也没有改变其它 SoC 的写入选择。MC 的代际条件另保留，当前复现场景 `mcpre_en=N`。
+
+本机用固定源码和当前镜像 Kconfig 交叉编译 DI 与视频三份 ARM64 对象，未运行整包构建。上机保持 `bypass_all=0`，先用 CCTV-1 复查画面，再用 0077 核对正常混合时 IF2 Canvas 是否跟随请求更新、停止时是否关闭。此次尚未实证修复了彩闪，旁路仍只用于观看。

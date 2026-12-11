@@ -64,10 +64,12 @@ with tempfile.TemporaryDirectory(prefix='e900-media-caps-') as td:
  (mock/'linux/amlogic/cpu_version.h').write_text('''#ifndef MOCK_CPU
 #define MOCK_CPU
 #define MESON_CPU_MAJOR_ID_GXL 0x21
+#define MESON_CPU_MAJOR_ID_TXL 0x23
 #define MESON_CPU_MAJOR_ID_TXLX 0x24
 #define MESON_CPU_MAJOR_ID_G12A 0x28
 static unsigned cpu;
 static unsigned get_cpu_type(void){return cpu;}
+static inline bool is_meson_gxl_cpu(void){return cpu==MESON_CPU_MAJOR_ID_GXL;}
 static bool is_meson_gxlx2_cpu(void){return cpu==0x2a;}
 static bool cpu_after_eq(unsigned id){return cpu>=id;}
 #endif
@@ -111,4 +113,58 @@ int main(void){unsigned actual,mode,bits,post,i,expected[4],before,reference;str
  src=root/'test.c';src.write_text(code)
  for std in ['gnu89','gnu99']:
   exe=root/std;subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror','-I'+str(mock),'-I'+str(root/'include'),str(src),'-o',str(exe)],check=True);subprocess.run([str(exe)],check=True)
- print('PENDING: ARM linkage/module modpost and physical default-DI interlaced playback')
+
+ # Replay the IF2 lifecycle change on top of the actual 0066/0067 stack.
+ for name in ('0067-gxlx2-di-irq-aggregation.patch',
+              '0078-gxlx2-di-post-if2-capability.patch'):
+  subprocess.run(['git', 'apply', str(P / 'patches/linux' / name)], cwd=root, check=True)
+ hardware=(root/'drivers/amlogic/media/deinterlace/deinterlace_hw.c').read_text()
+ lifecycle={
+  'di_post_switch_buffer': ('DI_VSYNC_WR_MPEG_REG(DI_IF2_CANVAS0,',),
+  'enable_di_post_2': ('set_di_if2_mif(di_buf2_mif,',),
+  'disable_post_deinterlace_2': ('DI_VSYNC_WR_MPEG_REG(DI_IF2_GEN_REG,',),
+  'di_hw_disable': ('DI_Wr_reg_bits(DI_IF2_GEN_REG,',),
+  'di_post_read_reverse_irq': ('DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2,  3,',
+                               'DI_VSYNC_WR_MPEG_REG_BITS(DI_IF2_GEN_REG2, 0,'),
+ }
+ for name, operations in lifecycle.items():
+  actual=fn(hardware,name)
+  for operation in operations:
+   assert re.search(r'if \(e900_di_has_post_if2\(\)\)\s*'+re.escape(operation),actual), (name,operation)
+ updated_block=consumer((root/path).read_text())
+ if2_code=(code[:code.index('static void orig(')] +
+           code[code.index('static void fixed('):code.index('int main(void){')])+'''
+#include "e900_di_cpu.h"
+static void post_if2(struct vframe_s *vf,unsigned bit_mode){
+'''+updated_block+'''
+}
+int main(void) {
+ unsigned actual,legacy,bits,active,i,j,expected[4],before,has_if2;
+ struct vframe_s vf;
+ for(actual=0;actual<256;actual++)for(legacy=0;legacy<2;legacy++){
+  cpu=actual;e900_di_legacy=legacy;
+  assert(e900_di_has_post_if2() == (actual >= MESON_CPU_MAJOR_ID_TXL));
+  for(bits=0;bits<4;bits++)for(active=0;active<2;active++){
+   vf.post=active;n=0;fixed(&vf,bits);before=n;
+   for(i=0;i<n;i++)expected[i]=writes[i];
+   has_if2=(actual==0x2a && legacy && active);
+   n=0;post_if2(&vf,bits);
+   assert(n==before+has_if2);
+   for(i=0,j=0;i<n;i++){
+    if(has_if2 && i==1)assert(writes[i]==DI_IF2_GEN_REG3);
+    else assert(writes[i]==expected[j++]);
+   }
+  }
+ }
+ puts("PASS: IF2 lifecycle guards; only legacy GXLX2 additionally writes IF2 bit depth across 4096 cases");
+ return 0;
+}
+'''
+ src.write_text(if2_code)
+ for std in ['gnu89','gnu99']:
+  exe=root/std
+  subprocess.run([shutil.which('clang') or 'cc','-std='+std,'-Wall','-Wextra','-Werror',
+                  '-I'+str(mock),'-I'+str(root/'include'),
+                  '-I'+str(root/'drivers/amlogic/media/deinterlace'),str(src),'-o',str(exe)],check=True)
+  subprocess.run([str(exe)],check=True)
+ print('PENDING: full ARM linkage and physical default-DI interlaced playback')
