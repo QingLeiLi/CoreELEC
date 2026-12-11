@@ -1,5 +1,7 @@
 # E900V21C 当前待办
 
+- [ ] **热插拔首次 Kodi 重启报 EGL_BAD_ALLOC（2026-12-11）**：盒子端 HDMI 约 0.21 秒配置完成，第一次 EGL 窗口创建失败，第二次同模式成功；从插入到 GUI 首次提交共 17.4 秒。后续白盒追窗口与 fb0 生命周期及实际错误返回。
+- [ ] **整合版 IPTV 实机复测**：48551440081 已从 eMMC 启动。当前家庭 LAN 上两网卡均未收到 CCTV-1 组播，demux 超时。接 IPTV 专口并确认有包后再验 0067。[两项现场记录](evidence/firmware-48551440081-20261211/README.md)。
 - [ ] **A12 汇总与验收**：逐项对照源码、构建、实机证据及正式发布门槛。
 - [ ] **审查修复整合构建**：`052d9b40de` 含前批修复及 VADJ 表保护、白平衡 bank、LUT 空参数、Canvas 碎片搜索、RDMA staged 丢弃。用同一 decoder/image 验收，各观察项留原始证据。[回归顺序](VD1-VPP-CONVERGENCE.md)。
 - [ ] **AML 出处校验**：`8cff443aaa` 已拒绝同 run 不同 commit，主机回归通过，完整线刷仍待验。[A11-03](soc-gxlx2/A11-03-UPDATE-AML.md)。
