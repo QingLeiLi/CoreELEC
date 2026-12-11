@@ -1,0 +1,18 @@
+Subject: [E900] release field references acquired by forced interlaced weave
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -5686,7 +5686,12 @@
+ 		recovery_flag++;
+ 		return;
+ 	}
+-	if (di_buf->pd_config.global_mode == PULL_DOWN_BUF1)
++	/*
++	 * Progressive weave owns two fields directly. Forced weave on
++	 * interlaced input acquires the normal three post references.
++	 */
++	if (di_buf->pd_config.global_mode == PULL_DOWN_BUF1 &&
++	    !di_buf->di_buf_dup_p[2])
+ 		return;
+ 	if (di_buf->di_buf_dup_p[1])
+ 		di_buf->di_buf_dup_p[1]->post_ref_count--;
