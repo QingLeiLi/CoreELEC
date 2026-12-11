@@ -65,3 +65,9 @@
 `video.c` 在每次 VSYNC 的视频处理路径调用当前活动帧的 DI `process_fun()`。DI post 按本场缓冲的标志确定 `post_field_num`，然后走 `enable_di_post_2()`（完整更新）或 `di_post_switch_buffer()`（换缓冲）。在已确认的直出模式，`DI_VSYNC_WR_MPEG_REG*()` 经公共视频 `VSYNC_WR_MPEG_REG*()` 提交。legacy `set_di_if0_mif()` 会写 VD1 IF0 Canvas、裁剪和重复模式；在直出时保留既有 VD1 IF0 GEN，并由视频侧设定。DI IF1/IF2 用独立历史场，不能仅通过 IF0 的正常抓帧验证。上述共享写者的先后关系也说明，单次读回和软件 shadow 不适合直接配成一场。
 
 优先补同一场的两份观测：在 DI post 写入处记录完整/快速更新分支、PTS、预期场序、三个 Canvas 及混合模式；在下一匹配的视频 VSYNC 用固定安全寄存器读回 IF0/1/2 Canvas、`DI_POST_CTRL[29,12,8:7]` 与 `DI_BLEND_CTRL`，并记录新提交是否已覆盖旧场。已有 `e900_di_trace` 只覆盖 DI pre，现有 `dumpmif` 也没有同场配对，且无条件读另一个 IF0 地址。这一轮只追源码，未执行旧 dump 接口。验收需要区分入队、已提交、实际读回和画面，在取得该配对前不按 Canvas 编号差异修改场序或 RDMA 逻辑。
+
+### 0077 场切换取证
+
+新增 `0077-gxlx2-di-post-handoff-trace.patch`。沿用默认关闭的 `di.e900_di_trace`，仅在 GXLX2 legacy、单平面 4:2:2 且不走 DDR 写回的活跃 post 回调中，每五秒最多记录八次。每次先读 live 路由，确认 legacy DI 直出后才读 `DI_POST_CTRL`、`DI_BLEND_CTRL`、尺寸和 IF0/1/2 Canvas。软件请求另带回调编号、帧 index、PTS、完整更新/换缓冲、场号与混合参数。实际读取发生在本回调自己的 post 写操作之前；相邻、无丢号的 request/live 可以用于交叉核对，硬件读回仍不等于证明此前某一 DMA 批次已完成。EI-only 时 IF1/2 可能未使用，不把这些值当作必然失配。
+
+本机用真实新增 helper 编译并检查关闭、异代、DDR 写回、格式错误、总线未就绪、路由不符和限流分支。CI 使用的通用 fixture 检查通过，VDIN 开关两套实际安装补丁均零模糊匹配通过。后续可用 `decoder / image`，两项诊断构建开关保持关闭；仅在采样窗口开启运行时 DI trace。ARM 构建与实机配对待完成。

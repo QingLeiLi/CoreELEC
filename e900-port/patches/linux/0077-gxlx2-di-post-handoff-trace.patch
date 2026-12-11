@@ -1,0 +1,83 @@
+Subject: [E900] trace legacy inline DI post requests and prior live state
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -20,6 +20,7 @@
+ #include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/amlogic/media/registers/e900_debug.h>
++#include <linux/amlogic/media/registers/register_ops.h>
+ E900_DEBUG_CHANNEL("di")
+ #include <linux/types.h>
+ #include <linux/kernel.h>
+@@ -5911,6 +5912,36 @@
+ module_param_named(post_refresh, post_refresh, bool, 0644);
+ unsigned int di_last_display;
+ 
++/* Read the current hardware before this callback builds its post writes.
++ * A matching previous request is a candidate for comparison, not an RDMA
++ * completion marker. The two lines share the local post callback number.
++ */
++static bool e900_di_post_read(unsigned int call, u32 type)
++{
++	static DEFINE_RATELIMIT_STATE(rate, 5 * HZ, 8);
++	u32 route;
++
++	if (!READ_ONCE(e900_di_trace) || !is_meson_gxlx2_cpu() ||
++	    !READ_ONCE(e900_di_legacy) || (post_wr_en && post_wr_support) ||
++	    (type & (VIDTYPE_VIU_422 | VIDTYPE_VIU_SINGLE_PLANE)) !=
++			(VIDTYPE_VIU_422 | VIDTYPE_VIU_SINGLE_PLANE) ||
++	    !codec_reg_bus_ready(IO_VC_BUS) || !__ratelimit(&rate))
++		return false;
++
++	route = Rd(VIU_MISC_CTRL0);
++	if ((route & 0x70000) != 0x50000) {
++		pr_info("E900-DI-POST live call=%u route=%08x active=0\n",
++			 call, route);
++		return true;
++	}
++
++	pr_info("E900-DI-POST live call=%u route=%08x active=1 ctrl=%08x blend=%08x size=%08x if0=%06x if1=%06x if2=%06x\n",
++		 call, route, Rd(DI_POST_CTRL), Rd(DI_BLEND_CTRL),
++		 Rd(DI_POST_SIZE), Rd(VD1_IF0_CANVAS0), Rd(DI_IF1_CANVAS0),
++		 Rd(DI_IF2_CANVAS0));
++	return true;
++}
++
+ static int
+ de_post_process(void *arg, unsigned int zoom_start_x_lines,
+ 		unsigned int zoom_end_x_lines, unsigned int zoom_start_y_lines,
+@@ -5927,6 +5958,8 @@
+ 	bool invert_mv = false;
+ 	static int post_index = -1;
+ 	unsigned char tmp_idx = 0;
++	unsigned int trace_call;
++	bool trace_post;
+ 
+ 	if (!active_flag)
+ 		return 0;
+@@ -5972,6 +6005,9 @@
+ 
+ 	if (init_flag == 0 && IS_ERR_OR_NULL(di_post_stru.keep_buf))
+ 		return 0;
++
++	trace_call = post_cnt;
++	trace_post = e900_di_post_read(trace_call, di_buf->vframe->type);
+ 
+ 	ddbg_mod_save(eDI_DBG_MOD_POST_SETB, 0, frame_count);/*dbg*/
+ 	di_start_x = zoom_start_x_lines;
+@@ -6394,6 +6430,14 @@
+ 	if (mcpre_en)
+ 		di_post_stru.di_mcvecrd_mif.blend_en = post_blend_en;
+ 	invert_mv = overturn ? (!invert_mv) : invert_mv;
++	if (trace_post)
++		pr_info("E900-DI-POST request call=%u index=%u pts=%u full=%u field=%u ei=%u blend=%u blend_mode=%u if0=%02x if1=%02x if2=%02x\n",
++			 trace_call, (unsigned int)di_buf->vframe->index,
++			 di_buf->vframe->pts, !!di_post_stru.update_post_reg_flag,
++			 post_field_num, ei_en, post_blend_en, post_blend_mode,
++			 di_post_stru.di_buf0_mif.canvas0_addr0,
++			 di_post_stru.di_buf1_mif.canvas0_addr0,
++			 di_post_stru.di_buf2_mif.canvas0_addr0);
+ 	if (di_post_stru.update_post_reg_flag) {
+ 		enable_di_post_2(
+ 			&di_post_stru.di_buf0_mif,
