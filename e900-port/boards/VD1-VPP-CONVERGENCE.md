@@ -10,6 +10,8 @@
 
 本轮构建的 `linux:host` 解包失败已复现。0039 依赖可选 VDIN 回采补丁，现在随 `vdin_capture` 一起启用和移除。CI 会在编译前用 `patch` 按安装文件名顺序验证回采开、关两套补丁，禁止模糊匹配。
 
+**CI 工具链缓存回退（2026-12-11）**。用户日志显示全新 checkout 到 `fc61125` 后，`prepare` 报 `Incompatible native/unknown host binary cache`。用同一固定源码和兼容快照在主机上复现：先还原 `build.*` 时缺少安装器写入的 `.e900-profile.json`，因此被拒绝。CI 将独立工具链应用移至 `prepare` 成功之后。主机验证新顺序通过，后续安装器仍接受该工具链。GitHub Actions 和 ARM 构建待验证。
+
 | 顺序 | 同一镜像的验收项 |
 | --- | --- |
 | 1 启动 | 确认实际版本与 boot，菜单/IR 正常，接口能通信，保留用户设置。 |
