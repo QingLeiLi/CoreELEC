@@ -175,3 +175,9 @@ boot `3889b5ae-1153-47ee-b888-95db682e0f7e`。EI 开播时 Kodi 自动由 1080p6
 用同一个本地样片和已部署内核读现有 `di/state`。三次样本间隔约 200 ms，`pre_ready_seq=205→215→225`，显示队列能看到场序 200/201、210/211、221/222，`madi_enable=1`、`post_peek_underflow=0`。软件侧持续以约 50 场/秒交付，窗口无 post 队列饥饿。状态接口只列 display 使用的 `di_buf[0/1]`，不能把第三个 `di_buf_dup_p[2]` 与运动图物理地址配对，未校验像素。原始数据 `di-existing-state-play.log`。
 
 在构建新诊断前，可用现有 `debug_blend_mode=0`（`PULL_DOWN_BLEND_0`）和默认 `-1` 做较窄一轮对照。两者源码共用 IF0/IF1/IF2 的当前、前、后场映射和运动源，保持 EI、blend 与运动读口开启。计划核实硬件 `DI_BLEND_CTRL[21:20]` 是否从 3 改为 1，且其余位（包括试验内核可能遗留的 `kdeint`）、路由、三个输入映射及输出模式都符合前置条件。若成功改成 mode 1 后画面恢复，优先追 mode 3 独有逻辑。若仍浅蓝，仅能收敛到两种模式共享的输入或后级。系数也变了或出现其它差异时，记录为组合对照。等用户可观察再实际切模式。
+
+### 混合 mode 1 阳性命中、画面仍异常
+
+同 boot `3726fa94-e3ad-4ad6-9ebd-6178ea623fb6`、同一 1080i50 彩条，`debug_blend_mode=0`（`PULL_DOWN_BLEND_0`）实际读回 `DI_BLEND_CTRL=81d0001f`、inline 路由 `0x50000`。与 mode 3 的 `81f0001f` 相比只改变混合模式位，`DI_POST_CTRL` 另按源码同步启用 bit1 的 BUF1，运动读口仍启用且换槽。连续 7 组首播 Canvas 请求/读回相符。硬解 108→113，错误零，队列 `pre_ready_seq=209→219→229`、欠载为零。用户确认稳定浅蓝。当前镜像仅临时运行 mode 1，未改持久配置。日志为 `di-blend-mode1-local.log`。
+
+下轮可用现成 `debug_blend_mode=3`（`PULL_DOWN_BUF1`）检查当前场和前一场的直织。源码使用 IF0/IF1，关闭运动读口、blend 和 EI，保留 inline 路由。实机看 `DI_POST_CTRL` 的 blend/mtn/EI 位确已关闭、BUF1 开启，且镜像、片源和输出模式相同。若恢复可辨图案，关注两种混合共有的运动数据和混合器。若依旧浅蓝，运动读口开启不是浅蓝的必要条件，优先核对历史场读口和输出选择。两组同时更改了 EI、blend、运动读口，不能仅凭一组结果确认其中任一模块的根因。脚本准备完成，待可观察时运行。
