@@ -14,6 +14,7 @@ MARKERS = {
     "di_field_request": b"E900-DI-FIELD request call=",
     "di_field_live": b"E900-DI-FIELD live call=",
     "di.e900_di_sample": b"di.e900_di_sample\0",
+    "di.e900_di_motion_read_trial": b"di.e900_di_motion_read_trial\0",
     "di_field_pixels": b"E900-DI-PIXEL seq=",
     "di_pre_writers": b"E900-DI-WR pre=",
     "di_post_owners": b"E900-DI-OWN call=",

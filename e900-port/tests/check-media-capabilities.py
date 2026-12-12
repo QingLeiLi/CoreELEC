@@ -230,3 +230,42 @@ int main(void)
                  str(src),'-o',str(exe)],check=True)
  subprocess.run([str(exe)],check=True)
  print('PASS: 2048 combinations restrict the kdeint trial to the verified GXLX2 path')
+
+ motion_patch=P/'patches/linux/0089-di-inline-motion-gate-trial.patch'
+ subprocess.run(['git','apply',str(motion_patch)],cwd=root,check=True)
+ changed=(root/'drivers/amlogic/media/deinterlace/deinterlace_hw.c').read_text()
+ for name in ('enable_di_post_2','di_post_switch_buffer'):
+  original=fn(trial_hardware,name)
+  actual=fn(changed,name)
+  gates=r'e900_di_motion_control\(blend_mtn_en, blend_mode, di_vpp_en,\s+di_ddr_en\) \|'
+  old_gates=re.search(r'\(blend_mtn_en << 3\) \|[^\n]+\n\s*\(blend_mtn_en\s+<< 4\) \|[^\n]+',original)[0]
+  actual,count=re.subn(gates,old_gates,actual)
+  assert count==1 and ''.join(actual.split())==''.join(original.split()),name
+ motion=fn(changed,'e900_di_motion_control')
+ src.write_text('''
+#include <assert.h>
+#include <stdbool.h>
+#define READ_ONCE(x) (x)
+static bool e900_di_motion_read_trial, e900_di_legacy, gxlx2;
+static bool is_meson_gxlx2_cpu(void) { return gxlx2; }
+'''+motion+'''
+int main(void)
+{
+ unsigned flags, mode, motion;
+ for (flags = 0; flags < 32; flags++) {
+  e900_di_motion_read_trial = flags & 1;
+  e900_di_legacy = flags & 2;
+  gxlx2 = flags & 4;
+  for (mode = 0; mode < 4; mode++)
+   for (motion = 0; motion < 2; motion++)
+    assert(e900_di_motion_control(motion, mode, flags & 8, flags & 16) ==
+           ((flags == 15 && (mode == 0 || mode == 3)) ? 0 : motion * 24));
+ }
+ return 0;
+}
+''')
+ exe=root/'motion-trial'
+ subprocess.run([shutil.which('clang') or 'cc','-std=gnu89','-Wall','-Wextra','-Werror',
+                 str(src),'-o',str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)
+ print('PASS: inline motion trial changes only the paired gates in full and steady post writes')

@@ -1,0 +1,48 @@
+Subject: [E900] isolate the paired DI post motion gates
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -2454,6 +2454,22 @@
+ module_param_named(e900_di_kdeint_trial, e900_di_kdeint_trial, bool, 0444);
+ MODULE_PARM_DESC(e900_di_kdeint_trial, "Trial GXLX2 legacy DI blend coefficient");
+ 
++static bool e900_di_motion_read_trial;
++module_param(e900_di_motion_read_trial, bool, 0644);
++MODULE_PARM_DESC(e900_di_motion_read_trial,
++		 "GXLX2 inline DI test: suppress motion read and its line buffer");
++
++static unsigned int e900_di_motion_control(int motion, int mode,
++					 int vpp, int ddr)
++{
++	/* Preserve MTNRD window/Canvas writes and change only the paired gates. */
++	if (READ_ONCE(e900_di_motion_read_trial) && e900_di_legacy &&
++	    is_meson_gxlx2_cpu() && vpp && !ddr && (mode == 0 || mode == 3))
++		return 0;
++
++	return (motion << 3) | (motion << 4);
++}
++
+ static unsigned int post_ctrl;
+ module_param_named(post_ctrl, post_ctrl, uint, 0644);
+ void di_post_switch_buffer(
+@@ -2602,8 +2618,8 @@
+ 		((ei_en|blend_en) << 0) | /* line buf 0 enable */
+ 		((blend_mode == 1?1:0) << 1)  |
+ 		(ei_en << 2) |			/* ei  enable */
+-		(blend_mtn_en << 3) |	/* mtn line buffer enable */
+-		(blend_mtn_en << 4) |/* mtnp read mif enable */
++		e900_di_motion_control(blend_mtn_en, blend_mode, di_vpp_en,
++				       di_ddr_en) |
+ 		(blend_en << 5) |
+ 		(1 << 6) |		/* di mux output enable */
+ 		(di_ddr_en << 7) |/* di write to SDRAM enable.*/
+@@ -2731,8 +2747,7 @@
+ ((ei_en | blend_en) << 0) |	/* line buffer 0 enable */
+ ((blend_mode == 1?1:0) << 1)  |
+ (ei_en << 2) | /* ei  enable */
+-(blend_mtn_en << 3) |	/* mtn line buffer enable */
+-(blend_mtn_en  << 4) |/* mtnp read mif enable */
++e900_di_motion_control(blend_mtn_en, blend_mode, di_vpp_en, di_ddr_en) |
+ (blend_en << 5) |
+ (1 << 6) |/* di mux output enable */
+ (di_ddr_en << 7) |	/* di write to SDRAM enable. */

@@ -1663,6 +1663,15 @@
       "reviewed": "2026-12-12",
       "reason": "Restrict pre-ready identity logging to legacy GXLX2 and the existing opt-in trace. This guard does not change field ownership or register writes.",
       "evidence": "boards/evidence/firmware-48551440081-20261211/README.md"
+    },
+    {
+      "patch": "linux/0089-di-inline-motion-gate-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "is_meson_gxlx2_cpu()&&vpp&&!ddr&&(mode==0||mode==3))",
+      "count": 1,
+      "reviewed": "2026-12-12",
+      "reason": "Limit the opt-in change to the two observed inline GXLX2 motion blend modes.",
+      "evidence": "boards/DI-POST-RDMA-VALIDATION.md"
     }
   ]
 }
