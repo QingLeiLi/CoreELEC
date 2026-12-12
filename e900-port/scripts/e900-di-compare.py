@@ -186,6 +186,25 @@ def di_colorbar_reference(rgb, width, height):
     return True
 
 
+def motion_gate_evidence(row, logs, disabled):
+    expected = 0 if disabled else 0x18
+    windows = {}
+    for name in ('submit', 'steady_submit'):
+        trace = row[name]
+        values = [value for batch in trace['batches'].values() for _, reg, value in batch['words']
+                  if reg == 0x1701 and value & 0x120 == 0x120]
+        windows[name] = dict(count=len(values), gate_bits=sorted({value & 0x18 for value in values}),
+                             overflow=trace['state']['overflow'])
+    live = [int(m[1], 16) for line in logs
+            if (m := re.search(r'E900-DI-POST live .* active=1 ctrl=([0-9a-f]+)', line))]
+    active = [value & 0x18 for value in live if value & 0x120 == 0x120]
+    valid = (bool(active) and set(active) == {expected}
+             and all(w['count'] and not w['overflow'] and w['gate_bits'] == [expected]
+                     for w in windows.values()))
+    return dict(valid=valid, expected=expected, live=sorted(set(active)),
+                live_count=len(active), rdma=windows)
+
+
 def run(args, out):
     submit = runpy.run_path(str(HERE/'e900-submit-trace.py'))
     env = dict(os.environ, E900_CAPTURE_FOLDER=str(out/'packets'), E900_CAPTURE_SKIP_SYNC='1')
@@ -206,6 +225,16 @@ def run(args, out):
     mode = DI/'debug_blend_mode'
     trace = DI/'e900_di_trace'
     sample = DI/'e900_di_sample'
+    motion_trial = getattr(args, 'motion_trial', False)
+    motion = DI/'e900_di_motion_read_trial'
+    if motion.is_file() and motion.read_text().strip() != 'N':
+        raise RuntimeError('Restore the idle motion trial switch first')
+    if motion_trial and (not motion.is_file() or (DI/'post_ctrl').read_text().strip() != '0'):
+        raise RuntimeError('Motion trial requires patch 0089 and post_ctrl=0')
+    phases = [('before', 3, '3', 'first'), ('default', -1, '5', 'replay')]
+    if motion_trial:
+        phases.append(('motion_off', -1, '5', 'replay'))
+    results['motion_trial'] = motion_trial
     if (mode.read_text().strip(), trace.read_text().strip(), sample.read_text().strip()) != ('-1', 'N', '0'):
         raise RuntimeError('Restore idle DI diagnostic settings first')
     if (DI/'bypass_all').read_text().strip() != '0' or (DI/'e900_di_legacy').read_text().strip() != 'Y':
@@ -240,13 +269,15 @@ def run(args, out):
             cleanup.callback(write, mode, -1)
             cleanup.callback(write, trace, 'N')
             cleanup.callback(write, sample, 0)
+            if motion_trial:
+                cleanup.callback(write, motion, 'N')
             volume = rpc('Application.GetProperties', properties=['volume'])['volume']
             if volume != 0:
                 cleanup.callback(rpc, 'Application.SetVolume', volume=volume)
             cleanup.callback(stop_owned)
             if volume != 0 and rpc('Application.SetVolume', volume=0) != 0:
                 raise RuntimeError('Kodi did not confirm zero volume')
-            for phase, knob, expected, life in (('before', 3, '3', 'first'), ('default', -1, '5', 'replay')):
+            for phase, knob, expected, life in phases:
                 phase_dir = out/phase
                 phase_dir.mkdir()
                 row = results['phases'][phase] = dict(directory=phase_dir.name)
@@ -256,11 +287,15 @@ def run(args, out):
                 row['idle_snapshot'] = chain_snapshot(phase_dir, 'idle.json', debug, audit)
                 save(summary, results)
                 try:
+                    if phase == 'motion_off':
+                        write(motion, 'Y')
+                        if motion.read_text().strip() != 'Y':
+                            raise RuntimeError('Motion trial switch did not take effect')
                     write(mode, knob)
                     write(trace, 'Y')
                     write(sample, 1)
                     print(f'{phase}: starting DI policy {expected}', flush=True)
-                    with playback_trace(audit, out/'playback', life, row):
+                    with playback_trace(audit, out/('playback-motion-off' if phase == 'motion_off' else 'playback'), life, row):
                         arm_submit()
                         try:
                             rpc('Player.Open', item={'file': str(args.sample)}, options={'resume': False})
@@ -332,11 +367,18 @@ def run(args, out):
                     except (OSError, subprocess.SubprocessError) as exc:
                         row['dmesg_error'] = str(exc)
                     save(summary, results)
-                if phase == 'before':
-                    # Keep a single VDIN session across the two playback windows.
+                if motion_trial and phase != 'before':
+                    evidence = row['motion_gates'] = motion_gate_evidence(
+                        row, (phase_dir/'dmesg.txt').read_text().splitlines(), phase == 'motion_off')
+                    if not evidence['valid']:
+                        raise RuntimeError(f'{phase}: motion gate writes or readback are incomplete or unexpected')
+                    if phase == 'default' and not all(
+                            frame['rgb_min'] == frame['rgb_max'] == 0 for frame in row['encp']['frames']):
+                        raise RuntimeError('Default multi-field playback did not reproduce black ENCP frames')
+                if phase != phases[-1][0]:
                     stop_owned()
                     wait_for(lambda: DECODER.read_text().strip() == 'No vdec.',
-                             'First decoder did not stop')
+                             'Decoder did not stop between playback windows')
             results['status'] = 'paired'
             results['vpp_taps_calibrated'] = False
             results['physical_hdmi_observed'] = False
@@ -351,6 +393,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sample', type=lambda p: Path(p).resolve(),
                         help='Known local 1080i50 H.264 moving color-bar clip')
+    parser.add_argument('--motion-trial', action='store_true',
+                        help='Add a third playback with the paired DI motion gates off')
     args = parser.parse_args()
     out = Path('/run')/f'e900-di-{time.time_ns()}'
     out.mkdir(mode=0o700)

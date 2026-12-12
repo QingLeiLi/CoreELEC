@@ -10,7 +10,7 @@ from types import SimpleNamespace
 SCRIPT = Path(__file__).resolve().parents[1]/'scripts/e900-di-compare.py'
 
 
-def exercise(positive_ok):
+def exercise(positive_ok, motion_trial=False):
     run = runpy.run_path(str(SCRIPT))['run']
     g = run.__globals__
     with tempfile.TemporaryDirectory() as tmp:
@@ -25,7 +25,8 @@ def exercise(positive_ok):
             g[key].write_text(value)
         di = g['DI']
         for key, value in dict(debug_blend_mode='-1', e900_di_trace='N', e900_di_sample='0',
-                               bypass_all='0', e900_di_legacy='Y').items():
+                               bypass_all='0', e900_di_legacy='Y', e900_di_motion_read_trial='N',
+                               post_ctrl='0').items():
             (di/key).write_text(value)
         clip = root/'sample.ts'
         clip.touch()
@@ -50,6 +51,8 @@ def exercise(positive_ok):
                 with g['KODI_LOG'].open('a') as stream:
                     stream.write('test sample opened\n')
                 mode = (di/'debug_blend_mode').read_text().strip()
+                trial = motion_trial and events.count('play -1') == 1
+                assert (di/'e900_di_motion_read_trial').read_text().strip() == ('Y' if trial else 'N')
                 events.append(f'play {mode}')
                 (di/'post_blend').write_text('3' if mode == '3' else '5')
                 g['DECODER'].write_text('ammvdec_h264')
@@ -57,7 +60,7 @@ def exercise(positive_ok):
             if method == 'Player.GetItem':
                 return {'item': {'file': str(clip)}}
             if method == 'Player.Stop':
-                if (di/'debug_blend_mode').read_text().strip() == '-1' or not positive_ok:
+                if events[-1] == ('motion_off' if motion_trial else 'default') or not positive_ok:
                     assert g['VDIN_ATTR'].read_text().strip() == 'v4l2stop'
                 playing = False
                 g['DECODER'].write_text('No vdec.')
@@ -67,7 +70,8 @@ def exercise(positive_ok):
         def frames(label):
             events.append(label)
             return {'status': 'fresh_completed_pair' if positive_ok else 'failed',
-                    'error': None if positive_ok else 'invalid reference'}
+                    'error': None if positive_ok else 'invalid reference',
+                    'frames': [dict(rgb_min=0, rgb_max=0)] * 2}
 
         def start(command, **kw):
             assert command[-1].endswith('e900-start-capture.sh')
@@ -91,8 +95,14 @@ def exercise(positive_ok):
             assert timeout > 128 / 25
             return {'status': 'collected_uncalibrated'}
 
+        def capture_control():
+            return 0x20081165 if (di/'e900_di_motion_read_trial').read_text().strip() == 'Y' else 0x2008117d
+
+        def submit_export():
+            return dict(state={'overflow': 0}, batches={'1': {'words': [[0, 0x1701, capture_control()]]}})
+
         scripts = {'e900-submit-trace.py': dict(state=lambda value: value, read=lambda _: scan,
-                                                write=submit_write, export=lambda: dict(scan)),
+                                                write=submit_write, export=submit_export),
                    'e900-loopback.py': {'Loopback': lambda *a, **kw: frames},
                    'e900-pixel-probe.py': {'collect': sparse},
                    'e900-debug.py': dict(state=lambda: {'decoder': 'stub'}, kodi_state=lambda: {},
@@ -101,11 +111,12 @@ def exercise(positive_ok):
                    'e900-playback-audit.py': dict(arm=life_arm, freeze=life_freeze, snapshot=lambda: {},
                                                   hdmi_snapshot=lambda _: {'status': 'collected_status_only'})}
         g.update(rpc=rpc, runpy=SimpleNamespace(run_path=lambda p: scripts[Path(p).name]),
-                 subprocess=SimpleNamespace(run=start), read_logs=lambda _: ['E900-DI-FIELD fake'],
+                 subprocess=SimpleNamespace(run=start), read_logs=lambda _: [
+                     'E900-DI-FIELD fake', f'E900-DI-POST live call=2 route=00050000 active=1 ctrl={capture_control():08x}'],
                  hdmi_state=lambda: {'mode': '1080p50hz' if playing else '1080p60hz', 'hpd': '1', 'ready': '1'},
                  time=SimpleNamespace(monotonic=__import__('time').monotonic, sleep=lambda _: None))
         try:
-            run(SimpleNamespace(sample=clip), root)
+            run(SimpleNamespace(sample=clip, motion_trial=motion_trial), root)
         except RuntimeError:
             assert not positive_ok
         else:
@@ -114,7 +125,12 @@ def exercise(positive_ok):
         assert result['status'] == ('paired' if positive_ok else 'incomplete'), result
         assert result['idle_hdmi']['mode'] == '1080p60hz' and result['hdmi']['mode'] == '1080p50hz'
         assert events == ['arm first', 'play 3', 'freeze first', 'start', 'before'] + (
-            ['arm replay', 'play -1', 'freeze replay', 'default'] if positive_ok else [])
+            ['arm replay', 'play -1', 'freeze replay', 'default'] if positive_ok else []) + (
+            ['arm replay', 'play -1', 'freeze replay', 'motion_off'] if positive_ok and motion_trial else [])
+        if motion_trial and positive_ok:
+            assert result['phases']['default']['motion_gates']['expected'] == 0x18
+            assert result['phases']['motion_off']['motion_gates']['valid']
+        assert (di/'e900_di_motion_read_trial').read_text().strip() == 'N'
         phase = root/'before'
         assert (phase/'idle.json').is_file() and (phase/'steady-before.json').is_file()
         assert json.loads((phase/'steady-after.json').read_text())['hdmi_tx']['status'] == 'collected_status_only'
@@ -130,6 +146,7 @@ assert reference(bars * 8, 6, 8)
 assert not reference(bytes(len(bars) * 8), 6, 8)
 exercise(True)
 exercise(False)
+exercise(True, motion_trial=True)
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     run = runpy.run_path(str(SCRIPT))['run']
