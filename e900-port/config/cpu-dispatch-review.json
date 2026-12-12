@@ -1672,6 +1672,15 @@
       "reviewed": "2026-12-12",
       "reason": "Limit the opt-in change to the two observed inline GXLX2 motion blend modes.",
       "evidence": "boards/DI-POST-RDMA-VALIDATION.md"
+    },
+    {
+      "patch": "linux/0090-di-runtime-fifo-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if((!requested&&!active)||!e900_di_legacy||!is_meson_gxlx2_cpu())",
+      "count": 1,
+      "reviewed": "2026-12-12",
+      "reason": "Keep the opt-in depth trial on legacy GXLX2 and out of normal hardware probe. Require inactive PRE and POST before writes.",
+      "evidence": "boards/DI-POST-RDMA-VALIDATION.md"
     }
   ]
 }

@@ -1,0 +1,67 @@
+Subject: [E900] defer the DI FIFO trial to idle provider registration
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -7973,10 +7973,50 @@
+ }
+ 
+ static bool nrds_en;
+ module_param_named(nrds_en, nrds_en, bool, 0644);
+ 
++/* Diagnostic only. The normal probe retains the original FIFO sizes. */
++static bool e900_di_fifo_trial;
++static bool e900_di_fifo_trial_active;
++module_param(e900_di_fifo_trial, bool, 0644);
++module_param(e900_di_fifo_trial_active, bool, 0444);
++MODULE_PARM_DESC(e900_di_fifo_trial,
++		 "Trial vendor IF1/IF2 FIFO depth on the next idle GXLX2 DI registration");
++
++static void e900_di_apply_fifo_trial(vframe_t *vf)
++{
++	bool active = READ_ONCE(e900_di_fifo_trial_active);
++	bool requested = READ_ONCE(e900_di_fifo_trial);
++	bool enable;
++	unsigned int depth;
++
++	if ((!requested && !active) || !e900_di_legacy || !is_meson_gxlx2_cpu())
++		return;
++
++	enable = requested && READ_ONCE(e900_di_trace) &&
++		 !is_progressive(vf) && vf->width == 1920 && vf->height == 1080 &&
++		 !mcpre_en && !pulldown_enable && !(post_wr_en && post_wr_support);
++	if (!enable && !active)
++		return;
++
++	/* Registration is before buffer setup. Keep a mirrored/active POST
++	 * untouched and retry only at the next provider registration.
++	 */
++	if (di_pre_stru.pre_de_busy || (Rd(DI_POST_CTRL) & GENMASK(8, 6))) {
++		pr_info_ratelimited("E900-DI-FIFO skip: POST or PRE active\n");
++		return;
++	}
++
++	depth = enable ? 0x120 : 0xc0;
++	pr_info("E900-DI-FIFO begin depth=%#x\n", depth);
++	DI_Wr(DI_IF1_LUMA_FIFO_SIZE, depth);
++	DI_Wr(DI_IF2_LUMA_FIFO_SIZE, depth);
++	WRITE_ONCE(e900_di_fifo_trial_active, enable);
++	pr_info("E900-DI-FIFO end depth=%#x\n", depth);
++}
++
+ static void di_reg_process_irq(void)
+ {
+ 	ulong irq_flag2 = 0;
+ 	#ifndef	RUN_DI_PROCESS_IN_IRQ
+ 	ulong flags = 0;
+@@ -8057,10 +8097,11 @@
+ 			/* if mcdi enable DI_CLKG_CTRL should be 0xfef60000 */
+ 			DI_Wr(DI_CLKG_CTRL, 0xfef60001);
+ 			/* nr/blend0/ei0/mtn0 clock gate */
+ 		}
+ 
++		e900_di_apply_fifo_trial(vframe);
+ 		if (di_afds())
+ 			di_afds()->reg_sw(true);
+ 		di_hdr2_hist_init();
+ 		if (di_printk_flag & 2)
+ 			di_printk_flag = 1;

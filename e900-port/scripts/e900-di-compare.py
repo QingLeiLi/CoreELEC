@@ -205,6 +205,20 @@ def motion_gate_evidence(row, logs, disabled):
                 live_count=len(active), rdma=windows)
 
 
+def fifo_snapshot(active, trial):
+    dump = Path('/sys/kernel/debug/di/dumpreg').read_text()
+    expected = 0x120 if trial else 0xc0
+    checks = {0x1701: (0xffff, 0x117d), 0x170d: (0xffffffff, 0x81f00000),
+              0x170f: (0xffff, 0x0f0f), 0x17f2: (0xffff, expected), 0x201a: (0xffff, expected)}
+    registers = {}
+    valid = active.read_text().strip() == ('Y' if trial else 'N')
+    for reg, (mask, expected_value) in checks.items():
+        values = {int(value, 16) for value in re.findall(rf'\[0x{reg:x}\]=0x([0-9a-f]+)', dump)}
+        registers[hex(reg)] = [hex(value) for value in sorted(values)]
+        valid = valid and {value & mask for value in values} == {expected_value}
+    return dict(valid=valid, registers=registers)
+
+
 def run(args, out):
     submit = runpy.run_path(str(HERE/'e900-submit-trace.py'))
     env = dict(os.environ, E900_CAPTURE_FOLDER=str(out/'packets'), E900_CAPTURE_SKIP_SYNC='1')
@@ -234,7 +248,17 @@ def run(args, out):
     phases = [('before', 3, '3', 'first'), ('default', -1, '5', 'replay')]
     if motion_trial:
         phases.append(('motion_off', -1, '5', 'replay'))
+    fifo_trial = getattr(args, 'fifo_trial', False)
+    fifo = DI/'e900_di_fifo_trial'
+    fifo_active = DI/'e900_di_fifo_trial_active'
+    if any(knob.is_file() and knob.read_text().strip() != 'N' for knob in (fifo, fifo_active)):
+        raise RuntimeError('Need stock FIFO state. Reboot if a prior treatment is still latched.')
+    if fifo_trial:
+        if not fifo.is_file() or not fifo_active.is_file() or (DI/'post_ctrl').read_text().strip() != '0':
+            raise RuntimeError('FIFO trial requires patch 0090 and post_ctrl=0')
+        phases.append(('fifo_vendor', -1, '5', 'replay'))
     results['motion_trial'] = motion_trial
+    results['fifo_trial'] = fifo_trial
     if (mode.read_text().strip(), trace.read_text().strip(), sample.read_text().strip()) != ('-1', 'N', '0'):
         raise RuntimeError('Restore idle DI diagnostic settings first')
     if (DI/'bypass_all').read_text().strip() != '0' or (DI/'e900_di_legacy').read_text().strip() != 'Y':
@@ -271,6 +295,8 @@ def run(args, out):
             cleanup.callback(write, sample, 0)
             if motion_trial:
                 cleanup.callback(write, motion, 'N')
+            if fifo_trial:
+                cleanup.callback(write, fifo, 'N')
             volume = rpc('Application.GetProperties', properties=['volume'])['volume']
             if volume != 0:
                 cleanup.callback(rpc, 'Application.SetVolume', volume=volume)
@@ -294,8 +320,14 @@ def run(args, out):
                     write(mode, knob)
                     write(trace, 'Y')
                     write(sample, 1)
+                    if phase == 'fifo_vendor':
+                        write(fifo, 'Y')
+                        if fifo.read_text().strip() != 'Y':
+                            raise RuntimeError('FIFO trial switch did not take effect')
                     print(f'{phase}: starting DI policy {expected}', flush=True)
-                    with playback_trace(audit, out/('playback-motion-off' if phase == 'motion_off' else 'playback'), life, row):
+                    trace_name = phase.replace('_', '-')
+                    trace_dir = out/('playback' if phase in ('before', 'default') else f'playback-{trace_name}')
+                    with playback_trace(audit, trace_dir, life, row):
                         arm_submit()
                         try:
                             rpc('Player.Open', item={'file': str(args.sample)}, options={'resume': False})
@@ -336,6 +368,10 @@ def run(args, out):
                         debug['knob']('amvideo', 'gxlx2_stage_samples', 0)
                         freeze()
                     row['steady_submit'] = submit['export']()
+                    if fifo_trial and phase != 'before':
+                        row['fifo_before_capture'] = fifo_snapshot(fifo_active, phase == 'fifo_vendor')
+                        if not row['fifo_before_capture']['valid']:
+                            raise RuntimeError(f'{phase}: FIFO, POST, blend or arbitration readback mismatch')
                     row['encp'] = loopback(phase)
                     ensure_scene(hdmi, expected)
                     row['canvas_start_uptime'] = uptime()
@@ -347,6 +383,10 @@ def run(args, out):
                         raise RuntimeError('Sparse selector cleanup did not complete')
                     ensure_scene(hdmi, expected)
                     row['steady_after'] = chain_snapshot(phase_dir, 'steady-after.json', debug, audit, include_tx=True)
+                    if fifo_trial and phase != 'before':
+                        row['fifo_after_capture'] = fifo_snapshot(fifo_active, phase == 'fifo_vendor')
+                        if not row['fifo_after_capture']['valid']:
+                            raise RuntimeError(f'{phase}: FIFO state changed across ENCP capture')
                     if row['encp']['status'] != 'fresh_completed_pair':
                         raise RuntimeError(f'{phase}: {row["encp"].get("error")}')
                 finally:
@@ -375,6 +415,15 @@ def run(args, out):
                     if phase == 'default' and not all(
                             frame['rgb_min'] == frame['rgb_max'] == 0 for frame in row['encp']['frames']):
                         raise RuntimeError('Default multi-field playback did not reproduce black ENCP frames')
+                if fifo_trial and phase == 'before':
+                    frames = row['encp']['frames']
+                    if (len(frames) != 2 or not all(frame['colorbar_reference'] for frame in frames)
+                            or len({frame['rgb_sha256'] for frame in frames}) != 2):
+                        raise RuntimeError('Weave reference did not contain two distinct moving-colorbar frames')
+                if fifo_trial and phase == 'default':
+                    frames = row['encp']['frames']
+                    if len(frames) != 2 or not all(frame['rgb_min'] == frame['rgb_max'] == 0 for frame in frames):
+                        raise RuntimeError('Default multi-field playback did not reproduce black ENCP frames')
                 if phase != phases[-1][0]:
                     stop_owned()
                     wait_for(lambda: DECODER.read_text().strip() == 'No vdec.',
@@ -386,6 +435,8 @@ def run(args, out):
         results.update(status='incomplete', error=str(exc))
         raise
     finally:
+        if fifo_trial:
+            results['fifo_restore_pending'] = fifo_active.read_text().strip() == 'Y'
         save(summary, results)
 
 
@@ -393,8 +444,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sample', type=lambda p: Path(p).resolve(),
                         help='Known local 1080i50 H.264 moving color-bar clip')
-    parser.add_argument('--motion-trial', action='store_true',
-                        help='Add a third playback with the paired DI motion gates off')
+    trial = parser.add_mutually_exclusive_group()
+    trial.add_argument('--motion-trial', action='store_true',
+                       help='Add a third playback with the paired DI motion gates off')
+    trial.add_argument('--fifo-trial', action='store_true',
+                       help='Add a third playback with vendor IF1/IF2 FIFO depths')
     args = parser.parse_args()
     out = Path('/run')/f'e900-di-{time.time_ns()}'
     out.mkdir(mode=0o700)

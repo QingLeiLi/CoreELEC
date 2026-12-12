@@ -10,7 +10,7 @@ from types import SimpleNamespace
 SCRIPT = Path(__file__).resolve().parents[1]/'scripts/e900-di-compare.py'
 
 
-def exercise(positive_ok, motion_trial=False):
+def exercise(positive_ok, motion_trial=False, fifo_trial=False):
     run = runpy.run_path(str(SCRIPT))['run']
     g = run.__globals__
     with tempfile.TemporaryDirectory() as tmp:
@@ -26,7 +26,7 @@ def exercise(positive_ok, motion_trial=False):
         di = g['DI']
         for key, value in dict(debug_blend_mode='-1', e900_di_trace='N', e900_di_sample='0',
                                bypass_all='0', e900_di_legacy='Y', e900_di_motion_read_trial='N',
-                               post_ctrl='0').items():
+                               post_ctrl='0', e900_di_fifo_trial='N', e900_di_fifo_trial_active='N').items():
             (di/key).write_text(value)
         clip = root/'sample.ts'
         clip.touch()
@@ -53,6 +53,9 @@ def exercise(positive_ok, motion_trial=False):
                 mode = (di/'debug_blend_mode').read_text().strip()
                 trial = motion_trial and events.count('play -1') == 1
                 assert (di/'e900_di_motion_read_trial').read_text().strip() == ('Y' if trial else 'N')
+                fifo_on = fifo_trial and events.count('play -1') == 1
+                assert (di/'e900_di_fifo_trial').read_text().strip() == ('Y' if fifo_on else 'N')
+                (di/'e900_di_fifo_trial_active').write_text('Y' if fifo_on else 'N')
                 events.append(f'play {mode}')
                 (di/'post_blend').write_text('3' if mode == '3' else '5')
                 g['DECODER'].write_text('ammvdec_h264')
@@ -60,7 +63,8 @@ def exercise(positive_ok, motion_trial=False):
             if method == 'Player.GetItem':
                 return {'item': {'file': str(clip)}}
             if method == 'Player.Stop':
-                if events[-1] == ('motion_off' if motion_trial else 'default') or not positive_ok:
+                final_phase = 'motion_off' if motion_trial else 'fifo_vendor' if fifo_trial else 'default'
+                if events[-1] == final_phase or not positive_ok:
                     assert g['VDIN_ATTR'].read_text().strip() == 'v4l2stop'
                 playing = False
                 g['DECODER'].write_text('No vdec.')
@@ -69,9 +73,13 @@ def exercise(positive_ok, motion_trial=False):
 
         def frames(label):
             events.append(label)
+            if label == 'before':
+                payloads = [dict(rgb_min=0, rgb_max=255, colorbar_reference=True, rgb_sha256=str(i))
+                            for i in range(2)]
+            else:
+                payloads = [dict(rgb_min=0, rgb_max=0)] * 2
             return {'status': 'fresh_completed_pair' if positive_ok else 'failed',
-                    'error': None if positive_ok else 'invalid reference',
-                    'frames': [dict(rgb_min=0, rgb_max=0)] * 2}
+                    'error': None if positive_ok else 'invalid reference', 'frames': payloads}
 
         def start(command, **kw):
             assert command[-1].endswith('e900-start-capture.sh')
@@ -110,13 +118,17 @@ def exercise(positive_ok, motion_trial=False):
                                          canvas_capture=lambda _: {'status': 'ok'}),
                    'e900-playback-audit.py': dict(arm=life_arm, freeze=life_freeze, snapshot=lambda: {},
                                                   hdmi_snapshot=lambda _: {'status': 'collected_status_only'})}
-        g.update(rpc=rpc, runpy=SimpleNamespace(run_path=lambda p: scripts[Path(p).name]),
+        def fifo_snapshot(active, trial):
+            assert playing and (active.read_text().strip() == 'Y') == trial
+            return dict(valid=True)
+
+        g.update(rpc=rpc, fifo_snapshot=fifo_snapshot, runpy=SimpleNamespace(run_path=lambda p: scripts[Path(p).name]),
                  subprocess=SimpleNamespace(run=start), read_logs=lambda _: [
                      'E900-DI-FIELD fake', f'E900-DI-POST live call=2 route=00050000 active=1 ctrl={capture_control():08x}'],
                  hdmi_state=lambda: {'mode': '1080p50hz' if playing else '1080p60hz', 'hpd': '1', 'ready': '1'},
                  time=SimpleNamespace(monotonic=__import__('time').monotonic, sleep=lambda _: None))
         try:
-            run(SimpleNamespace(sample=clip, motion_trial=motion_trial), root)
+            run(SimpleNamespace(sample=clip, motion_trial=motion_trial, fifo_trial=fifo_trial), root)
         except RuntimeError:
             assert not positive_ok
         else:
@@ -126,11 +138,17 @@ def exercise(positive_ok, motion_trial=False):
         assert result['idle_hdmi']['mode'] == '1080p60hz' and result['hdmi']['mode'] == '1080p50hz'
         assert events == ['arm first', 'play 3', 'freeze first', 'start', 'before'] + (
             ['arm replay', 'play -1', 'freeze replay', 'default'] if positive_ok else []) + (
-            ['arm replay', 'play -1', 'freeze replay', 'motion_off'] if positive_ok and motion_trial else [])
+            ['arm replay', 'play -1', 'freeze replay', 'motion_off'] if positive_ok and motion_trial else []) + (
+            ['arm replay', 'play -1', 'freeze replay', 'fifo_vendor'] if positive_ok and fifo_trial else [])
         if motion_trial and positive_ok:
             assert result['phases']['default']['motion_gates']['expected'] == 0x18
             assert result['phases']['motion_off']['motion_gates']['valid']
+        if fifo_trial and positive_ok:
+            assert result['phases']['fifo_vendor']['fifo_before_capture']['valid']
+            assert result['phases']['fifo_vendor']['fifo_after_capture']['valid']
+            assert result['fifo_restore_pending']
         assert (di/'e900_di_motion_read_trial').read_text().strip() == 'N'
+        assert (di/'e900_di_fifo_trial').read_text().strip() == 'N'
         phase = root/'before'
         assert (phase/'idle.json').is_file() and (phase/'steady-before.json').is_file()
         assert json.loads((phase/'steady-after.json').read_text())['hdmi_tx']['status'] == 'collected_status_only'
@@ -147,6 +165,19 @@ assert not reference(bytes(len(bars) * 8), 6, 8)
 exercise(True)
 exercise(False)
 exercise(True, motion_trial=True)
+exercise(True, fifo_trial=True)
+fifo_snapshot = runpy.run_path(str(SCRIPT))['fifo_snapshot']
+fifo_active = SimpleNamespace(read_text=lambda: 'Y\n')
+dump = ('[0x1701]=0x2008117d\n[0x1701]=0x0008117d\n'
+        '[0x170d]=0x81f00000\n[0x170f]=0x82000f0f\n'
+        '[0x17f2]=0x015f0120\n[0x201a]=0x015f0120\n')
+fifo_snapshot.__globals__['Path'] = lambda _: SimpleNamespace(read_text=lambda: dump)
+assert fifo_snapshot(fifo_active, True)['valid']
+assert not fifo_snapshot(fifo_active, False)['valid']
+dump = dump.replace('[0x201a]=0x015f0120', '[0x201a]=0x015f00c0')
+assert not fifo_snapshot(fifo_active, True)['valid']
+dump = dump.replace('[0x201a]=0x015f00c0', '')
+assert not fifo_snapshot(fifo_active, True)['valid']
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     run = runpy.run_path(str(SCRIPT))['run']
