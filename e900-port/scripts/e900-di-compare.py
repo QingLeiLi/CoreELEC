@@ -422,8 +422,9 @@ def run(args, out):
                         raise RuntimeError('Weave reference did not contain two distinct moving-colorbar frames')
                 if fifo_trial and phase == 'default':
                     frames = row['encp']['frames']
-                    if len(frames) != 2 or not all(frame['rgb_min'] == frame['rgb_max'] == 0 for frame in frames):
-                        raise RuntimeError('Default multi-field playback did not reproduce black ENCP frames')
+                    if (len(frames) != 2 or any(frame['colorbar_reference'] for frame in frames)
+                            or len({frame['rgb_sha256'] for frame in frames}) != 1):
+                        raise RuntimeError('Default multi-field did not reproduce a static non-reference ENCP pair')
                 if phase != phases[-1][0]:
                     stop_owned()
                     wait_for(lambda: DECODER.read_text().strip() == 'No vdec.',

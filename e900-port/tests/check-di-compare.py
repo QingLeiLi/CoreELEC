@@ -77,7 +77,8 @@ def exercise(positive_ok, motion_trial=False, fifo_trial=False):
                 payloads = [dict(rgb_min=0, rgb_max=255, colorbar_reference=True, rgb_sha256=str(i))
                             for i in range(2)]
             else:
-                payloads = [dict(rgb_min=0, rgb_max=0)] * 2
+                payloads = [dict(rgb_min=0, rgb_max=173 if fifo_trial else 0,
+                                 colorbar_reference=False, rgb_sha256='static')] * 2
             return {'status': 'fresh_completed_pair' if positive_ok else 'failed',
                     'error': None if positive_ok else 'invalid reference', 'frames': payloads}
 
