@@ -1,0 +1,142 @@
+Subject: [E900] sample completed DI CMA field lines with an opt-in budget
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -47,6 +47,10 @@
+ #include <linux/of_fdt.h>
+ #include <linux/cma.h>
+ #include <linux/dma-contiguous.h>
++#include <linux/dma-mapping.h>
++#if defined(CONFIG_ARM64) && defined(CONFIG_AMLOGIC_MEDIA_DEINTERLACE)
++#include <asm/cacheflush.h>
++#endif
+ #include <linux/ctype.h>
+ #include <linux/string.h>
+ #include <linux/of_device.h>
+@@ -4029,16 +4033,124 @@
+ module_param_named(combing_cur_lev, cur_lev, int, 0444);
+ 
+ /* Record the buffer about to enter pre-ready, including delayed pre RDMA. */
++#if defined(CONFIG_ARM64) && defined(CONFIG_AMLOGIC_MEDIA_DEINTERLACE)
++#define E900_DI_SAMPLE_FIELDS	8
++#define E900_DI_SAMPLE_POINTS	8
++#define E900_DI_SAMPLE_BYTES	8
++
++static atomic_t e900_di_samples_left = ATOMIC_INIT(0);
++
++static int e900_di_sample_set(const char *val, const struct kernel_param *kp)
++{
++	bool enable;
++	int ret = kstrtobool(val, &enable);
++
++	if (ret)
++		return ret;
++	atomic_set(&e900_di_samples_left, enable ? E900_DI_SAMPLE_FIELDS : 0);
++	return 0;
++}
++
++static int e900_di_sample_get(char *buffer, const struct kernel_param *kp)
++{
++	return scnprintf(buffer, PAGE_SIZE, "%d\n",
++			 atomic_read(&e900_di_samples_left));
++}
++
++static const struct kernel_param_ops e900_di_sample_ops = {
++	.set = e900_di_sample_set,
++	.get = e900_di_sample_get,
++};
++module_param_cb(e900_di_sample, &e900_di_sample_ops, NULL, 0600);
++MODULE_PARM_DESC(e900_di_sample, "Arm eight bounded post-IRQ field samples; requires e900_di_trace");
++
++static void e900_di_sample_plane(const struct di_buf_s *buf, const char *plane,
++				unsigned long addr, unsigned int len,
++				unsigned int stride)
++{
++	u8 sample[E900_DI_SAMPLE_POINTS * E900_DI_SAMPLE_BYTES];
++	unsigned long base = buf->nr_adr;
++	unsigned int align = dma_get_cache_alignment();
++	unsigned int i, row;
++
++	if (!len || stride < align || stride > 8192 ||
++	    buf->canvas_height < 4 || buf->canvas_height > 1152 ||
++	    addr < base || addr - base > de_devp->buffer_size ||
++	    len > de_devp->buffer_size - (addr - base) ||
++	    !IS_ALIGNED(addr, align)) {
++		pr_info("E900-DI-PIXEL seq=%d idx=%d plane=%s status=layout\n",
++			buf->seq, buf->index, plane);
++		return;
++	}
++
++	row = buf->canvas_height / 4;
++	for (i = 0; i < E900_DI_SAMPLE_POINTS; i++) {
++		unsigned int x = round_down(stride * (2 * i + 1) /
++					    (2 * E900_DI_SAMPLE_POINTS),
++					    E900_DI_SAMPLE_BYTES);
++		unsigned int offset = row * stride + x;
++		unsigned int start = round_down(offset, align);
++		const u8 *line;
++
++		if (start >= len || align > len - start ||
++		    offset - start > align - E900_DI_SAMPLE_BYTES) {
++			pr_info("E900-DI-PIXEL seq=%d idx=%d plane=%s status=range\n",
++				buf->seq, buf->index, plane);
++			return;
++		}
++		line = phys_to_virt(addr + start);
++		/* Only complete aligned cache lines inside this CMA plane. */
++		__dma_unmap_area(line, align, DMA_FROM_DEVICE);
++		memcpy(&sample[i * E900_DI_SAMPLE_BYTES],
++		       line + offset - start, E900_DI_SAMPLE_BYTES);
++	}
++	pr_info("E900-DI-PIXEL seq=%d idx=%d plane=%s row=%u stride=%u raw=%*phN\n",
++		buf->seq, buf->index, plane, row, stride, (int)sizeof(sample),
++		sample);
++}
++
++static void e900_di_sample_field(const struct di_buf_s *buf)
++{
++	unsigned int done = READ_ONCE(buf->e900_pre_irq_done);
++
++	if (buf->throw_flag || !atomic_add_unless(&e900_di_samples_left, -1, 0))
++		return;
++
++	/* flag_cma=1 uses individual MM CMA pages, including the E900 board. */
++	if (de_devp->flag_cma != 1 || !buf->pages ||
++	    buf->canvas_config_flag != 2 ||
++	    buf->nr_adr != page_to_phys(buf->pages) ||
++	    di_pre_stru.is_tvp != 0) {
++		pr_info("E900-DI-PIXEL seq=%d idx=%d status=unsupported-buffer\n",
++			buf->seq, buf->index);
++		return;
++	}
++	if (done & 1)
++		e900_di_sample_plane(buf, "nr", buf->nr_adr,
++				     di_pre_stru.nr_size, buf->canvas_width[NR_CANVAS]);
++	if (done & 2)
++		e900_di_sample_plane(buf, "mtn", buf->mtn_adr,
++				     di_pre_stru.mtn_size, buf->canvas_width[MTN_CANVAS]);
++	if (done != 3)
++		pr_info("E900-DI-PIXEL seq=%d idx=%d status=missing-done bits=%x\n",
++			buf->seq, buf->index, done);
++}
++#else
++static inline void e900_di_sample_field(const struct di_buf_s *buf) { }
++#endif
++
+ static void e900_di_trace_pre_ready(const struct di_buf_s *buf)
+ {
+ 	static DEFINE_RATELIMIT_STATE(rate, 5 * HZ, 24);
+ 
+ 	if (!READ_ONCE(e900_di_trace) || !is_meson_gxlx2_cpu() ||
+ 	    !READ_ONCE(e900_di_legacy) || !buf ||
+-	    buf->type != VFRAME_TYPE_LOCAL || !buf->vframe ||
+-	    !__ratelimit(&rate))
++	    buf->type != VFRAME_TYPE_LOCAL || !buf->vframe)
+ 		return;
+ 
++	e900_di_sample_field(buf);
++	if (!__ratelimit(&rate))
++		return;
+ 	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d irq_done=%x nr_stride=%u\n",
+ 		 buf->seq, buf->index, buf->vframe->type, buf->nr_adr,
+ 		 buf->mtn_adr, buf->canvas_width[MTN_CANVAS],
