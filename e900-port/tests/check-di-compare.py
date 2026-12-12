@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import tempfile
+import tarfile
 from types import SimpleNamespace
 
 SCRIPT = Path(__file__).resolve().parents[1]/'scripts/e900-di-compare.py'
@@ -18,7 +19,7 @@ def exercise(positive_ok):
             g[key] = root/key
             g[key].mkdir()
         for key, value in dict(DECODER='No vdec.', VDIN_OPT_IN='N', VDIN_ATTR='',
-                               BOOT='boot', UPTIME='12.3 46',
+                               BOOT='boot', UPTIME='12.3 46', KODI_LOG='idle\n',
                                MOUNTS='/dev/sda1 /flash vfat ro\n/dev/sda2 /storage ext4 rw\n').items():
             g[key] = root/key
             g[key].write_text(value)
@@ -46,6 +47,8 @@ def exercise(positive_ok):
                 assert not playing and volume == 0 and scan['status'] == 1
                 assert (di/'e900_di_sample').read_text().strip() == '1'
                 playing = True
+                with g['KODI_LOG'].open('a') as stream:
+                    stream.write('test sample opened\n')
                 mode = (di/'debug_blend_mode').read_text().strip()
                 events.append(f'play {mode}')
                 (di/'post_blend').write_text('3' if mode == '3' else '5')
@@ -75,12 +78,26 @@ def exercise(positive_ok):
             assert name == 'scan'
             scan['status'] = 1 if value else 2
 
+        def life_arm(folder, phase):
+            folder.mkdir(exist_ok=True)
+            (folder/(phase+'.owner.json')).write_text('{}')
+            events.append(f'arm {phase}')
+
+        def life_freeze(folder, phase):
+            (folder/(phase+'.json')).write_text('{"records": [], "state": {"overflow": 0}}')
+            events.append(f'freeze {phase}')
+
         scripts = {'e900-submit-trace.py': dict(state=lambda value: value, read=lambda _: scan,
                                                 write=submit_write, export=lambda: dict(scan)),
                    'e900-loopback.py': {'Loopback': lambda *a, **kw: frames},
-                   'e900-pixel-probe.py': {'collect': lambda **kw: {'status': 'collected_uncalibrated'}}}
+                   'e900-pixel-probe.py': {'collect': lambda **kw: {'status': 'collected_uncalibrated'}},
+                   'e900-debug.py': dict(state=lambda: {'decoder': 'stub'}, kodi_state=lambda: {},
+                                         knob=lambda *a: {'status': 'ok'},
+                                         canvas_capture=lambda _: {'status': 'ok'}),
+                   'e900-playback-audit.py': dict(arm=life_arm, freeze=life_freeze, snapshot=lambda: {},
+                                                  hdmi_snapshot=lambda _: {'status': 'collected_status_only'})}
         g.update(rpc=rpc, runpy=SimpleNamespace(run_path=lambda p: scripts[Path(p).name]),
-                 subprocess=SimpleNamespace(run=start), diag_log=lambda _: ['field'],
+                 subprocess=SimpleNamespace(run=start), read_logs=lambda _: ['E900-DI-FIELD fake'],
                  hdmi_state=lambda: {'mode': '1080p50hz', 'hpd': '1', 'ready': '1'},
                  time=SimpleNamespace(monotonic=__import__('time').monotonic, sleep=lambda _: None))
         try:
@@ -91,11 +108,37 @@ def exercise(positive_ok):
             assert positive_ok
         result = json.loads((root/'result.json').read_text())
         assert result['status'] == ('paired' if positive_ok else 'incomplete'), result
-        assert events == ['play 3', 'start', 'before'] + (['play -1', 'default'] if positive_ok else [])
+        assert events == ['arm first', 'play 3', 'freeze first', 'start', 'before'] + (
+            ['arm replay', 'play -1', 'freeze replay', 'default'] if positive_ok else [])
+        phase = root/'before'
+        assert (phase/'idle.json').is_file() and (phase/'steady-before.json').is_file()
+        assert json.loads((phase/'steady-after.json').read_text())['hdmi_tx']['status'] == 'collected_status_only'
+        assert 'test sample opened' in (phase/'kodi.log').read_text()
+        assert 'E900-DI-FIELD' in (phase/'dmesg.txt').read_text()
         assert not playing and volume == 17 and scan['status'] == 2
         assert [(di/p).read_text().strip() for p in ('debug_blend_mode','e900_di_trace','e900_di_sample')] == ['-1','N','0']
 
 
 exercise(True)
 exercise(False)
-print('PASS: one VDIN session, both DI traces, stop on invalid calibration and runtime cleanup')
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    run = runpy.run_path(str(SCRIPT))['run']
+    g = run.__globals__
+    g['MOUNTS'] = root/'mounts'
+    g['USB_EVIDENCE'] = root/'evidence'
+    out = root/'run'
+    out.mkdir()
+    (out/'snapshot.json').write_text('{}')
+    g['MOUNTS'].write_text('/dev/sda1 /flash vfat ro\n/dev/sda2 /storage ext4 rw\n')
+    archive = g['archive_usb'](out)
+    with tarfile.open(archive, 'r:gz') as bundle:
+        assert bundle.extractfile('run/snapshot.json').read() == b'{}'
+    g['MOUNTS'].write_text('/dev/mmcblk0p1 /flash vfat ro\n/dev/mmcblk0p2 /storage ext4 rw\n')
+    try:
+        g['archive_usb'](out)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('Allowed an eMMC archive')
+print('PASS: one VDIN session, per-phase chain snapshots, USB archive guard and runtime cleanup')

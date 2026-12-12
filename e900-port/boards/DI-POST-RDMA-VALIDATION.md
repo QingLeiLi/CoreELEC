@@ -96,3 +96,17 @@ python3 e900-di-compare.py /storage/e900-di-test/diag-1080i50-bff-h264-25s.ts
 现有源码能确认 `DI_DIWR_*` 是 DI 输出写回通路。打开常规写回会改变 IF0 取数路径、输出模式、写回中断和队列流转，无法将写回结果直接等同现场故障。因此本轮维持当前播放配置，补诊断证据。
 
 `E900-DI-PORT live` 在现有总线可用及 inline 路由有效的保护下，分别记录 IF1/IF2 的 GEN/GEN2/GEN3、亮度和色度 XY、repeat、formatter 和宽度。顺序提交记录同步覆盖两路对应的配置字和运动读口 XY。配对时将 live 读回与此前已提交的表对齐；同一个回调号的 request 是后续请求，不能用作 live 所属批次。直织的 IF2 无法作为活动读口的正常像素参照，比较该窗口只用于确认哪些配置发生了变化。新日志与采集控制不改供电、RDMA 策略、混合参数、输出路径或写回使能。
+
+### 全链路快照包
+
+对照脚本对每个播放窗口分别保存空闲、活动取样前和活动取样后的状态。各窗口有 boot 和 uptime 边界，并与同一片源 SHA-256 关联。包内容如下：
+
+| 位置 | 文件或记录 |
+| --- | --- |
+| Kodi、解码器和提供者 | 窗口内 `kodi.log`、decoder/VFM 状态、首帧与供帧生命周期 |
+| DI pre、IF0/IF1/IF2、运动与混合 | `dmesg.txt` 按场的写口、完成状态、字节取样、槽绑定、混合请求和活动读回，配套初始与稳态有序 RDMA 表 |
+| 显示 Canvas | `canvas.png`、`canvas.bgr`、GE2D 的捕获状态与时间戳 |
+| VD1 DCU、PPS、HDR/CSC、blend/OSD | `playback/first.json` 或 `playback/replay.json` 的生命周期、写入、读回、表及 IRQ，配套活动 `e900-stage`／`e900-snapshot` 和 VPP 稀疏候选 |
+| ENCP 到 HDMI | 校准过的 ENCP 双帧、原始回采包、槽关联及 CRC，以及独立的 HDMI TX 配置、AVMUTE 和 Kodi GUI 状态 |
+
+`result.json` 索引窗口、可用日志、环溢出、取样文件和失败原因。快照先写 `/run`，成功或部分失败都尽量打包到 U 盘的 `/storage/e900-evidence/`。仅当 /flash 和 /storage 仍是本次 U 盘时归档。空间不足时保留 `/run`，重启前可将其取回。整个窗口内是相邻取样，并非同一硬件帧上的原子快照。DI 混合直出没有已校准的独立像素口，HDMI TX 只存配置和状态，电视画面仍需实物观察。

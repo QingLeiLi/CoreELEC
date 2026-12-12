@@ -9,6 +9,7 @@ from pathlib import Path
 MARKERS = {
     "di.e900_di_weave_ref_api": b"di.e900_di_weave_ref_api\0",
     "rdma_mgr.gxlx2_submit_di_api": b"rdma_mgr.gxlx2_submit_di_api\0",
+    "rdma_mgr.gxlx2_playback_scan": b"rdma_mgr.gxlx2_playback_scan\0",
     "di_field_ready": b"E900-DI-FIELD ready seq=",
     "di_field_request": b"E900-DI-FIELD request call=",
     "di_field_live": b"E900-DI-FIELD live call=",

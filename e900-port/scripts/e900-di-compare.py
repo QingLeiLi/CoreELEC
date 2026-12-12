@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Compare known 1080i H.264 color bars on USB with one legacy ENCP session."""
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import fcntl
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import re
 import runpy
 import socket
 import subprocess
+import tarfile
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +22,8 @@ DECODER = Path('/sys/class/vdec/vdec_status')
 BOOT = Path('/proc/sys/kernel/random/boot_id')
 MOUNTS = Path('/proc/mounts')
 UPTIME = Path('/proc/uptime')
+KODI_LOG = Path('/storage/.kodi/temp/kodi.log')
+USB_EVIDENCE = Path('/storage/e900-evidence')
 VDIN_OPT_IN = Path('/sys/module/tvin_vdin/parameters/gxlx2_capture')
 VDIN_ATTR = Path('/sys/class/vdin/vdin1/attr')
 
@@ -64,11 +68,83 @@ def save(path, document):
     partial.replace(path)
 
 
-def diag_log(since):
-    rows = subprocess.check_output(['dmesg'], text=True).splitlines()
-    return [line for line in rows if 'E900-DI' in line
-            and (match := re.match(r'\[\s*(\d+\.\d+)', line))
+def uptime():
+    return float(UPTIME.read_text().split()[0])
+
+
+def read_logs(since):
+    rows = subprocess.check_output(['dmesg'], text=True, timeout=5).splitlines()
+    return [line for line in rows if (match := re.match(r'\[\s*(\d+\.\d+)', line))
             and float(match[1]) >= since]
+
+
+def kodi_log_mark():
+    try:
+        stat = KODI_LOG.stat()
+        return stat.st_ino, stat.st_size
+    except OSError:
+        return None
+
+
+def save_kodi_log(folder, mark):
+    if mark is None:
+        return dict(status='unavailable_at_start')
+    try:
+        with KODI_LOG.open('rb') as stream:
+            stat = os.fstat(stream.fileno())
+            if stat.st_ino != mark[0] or stat.st_size < mark[1]:
+                return dict(status='rotated_or_truncated')
+            stream.seek(mark[1])
+            data = stream.read(512 * 1024 + 1)
+        (folder/'kodi.log').write_bytes(data[:512 * 1024])
+        return dict(status='partial' if len(data) > 512 * 1024 else 'saved')
+    except OSError as exc:
+        return dict(status='unavailable', error=str(exc))
+
+
+def chain_snapshot(folder, name, debug, audit, include_tx=False):
+    result = dict(start_uptime=uptime(), state=debug['state'](), kodi=debug['kodi_state']())
+    if include_tx:
+        result['hdmi_tx'] = audit['hdmi_snapshot'](audit['snapshot']())
+    result['end_uptime'] = uptime()
+    save(folder/name, result)
+    return name
+
+
+@contextmanager
+def playback_trace(audit, folder, phase, row):
+    owner = folder/(phase+'.owner.json')
+    try:
+        audit['arm'](folder, phase)
+        yield
+    finally:
+        if owner.is_file() and owner.stat().st_size:
+            audit['freeze'](folder, phase)
+            timeline = folder/(phase+'.json')
+            row['playback_trace'] = str(timeline.relative_to(folder.parent))
+            row['playback_state'] = json.loads(timeline.read_text())['state']
+
+
+def usb_mounts():
+    mount = {line.split()[1]: line.split()[0] for line in MOUNTS.read_text().splitlines()}
+    return (mount.get('/flash'), mount.get('/storage')) == ('/dev/sda1', '/dev/sda2')
+
+
+def archive_usb(out):
+    if not usb_mounts():
+        raise RuntimeError('USB mounts changed; snapshots retained in /run')
+    if USB_EVIDENCE.is_symlink():
+        raise RuntimeError('USB evidence directory is a symlink')
+    USB_EVIDENCE.mkdir(exist_ok=True)
+    target = USB_EVIDENCE/(out.name+'.tar.gz')
+    partial = target.with_suffix('.partial')
+    try:
+        with tarfile.open(partial, 'x:gz', compresslevel=3) as archive:
+            archive.add(out, arcname=out.name)
+        partial.rename(target)
+    finally:
+        partial.unlink(missing_ok=True)
+    return target
 
 
 def hdmi_state():
@@ -97,10 +173,11 @@ def run(args, out):
     env = dict(os.environ, E900_CAPTURE_FOLDER=str(out/'packets'), E900_CAPTURE_SKIP_SYNC='1')
     loopback = runpy.run_path(str(HERE/'e900-loopback.py'))['Loopback'](out, capture_env=env)
     sparse = runpy.run_path(str(HERE/'e900-pixel-probe.py'))['collect']
+    debug = runpy.run_path(str(HERE/'e900-debug.py'))
+    audit = runpy.run_path(str(HERE/'e900-playback-audit.py'))
     results = dict(boot=BOOT.read_text().strip(), file=str(args.sample), phases={})
     summary = out/'result.json'
-    mount = {line.split()[1]: line.split()[0] for line in MOUNTS.read_text().splitlines()}
-    if (mount.get('/flash'), mount.get('/storage')) != ('/dev/sda1', '/dev/sda2'):
+    if not usb_mounts():
         raise RuntimeError('Expected /flash and /storage on the USB test disk')
     if not VDIN_OPT_IN.is_file() or VDIN_OPT_IN.read_text().strip() not in ('N', '0'):
         raise RuntimeError('Need the diagnostic VDIN build and a fresh, unused VDIN boot')
@@ -118,7 +195,8 @@ def run(args, out):
     hdmi = hdmi_state()
     if hdmi['mode'] != '1080p50hz' or hdmi['hpd'] != '1' or hdmi['ready'] != '1':
         raise RuntimeError('Use the calibrated 1080p50 HDMI configuration')
-    results['hdmi'] = hdmi
+    results.update(hdmi=hdmi, sample_sha256=sha256(args.sample.read_bytes()).hexdigest(),
+                   alignment='same boot and playback interval; collectors are not frame-atomic')
     started = False
 
     def stop_owned():
@@ -147,53 +225,79 @@ def run(args, out):
             cleanup.callback(rpc, 'Application.SetVolume', volume=volume)
             cleanup.callback(stop_owned)
             rpc('Application.SetVolume', volume=0)
-            for phase, knob, expected in (('before', 3, '3'), ('default', -1, '5')):
-                row = results['phases'][phase] = {}
-                since = float(UPTIME.read_text().split()[0])
+            for phase, knob, expected, life in (('before', 3, '3', 'first'), ('default', -1, '5', 'replay')):
+                phase_dir = out/phase
+                phase_dir.mkdir()
+                row = results['phases'][phase] = dict(directory=phase_dir.name)
+                since = uptime()
+                log_start = kodi_log_mark()
                 row['start_uptime'] = since
+                row['idle_snapshot'] = chain_snapshot(phase_dir, 'idle.json', debug, audit)
                 save(summary, results)
                 try:
                     write(mode, knob)
                     write(trace, 'Y')
                     write(sample, 1)
                     print(f'{phase}: starting DI policy {expected}', flush=True)
-                    arm_submit()
-                    try:
-                        rpc('Player.Open', item={'file': str(args.sample)}, options={'resume': False})
-                        def ready():
-                            return ('ammvdec_h264' in DECODER.read_text()
-                                    and (DI/'post_blend').read_text().strip() == expected)
-                        wait_for(ready, f'DI policy {expected} did not become active')
-                        time.sleep(.35)
-                    finally:
-                        freeze()
+                    with playback_trace(audit, out/'playback', life, row):
+                        arm_submit()
+                        try:
+                            rpc('Player.Open', item={'file': str(args.sample)}, options={'resume': False})
+                            def ready():
+                                return ('ammvdec_h264' in DECODER.read_text()
+                                        and (DI/'post_blend').read_text().strip() == expected)
+                            wait_for(ready, f'DI policy {expected} did not become active')
+                            time.sleep(.35)
+                        finally:
+                            freeze()
                     row['submit'] = submit['export']()
                     row['decoder'] = DECODER.read_text()
                     ensure_scene(hdmi, expected)
+                    row['active_snapshot'] = chain_snapshot(phase_dir, 'active.json', debug, audit, include_tx=True)
+                    save(summary, results)
                     if not started:
                         subprocess.run(['sh', str(HERE/'e900-start-capture.sh')],
                                        env=env, check=True, timeout=25)
                         started = True
                         cleanup.callback(stop_vdin)
-                    row['steady_uptime'] = float(UPTIME.read_text().split()[0])
+                    row['steady_uptime'] = uptime()
+                    row['steady_before'] = chain_snapshot(phase_dir, 'steady-before.json', debug, audit, include_tx=True)
                     arm_submit()
                     try:
+                        row['vpp_event_arm'] = debug['knob']('amvideo', 'gxlx2_stage_samples', 4)
                         time.sleep(.35)
                     finally:
+                        debug['knob']('amvideo', 'gxlx2_stage_samples', 0)
                         freeze()
                     row['steady_submit'] = submit['export']()
                     row['encp'] = loopback(phase)
                     ensure_scene(hdmi, expected)
+                    row['canvas_start_uptime'] = uptime()
+                    row['canvas'] = debug['canvas_capture'](phase_dir)
+                    row['canvas_end_uptime'] = uptime()
                     row['vpp_candidates'] = sparse(timeout=5)
                     if row['vpp_candidates'].get('restore_pending') or row['vpp_candidates'].get('cleanup_error'):
                         raise RuntimeError('Sparse selector cleanup did not complete')
                     ensure_scene(hdmi, expected)
+                    row['steady_after'] = chain_snapshot(phase_dir, 'steady-after.json', debug, audit, include_tx=True)
                     if row['encp']['status'] != 'fresh_completed_pair':
                         raise RuntimeError(f'{phase}: {row["encp"].get("error")}')
                 finally:
                     write(sample, 0)
                     write(trace, 'N')
-                    row['logs'] = diag_log(since)
+                    row['end_uptime'] = uptime()
+                    row['kodi_log'] = save_kodi_log(phase_dir, log_start)
+                    try:
+                        logs = read_logs(since)
+                        (phase_dir/'dmesg.txt').write_text('\n'.join(logs)+'\n')
+                        row['kernel_coverage'] = {
+                            marker: sum(marker in line for line in logs)
+                            for marker in ('E900-DI-WR', 'E900-DI-FIELD ready',
+                                           'plane=nr row=', 'plane=mtn row=', 'E900-DI-PORT live',
+                                           'E900-DI-MIX', 'e900-stage ', 'e900-snapshot ')
+                        }
+                    except (OSError, subprocess.SubprocessError) as exc:
+                        row['dmesg_error'] = str(exc)
                     save(summary, results)
                 if phase == 'before':
                     # Keep a single VDIN session across the two playback windows.
@@ -218,9 +322,18 @@ def main():
     out = Path('/run')/f'e900-di-{time.time_ns()}'
     out.mkdir(mode=0o700)
     print(out, flush=True)
-    with open('/run/e900-submit.lock', 'a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args, out)
+    with ExitStack() as locks:
+        for name in ('e900-submit.lock', 'e900-playback.lock'):
+            lock = locks.enter_context((Path('/run')/name).open('a'))
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            run(args, out)
+        finally:
+            if (out/'result.json').is_file():
+                try:
+                    print(f'USB archive: {archive_usb(out)}', flush=True)
+                except (OSError, RuntimeError, tarfile.TarError) as exc:
+                    print(f'USB archive failed: {exc}; snapshots remain in {out}', flush=True)
 
 
 if __name__ == '__main__':
