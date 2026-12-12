@@ -1,0 +1,90 @@
+Subject: [E900] correlate DI input canvases and pre IRQ status by field
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.h
++++ b/drivers/amlogic/media/deinterlace/deinterlace.h
+@@ -191,6 +191,7 @@
+ 	int throw_flag;
+ 	int invert_top_bot_flag;
+ 	int seq;
++	u8 e900_pre_irq_done;
+ 	int pre_ref_count; /* none zero, is used by mem_mif,
+ 			    * chan2_mif, or wr_buf
+ 			    */
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -3754,6 +3754,8 @@
+ 	 */
+ 
+ 	if (di_pre_stru.di_wr_buf) {
++		/* Reset the completion bits before this buffer is handed to pre. */
++		WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_done, 0);
+ 		di_pre_stru.di_wr_buf->sts |= EDI_ST_PRE_SET;
+ 		di_dbg_log_save(0x30, di_pre_stru.di_wr_buf);
+ 	}
+@@ -4037,11 +4039,12 @@
+ 	    !__ratelimit(&rate))
+ 		return;
+ 
+-	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d\n",
++	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d irq_done=%x nr_stride=%u\n",
+ 		 buf->seq, buf->index, buf->vframe->type, buf->nr_adr,
+ 		 buf->mtn_adr, buf->canvas_width[MTN_CANVAS],
+ 		 buf->canvas_height, (unsigned int)di_pre_rdma_enable,
+-		 buf->throw_flag);
++		 buf->throw_flag, (unsigned int)READ_ONCE(buf->e900_pre_irq_done),
++		 buf->canvas_width[NR_CANVAS]);
+ }
+ 
+ static void pre_de_done_buf_config(void)
+@@ -5632,6 +5635,10 @@
+ 			nr_ds_irq();
+ 		/* disable mif */
+ 		enable_di_pre_mif(false, mcpre_en);
++		/* Keep raw NRWR/MTNWR bits from the accepted IRQ, before recycle. */
++		if (di_pre_stru.di_wr_buf)
++			WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_done,
++				   data32 & 3);
+ 		di_pre_stru.pre_de_process_done = 1;
+ 		di_pre_stru.pre_de_busy = 0;
+ 
+@@ -5972,7 +5979,8 @@
+ 
+ static void e900_di_trace_post_fields(unsigned int call,
+ 				      const struct di_buf_s *post,
+-				      unsigned int mtn_canvas)
++				      unsigned int mtn_canvas,
++				      unsigned int if1, unsigned int if2)
+ {
+ 	const struct di_buf_s *prev = post->di_buf_dup_p[0];
+ 	const struct di_buf_s *curr = post->di_buf_dup_p[1];
+@@ -5982,11 +5990,12 @@
+ 	    !next->vframe)
+ 		return;
+ 
+-	pr_info("E900-DI-FIELD request call=%u prev=%d/%d/%x/%lx curr=%d/%d/%x/%lx next=%d/%d/%x/%lx mtn=%lx canvas=%02x\n",
++	pr_info("E900-DI-FIELD request call=%u prev=%d/%d/%x/%lx curr=%d/%d/%x/%lx next=%d/%d/%x/%lx mtn=%lx canvas=%02x prev_slot=%02x next_slot=%02x if1=%02x if2=%02x\n",
+ 		 call, prev->seq, prev->index, prev->vframe->type, prev->nr_adr,
+ 		 curr->seq, curr->index, curr->vframe->type, curr->nr_adr,
+ 		 next->seq, next->index, next->vframe->type, next->nr_adr,
+-		 next->mtn_adr, mtn_canvas);
++		 next->mtn_adr, mtn_canvas, prev->nr_canvas_idx,
++		 next->nr_canvas_idx, if1, if2);
+ }
+ 
+ static int
+@@ -6485,9 +6494,13 @@
+ 			 di_post_stru.di_buf0_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf1_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf2_mif.canvas0_addr0);
+-	if (trace_post && post_blend == PULL_DOWN_NORMAL && blend_mtn_en)
++	if (trace_post && blend_mtn_en &&
++	    (post_blend == PULL_DOWN_NORMAL ||
++	     post_blend == PULL_DOWN_NORMAL_2))
+ 		e900_di_trace_post_fields(trace_call, di_buf,
+-					  di_post_stru.di_mtnprd_mif.canvas_num);
++			di_post_stru.di_mtnprd_mif.canvas_num,
++			di_post_stru.di_buf1_mif.canvas0_addr0,
++			di_post_stru.di_buf2_mif.canvas0_addr0);
+ 	if (di_post_stru.update_post_reg_flag) {
+ 		enable_di_post_2(
+ 			&di_post_stru.di_buf0_mif,

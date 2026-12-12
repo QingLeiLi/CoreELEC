@@ -48,3 +48,11 @@ python3 e900-submit-trace.py stop --generation "$generation" --out "$dest/defaul
 同一 USB boot `56808c7b-6f8b-4f85-8e8c-616d90859eac` 实测。Kodi 空闲时在主界面，`mcpre_en=N`、`overturn=N`。同片同 HDMI（1080p50、12-bit YUV444 SDR），用户确认默认模式 5 和对调模式 6 都稳定浅蓝。第一次模式 6 的提交成功采到，用户未看到画面；第二轮有目视确认。两轮模式 6 均在播放退出后还原 `debug_blend_mode=-1`，只使用 U 盘系统。
 
 目视对照两侧的稳态 `DI_POST_CTRL`（`0xc008117d/0xe008117d`）、`DI_BLEND_CTRL`（`0x81f00000`）、MTNRD（`0x1d100/0x1d700`）和 IF1/IF2 槽集合一致，记录均未溢出，解码采样零错误。本次对调前后场仍不能恢复画面。下一次补观测时，应按同一场序号记录两路读口对应的完整 Canvas 地址、场像素和运动图，再用经彩条校准的下游回采确认输出。单独使用 `canvas_read()` 只能读取软件影子。原始数据在本地 `cloud-artifacts/48837273421/usb-di-swap{,-baseline,-repeat}.json`。
+
+### 0084 按场关联硬件完成状态
+
+在 `pre_de_process()` 提交新场前清除本缓冲的旧完成位。接收 pre IRQ 时，把应答前读取的 NRWR/MTNWR 状态最低两位保存到该次写入的缓冲。进入 pre-ready 时从这个缓冲取完成位、NR/MTN 地址及步长。这样 pre RDMA 延迟入队时，记录跟着缓冲走，避免把下一次 IRQ 归给前一场。模式 5 和 6 的 post 记录均包含前场和后场各绑定的 Canvas 槽及 IF1/IF2 实际使用的槽，配合 0082 的提交序列核对。
+
+`pre_de_done_buf_config()` 可能在持有 `plist_lock` 并关本地 IRQ 时执行。已有 `dump_pic` 会做映射、文件操作或取出并归还帧，不能放到这个钩子。`di_vmap()` 对低端 CMA 使用直接映射，对高端页可能分配并建立映射，`codec_mm_dma_flush()` 的方向和调用时机也不能直接套用。像素探针下一步需先确定两种分配路径的 CPU/DMA 同步方案和容量边界，在同一所有权周期保存小块 NR/MTN 样本，避免在临界区分配或写文件。原始完成位和 Canvas 绑定只证明中断状态和软件选址，不能证明内存内容或混合输出有效。
+
+0084 已用本地固定源码编译 ARM64 的 `deinterlace.o` 和 `deinterlace_hw.o`，并验证补丁零模糊应用。整镜像、实机和原始像素采集待完成；补齐像素探针后再合入同一次 U 盘验证构建。
