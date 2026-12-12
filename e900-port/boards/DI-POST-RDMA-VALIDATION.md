@@ -40,7 +40,11 @@ python3 e900-submit-trace.py stop --generation "$generation" --out "$dest/defaul
 
 - `amvideocap` 用显示 vframe 的 Canvas 作 GE2D 输入。`dump_pic capture_post` 会取出并归还 vframe，随后读取其 NR 地址。这两个入口都无法看到 inline DI 混合后的像素，也无法按 post 消费的序号读取指定 IF2 场。
 - `de_post_process()` 的 DI 写回分支同时关 inline 的 `di_vpp_en`、开 `di_ddr_en`，板级默认也未声明 `post-wr-support`。写回会改变被测路径。USB 产物的 kernel config 和补丁清单也确认这版未编入已校准的 VDIN 回环。日后启用 VDIN，可在 ENCP 验证新鲜输出像素，位置在 DI 与 VPP 之后。
-- 源码另有 `debug_blend_mode=6`（`PULL_DOWN_NORMAL_2`）。`mcpre_en=N` 且无翻转时，相比多场模式 5，IF1/IF2 的前后场对调，IF0 仍取当前场，运动图仍取后场，硬件 blend 模式仍为 3。可用当前 U 盘做一轮对照。先在菜单空闲态处理首次设置向导，之后同片、同 HDMI 模式确认默认多场仍复现。试验期间用提交表核对场索引交换及控制字、运动 Canvas 的角色，0080 的场来源日志仅覆盖模式 5；模式 6 不能用缺失的来源日志代替核对。
-- 若对调后彩条恢复且持续运动，优先核对 IF1/IF2 的场分配和读口配置；若仍浅蓝，仅排除这次对调能恢复画面，继续保留 IF2 读口/像素、运动图及 blend 候选。画面或提交与预期不符、解码停顿、出现设置向导时，结束该轮并还原 `debug_blend_mode=-1`。这一步尚未在盒子上执行。
+- 源码另有 `debug_blend_mode=6`（`PULL_DOWN_NORMAL_2`）。`mcpre_en=N` 且无翻转时，相比多场模式 5，IF1/IF2 的前后场对调，IF0 仍取当前场，运动图仍取后场，硬件 blend 模式仍为 3。可用当前 U 盘做一轮对照。先在菜单空闲态处理首次设置向导，之后同片、同 HDMI 模式确认默认多场仍复现。试验期间用提交表核对控制字和运动 Canvas，用源码核对两场如何绑定到 IF1/IF2。两路仍用固定的两个 Canvas 槽，交换的是槽所指的缓冲。0080 的场来源日志仅覆盖模式 5，模式 6 缺少实际槽地址回读。
+- 若对调后彩条恢复且持续运动，优先核对 IF1/IF2 的场分配和读口配置；若仍浅蓝，仅排除这次对调能恢复画面，继续保留 IF2 读口/像素、运动图及 blend 候选。画面或提交与预期不符、解码停顿、出现设置向导时，结束该轮并还原 `debug_blend_mode=-1`。
 
 同次 U 盘启动的 Kodi 日志显示，设置向导 XML 于 09:13:31 载入，首个样片于 09:19:33 打开。运行中的设置插件在未完成向导时独立启动 `openWizard` 线程。用户观察到向导叠在彩条上，首次可见时刻未测得。后续目视对照先在停播状态处理向导，再开始回放，以便分清首次设置界面和视频层。
+
+同一 USB boot `56808c7b-6f8b-4f85-8e8c-616d90859eac` 实测。Kodi 空闲时在主界面，`mcpre_en=N`、`overturn=N`。同片同 HDMI（1080p50、12-bit YUV444 SDR），用户确认默认模式 5 和对调模式 6 都稳定浅蓝。第一次模式 6 的提交成功采到，用户未看到画面；第二轮有目视确认。两轮模式 6 均在播放退出后还原 `debug_blend_mode=-1`，只使用 U 盘系统。
+
+目视对照两侧的稳态 `DI_POST_CTRL`（`0xc008117d/0xe008117d`）、`DI_BLEND_CTRL`（`0x81f00000`）、MTNRD（`0x1d100/0x1d700`）和 IF1/IF2 槽集合一致，记录均未溢出，解码采样零错误。本次对调前后场仍不能恢复画面。下一次补观测时，应按同一场序号记录两路读口对应的完整 Canvas 地址、场像素和运动图，再用经彩条校准的下游回采确认输出。单独使用 `canvas_read()` 只能读取软件影子。原始数据在本地 `cloud-artifacts/48837273421/usb-di-swap{,-baseline,-repeat}.json`。
