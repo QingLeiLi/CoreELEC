@@ -21,6 +21,11 @@ with tempfile.TemporaryDirectory(prefix='e900-submit-') as td:
  assert new.index('e900_submit_end(i, rdma_status, 2);')<new.index('ins->op->irq_cb(ins->op->arg);')
  assert new.index('e900_submit_table(handle, trigger_type,')>new.index('memcpy(ins->rdma_table_addr')
  assert not re.search(r'\b(?:READ|WRITE)_VCBUS|pr_info\(',header)
+ canvas=(r/'drivers/amlogic/media/common/canvas/canvas.c').read_text()
+ snapshot=fn(canvas,'canvas_snapshot_hw')
+ assert snapshot.index('canvas_pool_canvas_alloced') < snapshot.index('canvas_lock')
+ assert snapshot.index('canvas_lock') < snapshot.index('*shadow =') < snapshot.index('canvas_read_hw(') < snapshot.index('canvas_unlock')
+ assert 'CANVAS_LUT_WR_EN' not in fn(canvas,'canvas_read_hw')
  c=r'''
 #include <assert.h>
 #include <stdbool.h>

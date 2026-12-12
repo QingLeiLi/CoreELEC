@@ -1,0 +1,116 @@
+Subject: [E900] snapshot DI reader Canvas lookup entries under the Canvas lock
+
+--- a/include/linux/amlogic/media/canvas/canvas.h
++++ b/include/linux/amlogic/media/canvas/canvas.h
+@@ -79,6 +79,8 @@
+ 	u32 blkmode, u32 endian);
+ 
+ extern void canvas_read(u32 index, struct canvas_s *p);
++int canvas_snapshot_hw(u32 index, struct canvas_s *hardware,
++		       struct canvas_s *shadow);
+ 
+ extern void canvas_copy(unsigned int src, unsigned int dst);
+ 
+--- a/drivers/amlogic/media/common/canvas/canvas.c
++++ b/drivers/amlogic/media/common/canvas/canvas.c
+@@ -219,6 +219,26 @@
+ 
+ 
+ 
++/* Compare LUT readback and cached words in the same writer critical section. */
++int canvas_snapshot_hw(u32 index, struct canvas_s *hardware,
++		       struct canvas_s *shadow)
++{
++	struct canvas_device_info *info = &canvas_info;
++	unsigned long flags, fiqflags;
++	int ret;
++
++	if (!READ_ONCE(info->reg_base) || !CANVAS_VALID(index) ||
++	    !canvas_pool_canvas_alloced(index))
++		return -ENODEV;
++
++	canvas_lock(info, flags, fiqflags);
++	*shadow = info->canvasPool[index];
++	ret = canvas_read_hw(index, hardware);
++	canvas_unlock(info, flags, fiqflags);
++	return ret;
++}
++EXPORT_SYMBOL_GPL(canvas_snapshot_hw);
++
+ void canvas_config_ex(u32 index, ulong addr, u32 width, u32 height, u32 wrap,
+ 	u32 blkmode, u32 endian)
+ {
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -6077,10 +6077,28 @@
+  * A matching previous request is a candidate for comparison, not an RDMA
+  * completion marker. The two lines share the local post callback number.
+  */
++static void e900_di_trace_canvas(unsigned int call, const char *port,
++				 unsigned int slot)
++{
++	struct canvas_s hardware, shadow;
++	int ret = canvas_snapshot_hw(slot, &hardware, &shadow);
++
++	if (ret) {
++		pr_info("E900-DI-LUT call=%u port=%s slot=%02x error=%d\n",
++			call, port, slot, ret);
++		return;
++	}
++	pr_info("E900-DI-LUT call=%u port=%s slot=%02x actual=%08x/%08x expected=%08x/%08x addr=%lx/%lx stride=%u/%u height=%u/%u match=%u\n",
++		call, port, slot, hardware.dataL, hardware.dataH,
++		shadow.dataL, shadow.dataH, hardware.addr, shadow.addr,
++		hardware.width, shadow.width, hardware.height, shadow.height,
++		hardware.dataL == shadow.dataL && hardware.dataH == shadow.dataH);
++}
++
+ static bool e900_di_post_read(unsigned int call, u32 type)
+ {
+ 	static DEFINE_RATELIMIT_STATE(rate, 5 * HZ, 8);
+-	u32 route;
++	u32 route, ctrl, mtn, if1, if2, gen1, gen2;
+ 
+ 	if (!READ_ONCE(e900_di_trace) || !is_meson_gxlx2_cpu() ||
+ 	    !READ_ONCE(e900_di_legacy) || (post_wr_en && post_wr_support) ||
+@@ -6096,22 +6114,35 @@
+ 		return true;
+ 	}
+ 
++	ctrl = Rd(DI_POST_CTRL);
++	mtn = Rd(DI_MTNRD_CTRL);
++	if1 = Rd(DI_IF1_CANVAS0);
++	if2 = Rd(DI_IF2_CANVAS0);
++	gen1 = Rd(DI_IF1_GEN_REG);
++	gen2 = Rd(DI_IF2_GEN_REG);
+ 	pr_info("E900-DI-POST live call=%u route=%08x active=1 ctrl=%08x blend=%08x size=%08x if0=%06x if1=%06x if2=%06x\n",
+-		 call, route, Rd(DI_POST_CTRL), Rd(DI_BLEND_CTRL),
+-		 Rd(DI_POST_SIZE), Rd(VD1_IF0_CANVAS0), Rd(DI_IF1_CANVAS0),
+-		 Rd(DI_IF2_CANVAS0));
++		 call, route, ctrl, Rd(DI_BLEND_CTRL), Rd(DI_POST_SIZE),
++		 Rd(VD1_IF0_CANVAS0), if1, if2);
+ 	pr_info("E900-DI-FIELD live call=%u mtn_ctrl=%08x mtn_x=%08x mtn_y=%08x\n",
+-		 call, Rd(DI_MTNRD_CTRL), Rd(DI_MTNPRD_X), Rd(DI_MTNPRD_Y));
++		 call, mtn, Rd(DI_MTNPRD_X), Rd(DI_MTNPRD_Y));
+ 	pr_info("E900-DI-PORT live call=%u port=1 gen=%08x gen2=%08x gen3=%08x lx=%08x ly=%08x cx=%08x cy=%08x repeat=%08x fmt=%08x width=%08x\n",
+-		call, Rd(DI_IF1_GEN_REG), Rd(DI_IF1_GEN_REG2),
++		call, gen1, Rd(DI_IF1_GEN_REG2),
+ 		Rd(DI_IF1_GEN_REG3), Rd(DI_IF1_LUMA_X0), Rd(DI_IF1_LUMA_Y0),
+ 		Rd(DI_IF1_CHROMA_X0), Rd(DI_IF1_CHROMA_Y0),
+ 		Rd(DI_IF1_RPT_LOOP), Rd(DI_IF1_FMT_CTRL), Rd(DI_IF1_FMT_W));
+ 	pr_info("E900-DI-PORT live call=%u port=2 gen=%08x gen2=%08x gen3=%08x lx=%08x ly=%08x cx=%08x cy=%08x repeat=%08x fmt=%08x width=%08x\n",
+-		call, Rd(DI_IF2_GEN_REG), Rd(DI_IF2_GEN_REG2),
++		call, gen2, Rd(DI_IF2_GEN_REG2),
+ 		Rd(DI_IF2_GEN_REG3), Rd(DI_IF2_LUMA_X0), Rd(DI_IF2_LUMA_Y0),
+ 		Rd(DI_IF2_CHROMA_X0), Rd(DI_IF2_CHROMA_Y0),
+ 		Rd(DI_IF2_RPT_LOOP), Rd(DI_IF2_FMT_CTRL), Rd(DI_IF2_FMT_W));
++
++	/* Packed single-plane fields only. Use the current hardware indices. */
++	if ((ctrl & (BIT(1) | BIT(5))) && (gen1 & BIT(0)))
++		e900_di_trace_canvas(call, "if1", if1 & 0xff);
++	if ((ctrl & BIT(5)) && (gen2 & BIT(0)))
++		e900_di_trace_canvas(call, "if2", if2 & 0xff);
++	if (ctrl & BIT(4))
++		e900_di_trace_canvas(call, "mtn", (mtn >> 8) & 0xff);
+ 	return true;
+ }
+ 

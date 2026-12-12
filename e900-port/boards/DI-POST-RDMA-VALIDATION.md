@@ -110,3 +110,13 @@ python3 e900-di-compare.py /storage/e900-di-test/diag-1080i50-bff-h264-25s.ts
 | ENCP 到 HDMI | 校准过的 ENCP 双帧、原始回采包、槽关联及 CRC，以及独立的 HDMI TX 配置、AVMUTE 和 Kodi GUI 状态 |
 
 `result.json` 索引窗口、可用日志、环溢出、取样文件和失败原因。快照先写 `/run`，成功或部分失败都尽量打包到 U 盘的 `/storage/e900-evidence/`。仅当 /flash 和 /storage 仍是本次 U 盘时归档。空间不足时保留 `/run`，重启前可将其取回。整个窗口内是相邻取样，并非同一硬件帧上的原子快照。DI 混合直出没有已校准的独立像素口，HDMI TX 只存配置和状态，电视画面仍需实物观察。
+
+### 0088 查到读口硬件 Canvas 地址
+
+0087 的 IF1/IF2/MTNRD 实时寄存器只给出 Canvas 槽号。0088 进一步把当前硬件槽号查到真实 LUT 项，同时取驱动影子，逐字保存地址、stride、height 和包含块布局与 endian 的原始字。查询用既有 Canvas 读选择器，和驱动配置共享 Canvas 锁，只读实际启用的 packed 路由候选。每路 `E900-DI-LUT` 与同一 `call` 的实际端口和运动读值配对；再按时间、有效批次及前一请求的场身份，核对期望物理地址。不同寄存器顺序读取，仍非原子硬件锁存。
+
+- 读口槽号偏离前一有效提交时，追 IF1/IF2 或 MTNRD 对应 RDMA 批次。
+- 槽号正确但 LUT 实址、stride 或布局偏离该场绑定时，追 Canvas 配置或槽覆盖。用同锁下的硬件与影子比较区分两者。
+- 槽号、硬件 LUT 和 NR/MTN 样本一致且回采仍浅蓝时，记录剩余边界为读请求实际取数、DI 混合及 VPP；不能把地址正确当成像素被消费。
+
+厂商同树内的 DI ready 调试序列在禁用代码里会切换选择器并复位 pre；新版 DI CRC 地址与本代的运动读／写配置重叠。两者都未用作 GXLX2 现场探针。没有确认可靠的 inline DI 混合直出读口。

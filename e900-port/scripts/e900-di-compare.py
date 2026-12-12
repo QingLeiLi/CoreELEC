@@ -294,6 +294,7 @@ def run(args, out):
                             marker: sum(marker in line for line in logs)
                             for marker in ('E900-DI-WR', 'E900-DI-FIELD ready',
                                            'plane=nr row=', 'plane=mtn row=', 'E900-DI-PORT live',
+                                           'E900-DI-LUT',
                                            'E900-DI-MIX', 'e900-stage ', 'e900-snapshot ')
                         }
                     except (OSError, subprocess.SubprocessError) as exc:

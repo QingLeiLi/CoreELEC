@@ -1070,5 +1070,21 @@
     "git_blob_sha1": "be8b34d2b708e446974ec72e829fd534515cc716",
     "sha256": "c7c4ab3c112cc423636527e3c976b3ddf71fc990a3daef1c586566132aafc65e",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "include/linux/amlogic/media/canvas/canvas.h",
+    "git_blob_sha1": "08924274db52d540a78e629267178d97b2fabb2d",
+    "sha256": "156f67d1dbddc715e90deb32ada74e1f6bbea7591c0770d7b28925a3d1f04a96",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/common/canvas/canvas.c",
+    "git_blob_sha1": "01698e6ed923b4cfe644b2108ec60687b9e9753c",
+    "sha256": "560d6da850a566c69955408e72604a6c9406847658537bacfda58f1e8b9f769d",
+    "verified": true
   }
 ]
