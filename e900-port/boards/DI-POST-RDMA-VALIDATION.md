@@ -199,3 +199,5 @@ FIFO 镜像 SHA-256 为 `d848e3d458826826f73f55e23ab8eb9e6eb2935725d50e466234ed4
 用户随后确认 FIFO 试验镜像启动失败。Mac 未找到此次启动的 netconsole 记录，UDP 6666 未见接收进程。本镜像 `CONFIG_NETCONSOLE=m`，现有脚本要在有线链路可用后加载模块，本次重启没有收到 READY。缺失日志无法定位最后执行到的函数，也不能确认已写入 FIFO。待从 U 盘恢复同版 `e900-Image-48918901401-stock`，读取 SHA-256 并验证原内核启动。可用的本地副本为 `cloud-artifacts/48918901401/Image`（`88233ae39be1eb7be4184fc0a7efcda080ea06d19a1173e9d0969bdb05c948bb`）。
 
 用户改从 eMMC 启动并插回 U 盘后，通过已知 SSH 地址进入 boot `7de8c29c-21e9-4b8c-856d-02aa3dc7c26b`。确认系统的 `/flash`、`/storage` 来自 `/dev/bootfiles`、`/dev/data`，Netac OnlyDisk 的 `/dev/sda1` 挂载在 `/var/media/COREELEC`。只在该 U 盘分区以同版备份原子替换 `e900-Image`，读回 SHA-256 与本地原内核相符，备份保留。Kodi 正在播放视频，空闲重启检查阻止了切换，U 盘启动待下次重启确认。U 盘证据分区剩余 1024 字节，eMMC 未修改。
+
+按用户要求清理 U 盘。已逐个核对 Mac 副本后删除重复内核副本、历史证据、启动计时记录和 25 秒测试样片，共 19 个文件。当前 `e900-Image` 读回仍匹配 48918901401 原内核，完整的 `e900-rollback-before-48918901401` 保留。U 盘 BOOT 和 STORAGE 分别剩余约 73 MiB、21 MiB。证据在原有本地归档以及 `cloud-artifacts/48918901401/usb-cleanup-extras.tar.gz`，样片仍在 Mac 的 `cloud-artifacts/48837273421/`，后续试验按需暂存到盒子 RAM。
