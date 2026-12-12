@@ -87,10 +87,14 @@ def exercise(positive_ok):
             (folder/(phase+'.json')).write_text('{"records": [], "state": {"overflow": 0}}')
             events.append(f'freeze {phase}')
 
+        def sparse(timeout):
+            assert timeout > 128 / 25
+            return {'status': 'collected_uncalibrated'}
+
         scripts = {'e900-submit-trace.py': dict(state=lambda value: value, read=lambda _: scan,
                                                 write=submit_write, export=lambda: dict(scan)),
                    'e900-loopback.py': {'Loopback': lambda *a, **kw: frames},
-                   'e900-pixel-probe.py': {'collect': lambda **kw: {'status': 'collected_uncalibrated'}},
+                   'e900-pixel-probe.py': {'collect': sparse},
                    'e900-debug.py': dict(state=lambda: {'decoder': 'stub'}, kodi_state=lambda: {},
                                          knob=lambda *a: {'status': 'ok'},
                                          canvas_capture=lambda _: {'status': 'ok'}),
@@ -98,7 +102,7 @@ def exercise(positive_ok):
                                                   hdmi_snapshot=lambda _: {'status': 'collected_status_only'})}
         g.update(rpc=rpc, runpy=SimpleNamespace(run_path=lambda p: scripts[Path(p).name]),
                  subprocess=SimpleNamespace(run=start), read_logs=lambda _: ['E900-DI-FIELD fake'],
-                 hdmi_state=lambda: {'mode': '1080p50hz', 'hpd': '1', 'ready': '1'},
+                 hdmi_state=lambda: {'mode': '1080p50hz' if playing else '1080p60hz', 'hpd': '1', 'ready': '1'},
                  time=SimpleNamespace(monotonic=__import__('time').monotonic, sleep=lambda _: None))
         try:
             run(SimpleNamespace(sample=clip), root)
@@ -108,6 +112,7 @@ def exercise(positive_ok):
             assert positive_ok
         result = json.loads((root/'result.json').read_text())
         assert result['status'] == ('paired' if positive_ok else 'incomplete'), result
+        assert result['idle_hdmi']['mode'] == '1080p60hz' and result['hdmi']['mode'] == '1080p50hz'
         assert events == ['arm first', 'play 3', 'freeze first', 'start', 'before'] + (
             ['arm replay', 'play -1', 'freeze replay', 'default'] if positive_ok else [])
         phase = root/'before'
@@ -119,6 +124,10 @@ def exercise(positive_ok):
         assert [(di/p).read_text().strip() for p in ('debug_blend_mode','e900_di_trace','e900_di_sample')] == ['-1','N','0']
 
 
+reference = runpy.run_path(str(SCRIPT))['di_colorbar_reference']
+bars = bytes((255, 0, 0, 0, 255, 0, 255, 255, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255))
+assert reference(bars * 8, 6, 8)
+assert not reference(bytes(len(bars) * 8), 6, 8)
 exercise(True)
 exercise(False)
 with tempfile.TemporaryDirectory() as tmp:

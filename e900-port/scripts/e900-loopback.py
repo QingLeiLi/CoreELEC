@@ -23,7 +23,7 @@ def colorbar_reference(rgb, width, height):
 
 
 class Loopback:
-    def __init__(self, output, runner=subprocess.run, sleep=time.sleep, decoder=None, gui=None, capture_env=None):
+    def __init__(self, output, runner=subprocess.run, sleep=time.sleep, decoder=None, gui=None, capture_env=None, reference=colorbar_reference):
         self.output = Path(output); self.output.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(self.output).free < 64*1024*1024:
             raise RuntimeError('Need 64MiB free for image evidence')
@@ -31,6 +31,7 @@ class Loopback:
         self.capture_env = os.environ if capture_env is None else capture_env
         self.decoder = decoder or (lambda: Path('/sys/class/vdec/vdec_status').read_text())
         self.gui = gui or runpy.run_path(str(HERE / 'e900-debug.py'))['kodi_state']
+        self.reference = reference
         self.nonce = str(time.time_ns())
         self.previous_completion = self.previous_timestamp = None
         self.previous_session = self.previous_generation = None
@@ -76,7 +77,7 @@ class Loopback:
                 meta.update(packet=str(target.with_suffix('.e9cap')), png=str(target.with_suffix('.png')),
                             rgb_sha256=hashlib.sha256(rgb).hexdigest(),
                             rgb_min=min(rgb), rgb_max=max(rgb),
-                            colorbar_reference=colorbar_reference(rgb,meta['width'],meta['height']),
+                            colorbar_reference=self.reference(rgb,meta['width'],meta['height']),
                             gui_before=gui_before,gui_after=self.gui())
                 report['frames'].append(meta)
                 if 'ammvdec_h264' not in self.decoder():

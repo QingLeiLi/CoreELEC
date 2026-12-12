@@ -31,6 +31,7 @@ VDIN_ATTR = Path('/sys/class/vdin/vdin1/attr')
 def rpc(method, **params):
     request = dict(jsonrpc='2.0', id=1, method=method, params=params)
     with socket.create_connection(('127.0.0.1', 9090), timeout=3) as conn:
+        conn.settimeout(10)
         conn.sendall(json.dumps(request).encode() + b'\n')
         data = bytearray()
         while len(data) < 65536:
@@ -168,10 +169,27 @@ def ensure_scene(hdmi, expected):
         raise RuntimeError(f'Unexpected Kodi window during playback: {window}')
 
 
+def di_colorbar_reference(rgb, width, height):
+    # The interlaced DI clip has six bars and a moving overlay.
+    palette = ((255, 0, 0), (0, 255, 0), (255, 255, 0),
+               (0, 0, 255), (255, 0, 255), (0, 255, 255))
+    for index, expected in enumerate(palette):
+        column = width * (2 * index + 1) // (2 * len(palette))
+        matches = 0
+        for row in (height // 8, height // 4, 3 * height // 8):
+            offset = (row * width + column) * 3
+            pixel = rgb[offset:offset + 3]
+            if len(pixel) == 3 and all(abs(actual - value) <= 32 for actual, value in zip(pixel, expected)):
+                matches += 1
+        if matches < 2:
+            return False
+    return True
+
+
 def run(args, out):
     submit = runpy.run_path(str(HERE/'e900-submit-trace.py'))
     env = dict(os.environ, E900_CAPTURE_FOLDER=str(out/'packets'), E900_CAPTURE_SKIP_SYNC='1')
-    loopback = runpy.run_path(str(HERE/'e900-loopback.py'))['Loopback'](out, capture_env=env)
+    loopback = runpy.run_path(str(HERE/'e900-loopback.py'))['Loopback'](out, capture_env=env, reference=di_colorbar_reference)
     sparse = runpy.run_path(str(HERE/'e900-pixel-probe.py'))['collect']
     debug = runpy.run_path(str(HERE/'e900-debug.py'))
     audit = runpy.run_path(str(HERE/'e900-playback-audit.py'))
@@ -192,10 +210,11 @@ def run(args, out):
         raise RuntimeError('Restore idle DI diagnostic settings first')
     if (DI/'bypass_all').read_text().strip() != '0' or (DI/'e900_di_legacy').read_text().strip() != 'Y':
         raise RuntimeError('Legacy DI must be active with bypass off')
-    hdmi = hdmi_state()
-    if hdmi['mode'] != '1080p50hz' or hdmi['hpd'] != '1' or hdmi['ready'] != '1':
-        raise RuntimeError('Use the calibrated 1080p50 HDMI configuration')
-    results.update(hdmi=hdmi, sample_sha256=sha256(args.sample.read_bytes()).hexdigest(),
+    idle_hdmi = hdmi_state()
+    if idle_hdmi['hpd'] != '1' or idle_hdmi['ready'] != '1':
+        raise RuntimeError('HDMI output is unavailable')
+    hdmi = None
+    results.update(idle_hdmi=idle_hdmi, sample_sha256=sha256(args.sample.read_bytes()).hexdigest(),
                    alignment='same boot and playback interval; collectors are not frame-atomic')
     started = False
 
@@ -222,9 +241,11 @@ def run(args, out):
             cleanup.callback(write, trace, 'N')
             cleanup.callback(write, sample, 0)
             volume = rpc('Application.GetProperties', properties=['volume'])['volume']
-            cleanup.callback(rpc, 'Application.SetVolume', volume=volume)
+            if volume != 0:
+                cleanup.callback(rpc, 'Application.SetVolume', volume=volume)
             cleanup.callback(stop_owned)
-            rpc('Application.SetVolume', volume=0)
+            if volume != 0 and rpc('Application.SetVolume', volume=0) != 0:
+                raise RuntimeError('Kodi did not confirm zero volume')
             for phase, knob, expected, life in (('before', 3, '3', 'first'), ('default', -1, '5', 'replay')):
                 phase_dir = out/phase
                 phase_dir.mkdir()
@@ -252,6 +273,16 @@ def run(args, out):
                             freeze()
                     row['submit'] = submit['export']()
                     row['decoder'] = DECODER.read_text()
+
+                    def playback_hdmi():
+                        current = hdmi_state()
+                        if current['mode'] == '1080p50hz' and current['hpd'] == current['ready'] == '1':
+                            return current
+                        return None
+
+                    active_hdmi = wait_for(playback_hdmi, 'Playback did not settle at calibrated 1080p50')
+                    if hdmi is None:
+                        hdmi = results['hdmi'] = active_hdmi
                     ensure_scene(hdmi, expected)
                     row['active_snapshot'] = chain_snapshot(phase_dir, 'active.json', debug, audit, include_tx=True)
                     save(summary, results)
@@ -275,7 +306,8 @@ def run(args, out):
                     row['canvas_start_uptime'] = uptime()
                     row['canvas'] = debug['canvas_capture'](phase_dir)
                     row['canvas_end_uptime'] = uptime()
-                    row['vpp_candidates'] = sparse(timeout=5)
+                    # 128 samples at 25 frames/s need more than five seconds.
+                    row['vpp_candidates'] = sparse(timeout=8)
                     if row['vpp_candidates'].get('restore_pending') or row['vpp_candidates'].get('cleanup_error'):
                         raise RuntimeError('Sparse selector cleanup did not complete')
                     ensure_scene(hdmi, expected)
