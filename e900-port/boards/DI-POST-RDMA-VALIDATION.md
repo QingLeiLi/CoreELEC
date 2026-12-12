@@ -29,3 +29,11 @@ python3 e900-submit-trace.py stop --generation "$generation" --out "$dest/defaul
 ```
 
 对每个窗口分别保存原始 JSON、对应的 dmesg 日志、播放进度和解码错误计数。按 boot、代次、handle、batch 和 item 顺序检查 `1702` 大小、`1701` 初始与最终复位、`17e8/2010` GEN、`17e9/2011` Canvas 和 `170d` 混合控制。关联 `E900-DI-FIELD` 的 ready / request / live。两侧允许队列内容和场号变化，关注同一场请求对应的下一次读回。没有捕获首场、批次欠缺或 overflow 时，不把缺行解读成漏写。已有采集只能验证软件批次和 IRQ 关联，GO_FIELD 的硬件作用仍需要有效画面对照。
+
+## 48837273421 U 盘对照
+
+同 boot `56808c7b-6f8b-4f85-8e8c-616d90859eac`，`/flash=/dev/sda1`、`/storage=/dev/sda2`，两个诊断接口均为 1。用同一 25 秒 1080i50 样片，播放输出均为 1080p50 12-bit YUV444 SDR。用户确认直织彩条持续运动、默认多场稳定浅蓝。两次解码错误和丢帧均为零。两个首场窗口和两个稳态窗口均未溢出。
+
+首个完整配置批次，两侧的大小和初始 POST_CTRL 分别在 item 43、53，IF1 GEN 在 62、IF2 GEN 在 74，且 GEN 都是 `0x3a445701`（bit29=1）。最后的 POST_CTRL 都在 90，相关批次均有关联 IRQ。两侧共享的 GEN bit29 与复位提交顺序未分叉。首批开始在 IF2 Canvas（直织 0，多场 d8）以及混合和最终控制上分叉。稳态多场的 MTNRD、IF2 Canvas 和最终 POST_CTRL 依序落在同批。首组多场的三场 seq 1/2/3、场序及地址均与各自 pre-ready 对应，第三场运动地址同为 `0x375f2000`。未检查缓冲像素或 GO_FIELD 的硬件行为。后续优先验证处于活动状态的 IF2 和 blend，保留正常硬件控制组合。原始 JSON 在本地 `cloud-artifacts/48837273421/usb-di-{weave,default}.json`。
+
+同次 U 盘启动的 Kodi 日志显示，设置向导 XML 于 09:13:31 载入，首个样片于 09:19:33 打开。运行中的设置插件在未完成向导时独立启动 `openWizard` 线程。用户观察到向导叠在彩条上，首次可见时刻未测得。后续目视对照先在停播状态处理向导，再开始回放，以便分清首次设置界面和视频层。
