@@ -1,0 +1,154 @@
+Subject: [E900] log DI pre writer and post MIF configuration by field
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.h
++++ b/drivers/amlogic/media/deinterlace/deinterlace.h
+@@ -191,7 +191,8 @@
+ 	int throw_flag;
+ 	int invert_top_bot_flag;
+ 	int seq;
+-	u8 e900_pre_irq_done;
++	unsigned int e900_pre_input_seq;
++	u32 e900_pre_irq_status;
+ 	int pre_ref_count; /* none zero, is used by mem_mif,
+ 			    * chan2_mif, or wr_buf
+ 			    */
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -140,6 +140,19 @@
+ 		di_pre_stru.pre_de_irq_timeout_count, Rd(DI_ARB_CTRL),
+ 		Rd(DI_PRE_HOLD), Rd(DI_MTN_1_CTRL1), Rd(DI_CLKG_CTRL),
+ 		Rd(DI_INTR_CTRL));
++	if (stage == E900_DI_SUBMIT && di_pre_stru.di_wr_buf) {
++		const struct di_buf_s *buf = di_pre_stru.di_wr_buf;
++		const struct DI_SIM_MIF_s *nr = &di_pre_stru.di_nrwr_mif;
++		const struct DI_SIM_MIF_s *mtn = &di_pre_stru.di_mtnwr_mif;
++
++		pr_info("E900-DI-WR pre=%u idx=%d madi=%u mcdi=%u nr=%lx/%02x/%u/%u:%u,%u:%u mtn=%lx/%02x/%u:%u,%u:%u\n",
++			buf->e900_pre_input_seq, buf->index,
++			di_pre_stru.madi_enable, di_pre_stru.mcdi_enable,
++			buf->nr_adr, nr->canvas_num, nr->bit_mode,
++			nr->start_x, nr->end_x, nr->start_y, nr->end_y,
++			buf->mtn_adr, mtn->canvas_num, mtn->start_x,
++			mtn->end_x, mtn->start_y, mtn->end_y);
++	}
+ }
+ 
+ static DEFINE_SPINLOCK(di_lock2);
+@@ -3759,7 +3772,8 @@
+ 
+ 	if (di_pre_stru.di_wr_buf) {
+ 		/* Reset the completion bits before this buffer is handed to pre. */
+-		WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_done, 0);
++		di_pre_stru.di_wr_buf->e900_pre_input_seq = di_pre_stru.in_seq;
++		WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_status, 0);
+ 		di_pre_stru.di_wr_buf->sts |= EDI_ST_PRE_SET;
+ 		di_dbg_log_save(0x30, di_pre_stru.di_wr_buf);
+ 	}
+@@ -4111,7 +4125,7 @@
+ 
+ static void e900_di_sample_field(const struct di_buf_s *buf)
+ {
+-	unsigned int done = READ_ONCE(buf->e900_pre_irq_done);
++	unsigned int done = READ_ONCE(buf->e900_pre_irq_status) & 3;
+ 
+ 	if (buf->throw_flag || !atomic_add_unless(&e900_di_samples_left, -1, 0))
+ 		return;
+@@ -4142,6 +4156,7 @@
+ static void e900_di_trace_pre_ready(const struct di_buf_s *buf)
+ {
+ 	static DEFINE_RATELIMIT_STATE(rate, 5 * HZ, 24);
++	u32 status;
+ 
+ 	if (!READ_ONCE(e900_di_trace) || !is_meson_gxlx2_cpu() ||
+ 	    !READ_ONCE(e900_di_legacy) || !buf ||
+@@ -4151,12 +4166,13 @@
+ 	e900_di_sample_field(buf);
+ 	if (!__ratelimit(&rate))
+ 		return;
+-	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d irq_done=%x nr_stride=%u\n",
++	status = READ_ONCE(buf->e900_pre_irq_status);
++	pr_info("E900-DI-FIELD ready seq=%d idx=%d type=%x nr=%lx mtn=%lx stride=%u height=%u rdma=%u thrown=%d irq_done=%x nr_stride=%u pre=%u irq_status=%08x bitdepth=%x\n",
+ 		 buf->seq, buf->index, buf->vframe->type, buf->nr_adr,
+ 		 buf->mtn_adr, buf->canvas_width[MTN_CANVAS],
+ 		 buf->canvas_height, (unsigned int)di_pre_rdma_enable,
+-		 buf->throw_flag, (unsigned int)READ_ONCE(buf->e900_pre_irq_done),
+-		 buf->canvas_width[NR_CANVAS]);
++		 buf->throw_flag, status & 3, buf->canvas_width[NR_CANVAS],
++		 buf->e900_pre_input_seq, status, buf->vframe->bitdepth);
+ }
+ 
+ static void pre_de_done_buf_config(void)
+@@ -5747,10 +5763,10 @@
+ 			nr_ds_irq();
+ 		/* disable mif */
+ 		enable_di_pre_mif(false, mcpre_en);
+-		/* Keep raw NRWR/MTNWR bits from the accepted IRQ, before recycle. */
++		/* Retain accepted status and masks for the same pre buffer. */
+ 		if (di_pre_stru.di_wr_buf)
+-			WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_done,
+-				   data32 & 3);
++			WRITE_ONCE(di_pre_stru.di_wr_buf->e900_pre_irq_status,
++				   data32);
+ 		di_pre_stru.pre_de_process_done = 1;
+ 		di_pre_stru.pre_de_busy = 0;
+ 
+@@ -6089,6 +6105,18 @@
+ 	return true;
+ }
+ 
++static void e900_di_trace_read_mif(unsigned int call, unsigned int port,
++				   const struct DI_MIF_s *mif)
++{
++	pr_info("E900-DI-READ call=%u port=%u slots=%02x/%02x/%02x y=%u:%u,%u:%u c=%u:%u,%u:%u bit=%u sep=%u field=%u prog=%u video=%u out=%u\n",
++		call, port, mif->canvas0_addr0, mif->canvas0_addr1,
++		mif->canvas0_addr2, mif->luma_x_start0, mif->luma_x_end0,
++		mif->luma_y_start0, mif->luma_y_end0, mif->chroma_x_start0,
++		mif->chroma_x_end0, mif->chroma_y_start0, mif->chroma_y_end0,
++		mif->bit_mode, mif->set_separate_en, mif->src_field_mode,
++		mif->src_prog, mif->video_mode, mif->output_field_num);
++}
++
+ static void e900_di_trace_post_fields(unsigned int call,
+ 				      const struct di_buf_s *post,
+ 				      unsigned int mtn_canvas,
+@@ -6108,6 +6136,11 @@
+ 		 next->seq, next->index, next->vframe->type, next->nr_adr,
+ 		 next->mtn_adr, mtn_canvas, prev->nr_canvas_idx,
+ 		 next->nr_canvas_idx, if1, if2);
++	pr_info("E900-DI-OWN call=%u pre=%u/%u/%u irq=%08x/%08x/%08x\n",
++		call, prev->e900_pre_input_seq, curr->e900_pre_input_seq,
++		next->e900_pre_input_seq, READ_ONCE(prev->e900_pre_irq_status),
++		READ_ONCE(curr->e900_pre_irq_status),
++		READ_ONCE(next->e900_pre_irq_status));
+ }
+ 
+ static int
+@@ -6598,7 +6631,7 @@
+ 	if (mcpre_en)
+ 		di_post_stru.di_mcvecrd_mif.blend_en = post_blend_en;
+ 	invert_mv = overturn ? (!invert_mv) : invert_mv;
+-	if (trace_post)
++	if (trace_post) {
+ 		pr_info("E900-DI-POST request call=%u index=%u pts=%u full=%u field=%u ei=%u blend=%u blend_mode=%u if0=%02x if1=%02x if2=%02x\n",
+ 			 trace_call, (unsigned int)di_buf->vframe->index,
+ 			 di_buf->vframe->pts, !!di_post_stru.update_post_reg_flag,
+@@ -6606,6 +6639,19 @@
+ 			 di_post_stru.di_buf0_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf1_mif.canvas0_addr0,
+ 			 di_post_stru.di_buf2_mif.canvas0_addr0);
++		pr_info("E900-DI-MIX call=%u policy=%d motion=%u mc=%u reverse=%u invert=%u vpp=%u ddr=%u hold=%u urgent=%u skip=%u mtn=%02x/%u:%u,%u:%u\n",
++			trace_call, post_blend, blend_mtn_en, mcpre_en, overturn,
++			invert_mv, di_vpp_en, di_ddr_en, hold_line, post_urgent,
++			di_vscale_skip_count_real,
++			di_post_stru.di_mtnprd_mif.canvas_num,
++			di_post_stru.di_mtnprd_mif.start_x,
++			di_post_stru.di_mtnprd_mif.end_x,
++			di_post_stru.di_mtnprd_mif.start_y,
++			di_post_stru.di_mtnprd_mif.end_y);
++		e900_di_trace_read_mif(trace_call, 0, &di_post_stru.di_buf0_mif);
++		e900_di_trace_read_mif(trace_call, 1, &di_post_stru.di_buf1_mif);
++		e900_di_trace_read_mif(trace_call, 2, &di_post_stru.di_buf2_mif);
++	}
+ 	if (trace_post && blend_mtn_en &&
+ 	    (post_blend == PULL_DOWN_NORMAL ||
+ 	     post_blend == PULL_DOWN_NORMAL_2))

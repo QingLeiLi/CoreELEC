@@ -12,6 +12,12 @@ MARKERS = {
     "di_field_ready": b"E900-DI-FIELD ready seq=",
     "di_field_request": b"E900-DI-FIELD request call=",
     "di_field_live": b"E900-DI-FIELD live call=",
+    "di.e900_di_sample": b"di.e900_di_sample\0",
+    "di_field_pixels": b"E900-DI-PIXEL seq=",
+    "di_pre_writers": b"E900-DI-WR pre=",
+    "di_post_owners": b"E900-DI-OWN call=",
+    "di_post_read_mifs": b"E900-DI-READ call=",
+    "di_post_mix": b"E900-DI-MIX call=",
 }
 CONFIG = ("CONFIG_AMLOGIC_MEDIA_DEINTERLACE=y", "CONFIG_AMLOGIC_MEDIA_RDMA=y")
 
