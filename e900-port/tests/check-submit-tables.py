@@ -104,6 +104,12 @@ int main(void){
  reset();cpu=0x2a;assert(!e900_submit_set("1",0));prepare();rdma_config(1,1);prepare();rdma_config(1,1);
  assert(e900_submit_rows[8].kind==3&&e900_submit_rows[8].value==5&&e900_submit_pending[1]==2);
  e900_submit_end(1,0x1000000,2);assert(e900_submit_rows[17].batch==2&&e900_submit_rows[17].kind==2);
+ assert(e900_submit_selected(0x1790)&&e900_submit_selected(0x20a7));
+ for(i=0x17cb;i<=0x17cd;i++)assert(e900_submit_selected(i));
+ for(i=0x17e8;i<=0x17f4;i++)assert(e900_submit_selected(i));
+ for(i=0x2010;i<=0x201a;i++)assert(e900_submit_selected(i));
+ assert(!e900_submit_selected(0x17ca)&&!e900_submit_selected(0x17ce));
+ assert(!e900_submit_selected(0x17f5)&&!e900_submit_selected(0x201b));
  assert(!depth);return 0;
 }
 '''

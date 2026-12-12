@@ -17,6 +17,7 @@ MARKERS = {
     "di_pre_writers": b"E900-DI-WR pre=",
     "di_post_owners": b"E900-DI-OWN call=",
     "di_post_read_mifs": b"E900-DI-READ call=",
+    "di_live_read_ports": b"E900-DI-PORT live call=",
     "di_post_mix": b"E900-DI-MIX call=",
 }
 CONFIG = ("CONFIG_AMLOGIC_MEDIA_DEINTERLACE=y", "CONFIG_AMLOGIC_MEDIA_RDMA=y")

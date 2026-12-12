@@ -1,0 +1,39 @@
+Subject: [E900] capture actual DI reader geometry and ordered writes
+
+--- a/drivers/amlogic/media/common/rdma/e900_submit_trace.h
++++ b/drivers/amlogic/media/common/rdma/e900_submit_trace.h
+@@ -20,10 +20,12 @@
+ module_param_named(gxlx2_submit_di_api, e900_submit_di_api, uint, 0444);
+ static bool e900_submit_selected(u32 reg)
+ {
+- /* DI post reset, history MIF setup, and the per-field Canvas writes. */
++ /* DI post reset, motion reader, and IF1/IF2 geometry and format. */
+  return reg == 0x1701 || reg == 0x1702 || reg == 0x170d ||
+-        reg == 0x17cd || reg == 0x17e8 || reg == 0x17e9 ||
+-        reg == 0x2010 || reg == 0x2011 ||
++        reg == 0x1790 || reg == 0x20a7 ||
++        (reg >= 0x17cb && reg <= 0x17cd) ||
++        (reg >= 0x17e8 && reg <= 0x17f4) ||
++        (reg >= 0x2010 && reg <= 0x201a) ||
+         (reg >= 0x201e && reg <= 0x2020) || reg == 0x2022 ||
+         (reg >= 0x1a50 && reg <= 0x1a6f) || reg == 0x1aa7 ||
+         reg == 0x1a06 || reg == 0x1a07 ||
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -6102,6 +6102,16 @@
+ 		 Rd(DI_IF2_CANVAS0));
+ 	pr_info("E900-DI-FIELD live call=%u mtn_ctrl=%08x mtn_x=%08x mtn_y=%08x\n",
+ 		 call, Rd(DI_MTNRD_CTRL), Rd(DI_MTNPRD_X), Rd(DI_MTNPRD_Y));
++	pr_info("E900-DI-PORT live call=%u port=1 gen=%08x gen2=%08x gen3=%08x lx=%08x ly=%08x cx=%08x cy=%08x repeat=%08x fmt=%08x width=%08x\n",
++		call, Rd(DI_IF1_GEN_REG), Rd(DI_IF1_GEN_REG2),
++		Rd(DI_IF1_GEN_REG3), Rd(DI_IF1_LUMA_X0), Rd(DI_IF1_LUMA_Y0),
++		Rd(DI_IF1_CHROMA_X0), Rd(DI_IF1_CHROMA_Y0),
++		Rd(DI_IF1_RPT_LOOP), Rd(DI_IF1_FMT_CTRL), Rd(DI_IF1_FMT_W));
++	pr_info("E900-DI-PORT live call=%u port=2 gen=%08x gen2=%08x gen3=%08x lx=%08x ly=%08x cx=%08x cy=%08x repeat=%08x fmt=%08x width=%08x\n",
++		call, Rd(DI_IF2_GEN_REG), Rd(DI_IF2_GEN_REG2),
++		Rd(DI_IF2_GEN_REG3), Rd(DI_IF2_LUMA_X0), Rd(DI_IF2_LUMA_Y0),
++		Rd(DI_IF2_CHROMA_X0), Rd(DI_IF2_CHROMA_Y0),
++		Rd(DI_IF2_RPT_LOOP), Rd(DI_IF2_FMT_CTRL), Rd(DI_IF2_FMT_W));
+ 	return true;
+ }
+ 
