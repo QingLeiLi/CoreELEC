@@ -37,7 +37,15 @@ for order in ['RGB','BGR']:
 subprocess.run(['sh','-n',str(H/'capture-ready.sh')],check=True)
 with tempfile.TemporaryDirectory(prefix='e900-snapshot-client-') as t:
  root=Path(t);attr=root/'attr';attr.touch();folder=root/'captures'
- original=(H/'capture-ready.sh').read_text();script=original.replace('attr=/sys/class/vdin/vdin1/attr','attr='+shlex.quote(str(attr))).replace('folder=/storage/e900-capture','folder='+shlex.quote(str(folder)))
+ original=(H/'capture-ready.sh').read_text()
+ script=original.replace('attr=/sys/class/vdin/vdin1/attr','attr='+shlex.quote(str(attr)))
+ script=script.replace('/sys/class/vpu/gate',shlex.quote(str(root/'unused-gate')))
+ # Isolate both the runtime override and the production fallback inside the fixture.
+ default_folder=root/'default-captures'
+ assert '/storage/e900-capture' in script
+ script=script.replace('/storage/e900-capture',str(default_folder))
+ env=dict(os.environ,E900_CAPTURE_FOLDER=str(folder),E900_CAPTURE_NO_GATE='0',
+          E900_CAPTURE_SKIP_SYNC='0')
  for fail in [False,True]:
   shim=r'''printf() {
  if [ "$1" = 'capture_ready %s\n' ]; then
@@ -49,23 +57,24 @@ with tempfile.TemporaryDirectory(prefix='e900-snapshot-client-') as t:
 sync() { :; }
 '''.replace('SOURCE',shlex.quote(str(H/'synthetic.e9cap'))).replace('STATUS','1' if fail else '0')
   f=root/'capture.sh';f.write_text('#!/bin/sh\n'+shim+script);name='fail' if fail else 'ok'
-  r=subprocess.run(['sh',str(f),name],capture_output=True,text=True);assert (r.returncode!=0)==fail
+  r=subprocess.run(['sh',str(f),name],env=env,capture_output=True,text=True);assert (r.returncode!=0)==fail,(name,r.stderr)
   final=folder/(name+'.e9cap');assert final.exists()!=fail and not Path(str(final)+'.partial').exists()
-  if final.exists():assert final.read_bytes()==b
+  if final.exists():assert final.read_bytes()==b and r.stdout.strip()==str(final)
   cases+=1
  r=subprocess.run(['sh',str(f),'../escape'],capture_output=True);assert r.returncode==2;cases+=1
  # A slow/failing system-wide sync must be bypassable for continuous
  # calibration, while default publication keeps its existing sync behavior.
  shim=shim.replace('return 1', 'return 0').replace('sync() { :; }','sync() { return 99; }')
  f.write_text('#!/bin/sh\n'+shim+script)
- r=subprocess.run(['sh',str(f),'skip_sync'],env=dict(os.environ,E900_CAPTURE_SKIP_SYNC='1'),capture_output=True)
+ r=subprocess.run(['sh',str(f),'skip_sync'],env=dict(env,E900_CAPTURE_SKIP_SYNC='1'),capture_output=True)
  assert r.returncode==0 and (folder/'skip_sync.e9cap').read_bytes()==b;cases+=1
- r=subprocess.run(['sh',str(f),'default_sync'],env=dict(os.environ,E900_CAPTURE_SKIP_SYNC='0'),capture_output=True)
- assert r.returncode==99;cases+=1
+ default_env=env.copy();default_env.pop('E900_CAPTURE_FOLDER')
+ r=subprocess.run(['sh',str(f),'default_sync'],env=default_env,capture_output=True)
+ assert r.returncode==99 and (default_folder/'default_sync.e9cap').read_bytes()==b;cases+=1
 
 with tempfile.TemporaryDirectory(prefix='e900-capture-clock-') as t:
  root=Path(t);attr=root/'attr';attr.touch();gate=root/'gate';gate.touch();irq=root/'interrupts';folder=root/'captures'
- script=(H/'capture-ready.sh').read_text().replace('attr=/sys/class/vdin/vdin1/attr','attr='+shlex.quote(str(attr))).replace('folder=/storage/e900-capture','folder='+shlex.quote(str(folder))).replace('/sys/class/vpu/gate',str(gate)).replace('/proc/interrupts',str(irq))
+ script=(H/'capture-ready.sh').read_text().replace('attr=/sys/class/vdin/vdin1/attr','attr='+shlex.quote(str(attr))).replace('/sys/class/vpu/gate',str(gate)).replace('/proc/interrupts',str(irq))
  for no_gate in [False,True]:
   for fresh in [False,True]:
    if no_gate:
@@ -86,7 +95,7 @@ with tempfile.TemporaryDirectory(prefix='e900-capture-clock-') as t:
  sleep() { UPDATE; }
  '''.replace('UPDATE',update).replace('SOURCE',shlex.quote(str(H/'synthetic.e9cap')))
    f=root/'capture.sh';f.write_text('#!/bin/sh\n'+shim+script);name=('nogate_' if no_gate else 'gate_')+('fresh' if fresh else 'stale')
-   result=subprocess.run(['sh',str(f),name],env=dict(os.environ,E900_CAPTURE_NO_GATE='1' if no_gate else '0'),capture_output=True,text=True)
+   result=subprocess.run(['sh',str(f),name],env=dict(os.environ,E900_CAPTURE_FOLDER=str(folder),E900_CAPTURE_NO_GATE='1' if no_gate else '0'),capture_output=True,text=True)
    assert not gate.exists() if no_gate else gate.read_text()=='w 72 1\n'
    assert (result.returncode==0)==fresh,result.stderr
    assert (folder/(name+'.e9cap')).exists()==fresh
