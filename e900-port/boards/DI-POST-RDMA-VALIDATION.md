@@ -36,4 +36,11 @@ python3 e900-submit-trace.py stop --generation "$generation" --out "$dest/defaul
 
 首个完整配置批次，两侧的大小和初始 POST_CTRL 分别在 item 43、53，IF1 GEN 在 62、IF2 GEN 在 74，且 GEN 都是 `0x3a445701`（bit29=1）。最后的 POST_CTRL 都在 90，相关批次均有关联 IRQ。两侧共享的 GEN bit29 与复位提交顺序未分叉。首批开始在 IF2 Canvas（直织 0，多场 d8）以及混合和最终控制上分叉。稳态多场的 MTNRD、IF2 Canvas 和最终 POST_CTRL 依序落在同批。首组多场的三场 seq 1/2/3、场序及地址均与各自 pre-ready 对应，第三场运动地址同为 `0x375f2000`。未检查缓冲像素或 GO_FIELD 的硬件行为。后续优先验证处于活动状态的 IF2 和 blend，保留正常硬件控制组合。原始 JSON 在本地 `cloud-artifacts/48837273421/usb-di-{weave,default}.json`。
 
+### 抓帧边界与无需重构建的对照
+
+- `amvideocap` 用显示 vframe 的 Canvas 作 GE2D 输入。`dump_pic capture_post` 会取出并归还 vframe，随后读取其 NR 地址。这两个入口都无法看到 inline DI 混合后的像素，也无法按 post 消费的序号读取指定 IF2 场。
+- `de_post_process()` 的 DI 写回分支同时关 inline 的 `di_vpp_en`、开 `di_ddr_en`，板级默认也未声明 `post-wr-support`。写回会改变被测路径。USB 产物的 kernel config 和补丁清单也确认这版未编入已校准的 VDIN 回环。日后启用 VDIN，可在 ENCP 验证新鲜输出像素，位置在 DI 与 VPP 之后。
+- 源码另有 `debug_blend_mode=6`（`PULL_DOWN_NORMAL_2`）。`mcpre_en=N` 且无翻转时，相比多场模式 5，IF1/IF2 的前后场对调，IF0 仍取当前场，运动图仍取后场，硬件 blend 模式仍为 3。可用当前 U 盘做一轮对照。先在菜单空闲态处理首次设置向导，之后同片、同 HDMI 模式确认默认多场仍复现。试验期间用提交表核对场索引交换及控制字、运动 Canvas 的角色，0080 的场来源日志仅覆盖模式 5；模式 6 不能用缺失的来源日志代替核对。
+- 若对调后彩条恢复且持续运动，优先核对 IF1/IF2 的场分配和读口配置；若仍浅蓝，仅排除这次对调能恢复画面，继续保留 IF2 读口/像素、运动图及 blend 候选。画面或提交与预期不符、解码停顿、出现设置向导时，结束该轮并还原 `debug_blend_mode=-1`。这一步尚未在盒子上执行。
+
 同次 U 盘启动的 Kodi 日志显示，设置向导 XML 于 09:13:31 载入，首个样片于 09:19:33 打开。运行中的设置插件在未完成向导时独立启动 `openWizard` 线程。用户观察到向导叠在彩条上，首次可见时刻未测得。后续目视对照先在停播状态处理向导，再开始回放，以便分清首次设置界面和视频层。
