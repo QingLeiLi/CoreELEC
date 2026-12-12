@@ -23,11 +23,12 @@ def colorbar_reference(rgb, width, height):
 
 
 class Loopback:
-    def __init__(self, output, runner=subprocess.run, sleep=time.sleep, decoder=None, gui=None):
+    def __init__(self, output, runner=subprocess.run, sleep=time.sleep, decoder=None, gui=None, capture_env=None):
         self.output = Path(output); self.output.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(self.output).free < 64*1024*1024:
             raise RuntimeError('Need 64MiB free for image evidence')
         self.runner = runner; self.sleep = sleep
+        self.capture_env = os.environ if capture_env is None else capture_env
         self.decoder = decoder or (lambda: Path('/sys/class/vdec/vdec_status').read_text())
         self.gui = gui or runpy.run_path(str(HERE / 'e900-debug.py'))['kodi_state']
         self.nonce = str(time.time_ns())
@@ -46,7 +47,7 @@ class Loopback:
                     raise RuntimeError('Known decoder inactive; no current video image evidence')
                 gui_before = self.gui()
                 name = 'REG_' + self.nonce + '_' + label + '_' + str(i)
-                env = dict(os.environ, E900_CAPTURE_NO_GATE='1', E900_CAPTURE_SKIP_SYNC='1')
+                env = dict(self.capture_env, E900_CAPTURE_NO_GATE='1', E900_CAPTURE_SKIP_SYNC='1')
                 r = self.runner(['sh', str(HERE/'e900-capture-ready.sh'), name],
                                 env=env, capture_output=True, text=True, timeout=15, check=True)
                 source = Path(r.stdout.strip().splitlines()[-1])

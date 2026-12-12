@@ -22,7 +22,7 @@ on:
       vdin_capture:
         description: Build completed-frame VDIN diagnostics (decoder only, runtime opt-in)
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
       E900_AUDIT_ROOT: ${{ github.workspace }}/.e900-work/downloads/.e900-fixtures
       E900_INCREMENTAL_REUSE: '1'
       E900_SOURCE_TRACE: ${{ inputs.source_trace && '1' || '0' }}
-      E900_VDIN_CAPTURE: ${{ inputs.vdin_capture && '1' || '0' }}
+      E900_VDIN_CAPTURE: ${{ inputs.profile == 'decoder' && inputs.vdin_capture && '1' || '0' }}
       PROFILE: ${{ inputs.profile }}
       BUILD_TARGET: ${{ inputs.target }}
       CONCURRENCY_MAKE_LEVEL: '4'
@@ -217,6 +217,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-transition-client.py"
           python3 "$PORT_ROOT/tests/check-register-transition-client.py"
           python3 "$PORT_ROOT/tests/check-loopback-pair.py"
+          python3 "$PORT_ROOT/tests/check-di-compare.py"
           python3 "$PORT_ROOT/tests/check-runtime-sr.py"
           python3 "$PORT_ROOT/tests/check-video-rdma-watchdog.py"
           python3 "$PORT_ROOT/tests/check-canvas-allocation.py"
@@ -300,8 +301,10 @@ jobs:
       - name: Verify linked DI diagnostics
         if: inputs.profile == 'decoder' && (inputs.target == 'linux' || inputs.target == 'image')
         run: |
+          options=()
+          if [ "$E900_VDIN_CAPTURE" = 1 ]; then options+=(--require-vdin); fi
           python3 "$PORT_ROOT/scripts/verify-di-diagnostics.py" "$E900_WORK_ROOT/CoreELEC-$PROFILE" \
-            --out "$E900_WORK_ROOT/logs/di-diagnostics-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+            "${options[@]}" --out "$E900_WORK_ROOT/logs/di-diagnostics-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
 
       - name: Validate compiled E900 board DTB
         if: inputs.profile == 'decoder'

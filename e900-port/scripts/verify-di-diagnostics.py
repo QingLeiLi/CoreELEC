@@ -22,13 +22,20 @@ MARKERS = {
 CONFIG = ("CONFIG_AMLOGIC_MEDIA_DEINTERLACE=y", "CONFIG_AMLOGIC_MEDIA_RDMA=y")
 
 
-def verify(image, config):
+VDIN_CONFIG = ('CONFIG_AMLOGIC_MEDIA_VDIN=y', 'CONFIG_AMLOGIC_MEDIA_VIUIN=y')
+VDIN_MARKERS = {'vdin_runtime_opt_in': b'tvin_vdin.gxlx2_capture\0',
+                'vdin_capture_ready': b'capture_ready\0'}
+
+
+def verify(image, config, require_vdin=False):
     raw = image.read_bytes()
     if raw[56:60] != b"ARMd":
         raise ValueError("Expected the raw linked ARM64 Image")
     entries = set(config.read_text().splitlines())
-    missing_config = set(CONFIG) - entries
-    missing_markers = [name for name, marker in MARKERS.items() if marker not in raw]
+    required_config = CONFIG + (VDIN_CONFIG if require_vdin else ())
+    markers = {**MARKERS, **VDIN_MARKERS} if require_vdin else MARKERS
+    missing_config = set(required_config) - entries
+    missing_markers = [name for name, marker in markers.items() if marker not in raw]
     if missing_config or missing_markers:
         raise ValueError(
             f"Missing linked DI diagnostics, config={sorted(missing_config)}, "
@@ -39,7 +46,7 @@ def verify(image, config):
         "image": str(image),
         "image_sha256": sha256(raw).hexdigest(),
         "config_sha256": sha256(config.read_bytes()).hexdigest(),
-        "markers": sorted(MARKERS),
+        "markers": sorted(markers),
         "commit": os.environ.get("GITHUB_SHA"),
         "run_id": os.environ.get("GITHUB_RUN_ID"),
         "hardware_validation": "pending",
@@ -50,13 +57,14 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--require-vdin", action="store_true")
     args = parser.parse_args()
     images = list(args.repo.glob("build.*/build/linux-*/arch/arm64/boot/Image"))
     if len(images) != 1:
         parser.error(f"Expected one raw ARM64 Image, found {len(images)}")
     image = images[0]
     try:
-        report = verify(image, image.parents[3] / ".config")
+        report = verify(image, image.parents[3] / ".config", args.require_vdin)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -2,14 +2,14 @@
 # First source-built VDIN experiment: one start per boot, repeatable snapshots.
 set -eu
 [ "$(id -u)" = 0 ] || { echo 'Run as root on the CoreELEC box.' >&2; exit 1; }
-folder=/storage/e900-capture
+folder=${E900_CAPTURE_FOLDER:-/storage/e900-capture}
 mkdir -p "$folder"
 # Persist the last boundary before each first-time hardware operation. A hard
 # lock cannot return a shell error; this record survives the next power cycle.
 phase() {
   printf 'boot_id=%s\nphase=%s\n' "$(cat /proc/sys/kernel/random/boot_id)" "$1" > "$folder/start-phase.txt.next"
   mv "$folder/start-phase.txt.next" "$folder/start-phase.txt"
-  sync
+  if [ "${E900_CAPTURE_SKIP_SYNC:-0}" != 1 ]; then sync; fi
   printf 'E900 capture: %s\n' "$1"
 }
 phase checking-mode
@@ -60,5 +60,5 @@ fi
 phase before-service-start
 printf 'v4l2start viuin %s %s %s 0 0 0 1\n' "$width" "$height" "$fps" > "$attr"
 phase service-start-returned
-printf 'boot_id=%s\ninput_mode=%s\nrequested_output=640x360 YUV444\n' "$(cat /proc/sys/kernel/random/boot_id)" "$mode" > /storage/e900-capture/session.txt
+printf 'boot_id=%s\ninput_mode=%s\nrequested_output=640x360 YUV444\n' "$(cat /proc/sys/kernel/random/boot_id)" "$mode" > "$folder/session.txt"
 printf 'VDIN start returned success. Use e900-capture-ready.sh to verify a completed frame.\n'

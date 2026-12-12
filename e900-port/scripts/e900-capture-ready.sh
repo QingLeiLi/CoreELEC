@@ -7,7 +7,7 @@ if [ "$#" -ne 1 ]; then
 fi
 case "$1" in ''|*[!A-Za-z0-9_-]*) echo 'Use letters, digits, underscore or hyphen.' >&2; exit 2 ;; esac
 attr=/sys/class/vdin/vdin1/attr
-folder=/storage/e900-capture
+folder=${E900_CAPTURE_FOLDER:-/storage/e900-capture}
 final="$folder/$1.e9cap"
 partial="$final.partial"
 [ -w "$attr" ] || { echo 'VDIN diagnostic interface is unavailable.' >&2; exit 1; }

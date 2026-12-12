@@ -65,4 +65,13 @@ with tempfile.TemporaryDirectory() as temporary:
   try:artifact['verify'](image,config)
   except ValueError:pass
   else:raise AssertionError(f'Image missing {missing} was accepted')
- print('PASS: DI Image marker report and rejection of every missing linked marker')
+ config.write_text('\n'.join(artifact['CONFIG'] + artifact['VDIN_CONFIG'])+'\n')
+ all_markers = {**markers, **artifact['VDIN_MARKERS']}
+ image.write_bytes(header+b'\0'.join(all_markers.values()))
+ assert artifact['verify'](image,config,True)['markers'] == sorted(all_markers)
+ for missing in artifact['VDIN_MARKERS']:
+  image.write_bytes(header+b'\0'.join(v for k,v in all_markers.items() if k!=missing))
+  try:artifact['verify'](image,config,True)
+  except ValueError:pass
+  else:raise AssertionError(f'Image missing {missing} was accepted with VDIN required')
+ print('PASS: DI/VDIN Image marker report and rejection of missing linked markers')

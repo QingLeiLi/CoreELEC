@@ -78,3 +78,15 @@ python3 e900-submit-trace.py stop --generation "$generation" --out "$dest/defaul
 | `E900-DI-MIX` | 模式、运动图窗口、MC、方向、输出路由（VPP/写回）、hold、urgent 和垂直跳行。区分直织、正常多场和对调多场的请求参数 |
 
 0086 的日志只来自请求或驱动保存的中断状态。使用同一启动里的 RDMA 提交和 live 记录核对输出前的配置，仍以实际像素判断画面质量。构建产物的 `di-diagnostics` 报告校验取样参数和新日志是否链接进 ARM64 Image。先验证同片的直织与默认多场，再按结果决定是否需要同版启用回环。源级启动追踪独立于上述日志。
+
+### 一轮取得两侧的证据
+
+Workflow 选择 `decoder / image`，保留默认勾选的 `vdin_capture`，`source_trace` 可关。构建会校验 VDIN/VIUIN 内建配置、VDIN 回采链接标记及 DI 日志链接标记。对照脚本在构建产物的 `debug-tools` 中。在 U 盘系统刚启动、HDMI 为 1080p50、Kodi 主界面空闲时，运行：
+
+```sh
+python3 e900-di-compare.py /storage/e900-di-test/diag-1080i50-bff-h264-25s.ts
+```
+
+使用同一 ENCP 会话。直织必须先取得有效完成号、CRC、时间戳和两帧变化的正常彩条正例。通过后再播放默认多场。每段保存初始及稳态 RDMA 批次、按场的 NR/MTN 日志、ENCP 图像和 VPP 稀疏候选。稀疏候选在对应 ENCP 采样之后运行；未恢复选择器时立即中止。报告及原始图像写到脚本输出的 `/run/e900-di-…`，运行结束须在重启前取回。结果记录回采会话与代次，VDIN 无新中断时标记失败。脚本在两个片段之间不重新开 VDIN，也不补开共享时钟以强取第二组图。
+
+观测边界：ENCP 位于 VPP 之后；现有稀疏 VPP 选择器只保留候选值，需逐级场景校准。没有已核实的 inline DI 混合器输出回采点。若两路历史场与运动图样本有内容而 ENCP 已异常，故障范围会收窄到 DI 读出、混合及 VPP，不能只凭这一组判定其中某一级。主机验证覆盖正常采集、校准失败停止和参数恢复；盒子硬件结果待这版构建。
