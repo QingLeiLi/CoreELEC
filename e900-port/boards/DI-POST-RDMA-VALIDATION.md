@@ -201,3 +201,11 @@ FIFO 镜像 SHA-256 为 `d848e3d458826826f73f55e23ab8eb9e6eb2935725d50e466234ed4
 用户改从 eMMC 启动并插回 U 盘后，通过已知 SSH 地址进入 boot `7de8c29c-21e9-4b8c-856d-02aa3dc7c26b`。确认系统的 `/flash`、`/storage` 来自 `/dev/bootfiles`、`/dev/data`，Netac OnlyDisk 的 `/dev/sda1` 挂载在 `/var/media/COREELEC`。只在该 U 盘分区以同版备份原子替换 `e900-Image`，读回 SHA-256 与本地原内核相符，备份保留。Kodi 正在播放视频，空闲重启检查阻止了切换，U 盘启动待下次重启确认。U 盘证据分区剩余 1024 字节，eMMC 未修改。
 
 按用户要求清理 U 盘。已逐个核对 Mac 副本后删除重复内核副本、历史证据、启动计时记录和 25 秒测试样片，共 19 个文件。当前 `e900-Image` 读回仍匹配 48918901401 原内核，完整的 `e900-rollback-before-48918901401` 保留。U 盘 BOOT 和 STORAGE 分别剩余约 73 MiB、21 MiB。证据在原有本地归档以及 `cloud-artifacts/48918901401/usb-cleanup-extras.tar.gz`，样片仍在 Mac 的 `cloud-artifacts/48837273421/`，后续试验按需暂存到盒子 RAM。
+
+### 恢复启动与 FIFO 白盒复核
+
+按用户指令从 eMMC 软重启。已从 USB boot `c1db9759-6fec-499e-8272-af02081bd65c` 连入，`/flash=/dev/sda1`、`/storage=/dev/sda2`，原 Image SHA-256 核对通过，Kodi active 且 RPC pong。诊断参数保持 `e900_di_sample=0`、`gxlx2_capture=N`。ramoops 工作，回收的 32756 字节记录末尾是正常关机后的 `reboot: Restarting system`，没有来自 FIFO 试验镜像的可归因日志。本轮原始记录在 `cloud-artifacts/48918901401/usb-after-fifo-console-ramoops-0.txt`，另有启动校验和 pstore 摘要。eMMC 没有写入操作。
+
+再次从原 Image 按记录重建 FIFO 候选，SHA-256 与媒体上曾读回的版本一致。修改的两条指令确实只把 `0x17f2`、`0x201a` 的写参数改为 `0x120`。厂商 CPU 0x2a 路径先写仲裁低 16 位，再整组设置 FIFO（VD1/2、DI 输入、历史、IF1/IF2、CHAN2）；CoreELEC 先写 FIFO 再写仲裁。对应厂商与当前二进制的调用序列保存为 `di-fifo-vendor-init.asm` 与 `di-fifo-context-stock.asm`。因此上一次试验只改变了两路深度，未复现厂商配套配置和顺序。启动故障暂不能归因到单个 FIFO 写入或证实它已执行。
+
+下一次涉及这段启动顺序时需先准备可回收的阶段标记，在 DI 进硬件初始化前、每个 FIFO 写入前后及仲裁写入后记录可区分的标识，并先确认同版正常启动留下可取回的标记。播放链的下一轮优先用开机后可控的对照，把 FIFO 改动与启动稳定性分开；此次失败镜像保留本地复现记录。
