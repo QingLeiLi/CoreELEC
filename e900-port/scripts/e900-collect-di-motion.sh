@@ -48,7 +48,8 @@ sample_registers() {
                 entry = substr($0, RSTART, RLENGTH)
                 $0 = substr($0, RSTART + RLENGTH)
                 sub(/^\[0x[[:xdigit:]]+\]/, "", entry)
-                if (entry ~ /^\[0x(170[0-3d]|17c[0-5b-d]|17e[89ab]|1a5[0134]|201[0-3]|2022)\]=/)
+                # Include DI arbitration/clock, blend regions and FIFO depth.
+                if (entry ~ /^\[0x(170[0-3df]|171[0-9]|17b3|17c[0-5b-d]|17d8|17e[589ab]|17f2|1a5[0134]|1a63|201[0-3a]|2022)\]=/)
                     print entry
             }
         }
