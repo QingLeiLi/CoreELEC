@@ -1,0 +1,15 @@
+[Unit]
+Description=E900 persistent kernel network log
+After=connman.service
+RequiresMountsFor=/storage
+ConditionPathExists=/storage/.config/e900-netconsole.json
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-netconsole-service.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+
+[Install]
+WantedBy=multi-user.target

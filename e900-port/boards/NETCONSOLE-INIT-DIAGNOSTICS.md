@@ -4,6 +4,27 @@
 
 2026-11-23：源码及宿主检查完成，ARM构建、诊断等待模式启动和真实UDP/netpoll收包仍待验证。本轮未操作设备。
 
+## 常开内核日志
+
+E900 decoder 镜像已加入 `e900-netconsole.service`。开机时有以下配置文件就会启动，随后自动检查网络和配置变化。接收端暂时离线时，此服务不阻塞 Kodi。指定统一接收服务的 IPv4 地址和 UDP 端口，建议给接收端保留固定 DHCP 地址。
+
+`/storage/.config/e900-netconsole.json` 示例
+
+```json
+{"receiver_ip":"192.168.31.36","port":6666}
+```
+
+缺省端口为 UDP 6666。发送内容是内核日志文本，使用 UDP 数据报。旧的 `receive-netconsole.py` 可以继续收包并写盘。接入统一收集器时使用原始 UDP 输入，Wi-Fi 或路由转发的数据带 `/dev/kmsg` 的序号和内核时间前缀。盒子切换到新接收端时，只需更改 JSON。首次新建文件后执行 `systemctl start e900-netconsole.service` 即可立即生效。
+
+盒子与接收端有线直连在同一网段时，可以额外填写 `receiver_mac` 启用内核原生 netconsole。跨网段和 Wi-Fi 使用用户态日志转发，按系统路由选择有线或无线。转发恢复时可能补发内核缓冲区仍保留的日志。Boot ROM、U-Boot 及网络就绪前已经卡死的阶段仍无法通过此服务抓取。启用手动初始化诊断前，可以先执行 `systemctl stop e900-netconsole.service` 释放常开目标。
+
+```sh
+python3 e900-port/scripts/receive-netconsole.py \
+  --bind 192.168.31.36 --port 6666 --output ./kernel.log --max-mib 8 --backups 4 --quiet
+```
+
+以下为早期视频初始化的专项诊断流程。
+
 ## 本次构建包含什么
 
 * [0020补丁](../patches/linux/0020-gxlx2-netpoll-no-sleep.patch)：仅GXLX2的stmmac_poll_controller改用disable_irq_nosync，移除过去netconsole试验中观察到的原子上下文IRQ同步等待。保留disable→poll→enable配对；不声称整个netpoll路径已实机证明安全。

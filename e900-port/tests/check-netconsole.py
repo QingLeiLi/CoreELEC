@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the real netpoll callback and the receive/release workflow boundaries."""
 from pathlib import Path
-import hashlib,json,os,re,shutil,subprocess,tempfile
+import hashlib,json,os,runpy,shutil,subprocess,tempfile
+from unittest import mock
 PORT=Path(__file__).resolve().parents[1]
 AUDIT=Path(os.environ.get('E900_AUDIT_ROOT',PORT.parent/'coreelec-audit'))
 path='drivers/net/ethernet/stmicro/stmmac/stmmac_main.c'
@@ -48,3 +49,60 @@ for script in ('receive-netconsole.py','arm-netconsole.py'):
 print('PASS: real netpoll callback avoids waiting only on GXLX2; disable/poll/enable ordering preserved')
 print('PASS: arming cannot release init; release stops Kodi and requires idle decoder; scripts parse')
 print('Host checks only: ARM build, real UDP/netpoll and diagnostic-wait boot remain unverified.')
+
+service=runpy.run_path(str(PORT/'scripts/e900-netconsole-service.py'))
+read_receiver=service['read_receiver']
+route_env=service['receiver_route'].__globals__
+with tempfile.TemporaryDirectory(prefix='e900-netconsole-service-') as directory:
+    root=Path(directory)
+    conf=root/'receiver.json'
+    conf.write_text(json.dumps({'receiver_ip':'192.168.31.36','receiver_mac':'88:66:5A:40:F7:46'}))
+    receiver=read_receiver(conf)
+    assert receiver.mac=='88:66:5a:40:f7:46' and receiver.port==6666
+    conf.write_text(conf.read_text().replace('88:66:5A:40:F7:46','01:66:5A:40:F7:46'))
+    try:
+        read_receiver(conf)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Accepted multicast receiver MAC')
+
+    conf.write_text(json.dumps({'receiver_ip':'192.168.31.36','port':5514}))
+    generic_receiver=read_receiver(conf)
+    assert generic_receiver.mac is None and generic_receiver.port==5514
+
+    iface=root/'eth0'
+    iface.mkdir()
+    (iface/'carrier').write_text('1\n')
+    (iface/'ifindex').write_text('4\n')
+    module, printk, kmsg, boot=(root/name for name in ('module','printk','kmsg','boot'))
+    printk.write_text('4 4 1 7\n')
+    boot.write_text('test-boot\n')
+    route='192.168.31.36 dev eth0 src 192.168.31.102'
+    def emulate(command, **kwargs):
+        if command[0]=='ip':
+            return subprocess.CompletedProcess(command,0,route)
+        if command[1]=='--first-time':
+            module.mkdir()
+        else:
+            assert command==['modprobe','-r','netconsole']
+            module.rmdir()
+
+    with mock.patch.dict(route_env, NET=root, MODULE=module, PRINTK=printk, KMSG=kmsg, BOOT=boot):
+        with mock.patch.object(subprocess,'run',side_effect=emulate) as calls:
+            target=service['wired_target'](receiver)
+            assert target==(4,'6665@192.168.31.102/eth0,6666@192.168.31.36/88:66:5a:40:f7:46')
+            worker=service['Netconsole']()
+            assert worker.update(target)=='active'
+            assert worker.update(target)=='active' and calls.call_count==2
+            assert 'boot=test-boot' in kmsg.read_text() and printk.read_text().startswith('7 ')
+            route='192.168.31.36 via 192.168.1.1 dev eth0 src 192.168.1.5'
+            assert service['wired_target'](receiver) is None
+            assert service['receiver_route'](receiver)==('eth0',4,'192.168.1.5')
+            worker.update(None)
+            assert not module.exists() and printk.read_text()=='4 4 1 7\n'
+            module.mkdir()
+            worker.update(target)
+            worker.unbind()
+            assert module.is_dir()
+print('PASS: persistent sender requires an on-link route, retains/deactivates its own module and leaves existing external netconsole alone')

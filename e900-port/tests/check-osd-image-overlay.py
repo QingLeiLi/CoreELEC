@@ -84,6 +84,11 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'ExecStart=/bin/sh /usr/lib/e900-boot/e900-wol.sh' in wol and 'ExecStop=' not in wol
   assert (target/'usr/lib/e900-boot/e900-wol.sh').is_file()
   assert (target/'usr/lib/systemd/system/multi-user.target.wants/e900-wol.service').readlink()==Path('../e900-wol.service')
+  netconsole=(target/'usr/lib/systemd/system/e900-netconsole.service').read_text()
+  assert 'ConditionPathExists=/storage/.config/e900-netconsole.json' in netconsole
+  assert 'network-online.target' not in netconsole
+  assert (target/'usr/lib/e900-boot/e900-netconsole-service.py').is_file()
+  assert (target/'usr/lib/systemd/system/multi-user.target.wants/e900-netconsole.service').readlink()==Path('../e900-netconsole.service')
   modules=(target/'usr/lib/modules-load.d/e900-unisoc.conf').read_text()
   assert [line for line in modules.splitlines() if line and not line.startswith('#')] == ['sprdwl_ng']
   boot=load('image_boot_policy',target/'usr/lib/e900-boot/e900-osd-rdma-boot.py')

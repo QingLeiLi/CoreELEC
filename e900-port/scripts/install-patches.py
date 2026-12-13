@@ -594,6 +594,8 @@ def image_overlay_files(profile):
         "usr/lib/sysctl.d/90-e900-linkdown-routes.conf": (PORT / "config/90-e900-linkdown-routes.conf").read_bytes(),
         "usr/lib/modules-load.d/e900-unisoc.conf": (PORT / "config/e900-unisoc.conf").read_bytes(),
         "usr/lib/e900-boot/e900-wol.sh": (PORT / "scripts/e900-wol.sh").read_bytes(),
+        "usr/lib/e900-boot/e900-netconsole-service.py": (PORT / "scripts/e900-netconsole-service.py").read_bytes(),
+        "usr/lib/systemd/system/e900-netconsole.service": (PORT / "config/e900-netconsole.service").read_bytes(),
         "usr/lib/systemd/system/e900-wol.service": (PORT / "config/e900-wol.service").read_bytes(),
         "usr/lib/e900-boot/e900-osd-rdma-boot.py": (PORT / "scripts/e900-osd-rdma-boot.py").read_bytes(),
         "usr/lib/e900-boot/source-contract.json": (json.dumps(boot.SOURCE_CONTRACT, indent=2) + "\n").encode(),
