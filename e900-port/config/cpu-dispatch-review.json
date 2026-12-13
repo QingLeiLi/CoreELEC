@@ -1717,6 +1717,24 @@
       "reviewed": "2026-12-12",
       "reason": "Keep the opt-in depth trial on legacy GXLX2 and out of normal hardware probe. Require inactive PRE and POST before writes.",
       "evidence": "boards/DI-POST-RDMA-VALIDATION.md"
+    },
+    {
+      "patch": "media/0005-gxlx2-hevc-front-clock-only.patch",
+      "path": "drivers/common/media_clock/clk/clk.h",
+      "code": "enumAM_MESON_CPU_MAJOR_IDcpu=get_cpu_major_id();",
+      "count": 1
+    },
+    {
+      "patch": "media/0005-gxlx2-hevc-front-clock-only.patch",
+      "path": "drivers/common/media_clock/clk/clk.h",
+      "code": "returncpu>=AM_MESON_CPU_MAJOR_ID_G12A&&",
+      "count": 1
+    },
+    {
+      "patch": "media/0005-gxlx2-hevc-front-clock-only.patch",
+      "path": "drivers/common/media_clock/clk/clk.h",
+      "code": "cpu!=AM_MESON_CPU_MAJOR_ID_GXLX2;",
+      "count": 1
     }
   ]
 }

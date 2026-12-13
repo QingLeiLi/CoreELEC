@@ -21,7 +21,7 @@
 - [ ] **媒体时钟错误传播**：调速失败仍缓存、相同参数不重试，开钟失败仍加引用。后端能力修复单列，dummy ENCI gate 名称不一致另行复核。[A9-01](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
 - [ ] **动态 HDR 信令与回退**：0070 已修 CUVA 延迟路径的未初始化 DRM；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
 - [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。
-- [ ] **HEVC 后端时钟分发**：归档 DT 缺后端 mux，旧日志 refcnt 下降到 −3；后续对称收口注册、启停与调频，单独检查前端和其它 CPU。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
+- [ ] **HEVC 后端时钟分发**：已在 49074745883 复现 refcnt −2，media/0005 已收口注册、启停和调频；主机和 ARM64 对象通过，待新 USB 镜像实测。[A7-02](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md)。
 - [ ] **H.264 MMU probe 失败清理**：MMU/BMMU 分配结果、DMA 映射、已取固件与早退路径待独立修正。普通 IPTV 归档未启用 MMU。
 - [ ] **A5-02 OSD 现场验收**：解绑排空缺口与 blank 实机对照待查。[A5-02](soc-gxlx2/A5-02-OSD-LIFECYCLE.md)。
 - [ ] **A4-07 矩阵/LUT 缓存恢复**：已补审调用条件、TXLX 重载和 OSD shadow→reset RDMA。0074 已修反向 EOTF 空参数和蓝通道检查；DVLL 恢复候选继续归档，硬件完成和实际播放关联待证。[补审](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md)。

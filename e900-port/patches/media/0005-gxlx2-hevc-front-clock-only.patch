@@ -1,0 +1,131 @@
+Subject: [E900] keep GXLX2 on the front HEVC clock
+
+diff --git a/drivers/common/media_clock/clk/clk.c b/drivers/common/media_clock/clk/clk.c
+--- a/drivers/common/media_clock/clk/clk.c
++++ b/drivers/common/media_clock/clk/clk.c
+@@ -31,7 +31,7 @@
+ #include "../../../stream_input/amports/amports_priv.h"
+ #include "../../../frame_provider/decoder/utils/vdec.h"
+ #include "../../chips/chips.h"
+-#include "clk_priv.h"
++#include "clk.h"
+ #include <linux/amlogic/media/utils/log.h>
+ #include "../../chips/decoder_cpu_ver_info.h"
+ 
+@@ -284,6 +284,9 @@
+ 
+ int vdec_clk_get(enum vdec_type_e core)
+ {
++	if (core == VDEC_HEVCB && !p_vdec_hevc_back())
++		return 0;
++
+ 	return get_current_vdec_chip()->clk_mgr[core]->clock_get(core);
+ }
+ EXPORT_SYMBOL(vdec_clk_get);
+@@ -338,7 +341,7 @@
+ 		|| format == VFORMAT_AV1) {
+ 		ret_clk = hevc_clock_set(clk);
+ 		clock_source_wxhxfps_saved[VDEC_HEVC] = width * height * fps;
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A) {
++		if (vdec_has_hevc_back_clock()) {
+ 			ret_clk = hevc_back_clock_set(clk);
+ 			clock_source_wxhxfps_saved[VDEC_HEVCB] = width * height * fps;
+ 		}
+diff --git a/drivers/common/media_clock/clk/clk.h b/drivers/common/media_clock/clk/clk.h
+--- a/drivers/common/media_clock/clk/clk.h
++++ b/drivers/common/media_clock/clk/clk.h
+@@ -21,7 +21,17 @@
+ #include <linux/init.h>
+ #include <linux/module.h>
+ #include "clk_priv.h"
++#include "../../chips/decoder_cpu_ver_info.h"
+ #include <linux/amlogic/media/clk/gp_pll.h>
++
++/* GXLX2 uses only the front HEVC clock. Its CPU ID follows G12B. */
++static inline bool vdec_has_hevc_back_clock(void)
++{
++	enum AM_MESON_CPU_MAJOR_ID cpu = get_cpu_major_id();
++
++	return cpu >= AM_MESON_CPU_MAJOR_ID_G12A &&
++	       cpu != AM_MESON_CPU_MAJOR_ID_GXLX2;
++}
+ 
+ #ifndef INCLUDE_FROM_ARCH_CLK_MGR
+ int vdec_clock_init(void);
+@@ -130,7 +140,7 @@
+ #endif
+ #ifdef VDEC_HAS_HEVC
+ 	register_vdec_clk_mgr(cpus, VDEC_HEVC, &vdec_hevc_clk_mgr);
+-	if (get_cpu_major_id() >= MESON_CPU_MAJOR_ID_G12A)
++	if (vdec_has_hevc_back_clock())
+ 		register_vdec_clk_mgr(cpus, VDEC_HEVCB, &vdec_hevc_back_clk_mgr);
+ #endif
+ #ifdef VDEC_HAS_VDEC_HCODEC
+diff --git a/drivers/common/media_clock/clk/clkg12.c b/drivers/common/media_clock/clk/clkg12.c
+--- a/drivers/common/media_clock/clk/clkg12.c
++++ b/drivers/common/media_clock/clk/clkg12.c
+@@ -1002,11 +1002,11 @@
+ static void hevc_back_clock_off(void)
+ {
+ 	mutex_lock(&gclk.hevc_back_mux_node->mutex);
+-	gclk.hevc_back_mux_node->ref_count--;
+-	if (!gclk.hevc_back_mux_node->ref_count)
++	if (gclk.hevc_back_mux_node->ref_count > 0 &&
++	    --gclk.hevc_back_mux_node->ref_count == 0) {
+ 		clk_disable_unprepare(gclk.hevc_back_mux_node->clk);
+-
+-	clock_real_clk[VDEC_HEVC] = 0;
++		clock_real_clk[VDEC_HEVCB] = 0;
++	}
+ 	mutex_unlock(&gclk.hevc_back_mux_node->mutex);
+ 
+ 	pr_debug("the %-15s clock off, ref cnt: %d\n",
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -140,10 +140,11 @@
+ 			amports_switch_gate("clk_hevcf_mux", 1);
+ 		else
+ 			amports_switch_gate("clk_hevc_mux", 1);
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
++		if (vdec_has_hevc_back_clock())
+ 			amports_switch_gate("clk_hevcb_mux", 1);
+ 		hevc_clock_hi_enable();
+-		hevc_back_clock_hi_enable();
++		if (vdec_has_hevc_back_clock())
++			hevc_back_clock_hi_enable();
+ 	}
+ }
+ 
+@@ -156,7 +157,7 @@
+ 	} else if (id == VDEC_HEVC) {
+ 		/* disable hevc clock */
+ 		hevc_clock_off();
+-		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
++		if (vdec_has_hevc_back_clock())
+ 			hevc_back_clock_off();
+ 	}
+ }
+@@ -429,10 +430,11 @@
+ 				WRITE_VREG(DOS_SW_RESET3, 0);
+ 				/* enable hevc clock */
+ 				amports_switch_gate("clk_hevc_mux", 1);
+-				if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
++				if (vdec_has_hevc_back_clock())
+ 					amports_switch_gate("clk_hevcb_mux", 1);
+ 				hevc_clock_hi_enable();
+-				hevc_back_clock_hi_enable();
++				if (vdec_has_hevc_back_clock())
++					hevc_back_clock_hi_enable();
+ 				/* power up hevc memories */
+ 				WRITE_VREG(DOS_MEM_PD_HEVC, 0);
+ 				/* remove hevc isolation */
+@@ -618,7 +620,7 @@
+ 
+ 				/* disable hevc clock */
+ 				hevc_clock_off();
+-				if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_G12A)
++				if (vdec_has_hevc_back_clock())
+ 					hevc_back_clock_off();
+ 
+ 				/* hevc power off */
