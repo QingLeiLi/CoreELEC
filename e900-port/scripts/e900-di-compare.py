@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare known 1080i H.264 color bars on USB with one legacy ENCP session."""
 import argparse
+import codecs
 from contextlib import ExitStack, contextmanager
 import fcntl
 from hashlib import sha256
@@ -30,22 +31,32 @@ VDIN_ATTR = Path('/sys/class/vdin/vdin1/attr')
 
 def rpc(method, **params):
     request = dict(jsonrpc='2.0', id=1, method=method, params=params)
+    decode_utf8 = codecs.getincrementaldecoder('utf-8')()
+    decoder = json.JSONDecoder()
     with socket.create_connection(('127.0.0.1', 9090), timeout=3) as conn:
         conn.settimeout(10)
         conn.sendall(json.dumps(request).encode() + b'\n')
-        data = bytearray()
-        while len(data) < 65536:
-            chunk = conn.recv(8192)
+        pending = ''
+        received = 0
+        while received < 65536:
+            chunk = conn.recv(min(8192, 65536 - received))
             if not chunk:
                 break
-            data.extend(chunk)
-            try:
-                result = json.loads(data)
-            except (ValueError, UnicodeError):
-                continue
-            if result.get('id') != 1 or 'result' not in result:
-                raise RuntimeError(f'Kodi {method}: {result}')
-            return result['result']
+            received += len(chunk)
+            pending += decode_utf8.decode(chunk)
+            while pending.strip():
+                pending = pending.lstrip()
+                try:
+                    reply, end = decoder.raw_decode(pending)
+                except ValueError:
+                    break
+                pending = pending[end:]
+                # Kodi can send player notifications before the matching reply.
+                if reply.get('id') != request['id']:
+                    continue
+                if 'result' not in reply:
+                    raise RuntimeError(f'Kodi {method}: {reply}')
+                return reply['result']
     raise RuntimeError(f'Missing Kodi response for {method}')
 
 

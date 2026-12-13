@@ -159,6 +159,33 @@ def exercise(positive_ok, motion_trial=False, fifo_trial=False):
         assert [(di/p).read_text().strip() for p in ('debug_blend_mode','e900_di_trace','e900_di_sample')] == ['-1','N','0']
 
 
+class KodiStream:
+    def __init__(self):
+        data = ('{"jsonrpc":"2.0","method":"Player.OnStop","params":{"title":"彩条"}}\n'
+                '{"jsonrpc":"2.0","id":1,"result":"OK"}').encode()
+        split = data.index('彩'.encode()) + 1
+        self.chunks = iter((data[:split], data[split:-3], data[-3:]))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def settimeout(self, timeout):
+        assert timeout > 0
+
+    def sendall(self, data):
+        assert json.loads(data)['method'] == 'Player.Open'
+
+    def recv(self, count):
+        return next(self.chunks, b'')
+
+
+rpc = runpy.run_path(str(SCRIPT))['rpc']
+rpc.__globals__['socket'] = SimpleNamespace(create_connection=lambda *args, **kw: KodiStream())
+assert rpc('Player.Open', item={'file': 'test.ts'}) == 'OK'
+
 reference = runpy.run_path(str(SCRIPT))['di_colorbar_reference']
 bars = bytes((255, 0, 0, 0, 255, 0, 255, 255, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255))
 assert reference(bars * 8, 6, 8)
