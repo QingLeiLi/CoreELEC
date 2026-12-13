@@ -6,7 +6,7 @@
 
 ## 当前状态与下一项
 
-**DI MC mode 0 已实测。** 49074745883 U 盘启动，旧 SYSTEM 的 975 个模块通过兼容性检查。直织两帧均为运动彩条，默认多场第一帧黑底带 loading，第二帧全黑。尚缺两张无 GUI 覆盖的黑帧；新 boot 延后采集再进入 mode 1/2。[结果与归档](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-0)。
+**DI MC mode 0 稳态对照通过。** 49074745883 U 盘启动，旧 SYSTEM 的 975 个模块通过兼容性检查。同一 boot 延后 4 秒抓帧，直织两帧是运动彩条，默认多场两帧 RGB 全零。mode 1/2 继续使用相同的延时和 HDMI 模式。[结果与归档](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-0)。
 
 **DI MC 同镜像对照 0091 已准备。** 开机只读 mode 0/1/2 依次为原样、仅 pre、pre 与 post。保留 8-bit，补了 CMA 平面限制、第四场 IRQ 关联、同槽 post 提交和活动 MMIO 读回。本地 ARM64 对象和采集器通过。下一步构建一次带 VDIN capture 的 decoder/image，用 U 盘新 boot 逐组采，关闭组须先复现双黑。[步骤与有效性判据](DI-FACTORY-WHITEBOX-20261213.md#0091同一-u-盘镜像的-mc-三组对照)。
 

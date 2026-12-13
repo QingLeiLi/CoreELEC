@@ -117,3 +117,5 @@ python3 e900-port/scripts/check-usb-kernel-abi.py retained-modules /path/to/expo
 HDMI 已连接，播放固定在 1080p50 12-bit YUV444 SDR。首次采集在播放前因旧版 Loopback 不接受新参数退出，换整套同构建采集器后成功抓帧。直织完成代次 38、602 均为不同的运动彩条。默认多场完成代次 1661、2159 都无彩条。前一帧背景为黑，只有中心 loading 图案 307 个像素高于 RGB 3，范围为 x=307–333、y=167–193；后一帧 RGB 全零。两次启动采集均无溢出。原条件要求两张纯黑，脚本因此停止，mode 1/2 未进行。下次使用新 boot 保持 mode 0，待 loading 消失后再取两张稳态帧。
 
 原始包 `cloud-artifacts/49074745883/e900-di-1797163692078125112.tar.gz`，同目录 `mc-mode0-result.json` 和 PNG。像素范围用原始 ENCP 数据经同一 YUV444 BT.601 解码复核。
+
+mode 0 稳态复测 boot `e651c12c-ac4c-4322-a9f2-b82f58d32b59`。三组共用采集器在 HDMI 固定后给 GUI 4 秒稳定时间，保留原有追踪和严格双黑门槛。直织完成代次 236、832 为两张不同运动彩条，默认多场 2091、2597 的 RGB 均全零。HDMI 同为 1080p50 12-bit YUV444 SDR，首播与重播启动采集均无溢出。没有 MC 启用记录，允许进入处理组。原包 `cloud-artifacts/49074745883/e900-di-1797163947784459616.tar.gz`，索引 `mc-mode0-steady-result.json`。

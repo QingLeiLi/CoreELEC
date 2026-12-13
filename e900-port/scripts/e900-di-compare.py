@@ -394,6 +394,12 @@ def run(args, out):
                                        env=env, check=True, timeout=25)
                         started = True
                         cleanup.callback(stop_vdin)
+                    if requested_mc is not None:
+                        # Keep startup GUI pixels out of the steady ENCP pair.
+                        # This delay is identical for all three MC modes.
+                        row['mc_settle_seconds'] = 4
+                        time.sleep(row['mc_settle_seconds'])
+                        ensure_scene(hdmi, expected)
                     row['steady_uptime'] = uptime()
                     row['steady_before'] = chain_snapshot(phase_dir, 'steady-before.json', debug, audit, include_tx=True)
                     arm_submit()
