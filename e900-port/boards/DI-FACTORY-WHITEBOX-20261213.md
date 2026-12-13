@@ -78,3 +78,19 @@
 用当前源码原样提取 `enable_mc_di_post()` 编译为主机 C99 对照，以相同的 MIF 参数记录 `0x2f70` 的实际写掩码。0x21 为 `0x0721f`，将比较 ID 改为 0x2a 则为 `0xe7c1f`，但原机汇编的这个函数为 `0xe741f`。多出的 `0x800` 是 bit11。四笔向量读口写入两路均有。由此确认不能通过全局放宽 DI CPU ID 恢复原厂 MC 行为。主机试验只覆盖此函数的写意图。
 
 下轮最小有效对照是 **8-bit 固定、从启动时完整建立 MC 路径**，使新分配、IRQ 更新、首场与稳态 post 位写在同一次试验中均可验证；packed 10-bit 留作后续独立变量。先在同一 USB 镜像取得关闭组双运动彩条的直织参考及默认多场双黑，开组的完整向量链、两张新鲜 ENCP 回采和现场画面同时满足，才可判断 MC 是否恢复多场。关闭组若不复现，保留快照并停止。历史快照 `e900-di-1797090508717921107.tar.gz` 中关闭组即未达到预定黑屏判据，比较器在处理组前已退出。另一份因 USB 空间不足未自动归档的 `e900-di-1709054791334901263.tar.gz` 已保存在本地 cloud-artifacts 目录，内有成对结果。两份均属于此前运行。本次仅做白盒与主机对照。
+
+## 0091：同一 U 盘镜像的 MC 三组对照
+
+`0091-gxlx2-di-motion-compensation-trial.patch` 默认 mode 0，既有播放策略保持原样。启动参数 `di.e900_di_mc_trial=1` 启用 pre 写向量和 IRQ 更新，mode 2 额外允许 post 读通过校验的同场向量。两组保留相同 NR/MTN/CNT 读法、8-bit 打包和现有 DI 仲裁。实验组仅接受 ARM64 GXLX2 legacy、逐槽 CMA（`flag_cma=1`）、1920×1080 隔行和有效的非安全缓冲。每槽固定 4 MiB，跨扫描格式切换时页数保持一致；旧槽在回收前拒绝重用。pre 的首个 MCINFO 缓冲在分配时清零，post 等待第 4 场或以后的已接收 IRQ，并检查对应 MV 平面和 Canvas 范围。停止时禁用试验向量读口并回收该场。首次配置、稳态换场、reverse 写入三处按原厂汇编分别处理，禁止扩大整个 DI 的 CPU 代际判断。
+
+完整镜像仅构建一次，选 `decoder / image`，勾选 **VDIN capture**，保持 `source_trace` 关闭。部署该次构建的整个 U 盘镜像。实验只换 U 盘上的 autoscript，保留同一份 Image、DTB、initramfs 和 SYSTEM。需要试验组时，从这次构建使用的 `e900-usb-image.src` 复制一份，在设置 `bootargs` 的引号内追加 ` di.e900_di_mc_trial=1` 或 ` di.e900_di_mc_trial=2`，用下面命令重打包。原 U 盘的 `aml_autoscript`、`s905_autoscript`、`cfgload` 先备份，试验时使用同一份新脚本，复原时三份一起恢复。自动化测试会检查实际挂载的 U 盘和驱动读回的 mode；若固件从其它脚本进入而忽略参数，直接停止。
+
+```sh
+mkimage -A arm -O linux -T script -C none -n 'E900 USB test' -d e900-mc-usb.src e900-mc-usb.scr
+cat /sys/module/di/parameters/e900_di_mc_mode
+python3 e900-di-compare.py /run/diag-1080i50-bff-h264.ts --mc-trial 0
+```
+
+每组使用新 boot，`--mc-trial` 分别填 0、1、2。锁定同一片源及 HDMI 1080p50 后先验证 mode 0。直织须有两张不同的运动彩条，默认多场须复现两张黑帧，否则停止。mode 1 检查 pre 向量端口实际启动、第四场起有 IRQ 更新，同时 post 未启用。mode 2 用 pre 序号和槽号匹配 post 请求，并要求活动的向量读口及混合使能读回。日志采样限频，缺匹配时保留原包并标记本轮不成立。post live 是配置前的顺序读回，不能作为同条 post 请求的即时读回。两个处理组的 ENCP 图像无论好坏都要保留。比较 0→1 可判断 pre 向量链是否影响故障，1→2 可进一步判断 post 使用向量是否改变画面。NR 10-bit 与厂商其它初始化差异留作独立变量；三组都黑时仍不能排除 MC 其它配套差异。
+
+已通过 0090/0091 零模糊应用、DI 两份本地 ARM64 对象编译、CPU 分派台账和采集器回归。抽取真实 `enable_mc_di_post()` 验证首写掩码，mode 0/1 均为 `0x0721f`，mode 2 为与原厂一致的 `0xe741f`。完整内核镜像、真实向量数据及电视画面待测。

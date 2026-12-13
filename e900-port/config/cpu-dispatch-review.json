@@ -1509,6 +1509,42 @@
       "count": 1
     },
     {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "e900_di_legacy&&is_meson_gxlx2_cpu()){",
+      "count": 1
+    },
+    {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(trial_mc||is_meson_gxtvbb_cpu()||",
+      "count": 1
+    },
+    {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "if(update_vectors||is_meson_txhd_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "update_vectors=(is_meson_gxlx_cpu()||mc_trial)&&",
+      "count": 1
+    },
+    {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "if(e900_di_mc_mode==2||e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_GXLX))",
+      "count": 1
+    },
+    {
+      "patch": "linux/0091-gxlx2-di-motion-compensation-trial.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "code": "}elseif(e900_di_cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)){",
+      "count": 3
+    },
+    {
       "patch": "media/0001-gxlx2-identity-and-firmware-trace.patch",
       "path": "drivers/common/chips/chips.c",
       "code": "{AM_MESON_CPU_MAJOR_ID_GXLX2,\"gxlx2\"},",

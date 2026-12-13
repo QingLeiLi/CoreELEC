@@ -230,6 +230,24 @@ def fifo_snapshot(active, trial):
     return dict(valid=valid, registers=registers)
 
 
+def mc_evidence(logs):
+    submitted, updated, post = set(), set(), set()
+    live_active = 0
+    for line in logs:
+        if (match := re.search(r'E900-DI-MC pre stage=submit pre=(\d+) idx=(\d+) .* mode=([0-9a-f]+) req=([0-9a-f]+)', line)):
+            if int(match[3], 16) and int(match[4], 16) & 3 == 3:
+                submitted.add((int(match[1]), int(match[2])))
+        elif (match := re.search(r'E900-DI-MC done pre=(\d+) idx=(\d+) irq=[0-9a-f]+ updated=1', line)):
+            updated.add((int(match[1]), int(match[2])))
+        elif (match := re.search(r'E900-DI-MC post call=\d+ pre=(\d+) idx=(\d+)', line)):
+            post.add((int(match[1]), int(match[2])))
+        elif (match := re.search(r'E900-DI-MC live call=\d+ ctrl=([0-9a-f]+) mv=([0-9a-f]+)', line)):
+            live_active += bool(int(match[1], 16) & 3 and int(match[2], 16) & (1 << 9))
+    return dict(pre_submitted=sorted(submitted), pre_updated=sorted(updated),
+                post_requested=sorted(post), post_correlated=sorted(post & updated),
+                post_live_active=live_active)
+
+
 def run(args, out):
     submit = runpy.run_path(str(HERE/'e900-submit-trace.py'))
     env = dict(os.environ, E900_CAPTURE_FOLDER=str(out/'packets'), E900_CAPTURE_SKIP_SYNC='1')
@@ -250,6 +268,13 @@ def run(args, out):
     mode = DI/'debug_blend_mode'
     trace = DI/'e900_di_trace'
     sample = DI/'e900_di_sample'
+    requested_mc = getattr(args, 'mc_trial', None)
+    mc_mode_path = DI/'e900_di_mc_mode'
+    mc_mode = int(mc_mode_path.read_text()) if mc_mode_path.is_file() else None
+    if ((requested_mc is not None and requested_mc != mc_mode)
+            or (requested_mc is None and mc_mode not in (None, 0))):
+        raise RuntimeError(f'Expected explicit MC trial mode {requested_mc}, running {mc_mode}')
+    results['mc_mode'] = mc_mode
     motion_trial = getattr(args, 'motion_trial', False)
     motion = DI/'e900_di_motion_read_trial'
     if motion.is_file() and motion.read_text().strip() != 'N':
@@ -413,11 +438,30 @@ def run(args, out):
                             for marker in ('E900-DI-WR', 'E900-DI-FIELD ready',
                                            'plane=nr row=', 'plane=mtn row=', 'E900-DI-PORT live',
                                            'E900-DI-LUT',
-                                           'E900-DI-MIX', 'e900-stage ', 'e900-snapshot ')
+                                           'E900-DI-MIX', 'E900-DI-MC', 'e900-stage ', 'e900-snapshot ')
                         }
+                        if requested_mc is not None:
+                            row['mc_evidence'] = mc_evidence(logs)
                     except (OSError, subprocess.SubprocessError) as exc:
                         row['dmesg_error'] = str(exc)
                     save(summary, results)
+                if requested_mc is not None:
+                    frames = row['encp']['frames']
+                    if phase == 'before':
+                        if (len(frames) != 2 or not all(frame['colorbar_reference'] for frame in frames)
+                                or len({frame['rgb_sha256'] for frame in frames}) != 2):
+                            raise RuntimeError('MC trial needs two distinct weave reference frames')
+                    elif requested_mc == 0:
+                        if len(frames) != 2 or any(frame['rgb_max'] > 3 for frame in frames):
+                            raise RuntimeError('Stock multi-field black ENCP did not reproduce')
+                    else:
+                        evidence = row.get('mc_evidence', {})
+                        if not evidence.get('pre_submitted') or not evidence.get('pre_updated'):
+                            raise RuntimeError('MC vector submit and fourth-or-later IRQ update were not observed')
+                        if requested_mc == 1 and (evidence['post_requested'] or evidence['post_live_active']):
+                            raise RuntimeError('MC vector post path was active in the pre-only run')
+                        if requested_mc == 2 and not (evidence['post_correlated'] and evidence['post_live_active']):
+                            raise RuntimeError('MC vector post needs an IRQ-correlated slot and active readback')
                 if motion_trial and phase != 'before':
                     evidence = row['motion_gates'] = motion_gate_evidence(
                         row, (phase_dir/'dmesg.txt').read_text().splitlines(), phase == 'motion_off')
@@ -461,6 +505,8 @@ def main():
                        help='Add a third playback with the paired DI motion gates off')
     trial.add_argument('--fifo-trial', action='store_true',
                        help='Add a third playback with vendor IF1/IF2 FIFO depths')
+    trial.add_argument('--mc-trial', type=int, choices=(0, 1, 2),
+                       help='Assert the boot-latched MC mode and validate evidence for that boot')
     args = parser.parse_args()
     out = Path('/run')/f'e900-di-{time.time_ns()}'
     out.mkdir(mode=0o700)

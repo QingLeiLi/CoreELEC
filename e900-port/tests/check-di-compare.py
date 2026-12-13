@@ -159,6 +159,22 @@ def exercise(positive_ok, motion_trial=False, fifo_trial=False):
         assert [(di/p).read_text().strip() for p in ('debug_blend_mode','e900_di_trace','e900_di_sample')] == ['-1','N','0']
 
 
+mc_evidence = runpy.run_path(str(SCRIPT))['mc_evidence']
+submit = 'E900-DI-MC pre stage=submit pre=9 idx=2 cont=5 mode=1bfff7ff req=00000003'
+done = 'E900-DI-MC done pre=9 idx=2 irq=00000003 updated=1'
+post = 'E900-DI-MC post call=8 pre=9 idx=2 canvas=2a mv=1234000'
+live = 'E900-DI-MC live call=9 ctrl=00000402 mv=0031022a'
+result = mc_evidence([submit, done, post, live])
+assert result['pre_submitted'] == result['pre_updated'] == result['post_correlated'] == [(9, 2)]
+assert result['post_live_active'] == 1
+result = mc_evidence([submit.replace('00000003', '00000001'),
+                      done.replace('updated=1', 'updated=0'),
+                      post.replace('idx=2', 'idx=3'),
+                      live.replace('0031022a', '0031002a')])
+assert not (result['pre_submitted'] or result['pre_updated'] or
+            result['post_correlated'] or result['post_live_active'])
+assert not mc_evidence([done, post.replace('idx=2', 'idx=3')])['post_correlated']
+
 class KodiStream:
     def __init__(self):
         data = ('{"jsonrpc":"2.0","method":"Player.OnStop","params":{"title":"彩条"}}\n'
