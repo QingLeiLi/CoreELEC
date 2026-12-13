@@ -42,13 +42,14 @@ if state["last_action"] == "image" and state["last_action_exit_code"] == 0 and m
         paths.extend([image, image.with_name(image.name + ".sha256"), image.with_name(image.name + ".json")])
         state["usb_image_prepared"] = True
         state["usb_image"] = prepared
-# The export folder may survive local retries. Remove only previously recorded
-# regular files inside our target export, so a failed run cannot offer an old image.
+# Keep previously exported images or kernel ABI files from a failed retry
+# from being paired with output from the current attempt.
 old_metadata = dest / "build-metadata.json"
 if old_metadata.exists():
     for entry in json.loads(old_metadata.read_text()).get("artifacts", []):
         relative = pathlib.Path(entry["path"])
-        if not relative.is_absolute() and ".." not in relative.parts and relative.parts[0] == "target":
+        if (not relative.is_absolute() and ".." not in relative.parts and relative.parts
+                and (relative.parts[0] == "target" or relative.name in {"Module.symvers", "kernel.release"})):
             old = dest / relative
             if old.is_file() and not old.is_symlink():
                 old.unlink()
@@ -58,6 +59,9 @@ for build in repo.glob("build.*/build/linux-*"):
     paths.extend(build.glob("drivers/net/netconsole.ko"))
     paths.extend(build.glob("arch/arm64/boot/Image*"))
     paths.extend(build.glob(".config"))
+    if state["last_action_exit_code"] == 0 and state["last_action"] in {"linux", "image"}:
+        paths.extend(build.glob("Module.symvers"))
+        paths.extend(build.glob("include/config/kernel.release"))
     paths.extend(build.glob("arch/arm64/boot/dts/amlogic/coreelec-gxl/gxlx2_p291_1g_e900v21c.dtb"))
 for source in paths:
     if not source.is_file() or source.is_symlink():
@@ -79,6 +83,8 @@ for relative, source in [
     ("debug-tools/e900-submit-trace.py", port / "scripts/e900-submit-trace.py"),
     ("debug-tools/e900-collect-di-motion.sh", port / "scripts/e900-collect-di-motion.sh"),
     ("debug-tools/e900-di-compare.py", port / "scripts/e900-di-compare.py"),
+    ("debug-tools/check-usb-kernel-abi.py", port / "scripts/check-usb-kernel-abi.py"),
+    ("debug-tools/DI-FACTORY-WHITEBOX-20261213.md", port / "boards/DI-FACTORY-WHITEBOX-20261213.md"),
     ("debug-tools/DI-POST-RDMA-VALIDATION.md", port / "boards/DI-POST-RDMA-VALIDATION.md"),
     ("debug-tools/e900-playback-audit.py", port / "scripts/e900-playback-audit.py"),
     ("debug-tools/e900-playback-session.py", port / "scripts/e900-playback-session.py"),

@@ -15,6 +15,11 @@ MARKERS = {
     "di_field_live": b"E900-DI-FIELD live call=",
     "di.e900_di_sample": b"di.e900_di_sample\0",
     "di.e900_di_motion_read_trial": b"di.e900_di_motion_read_trial\0",
+    "di.e900_di_mc_trial": b"di.e900_di_mc_trial\0",
+    "di.e900_di_mc_mode": b"di.e900_di_mc_mode\0",
+    "di_mc_pre_submit": b"E900-DI-MC pre stage=",
+    "di_mc_irq_update": b"E900-DI-MC done pre=",
+    "di_mc_post_live": b"E900-DI-MC live call=",
     "di_field_pixels": b"E900-DI-PIXEL seq=",
     "di_pre_writers": b"E900-DI-WR pre=",
     "di_post_owners": b"E900-DI-OWN call=",
@@ -68,7 +73,14 @@ def main():
         parser.error(f"Expected one raw ARM64 Image, found {len(images)}")
     image = images[0]
     try:
-        report = verify(image, image.parents[3] / ".config", args.require_vdin)
+        kernel = image.parents[3]
+        report = verify(image, kernel / ".config", args.require_vdin)
+        for name in ("Module.symvers", "include/config/kernel.release"):
+            path = kernel / name
+            data = path.read_bytes()
+            if not data.strip():
+                raise ValueError(f"Empty linked kernel ABI metadata: {name}")
+            report[name + "_sha256"] = sha256(data).hexdigest()
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

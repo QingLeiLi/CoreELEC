@@ -143,4 +143,20 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
         assert not stale.exists()
     print("PASS: old-run images, failed builds and media-only runs never export a ready USB image")
 
+    kernel = repo / "build.test/build/linux-test"
+    release = kernel / "include/config/kernel.release"
+    release.parent.mkdir(parents=True)
+    release.write_text("4.9.269\n")
+    symvers = kernel / "Module.symvers"
+    symvers.write_text("0xabcd1234\tmodule_layout\tvmlinux\tEXPORT_SYMBOL\n")
+    abi_paths = {path.relative_to(repo).as_posix() for path in (release, symvers)}
+    for exit_code in ("0", "1"):
+        subprocess.run([sys.executable, str(PORT / "scripts/export-artifacts.py"), str(repo),
+                        "decoder", "linux", exit_code], env=environment, check=True)
+        metadata = json.loads((export / "build-metadata.json").read_text())
+        paths = {item["path"] for item in metadata["artifacts"]}
+        assert paths & abi_paths == (abi_paths if exit_code == "0" else set())
+        assert all((export / path).exists() == (exit_code == "0") for path in abi_paths)
+    print("PASS: successful Linux export includes ABI inputs and failed retry removes them")
+
 print("USB IMAGE GUARDS PASSED. FAT readback runs when preparing the actual image.")

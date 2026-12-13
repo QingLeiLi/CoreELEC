@@ -94,3 +94,18 @@ python3 e900-di-compare.py /run/diag-1080i50-bff-h264.ts --mc-trial 0
 每组使用新 boot，`--mc-trial` 分别填 0、1、2。锁定同一片源及 HDMI 1080p50 后先验证 mode 0。直织须有两张不同的运动彩条，默认多场须复现两张黑帧，否则停止。mode 1 检查 pre 向量端口实际启动、第四场起有 IRQ 更新，同时 post 未启用。mode 2 用 pre 序号和槽号匹配 post 请求，并要求活动的向量读口及混合使能读回。日志采样限频，缺匹配时保留原包并标记本轮不成立。post live 是配置前的顺序读回，不能作为同条 post 请求的即时读回。两个处理组的 ENCP 图像无论好坏都要保留。比较 0→1 可判断 pre 向量链是否影响故障，1→2 可进一步判断 post 使用向量是否改变画面。NR 10-bit 与厂商其它初始化差异留作独立变量；三组都黑时仍不能排除 MC 其它配套差异。
 
 已通过 0090/0091 零模糊应用、DI 两份本地 ARM64 对象编译、CPU 分派台账和采集器回归。抽取真实 `enable_mc_di_post()` 验证首写掩码，mode 0/1 均为 `0x0721f`，mode 2 为与原厂一致的 `0xe741f`。完整内核镜像、真实向量数据及电视画面待测。
+
+### 只编译内核的验证路径
+
+也可用一次 `decoder / linux` 构建，勾选 VDIN capture、关闭 source_trace。从同一次成功构建取 raw ARM64 `Image`、`.config`、`Module.symvers`、`include/config/kernel.release` 和 DI 验证报告。先核对报表里的 Image 哈希及 MC、VDIN 标记，核对 U 盘当前 SYSTEM 与用于审核的 SYSTEM 哈希一致。构建只改 DI 内建驱动时，才评估保留现有 DTB、initramfs 和 SYSTEM。如果 VDIN 构建选项、DTB 或 initramfs 的依赖变化，改用匹配的整镜像。
+
+在支持区分文件名大小写的目录提取旧 SYSTEM 中的 `usr/lib/kernel-overlays/base/lib/modules`，使用本次构建目录检查。
+
+```sh
+unsquashfs -d retained-modules SYSTEM usr/lib/kernel-overlays/base/lib/modules
+python3 e900-port/scripts/check-usb-kernel-abi.py retained-modules /path/to/exported/build/linux-SOURCE
+```
+
+检查器逐个比对 vermagic、`module_layout` 与其余符号 CRC。内建提供者以新内核 `Module.symvers` 为准，模块提供者必须仍存在于相同旧 SYSTEM。通过只是复用旧 SYSTEM 的预检查。待通过后只替换 USB 的 `e900-Image`，先以 mode 0 确认 Kodi、网络、HDMI 和 VDIN，再切 mode 1 和 2。已验证的旧 Image 和三个 autoscript 保留用于恢复。
+
+已从 48918901401 的原 USB 镜像提取 SYSTEM，SHA-256 为 `25bb6d04cee400a8136caced42c211dc1019b46bd39cda7c2192744e1d0962b9`。975 个模块的 vermagic 一致，合计 3,274 个内建符号依赖与 1,534 个保留模块符号依赖。用这些真实模块构造的测试符号表通过，将 `module_layout` CRC 改一位后，975 个模块均被拒绝。新内核的真实符号表须等本次构建导出。
