@@ -109,3 +109,11 @@ python3 e900-port/scripts/check-usb-kernel-abi.py retained-modules /path/to/expo
 检查器逐个比对 vermagic、`module_layout` 与其余符号 CRC。内建提供者以新内核 `Module.symvers` 为准，模块提供者必须仍存在于相同旧 SYSTEM。通过只是复用旧 SYSTEM 的预检查。待通过后只替换 USB 的 `e900-Image`，先以 mode 0 确认 Kodi、网络、HDMI 和 VDIN，再切 mode 1 和 2。已验证的旧 Image 和三个 autoscript 保留用于恢复。
 
 已从 48918901401 的原 USB 镜像提取 SYSTEM，SHA-256 为 `25bb6d04cee400a8136caced42c211dc1019b46bd39cda7c2192744e1d0962b9`。975 个模块的 vermagic 一致，合计 3,274 个内建符号依赖与 1,534 个保留模块符号依赖。用这些真实模块构造的测试符号表通过，将 `module_layout` CRC 改一位后，975 个模块均被拒绝。新内核的真实符号表须等本次构建导出。
+
+### 49074745883 实机 mode 0
+
+从 66487336b7 构建的 ARM64 Image SHA-256 为 `a131f6b97d1fc417ccce78f265f26df32b793bdfaf549b65274e0a67bec1e824`。用实际 `Module.symvers` 核对旧 SYSTEM 的 975 个模块全部通过。板级 DTB 一致，initramfs 去掉归档时间等元数据后仅 BusyBox 二进制有差异。沿用旧 U 盘 SYSTEM、DTB 和 initramfs，只替换 `/flash/e900-Image`，原内核留在 `/flash/e900-Image.pre-49074745883`。启动 a2e83cec-ae5e-4122-a9bd-fb0212cbf851，mode 0，Kodi 在线。eMMC 未写。
+
+HDMI 已连接，播放固定在 1080p50 12-bit YUV444 SDR。首次采集在播放前因旧版 Loopback 不接受新参数退出，换整套同构建采集器后成功抓帧。直织完成代次 38、602 均为不同的运动彩条。默认多场完成代次 1661、2159 都无彩条。前一帧背景为黑，只有中心 loading 图案 307 个像素高于 RGB 3，范围为 x=307–333、y=167–193；后一帧 RGB 全零。两次启动采集均无溢出。原条件要求两张纯黑，脚本因此停止，mode 1/2 未进行。下次使用新 boot 保持 mode 0，待 loading 消失后再取两张稳态帧。
+
+原始包 `cloud-artifacts/49074745883/e900-di-1797163692078125112.tar.gz`，同目录 `mc-mode0-result.json` 和 PNG。像素范围用原始 ENCP 数据经同一 YUV444 BT.601 解码复核。

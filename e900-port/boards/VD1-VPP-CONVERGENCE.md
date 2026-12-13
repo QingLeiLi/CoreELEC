@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**DI MC mode 0 已实测。** 49074745883 U 盘启动，旧 SYSTEM 的 975 个模块通过兼容性检查。直织两帧均为运动彩条，默认多场第一帧黑底带 loading，第二帧全黑。尚缺两张无 GUI 覆盖的黑帧；新 boot 延后采集再进入 mode 1/2。[结果与归档](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-0)。
+
 **DI MC 同镜像对照 0091 已准备。** 开机只读 mode 0/1/2 依次为原样、仅 pre、pre 与 post。保留 8-bit，补了 CMA 平面限制、第四场 IRQ 关联、同槽 post 提交和活动 MMIO 读回。本地 ARM64 对象和采集器通过。下一步构建一次带 VDIN capture 的 decoder/image，用 U 盘新 boot 逐组采，关闭组须先复现双黑。[步骤与有效性判据](DI-FACTORY-WHITEBOX-20261213.md#0091同一-u-盘镜像的-mc-三组对照)。
 
 **DI 运动补偿白盒复核。** 原机 GXLX2 从第 4 场起执行 `mc_pre_mv_irq()`，当前会跳过；post `0x2f70` 的色度与反向控制也落到旧布局。直接开 `mcpre_en` 缺每场的 MV/MCINFO 分配，放宽整个 DI CPU ID 又额外改 bit11。下一步是用固定 8-bit 的同镜像对照准备完整 MC 路径，核对分配、pre 向量写入、IRQ 更新与 post 同槽读回后才比较 ENCP 画面。[寄存器、缓冲与对照判据](DI-FACTORY-WHITEBOX-20261213.md#mc-白盒核对分配向量写入完成与-post-消费)。
