@@ -76,30 +76,46 @@ def apply_calibration(settings, preset_file, edid):
         resolutions = ET.SubElement(root, 'resolutions')
     mode = stat.S_IMODE(settings.stat().st_mode)
 
+    managed = {}
+    if state.is_file():
+        previous = json.loads(state.read_text())
+        if 'description' in previous:
+            # State from the original 60 Hz-only preset.
+            managed = {previous['description']: previous}
+        else:
+            managed = previous['modes']
+
     if match:
-        if matching_resolutions(resolutions, preset['description']):
+        added = {}
+        for description, values in preset['modes'].items():
+            if matching_resolutions(resolutions, description):
+                continue
+            entry = ET.SubElement(resolutions, 'resolution')
+            ET.SubElement(entry, 'description').text = description
+            for name in ('subtitles', 'pixelratio'):
+                ET.SubElement(entry, name).text = str(values[name])
+            overscan = ET.SubElement(entry, 'overscan')
+            for side, value in values['overscan'].items():
+                ET.SubElement(overscan, side).text = str(value)
+            added[description] = values
+        if not added:
             return None
-        entry = ET.SubElement(resolutions, 'resolution')
-        for name in ('description', 'subtitles', 'pixelratio'):
-            ET.SubElement(entry, name).text = str(preset[name])
-        overscan = ET.SubElement(entry, 'overscan')
-        for side, value in preset['overscan'].items():
-            ET.SubElement(overscan, side).text = str(value)
-        # Record ownership before changing Kodi's file so a restart can undo our entry.
-        write_atomic(state, (json.dumps(preset) + '\n').encode(), 0o600)
+        # Record ownership before changing Kodi's file so a restart can undo our entries.
+        managed.update(added)
+        write_atomic(state, (json.dumps({'modes': managed}) + '\n').encode(), 0o600)
         write_atomic(settings, ET.tostring(root, encoding='utf-8', xml_declaration=True), mode)
         return 'Applied HDMI calibration for ' + preset['display']
 
-    previous = json.loads(state.read_text())
-    entries = matching_resolutions(resolutions, previous['description'])
-    if len(entries) == 1 and has_values(entries[0], previous):
-        resolutions.remove(entries[0])
+    removed = False
+    for description, values in managed.items():
+        entries = matching_resolutions(resolutions, description)
+        if len(entries) == 1 and has_values(entries[0], values):
+            resolutions.remove(entries[0])
+            removed = True
+    if removed:
         write_atomic(settings, ET.tostring(root, encoding='utf-8', xml_declaration=True), mode)
-        result = 'Removed managed calibration after HDMI display changed'
-    else:
-        result = None
     state.unlink()
-    return result
+    return 'Removed managed calibration after HDMI display changed' if removed else None
 
 
 if __name__ == '__main__':

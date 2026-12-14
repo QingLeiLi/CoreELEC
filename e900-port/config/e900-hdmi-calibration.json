@@ -1,13 +1,26 @@
 {
-  "display": "KOA TV_MONITOR",
   "edid_sha256": "ff051c812d7ab5ed82bf4d0dc65252275b1ff0b10a3e3dc332e2a2f1184e9e91",
-  "description": "1920x1080 @ 60.00 - Full Screen",
-  "subtitles": 1034,
-  "pixelratio": 1.0,
-  "overscan": {
-    "left": 31,
-    "top": 22,
-    "right": 1887,
-    "bottom": 1058
+  "display": "KOA TV_MONITOR",
+  "modes": {
+    "1920x1080 @ 50.00 - Full Screen": {
+      "subtitles": 1042,
+      "pixelratio": 1.0,
+      "overscan": {
+        "left": 33,
+        "top": 23,
+        "right": 1878,
+        "bottom": 1058
+      }
+    },
+    "1920x1080 @ 60.00 - Full Screen": {
+      "subtitles": 1034,
+      "pixelratio": 1.0,
+      "overscan": {
+        "left": 31,
+        "top": 22,
+        "right": 1887,
+        "bottom": 1058
+      }
+    }
   }
 }

@@ -77,8 +77,12 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   calibration=load('image_hdmi_calibration',target/'usr/lib/e900-boot/e900-hdmi-calibration.py')
   preset=target/'usr/share/kodi/config/e900-hdmi-calibration.json'
   data=json.loads(preset.read_text())
-  assert data['description']=='1920x1080 @ 60.00 - Full Screen'
-  assert data['overscan']=={'left':31,'top':22,'right':1887,'bottom':1058}
+  p50='1920x1080 @ 50.00 - Full Screen'
+  p60='1920x1080 @ 60.00 - Full Screen'
+  modes=data['modes']
+  assert set(modes)=={p50,p60}
+  assert modes[p50]['overscan']=={'left':33,'top':23,'right':1878,'bottom':1058}
+  assert modes[p60]['overscan']=={'left':31,'top':22,'right':1887,'bottom':1058}
   connector=root/'hdmi';connector.mkdir()
   (connector/'hpd_state').write_text('1')
   edid=bytes.fromhex('00ffffffffffff00')+bytes(119)+bytes([6])
@@ -91,25 +95,36 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   (connector/'rawedid').write_text((edid[:-1]+b'\x00').hex())
   assert calibration.connected_edid(connector) is None
   gui=root/'guisettings.xml'
-  baseline='<settings version="2"><setting id="lookandfeel.skinzoom">0</setting><resolutions><resolution><description>1920x1080 @ 50.00 - Full Screen</description></resolution></resolutions></settings>'
+  baseline='<settings version="2"><setting id="lookandfeel.skinzoom">0</setting></settings>'
   gui.write_text(baseline)
   assert not calibration.apply_calibration(gui,preset,other) and gui.read_text()==baseline
   assert calibration.apply_calibration(gui,preset,data['edid_sha256'])
   with_preset=gui.read_bytes()
   rows=ET.parse(gui).findall('./resolutions/resolution')
-  assert [row.findtext('description') for row in rows]==['1920x1080 @ 50.00 - Full Screen',data['description']]
-  assert calibration.has_values(rows[1],data)
+  assert {row.findtext('description') for row in rows}=={p50,p60}
+  assert all(calibration.has_values(row,modes[row.findtext('description')]) for row in rows)
   assert not calibration.apply_calibration(gui,preset,data['edid_sha256']) and gui.read_bytes()==with_preset
-  assert calibration.apply_calibration(gui,preset,other)
-  assert ET.parse(gui).findtext('./resolutions/resolution/description')=='1920x1080 @ 50.00 - Full Screen'
+
+  # A 60 Hz-only image may have already seeded and recorded that mode.
+  initial=ET.parse(gui)
+  resolutions=initial.find('resolutions')
+  resolutions.remove(resolutions.find(f"resolution[description='{p50}']"))
+  initial.write(gui)
+  calibration_state=root/'.e900-hdmi-calibration.json'
+  calibration_state.write_text(json.dumps(dict(description=p60,**modes[p60])))
   assert calibration.apply_calibration(gui,preset,data['edid_sha256'])
-  changed=ET.parse(gui)
-  changed.findall('./resolutions/resolution')[1].find('overscan/left').text='34'
-  changed.write(gui)
-  original=gui.read_bytes()
-  assert not calibration.apply_calibration(gui,preset,other) and gui.read_bytes()==original
-  assert not calibration.apply_calibration(gui,preset,data['edid_sha256']) and gui.read_bytes()==original
-  assert not (root/'.e900-hdmi-calibration.json').exists()
+  assert set(json.loads(calibration_state.read_text())['modes'])=={p50,p60}
+  assert calibration.apply_calibration(gui,preset,other)
+  assert not ET.parse(gui).findall('./resolutions/resolution') and not calibration_state.exists()
+
+  # A manually calibrated 50 Hz entry survives matching and a display change.
+  gui.write_text(baseline.replace('</settings>',f'<resolutions><resolution><description>{p50}</description>'
+                                 '<overscan><left>34</left></overscan></resolution></resolutions></settings>'))
+  assert calibration.apply_calibration(gui,preset,data['edid_sha256'])
+  assert ET.parse(gui).findtext(f"./resolutions/resolution[description='{p50}']/overscan/left")=='34'
+  assert calibration.apply_calibration(gui,preset,other)
+  assert [row.findtext('description') for row in ET.parse(gui).findall('./resolutions/resolution')]==[p50]
+  assert not calibration_state.exists()
   timing=(target/'usr/lib/systemd/system/e900-boot-timing.service').read_text()
   timing_drop=(target/'usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf').read_text()
   assert 'After=kodi.service' in timing and 'ConditionKernelCommandLine=!e900_boot_timing=0' in timing
