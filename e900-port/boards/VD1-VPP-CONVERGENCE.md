@@ -20,6 +20,8 @@
 
 **49114068739 IPTV 网线拔插单轮通过。** 同 boot 双网同时在线。拔盒子端 IPTV 网线后 eth0 丢 carrier、有线地址和默认路由一并撤销，Wi-Fi 默认路由保留，绑定 wlan0 可达家庭网关，监听所用 Wi-Fi SSH 一直在线。插回后约 7.1 秒由 `eth0` 恢复原地址与 IPTV 网关可达，双网恢复各自路径。随后绑定 eth0 接收 CCTV-1，5 秒采到 4137 个 RTP 数据报。此轮验证链路和组播恢复，未触发播放、休眠或 Wi-Fi 断开。原日志 `cloud-artifacts/49114068739/ethernet-hotplug.log`、`ethernet-hotplug-multicast.log`。
 
+**49114068739 CCTV-1 HDMI 音频实测通过。** 同一 boot，前几轮按测试流程把音量临时设为 0，本轮保留用户音量且静音关闭。Kodi 选中 MP2 双声道音轨，ALSA 的 HDMI PCM 回读为 S16_LE、双声道、48 kHz，passthrough 关闭。用户确认有声、听感音画同步。本轮未覆盖多声道、直通或其它频道。原日志 `cloud-artifacts/49114068739/iptv-audio-cctv1.log`、`iptv-audio-alsa.log`。
+
 **CCTV-1 退出紫闪待分离。** 稳态直播与重播画面正常，停播时电视下方约 1/4 短暂纯紫。DI 注销和 HDMI 从 50 Hz 回到 60 Hz 相隔约 0.99 秒，现有日志没有捕获紫色帧。固定 1080p60 对照未见紫色，但左侧约三分之一位置的底部仍闪过一个方块，停播期间实际无 HDMI 模式重配。下一项固定 1080p50，匹配原组播放刷新率。[日志时序和判据](DI-FACTORY-WHITEBOX-20261213.md#cctv-1-退出紫闪)。
 
 **DI 多场黑屏于 mode 2 的 ENCP 回采恢复。** 49074745883 同片 8-bit 三组中，原样和只开 pre 均双黑，加入 post MC 后两张新鲜帧均为运动彩条。50 个 post 向量槽与 pre IRQ 匹配，49 次活动读回。已定位至本次试验的 post MC 路径，同 boot 再播彩条和 CCTV-1 高清直播均获用户目视确认；直播开流错误、单寄存器归因及其它隔行格式仍待验。U 盘保留 mode 2。[三组证据](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-2)。
