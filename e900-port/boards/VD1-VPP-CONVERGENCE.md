@@ -18,6 +18,8 @@
 
 **49114068739 旧电视 HDMI 热插拔单轮通过。** 同 boot 菜单空闲，拔盒子端 HDMI 后 HPD/ready 为 0，约 7.0 秒后插回，HDMI TX 重新设置 VIC16，随后 HPD/ready 均为 1，输出保持 1080p60。用户确认重新接入后约 1 秒恢复菜单。Kodi 持续 active，观察窗内 journal 无重启记录，Kodi 日志未见 `EGL_BAD_ALLOC` 或窗口创建失败。普通热插拔结果不覆盖无 HDMI 冷启后晚接或深睡恢复。同时读取联通 BLE 遥控器仍为 Paired、Bonded、Connected，期间是否断后重连未连续覆盖。原日志 `cloud-artifacts/49114068739/hdmi-hotplug.log`、`hdmi-hotplug-kodi.log`、`bt-after-idle.log`。
 
+**49114068739 IPTV 网线拔插单轮通过。** 同 boot 双网同时在线。拔盒子端 IPTV 网线后 eth0 丢 carrier、有线地址和默认路由一并撤销，Wi-Fi 默认路由保留，绑定 wlan0 可达家庭网关，监听所用 Wi-Fi SSH 一直在线。插回后约 7.1 秒由 `eth0` 恢复原地址与 IPTV 网关可达，双网恢复各自路径。随后绑定 eth0 接收 CCTV-1，5 秒采到 4137 个 RTP 数据报。此轮验证链路和组播恢复，未触发播放、休眠或 Wi-Fi 断开。原日志 `cloud-artifacts/49114068739/ethernet-hotplug.log`、`ethernet-hotplug-multicast.log`。
+
 **CCTV-1 退出紫闪待分离。** 稳态直播与重播画面正常，停播时电视下方约 1/4 短暂纯紫。DI 注销和 HDMI 从 50 Hz 回到 60 Hz 相隔约 0.99 秒，现有日志没有捕获紫色帧。固定 1080p60 对照未见紫色，但左侧约三分之一位置的底部仍闪过一个方块，停播期间实际无 HDMI 模式重配。下一项固定 1080p50，匹配原组播放刷新率。[日志时序和判据](DI-FACTORY-WHITEBOX-20261213.md#cctv-1-退出紫闪)。
 
 **DI 多场黑屏于 mode 2 的 ENCP 回采恢复。** 49074745883 同片 8-bit 三组中，原样和只开 pre 均双黑，加入 post MC 后两张新鲜帧均为运动彩条。50 个 post 向量槽与 pre IRQ 匹配，49 次活动读回。已定位至本次试验的 post MC 路径，同 boot 再播彩条和 CCTV-1 高清直播均获用户目视确认；直播开流错误、单寄存器归因及其它隔行格式仍待验。U 盘保留 mode 2。[三组证据](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-2)。
