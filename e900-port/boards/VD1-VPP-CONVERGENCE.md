@@ -6,11 +6,11 @@
 
 ## 当前状态与下一项
 
-**49114068739 已部署到 U 盘（2026-12-14）。** 构建提交 `362ff1c7d4`，`decoder / image`。新版软重启后实际运行 `21.3-Omega_devel_20261213131728`，boot `bc1bd192-041b-48a1-bfbe-d0c5e659a333`，`/flash` 和 `/storage` 分别为 `/dev/sda1`、`/dev/sda2`。引导参数没有 DI 试验覆盖，实读 `e900_di_mc_trial=-1`、`e900_di_mc_mode=2`。Kodi 已启动，JellyCon 插件和授权文件仍在，持久网络日志通过 Wi-Fi 收到同 boot 的 `E900_DEPLOY_NETLOG`。U 盘 `/flash/e900-rollback-before-49114068739` 保留上一套启动文件。此轮到启动验收为止，DI 播放和 HEVC 后端修复待实机复测。
+**49114068739 已部署到 U 盘（2026-12-14）。** 构建提交 `362ff1c7d4`，`decoder / image`。新版软重启后实际运行 `21.3-Omega_devel_20261213131728`，boot `bc1bd192-041b-48a1-bfbe-d0c5e659a333`，`/flash` 和 `/storage` 分别为 `/dev/sda1`、`/dev/sda2`。引导参数没有 DI 试验覆盖，实读 `e900_di_mc_trial=-1`、`e900_di_mc_mode=2`。Kodi 已启动，JellyCon 插件和授权文件仍在，持久网络日志通过 Wi-Fi 收到同 boot 的 `E900_DEPLOY_NETLOG`。U 盘 `/flash/e900-rollback-before-49114068739` 保留上一套启动文件。同一 boot 随后完成 CCTV-1 首播和两次本地 HEVC 硬解试播。
 
-**HEVC 后端时钟修复已落地。** media/0005 在 GXLX2 跳过后端注册、调频和启停，保留已经实测工作的前端。主机检查和三份 ARM64 对象通过；下一版装入 U 盘后与 DI 默认修复一起验收。[HEVC 复验条件](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md#后端时钟修复)。
+**49114068739 的 HEVC 时钟实机验收。** 同一 720p SDR 样片首播和 Stop/replay 两轮均使用 `amvdec_h265`，各采样窗解码和显示提交均前进 150 帧，丢帧与解码错误计数为 0。前端每轮均从 498 MHz 提到 664 MHz，停止后引用归零。两轮启停窗内没有后端日志或负引用。仅验证该样片的运行和时钟，未获 HEVC 目视反馈。[记录](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md#49114068739-实机复验)。
 
-**CCTV-1 播放期 DI 修复已默认启用。** E900V21C 合格的 8-bit 1080i 多场路径现在默认使用已验证的 mode 2，原样 USB 引导即可使用，仍可用 `di.e900_di_mc_trial=0` 回退。ARM64 对象和主机检查通过，新内核默认启动验收待做。[默认行为和范围](DI-FACTORY-WHITEBOX-20261213.md#默认启用已验证的-di-mc-路径)。
+**49114068739 的默认 DI 首播。** 用户目视确认 CCTV-1 高清播放正常。1080i H.264 进入默认多场 policy 5，HDMI 为 1080p50。活动 post MC 读到 `0x00080581`，有 7 个同场关联和 29 次活动读回；两次采样之间错误计数从 4 增到 10。Stop 后解码器释放，HDMI 回到 1080p60。此轮未得到退场紫闪的目视结果，也未完成新版 IPTV 重播的目视复验。原日志位于 `cloud-artifacts/49114068739/iptv-first-and-stop.log`。
 
 **CCTV-1 退出紫闪待分离。** 稳态直播与重播画面正常，停播时电视下方约 1/4 短暂纯紫。DI 注销和 HDMI 从 50 Hz 回到 60 Hz 相隔约 0.99 秒，现有日志没有捕获紫色帧。固定 1080p60 对照未见紫色，但左侧约三分之一位置的底部仍闪过一个方块，停播期间实际无 HDMI 模式重配。下一项固定 1080p50，匹配原组播放刷新率。[日志时序和判据](DI-FACTORY-WHITEBOX-20261213.md#cctv-1-退出紫闪)。
 
