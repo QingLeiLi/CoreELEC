@@ -16,6 +16,8 @@
 
 **49114068739 无需目视的检查。** 同 boot 预装 IPTV Simple `21.11.0.1` 与简体中文包均已启用，当前 Kodi 显示语言为简体中文、字体 Arial、时区 Asia/Shanghai；本轮未建立干净用户目录。当前 PVR 实例为启用，但 M3U 路径与 URL 均空，EPG 路径与 URL 也均空，电视列表 API 报错；此前直接打开组播地址的播放结果不覆盖 PVR 导入。eth0 / wlan0 同时有 carrier，分别绑定接口探测各自网关均通过，接口错误计数为 0。未插入 SD，当前 U 盘 DT 下没有 eMMC 设备，此次未覆盖 SD/UHS 与 eMMC；开机阶段记录三条 SDIO 响应超时，当前 Wi-Fi 仍通。蓝牙联通 BLE 遥控器保持原有配对，一分钟无操作观测期间未看到断连，普通待机重连待实际断开再测。原始日志位于 `cloud-artifacts/49114068739/headless-regression.log`、`pvr-readonly.log`、`bt-idle-watch.log`。
 
+**49114068739 旧电视 HDMI 热插拔单轮通过。** 同 boot 菜单空闲，拔盒子端 HDMI 后 HPD/ready 为 0，约 7.0 秒后插回，HDMI TX 重新设置 VIC16，随后 HPD/ready 均为 1，输出保持 1080p60。用户确认重新接入后约 1 秒恢复菜单。Kodi 持续 active，观察窗内 journal 无重启记录，Kodi 日志未见 `EGL_BAD_ALLOC` 或窗口创建失败。普通热插拔结果不覆盖无 HDMI 冷启后晚接或深睡恢复。同时读取联通 BLE 遥控器仍为 Paired、Bonded、Connected，期间是否断后重连未连续覆盖。原日志 `cloud-artifacts/49114068739/hdmi-hotplug.log`、`hdmi-hotplug-kodi.log`、`bt-after-idle.log`。
+
 **CCTV-1 退出紫闪待分离。** 稳态直播与重播画面正常，停播时电视下方约 1/4 短暂纯紫。DI 注销和 HDMI 从 50 Hz 回到 60 Hz 相隔约 0.99 秒，现有日志没有捕获紫色帧。固定 1080p60 对照未见紫色，但左侧约三分之一位置的底部仍闪过一个方块，停播期间实际无 HDMI 模式重配。下一项固定 1080p50，匹配原组播放刷新率。[日志时序和判据](DI-FACTORY-WHITEBOX-20261213.md#cctv-1-退出紫闪)。
 
 **DI 多场黑屏于 mode 2 的 ENCP 回采恢复。** 49074745883 同片 8-bit 三组中，原样和只开 pre 均双黑，加入 post MC 后两张新鲜帧均为运动彩条。50 个 post 向量槽与 pre IRQ 匹配，49 次活动读回。已定位至本次试验的 post MC 路径，同 boot 再播彩条和 CCTV-1 高清直播均获用户目视确认；直播开流错误、单寄存器归因及其它隔行格式仍待验。U 盘保留 mode 2。[三组证据](DI-FACTORY-WHITEBOX-20261213.md#49074745883-实机-mode-2)。
