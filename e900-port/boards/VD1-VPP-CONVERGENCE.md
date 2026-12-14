@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**49114068739 已部署到 U 盘（2026-12-14）。** 构建提交 `362ff1c7d4`，`decoder / image`。新版软重启后实际运行 `21.3-Omega_devel_20261213131728`，boot `bc1bd192-041b-48a1-bfbe-d0c5e659a333`，`/flash` 和 `/storage` 分别为 `/dev/sda1`、`/dev/sda2`。引导参数没有 DI 试验覆盖，实读 `e900_di_mc_trial=-1`、`e900_di_mc_mode=2`。Kodi 已启动，JellyCon 插件和授权文件仍在，持久网络日志通过 Wi-Fi 收到同 boot 的 `E900_DEPLOY_NETLOG`。U 盘 `/flash/e900-rollback-before-49114068739` 保留上一套启动文件。此轮到启动验收为止，DI 播放和 HEVC 后端修复待实机复测。
+
 **HEVC 后端时钟修复已落地。** media/0005 在 GXLX2 跳过后端注册、调频和启停，保留已经实测工作的前端。主机检查和三份 ARM64 对象通过；下一版装入 U 盘后与 DI 默认修复一起验收。[HEVC 复验条件](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md#后端时钟修复)。
 
 **CCTV-1 播放期 DI 修复已默认启用。** E900V21C 合格的 8-bit 1080i 多场路径现在默认使用已验证的 mode 2，原样 USB 引导即可使用，仍可用 `di.e900_di_mc_trial=0` 回退。ARM64 对象和主机检查通过，新内核默认启动验收待做。[默认行为和范围](DI-FACTORY-WHITEBOX-20261213.md#默认启用已验证的-di-mc-路径)。
