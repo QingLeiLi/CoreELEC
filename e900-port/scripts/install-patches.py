@@ -578,6 +578,9 @@ def image_overlay_files(profile):
     prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
     files = {
         **language.overlay(PORT),
+        "usr/share/kodi/config/e900-hdmi-calibration.json": (PORT / "config/e900-hdmi-calibration.json").read_bytes(),
+        "usr/lib/e900-boot/e900-hdmi-calibration.py": (PORT / "scripts/e900-hdmi-calibration.py").read_bytes(),
+        "usr/lib/systemd/system/kodi.service.d/35-e900-hdmi-calibration.conf": (PORT / "config/35-e900-hdmi-calibration.conf").read_bytes(),
         "usr/share/kodi/config/e900-iptv-simple-default.xml": (PORT / "config/e900-iptv-simple-default.xml").read_bytes(),
         "usr/lib/e900-boot/e900-iptv-default.py": (PORT / "scripts/e900-iptv-default.py").read_bytes(),
         "usr/lib/systemd/system/kodi.service.d/45-e900-iptv-default.conf": (PORT / "config/45-e900-iptv-default.conf").read_bytes(),

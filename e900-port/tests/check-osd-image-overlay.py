@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise actual CE image overlay copying and checked cache/installer migration."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -71,6 +72,44 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'ConditionKernelCommandLine=amvideo.gxlx2_hw_init_wait=0' in unit
   drop=(target/'usr/lib/systemd/system/kodi.service.d/30-e900-osd-rdma-image.conf').read_text()
   assert 'Requires=e900-osd-rdma-image.service' in drop and 'After=e900-osd-rdma-image.service' in drop
+  calibration_drop=(target/'usr/lib/systemd/system/kodi.service.d/35-e900-hdmi-calibration.conf').read_text()
+  assert 'ExecStartPre=-/usr/bin/python3 /usr/lib/e900-boot/e900-hdmi-calibration.py' in calibration_drop
+  calibration=load('image_hdmi_calibration',target/'usr/lib/e900-boot/e900-hdmi-calibration.py')
+  preset=target/'usr/share/kodi/config/e900-hdmi-calibration.json'
+  data=json.loads(preset.read_text())
+  assert data['description']=='1920x1080 @ 60.00 - Full Screen'
+  assert data['overscan']=={'left':31,'top':22,'right':1887,'bottom':1058}
+  connector=root/'hdmi';connector.mkdir()
+  (connector/'hpd_state').write_text('1')
+  edid=bytes.fromhex('00ffffffffffff00')+bytes(119)+bytes([6])
+  (connector/'rawedid').write_text(edid.hex())
+  other=calibration.connected_edid(connector)
+  assert other==hashlib.sha256(edid).hexdigest() and other!=data['edid_sha256']
+  (connector/'hpd_state').write_text('0')
+  assert calibration.connected_edid(connector) is None
+  (connector/'hpd_state').write_text('1')
+  (connector/'rawedid').write_text((edid[:-1]+b'\x00').hex())
+  assert calibration.connected_edid(connector) is None
+  gui=root/'guisettings.xml'
+  baseline='<settings version="2"><setting id="lookandfeel.skinzoom">0</setting><resolutions><resolution><description>1920x1080 @ 50.00 - Full Screen</description></resolution></resolutions></settings>'
+  gui.write_text(baseline)
+  assert not calibration.apply_calibration(gui,preset,other) and gui.read_text()==baseline
+  assert calibration.apply_calibration(gui,preset,data['edid_sha256'])
+  with_preset=gui.read_bytes()
+  rows=ET.parse(gui).findall('./resolutions/resolution')
+  assert [row.findtext('description') for row in rows]==['1920x1080 @ 50.00 - Full Screen',data['description']]
+  assert calibration.has_values(rows[1],data)
+  assert not calibration.apply_calibration(gui,preset,data['edid_sha256']) and gui.read_bytes()==with_preset
+  assert calibration.apply_calibration(gui,preset,other)
+  assert ET.parse(gui).findtext('./resolutions/resolution/description')=='1920x1080 @ 50.00 - Full Screen'
+  assert calibration.apply_calibration(gui,preset,data['edid_sha256'])
+  changed=ET.parse(gui)
+  changed.findall('./resolutions/resolution')[1].find('overscan/left').text='34'
+  changed.write(gui)
+  original=gui.read_bytes()
+  assert not calibration.apply_calibration(gui,preset,other) and gui.read_bytes()==original
+  assert not calibration.apply_calibration(gui,preset,data['edid_sha256']) and gui.read_bytes()==original
+  assert not (root/'.e900-hdmi-calibration.json').exists()
   timing=(target/'usr/lib/systemd/system/e900-boot-timing.service').read_text()
   timing_drop=(target/'usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf').read_text()
   assert 'After=kodi.service' in timing and 'ConditionKernelCommandLine=!e900_boot_timing=0' in timing
