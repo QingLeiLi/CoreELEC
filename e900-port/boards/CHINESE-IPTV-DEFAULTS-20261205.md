@@ -35,3 +35,21 @@ E900V21C 的 decoder 镜像另带一份视频校准扩展，配置文件为 [e90
 Kodi 启动前读取 HDMI 正连接的 EDID，按完整 EDID 的 SHA-256 匹配 `KOA TV_MONITOR`，然后只补尚未配置的对应刷新率校准。已有的手工校准继续由 Kodi 管理。换显示器后再次启动 Kodi 时，扩展会移除它自己写入且未被改动的校准。运行中的 HDMI 热插拔不触发配置文件改写；如果显示器在本次 Kodi 启动后才接上，下次启动才能按它的 EDID 匹配。
 
 现机原设置不需要重新写入。预设是镜像扩展，没有修改 Kodi 或内核；完整新镜像的干净启动和实际画面待验。
+
+## 本地生成可直接恢复 Wi-Fi 和蓝牙的私有镜像
+
+云端先照常构建通用 `decoder / image`。在自己的电脑上，将产物里的 USB 镜像、配套 JSON 和本机的私有备份一起交给本地工具。需要 e2fsprogs 的 `debugfs`，可用 `--debugfs` 指定完整路径。
+
+```sh
+python3 e900-port/scripts/prepare-private-usb.py \
+  --image 'CoreELEC-E900V21C-USB-TEST.img.gz' \
+  --metadata 'CoreELEC-E900V21C-USB-TEST.img.gz.json' \
+  --preset '/私有路径/E900V21C-wifi-bluetooth.tar.gz' \
+  --output '/私有路径/CoreELEC-E900V21C-PRIVATE.img.gz'
+```
+
+把生成的私有镜像完整写入 U 盘。它的 STORAGE 分区已经带上同一台 E900 的 ConnMan 无线配置和 BlueZ 配对文件，并预设 ConnMan 启用 Wi-Fi，系统首次启动即可读取，无需打开电视输入 Wi-Fi 密码或重新配对。普通的 KERNEL/SYSTEM 原地更新会继续保留原盘上的配置；私有镜像用于完整写盘。U 盘引导分区、STORAGE 的标签、UUID 和 resize 标记复用原构建。
+
+AML 的本地打包器 `build-aml-image.py` 可在完整参数命令后追加 `--private-radio /私有路径/备份.tar.gz`，将配置灌入新建的 `data.PARTITION`。AML 完整线刷资格遵循其自身验收状态；不能用这一步的离线读回代替 USB Burning Tool 和冷启动验证。
+
+私有镜像包含 Wi-Fi 密码和蓝牙配对密钥，留在本机，不推送 GitHub、上传构建产物或给其他设备分发。蓝牙配对依赖原适配器身份；这份备份的 Wi-Fi 配置也使用原无线设备标识。普通云构建无需持有备份。

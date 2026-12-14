@@ -272,6 +272,10 @@ def filesystem_images(selected, table, components, temp, args, run):
     run([args.mke2fs, '-q', '-t', 'ext4', '-b', '4096', '-L', DATA_LABEL, '-m', '0',
          '-O', LEGACY_EXT4, '-E', 'lazy_itable_init=0,lazy_journal_init=0,root_owner=0:0',
          '-U', str(uuid.uuid4()), '-F', raw_data, table['data']['bytes']//4096])
+    radio_files = 0
+    if getattr(args, 'private_radio', None):
+        radio = module('radio_preset', 'radio-preset.py')
+        radio_files = radio.provision_ext4(raw_data, args.private_radio, args.debugfs)
     sparse.encode(raw_data, components/'data.PARTITION')
     expanded_data = temp/'storage-check.raw'
     sparse.expand(components/'data.PARTITION', expanded_data, table['data']['bytes'])
@@ -284,7 +288,8 @@ def filesystem_images(selected, table, components, temp, args, run):
         raise ValueError('Bad storage filesystem signature/label')
     return dict(storage_features=dict(zip(['compat', 'incompat', 'ro_compat'],
                                           struct.unpack_from('<3I', superblock, 92))),
-                bootfile_hashes={name: inputs.digest(path) for name, path in entries.items()})
+                bootfile_hashes={name: inputs.digest(path) for name, path in entries.items()},
+                private_radio_files=radio_files)
 
 
 def build(args):
@@ -314,7 +319,8 @@ def build(args):
             raise ValueError('Changed fixed Android base component: '+name)
     if shutil.disk_usage(output.parent).free < 3*1024**3:
         raise ValueError('Need at least 3GiB local working space')
-    output.mkdir()
+    private_radio = getattr(args, 'private_radio', None)
+    output.mkdir(mode=0o700 if private_radio else 0o755)
     (output/'NOT-READY-FOR-FLASH.txt').write_text('Internal boot/Windows import/physical flash/update recovery NOT validated.\n')
     components = output/'components'
     components.mkdir()
@@ -332,6 +338,8 @@ def build(args):
                   bootloader_policy='fixed Android base; does NOT include experimental WOL patch',
                   key_policy='no keys.conf, license files, device environment or credentials included',
                   ota_policy='upstream update disabled for raw boot-slot installation', artifacts=[])
+    if private_radio:
+        report['key_policy'] = 'private Wi-Fi and Bluetooth settings in data; do not distribute'
     burner = module('aml_burner', 'prepare-aml-burner.py')
     project = PORT.parent.parent
     gxlimg = project/'tools/aml-native/gxlimg'
@@ -352,6 +360,8 @@ def build(args):
     report['packager_sources'] = {name: inputs.digest(Path(__file__).with_name(name)) for name in
         ['build-aml-image.py', 'android-sparse.py', 'aml-inputs.py', 'plan-emmc-boot.py',
          'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py', 'prepare-aml-burner.py']}
+    if private_radio:
+        report['packager_sources']['radio-preset.py'] = inputs.digest(Path(__file__).with_name('radio-preset.py'))
     report['tools'] = {name: dict(path=str(getattr(args, name)), sha256=inputs.digest(getattr(args, name)))
                        for name in ['dtc','mformat','mcopy','mke2fs','packer']}
     with tempfile.TemporaryDirectory(prefix='construct-', dir=output) as temporary:
@@ -376,6 +386,9 @@ def build(args):
     (components/'image.cfg').write_text(cfg)
     image_path = output/'E900V21C-INTERNAL-CANDIDATE-NOT-VERIFIED.img'
     run([args.packer, '-r', components/'image.cfg', components, image_path])
+    if private_radio:
+        image_path.chmod(0o600)
+        (components/'data.PARTITION').chmod(0o600)
     run([args.packer, '-c', image_path])
     readback = output/'readback'
     readback.mkdir()
@@ -535,4 +548,7 @@ if __name__ == '__main__':
     parser.add_argument('--capacity', type=int, help='Optional cross-check of the fixed target capacity')
     parser.add_argument('--wol-candidate', type=Path,
                         help='Optional exact reviewed v4 prefix; no arbitrary bootloader substitution')
+    parser.add_argument('--private-radio', type=Path,
+                        help='Local E900 Wi-Fi and Bluetooth backup for this particular device')
+    parser.add_argument('--debugfs', type=Path, help='Optional e2fsprogs debugfs path for --private-radio')
     build(parser.parse_args())
