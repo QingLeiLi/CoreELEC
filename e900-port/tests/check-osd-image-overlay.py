@@ -76,6 +76,30 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'After=kodi.service' in timing and 'ConditionKernelCommandLine=!e900_boot_timing=0' in timing
   assert 'Wants=e900-boot-timing.service' in timing_drop and 'After=e900-boot-timing.service' not in timing_drop
   assert (target/'usr/lib/e900-boot/e900-boot-timing.py').is_file()
+  iptv_drop=(target/'usr/lib/systemd/system/kodi.service.d/45-e900-iptv-default.conf').read_text()
+  assert 'ExecStartPre=-/usr/bin/python3 /usr/lib/e900-boot/e900-iptv-default.py' in iptv_drop
+  iptv=load('image_iptv_default',target/'usr/lib/e900-boot/e900-iptv-default.py')
+  iptv_template=target/'usr/share/kodi/config/e900-iptv-simple-default.xml'
+  values={n.get('id'):n.text for n in ET.parse(iptv_template).getroot()}
+  assert values['m3uPathType']=='1' and values['kodi_addon_instance_enabled']=='true'
+  assert values['m3uUrl']=='http://192.168.31.21:8787/playlist-rtp2httpd.m3u'
+  dt=root/'coreelec-dt-id';dt.write_bytes(b'other_board\0')
+  profile=root/'pvr.iptvsimple'
+  assert not iptv.seed_instance(dt,profile,iptv_template) and not profile.exists()
+  dt.write_bytes(b'gxlx2_p291_1g_e900v21c\0')
+  profile.mkdir()
+  (profile/'settings.xml').write_text('legacy')
+  assert not iptv.seed_instance(dt,profile,iptv_template)
+  assert (profile/'settings.xml').read_text()=='legacy'
+  (profile/'settings.xml').unlink()
+  custom=profile/'instance-settings-2.xml';custom.write_text('custom')
+  assert not iptv.seed_instance(dt,profile,iptv_template) and custom.read_text()=='custom'
+  custom.unlink()
+  assert iptv.seed_instance(dt,profile,iptv_template)
+  instance=profile/'instance-settings-1.xml'
+  assert instance.read_bytes()==iptv_template.read_bytes()
+  assert not iptv.seed_instance(dt,profile,iptv_template)
+  assert list(profile.iterdir())==[instance]
   assert (target/'usr/lib/e900-boot/e900-boot-mark.sh').is_file()
   network=(target/'usr/lib/systemd/system/kodi-waitonnetwork.service.d/20-e900-fast-boot.conf').read_text()
   assert 'ConditionPathExists=/storage/.config/e900-boot-wait-network' in network

@@ -578,6 +578,9 @@ def image_overlay_files(profile):
     prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
     files = {
         **language.overlay(PORT),
+        "usr/share/kodi/config/e900-iptv-simple-default.xml": (PORT / "config/e900-iptv-simple-default.xml").read_bytes(),
+        "usr/lib/e900-boot/e900-iptv-default.py": (PORT / "scripts/e900-iptv-default.py").read_bytes(),
+        "usr/lib/systemd/system/kodi.service.d/45-e900-iptv-default.conf": (PORT / "config/45-e900-iptv-default.conf").read_bytes(),
         "usr/share/kodi/addons/repository.xbmc.org/addon.xml": (PORT / "config/repository.xbmc.org/addon.xml").read_bytes(),
         # build.sh starts from pinned upstream, not this repository's projects/.
         # Explicitly export the backup-derived keymap and its selection rule.

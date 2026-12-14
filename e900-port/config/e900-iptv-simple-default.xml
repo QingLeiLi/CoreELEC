@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<settings version="2">
+    <setting id="kodi_addon_instance_name">IPTV</setting>
+    <setting id="kodi_addon_instance_enabled">true</setting>
+    <setting id="m3uPathType">1</setting>
+    <setting id="m3uUrl">http://192.168.31.21:8787/playlist-rtp2httpd.m3u</setting>
+</settings>

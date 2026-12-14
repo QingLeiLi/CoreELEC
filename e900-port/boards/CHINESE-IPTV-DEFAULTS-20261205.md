@@ -14,9 +14,15 @@
 
 使用 decoder/image 构建，install-patches.py 的 image_overlay_files 调用 language-image.py.overlay；最终 SquashFS 前同一 helper prepare 登记中文和 IPTV，设置首次用户模板。新增四个原样官方 CoreELEC 21.3 Amlogic-ng ARM32 包，含 IPTV Simple 的全部非Kodi必需依赖。包来源/摘要/ABI详见[固件资源说明](../vendor/kodi/README.md)。
 
-首次默认简体中文、Arial、上海时区、北京12小时制。已有 `/storage` 用户语言、过扫描、插件实例均保留；固件更新不强制覆盖用户偏好。固件不内置本户运营商频道或认证信息，个人列表仍需导入。
+首次默认简体中文、Arial、上海时区、北京12小时制。已有 `/storage` 用户语言、过扫描、插件实例均保留；固件更新不强制覆盖用户偏好。固件不内置运营商频道文件或认证信息；家用订阅地址的默认实例见下节。
 
 主机检查：真实最终镜像 hook 重复执行、默认值与已有配置保留、所有四插件登记、ARM32 ELF及依赖闭包、篡改二进制拒绝均通过。这里只是装配检查；新 image 完整构建、干净首启插件可见且启用、菜单中文及导入实播仍待验收。本机运行的是12月4日旧构建加运行时安装，不将其写作新固件验收成功。
+
+## 飞牛局域网订阅
+
+E900V21C 的 decoder 镜像扩展在 Kodi 启动前为尚无 IPTV Simple 实例、也无旧版 IPTV 设置的主用户目录写入默认实例，使用 `http://192.168.31.21:8787/playlist-rtp2httpd.m3u`。地址统一定义在 `e900-port/config/e900-iptv-simple-default.xml`。该订阅只提供原始直播组播地址，飞牛提供列表，E900 的有线 IPTV 网口负责接收节目。首次使用需要 E900 能访问飞牛并连上 IPTV 网段。当前未设置 EPG 地址。
+
+镜像扩展不等待网络、既有实例不覆盖，没有改动 IPTV Simple 插件二进制。已有盒子改订阅时通过实例设置调整。本次现机启用同一地址，保留原 XML 备份；新镜像的干净首启仍单独验收。
 
 ## 开机自动播放
 
