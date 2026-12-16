@@ -66,3 +66,5 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 用户切换到 eMMC，boot `1a35ceaf-fe0e-47b6-a46f-8b5217bfbb98` 确认内部 MPT 访问及 `/dev/bootfiles`、`/dev/data` 挂载。用户见到一排小 Android 图，留作下一次重启的画面对照。实盘原 logo 与 AML 基准 SHA256 相同，写入只替换三项正常开机图像素和容器 CRC 的 CoreELEC 资源。读回 11,039,328 字节，SHA256 `d672f5404a35ea7f564966dee161d6ef4762ddc0cfe592239dcd4c9d0f7b50de`。
 
 在原环境 64 KiB CRC 校验通过后，将 `hdmimode` 与 `outputmode` 从 720p50 改成 1080p50，并将内部 Linux 启动脚本中唯一的 `vout=1080p60hz,en` 改为 1080p50，使早期与接管模式一致。环境读回 CRC 和字段比对通过，SHA256 `2f62a72ffed101fafd7035b777dd2abef39ffe3e35e5ed48d3e11ff66c61c531`。保留 U-Boot 二进制、其它 ENV 字段、救援顺序和 Kodi 自动匹配。用户已有整盘备份，未额外保存实盘副本。待同电视重启实测早期输出、图案是否重复和 Linux 接管。
+
+重启验收 boot `499b0cd8-be4c-4b6c-b910-e73de6ef1a92`。内部启动参数为 1080p50，HDMI 在 Linux 0.599 秒识别到 1920×1080p50、1.283 秒配置 VIC 31，实际输出 1080p50，Kodi 正常运行并于 16.09 秒提交首个 GUI 帧。开机图内容、是否有重复小图和肉眼黑屏窗口等待用户目视反馈。
