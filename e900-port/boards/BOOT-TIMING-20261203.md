@@ -81,3 +81,19 @@ Kodi的两个编译单元共享C++17 inline原子状态，避免“渲染点和�
 用户报告check-boot-timing.py的“Altered original boot commands”。CI在host checks之前已经执行build.sh prepare，E900_CE_REFERENCE指向带计时插入块的工作树。旧测试将剥离后的脚本与该工作树直接比较，必然不等，不能据此判断运行命令已被改坏。本地创建同类prepared reference，已复现同一断言。
 
 测试现在从pins.coreelec固定提交通过git show读取三份原始脚本及Kodi配方，再独立校验原始SHA256，以其作原命令比较基线；额外覆盖pristine/prepared两种输入，仍验证字节一致、返回码、关闭开关、幂等和拒绝本地编辑。修复后完整测试分别在原始参考和已prepare参考下执行通过。没有修改instrumenter/内核/Kodi运行代码或放宽断言，不需要清缓存；云端完整ARM/Kodi构建和实机启动仍待完成。
+
+## 2026-12-16 冷启动耗时排查顺序
+
+用户不在设备旁，本轮整理既有数据。下面的软件时间都从各自的 Linux 启动开始，电视可见时间和不同启动的阶段需要分别保留。
+
+| 阶段 | 现有证据和计时关注点 |
+| --- | --- |
+| 上电 → BootROM → BL2/DDR → BL31 | 还没有各级独立时间戳。录像的上电到安卓图只提供早期总区间，逐级拆分需 UART 日志或可校准的固件标记。 |
+| BL33/U-Boot → Linux | 初始化安卓图，执行冷启烧录探测，然后 SD → USB → eMMC。烧录初始连接窗口为 700 ms，识别阶段另有条件超时。备份的 `bootdelay=1` 约 5 ms。SD/USB 扫描、eMMC 三次读入约 31.5 MiB、`booti` 交接分别待计时。 |
+| Linux → initramfs → systemd | 旧 run 47032240374 首个 init 标记在 3.92 s，显示接管 5.35 s，其中五个 fb 操作各约 1 s；模块加载 1.05 s，磁盘检查 0.74 s。最新镜像用现有标记复测，区分显示等待和存储等待。 |
+| systemd → Kodi 首次 GUI 提交 | 同次未接 HDMI，`kodi.dispcap_wait` 单独占 61.46 s，Kodi 服务标记到首次 GUI 提交另占约 7.48 s，内核到 GUI 合计 87.73 s。优先复测接电视时的显示能力等待。 |
+| Kodi 首次 GUI 提交 → 电视可见菜单 | 检查 HDMI 模式切换与真实画面时间，记录安卓标、CoreELEC 标和 Kodi 菜单。另一次旧启动到 `kodi.target` 为 13.554 s，那个标记没有记录电视画面。 |
+
+第一次实测固定同一 eMMC 镜像、电视已开机、HDMI 已提前接入、无救援介质。录像和设备采集用同一个 boot ID 关联，记录系统启动和电视显示两个终点。若接线时 `dispcap_wait` 仍长，先查 HPD 和 EDID/disp_cap 的就绪时间。若这段正常，则看 HDMI 重新同步、fb 操作以及 eMMC 检查。前期仍占大头时，再单独测 BL33 的 SD/USB 扫描和读盘。
+
+[87.73 s 的历史原始计时](evidence/firmware-47032240374-20261203/boot-timing.json) · [13.554 s 的历史启动日志](evidence/boot-chain-20261203/current-boot.txt) · [备份 BL33 复核](BOOT-CHAIN-20261203.md#2026-12-16-备份-bl33-与-env-离线复核)。
