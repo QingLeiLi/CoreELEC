@@ -60,3 +60,9 @@ USB 复用不改变 HDMI。用户仍见 720p50、黑屏、1080p60，随后 CoreE
 U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlogic 平台接管使用该参数，Kodi 配置为 `DESKTOP` 时从当前 Amlogic 输出构建桌面模式。Kodi 的刷新率设置保留启动／停止时匹配（值 2），没有限制可选模式的白名单。源码在新用户配置中也显式选择值 2。预期 50 Hz IPTV 在首页与播放之间维持 1080p50，24 fps 影片可按电视和 Kodi 的可用模式切换，停止后回到 50 Hz。更换格式时仍可能发生 HDMI 重同步。
 
 当前电视能力表包含 1080p50 和 1080p24。已将 50 Hz 候选写入当前 U 盘 `s905_autoscript`，回读 SHA256 `278bef2c70491d385b98da36674e9b5450483e03cb961ad71c18d328e01b0d1f`。旧 1080p60 脚本备份为 `/flash/e900-s905-before-1080p50`，当前播放未被中断。U 盘脚本晚于 BL33 第一次显示初始化，本次未改早期 Android 图的 720p 输出。实机验收依次确认同 boot 命令行和首页 1080p50、同台直播启停保持 50、已知 24 fps 影片可切换及退出恢复。
+
+### 内部启动图和 1080p50 实机写入
+
+用户切换到 eMMC，boot `1a35ceaf-fe0e-47b6-a46f-8b5217bfbb98` 确认内部 MPT 访问及 `/dev/bootfiles`、`/dev/data` 挂载。用户见到一排小 Android 图，留作下一次重启的画面对照。实盘原 logo 与 AML 基准 SHA256 相同，写入只替换三项正常开机图像素和容器 CRC 的 CoreELEC 资源。读回 11,039,328 字节，SHA256 `d672f5404a35ea7f564966dee161d6ef4762ddc0cfe592239dcd4c9d0f7b50de`。
+
+在原环境 64 KiB CRC 校验通过后，将 `hdmimode` 与 `outputmode` 从 720p50 改成 1080p50，并将内部 Linux 启动脚本中唯一的 `vout=1080p60hz,en` 改为 1080p50，使早期与接管模式一致。环境读回 CRC 和字段比对通过，SHA256 `2f62a72ffed101fafd7035b777dd2abef39ffe3e35e5ed48d3e11ff66c61c531`。保留 U-Boot 二进制、其它 ENV 字段、救援顺序和 Kodi 自动匹配。用户已有整盘备份，未额外保存实盘副本。待同电视重启实测早期输出、图案是否重复和 Linux 接管。
