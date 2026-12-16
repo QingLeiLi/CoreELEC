@@ -1,6 +1,7 @@
 [Unit]
 Description=Restore source-audited E900 OSD boot trigger
-After=graphical.target
+After=local-fs.target systemd-modules-load.service
+RequiresMountsFor=/storage
 Before=kodi.service
 ConditionKernelCommandLine=amvideo.gxlx2_hw_init_wait=0
 ConditionPathExists=!/storage/.config/e900-osd-rdma.disable

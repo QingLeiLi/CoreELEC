@@ -67,7 +67,9 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
                   'net.ipv4.conf.eth0.arp_ignore = 1',
                   'net.ipv4.conf.wlan0.arp_ignore = 1']
   unit=(target/'usr/lib/systemd/system/e900-osd-rdma-image.service').read_text()
-  assert 'Before=kodi.service' in unit and 'After=graphical.target' in unit
+  assert 'Before=kodi.service' in unit and 'graphical.target' not in unit
+  assert 'After=local-fs.target systemd-modules-load.service' in unit
+  assert 'RequiresMountsFor=/storage' in unit
   assert 'ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-osd-rdma-boot.py' in unit
   assert 'ConditionKernelCommandLine=amvideo.gxlx2_hw_init_wait=0' in unit
   drop=(target/'usr/lib/systemd/system/kodi.service.d/30-e900-osd-rdma-image.conf').read_text()
