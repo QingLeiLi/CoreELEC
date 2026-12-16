@@ -134,6 +134,12 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
     manifest = image / 'usr/share/kodi/system/addon-manifest.xml'
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text('<addons><addon>resource.language.en_gb</addon></addons>')
+    stock = image / 'usr/share/kodi/addons/skin.estuary'
+    (stock / 'xml').mkdir(parents=True)
+    (stock / 'xml/Home.xml').write_text('<window />')
+    (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial" /></fonts>')
+    (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
+                                    '<extension point="xbmc.addon.metadata" /></addon>')
     defaults = image / 'usr/share/kodi/config/guisettings.xml'
     defaults.parent.mkdir(parents=True, exist_ok=True)
     defaults.write_text('<settings version="2"/>')
@@ -156,6 +162,7 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
         subprocess.run(['bash', '-eu', '-c', installer.HWDB_IMAGE_HOOK], check=True, env=hook_env)
     assert output.read_bytes() == valid
     assert [n.text for n in ET.parse(manifest).getroot()].count('resource.language.zh_cn') == 1
+    assert [n.text for n in ET.parse(manifest).getroot()].count('skin.e900.simple') == 1
     print('PASS: complete real language+hwdb image hook executes twice on every host; manifest has one Chinese addon')
 
     if sys.platform != 'linux':

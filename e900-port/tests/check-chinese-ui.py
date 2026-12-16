@@ -10,6 +10,7 @@ import re
 import subprocess
 import tempfile
 import types
+from urllib.parse import parse_qs, urlsplit
 import xml.etree.ElementTree as ET
 
 PORT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,7 @@ installer = load('chinese_installer_test', PORT / 'scripts/install-patches.py')
 assert language.REGIONAL_DEFAULTS == {
     'locale.language': 'resource.language.zh_cn',
     'lookandfeel.font': 'Arial',
+    'lookandfeel.skin': 'skin.e900.simple',
     'lookandfeel.startupaction': '1',
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
@@ -60,6 +62,13 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     manifest = root / 'usr/share/kodi/system/addon-manifest.xml'
     manifest.parent.mkdir(parents=True)
     manifest.write_text('<addons><addon>resource.language.en_gb</addon><addon>service.coreelec.settings</addon></addons>')
+    stock = root / 'usr/share/kodi/addons/skin.estuary'
+    (stock / 'xml').mkdir(parents=True)
+    (stock / 'xml/Home.xml').write_text('<window />')
+    (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial">'
+                                       '<font><filename>arial.ttf</filename></font></fontset></fonts>')
+    (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
+                                    '<extension point="xbmc.addon.metadata" /></addon>')
     defaults = root / 'usr/share/kodi/config/guisettings.xml'
     defaults.parent.mkdir(parents=True)
     defaults.write_text('<settings version="2"><general><settinglevel>2</settinglevel></general>'
@@ -84,7 +93,22 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert timezone.read_text() == '[Service]\nEnvironment=TIMEZONE=Asia/Shanghai\n'
     assert [n.text for n in ET.parse(manifest).getroot()] == [
         'resource.language.en_gb', 'service.coreelec.settings', 'resource.language.zh_cn',
-        *[p['addon'] for p in language.IPTV_PACKAGES]]
+        'skin.e900.simple', *[p['addon'] for p in language.IPTV_PACKAGES]]
+    skin = stock.with_name(language.SIMPLE_SKIN)
+    assert ET.parse(skin / 'addon.xml').getroot().get('id') == language.SIMPLE_SKIN
+    assert (stock / 'xml/Home.xml').read_text() == '<window />'
+    assert ET.parse(skin / 'xml/Font.xml').findtext("fontset[@id='Default']/font/filename") == 'arial.ttf'
+    home = ET.parse(skin / 'xml/Home.xml')
+    assert home.findtext('defaultcontrol') == '10'
+    assert home.findtext("controls/control[@id='10']/onclick") == 'Action(PlayPvrTV)'
+    content = home.find("controls/control[@id='20']/content")
+    plugin = urlsplit(content.text)
+    assert plugin.netloc == 'plugin.video.jellycon'
+    options = parse_qs(plugin.query)
+    items = urlsplit(options['url'][0])
+    assert options['mode'] == ['GET_CONTENT'] and items.path == '/Users/{userid}/Items'
+    assert parse_qs(items.query)['IncludeItemTypes'] == ['Movie']
+    assert parse_qs(items.query)['Limit'] == [content.get('limit')]
     # The same final-image hook must register the whole native IPTV closure,
     # reject a damaged binary, and recover idempotently after restoration.
     iptv_ids = {p['addon'] for p in language.IPTV_PACKAGES}

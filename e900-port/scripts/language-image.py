@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Offline Kodi 21 Chinese defaults and CoreELEC ARM32 IPTV dependency closure."""
+"""Offline Kodi 21 locale, living-room skin and ARM32 IPTV dependencies."""
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -13,11 +15,15 @@ ARCHIVE = f'{ADDON}-{VERSION}.zip'
 SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
+SIMPLE_SKIN = 'skin.e900.simple'
+SIMPLE_SKIN_VERSION = '1.0.0'
+SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
     # Estuary's Default fontset lacks CJK; its Arial fontset uses the bundled
     # Unicode arial.ttf. A language resource alone does not select this fontset.
     'lookandfeel.font': 'Arial',
+    'lookandfeel.skin': SIMPLE_SKIN,
     # Native Kodi startup action: Play TV once the PVR manager is ready.
     'lookandfeel.startupaction': '1',
     'locale.country': 'Beijing (12h)',
@@ -128,6 +134,45 @@ def prepare_iptv(image, manifest_tree):
             raise ValueError('Duplicate IPTV addon manifest entry')
 
 
+def install_simple_skin(addons, home):
+    stock = addons / 'skin.estuary'
+    tree = ET.parse(stock / 'addon.xml')
+    addon = tree.getroot()
+    skin = addon.find("extension[@point='xbmc.gui.skin']")
+    if addon.get('id') != stock.name or skin is None or not (stock / 'xml/Home.xml').is_file():
+        raise ValueError('Missing Kodi Estuary base for E900 skin')
+    addon.set('id', SIMPLE_SKIN)
+    addon.set('name', 'E900 大字桌面')
+    addon.set('version', SIMPLE_SKIN_VERSION)
+    metadata = addon.find("extension[@point='xbmc.addon.metadata']")
+    for tag in ('summary', 'description', 'disclaimer'):
+        for node in metadata.findall(tag):
+            metadata.remove(node)
+    ET.SubElement(metadata, 'summary', lang='zh_CN').text = '大字电视入口和 Jellyfin 影片海报'
+    ET.SubElement(metadata, 'summary', lang='en_GB').text = 'Large TV and Jellyfin tiles, based on Estuary'
+    assets = metadata.find('assets')
+    if assets is not None:
+        for node in assets.findall('screenshot'):
+            assets.remove(node)
+    if ET.parse(home).getroot().tag != 'window':
+        raise ValueError('Invalid E900 Kodi home')
+    fonts = ET.parse(stock / 'xml/Font.xml')
+    default = fonts.find("fontset[@id='Default']")
+    arial = fonts.find("fontset[@id='Arial']")
+    if default is None or arial is None:
+        raise ValueError('Missing Kodi Estuary default or Arial fontset')
+    # Kodi can load Default when switching skins on an existing profile.
+    # Use the same Unicode faces for the Chinese labels in either fontset.
+    default[:] = deepcopy(list(arial))
+    destination = addons / SIMPLE_SKIN
+    shutil.copytree(stock, destination, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('screenshot-*.jpg'))
+    tree.write(destination / 'addon.xml', encoding='utf-8', xml_declaration=True)
+    fonts.write(destination / 'xml/Font.xml', encoding='utf-8', xml_declaration=True)
+    shutil.copyfile(home, destination / 'xml/Home.xml')
+    return destination
+
+
 def overlay(port):
     path = Path(port) / 'vendor/kodi' / ARCHIVE
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA256:
@@ -146,6 +191,7 @@ def overlay(port):
     files['usr/lib/systemd/system/tz-data.service.d/20-e900-region.conf'] = (
         '[Service]\nEnvironment=TIMEZONE=' + REGIONAL_DEFAULTS['locale.timezone'] + '\n').encode()
     files.update(iptv_overlay(port))
+    files[SIMPLE_HOME] = (Path(port) / 'config/e900-kodi-home.xml').read_bytes()
     return files
 
 
@@ -194,15 +240,17 @@ def prepare(image):
     tree = ET.parse(manifest)
     if tree.getroot().tag != 'addons':
         raise ValueError('Unexpected Kodi addon manifest')
-    entries = [n for n in tree.getroot().findall('addon') if n.text == ADDON]
-    if not entries:
-        ET.SubElement(tree.getroot(), 'addon').text = ADDON
-    elif len(entries) != 1:
-        raise ValueError('Duplicate Chinese addon manifest entry')
+    install_simple_skin(image / 'usr/share/kodi/addons', image / SIMPLE_HOME)
+    for ident in (ADDON, SIMPLE_SKIN):
+        entries = [n for n in tree.getroot().findall('addon') if n.text == ident]
+        if not entries:
+            ET.SubElement(tree.getroot(), 'addon').text = ident
+        elif len(entries) != 1:
+            raise ValueError('Duplicate Kodi addon manifest entry: ' + ident)
     prepare_iptv(image, tree)
     tree.write(manifest, encoding='utf-8', xml_declaration=True)
     default_tree.write(defaults, encoding='utf-8', xml_declaration=True)
-    print('Chinese defaults and IPTV dependency closure bundled; existing user preferences preserved')
+    print('Chinese defaults, E900 living-room skin and IPTV dependencies bundled')
 
 
 if __name__ == '__main__':

@@ -57,6 +57,12 @@ HDMI 补丁没有增加或重排原有 `chip_type` 枚举。它要求真实 CPU 
 
 任务 `43886158436` 已用 `profile=decoder`、`target=image` 成功生成完整 SYSTEM/Kodi 和 `*-E900V21C-USB-TEST.img.gz`。工作流会替换 USB 启动入口，读回核对 DTB、脚本、内核及 SYSTEM；只有 `build-metadata.json` 的 `usb_image_prepared=true` 才表示本次镜像打包校验成功。这不代表盒子已经启动或硬解可用。
 
+## Kodi 大字桌面
+
+`decoder / image` 在最终镜像中从 Kodi 21 自带的 Estuary 生成 `skin.e900.simple`。全新用户配置默认使用它，保留原有的 IPTV 开机自动播放。升级保留用户原来的皮肤和插件配置。
+
+首页默认选中「看电视」，向右浏览已配置 JellyCon 帐户最近添加的 12 部电影。「全部影片」打开 JellyCon，缺少插件时打开插件管理。JellyCon 沿用现有服务器和账号设置。现有盒子可在「设置 → 界面 → 皮肤」切换到「E900 大字桌面」，也可以在同一位置切回 Estuary。
+
 ## Docker 好了之后的入口
 
 进入目录：

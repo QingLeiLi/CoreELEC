@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <defaultcontrol>10</defaultcontrol>
+  <backgroundcolor>FF111923</backgroundcolor>
+  <controls>
+    <control type="label">
+      <left>526</left><top>150</top><width>570</width><height>65</height>
+      <font>font37</font><label>Jellyfin 影片</label>
+    </control>
+    <control type="button" id="10">
+      <left>126</left><top>250</top><width>350</width><height>490</height>
+      <font>font45</font><align>center</align><aligny>top</aligny><textoffsety>312</textoffsety>
+      <label>看电视</label>
+      <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
+      <texturenofocus colordiffuse="FF24455A">colors/white.png</texturenofocus>
+      <onright condition="Integer.IsGreater(Container(20).NumItems,0)">20</onright>
+      <onright condition="!Integer.IsGreater(Container(20).NumItems,0)">30</onright>
+      <onup>40</onup>
+      <onclick condition="PVR.HasTVChannels">Action(PlayPvrTV)</onclick>
+      <onclick condition="!PVR.HasTVChannels">ActivateWindow(TVChannels)</onclick>
+    </control>
+    <control type="image">
+      <left>219</left><top>343</top><width>164</width><height>164</height>
+      <aspectratio>keep</aspectratio>
+      <texture>icons/sidemenu/livetv.png</texture>
+    </control>
+    <control type="list" id="20">
+      <left>526</left><top>250</top><width>1240</width><height>490</height>
+      <orientation>horizontal</orientation>
+      <onleft>10</onleft>
+      <onright>30</onright>
+      <onup>30</onup>
+      <visible>System.AddonIsEnabled(plugin.video.jellycon)</visible>
+      <content limit="12" browse="never" target="videos">plugin://plugin.video.jellycon/?mode=GET_CONTENT&amp;media_type=movies&amp;sort=none&amp;url=%2FUsers%2F%7Buserid%7D%2FItems%3FIncludeItemTypes%3DMovie%26CollapseBoxSetItems%3DFalse%26GroupItemsIntoCollections%3DFalse%26Recursive%3DTrue%26IsMissing%3DFalse%26Fields%3D%7Bfield_filters%7D%26ImageTypeLimit%3D1%26SortBy%3DDateCreated%26SortOrder%3DDescending%26Filters%3DIsNotFolder%26Limit%3D12%26format%3Djson</content>
+      <itemlayout width="310" height="490">
+        <control type="image">
+          <width>290</width><height>490</height>
+          <texture colordiffuse="FF253241">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <left>6</left><top>6</top><width>278</width><height>411</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="DefaultVideo.png">$INFO[ListItem.Art(poster)]</texture>
+        </control>
+        <control type="label">
+          <left>14</left><top>424</top><width>262</width><height>53</height>
+          <font>font27</font><scroll>false</scroll><label>$INFO[ListItem.Label]</label>
+        </control>
+      </itemlayout>
+      <focusedlayout width="310" height="490">
+        <control type="image">
+          <width>290</width><height>490</height>
+          <texture colordiffuse="FF177169">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <left>6</left><top>6</top><width>278</width><height>411</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="DefaultVideo.png">$INFO[ListItem.Art(poster)]</texture>
+        </control>
+        <control type="label">
+          <left>14</left><top>424</top><width>262</width><height>53</height>
+          <font>font27</font><scroll>false</scroll><label>$INFO[ListItem.Label]</label>
+        </control>
+      </focusedlayout>
+    </control>
+    <control type="button" id="30">
+      <left>1316</left><top>151</top><width>232</width><height>65</height>
+      <font>font27</font><label>全部影片</label><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
+      <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
+      <onleft>10</onleft><onright>40</onright>
+      <ondown condition="Integer.IsGreater(Container(20).NumItems,0)">20</ondown>
+      <ondown condition="!Integer.IsGreater(Container(20).NumItems,0)">10</ondown>
+      <onclick condition="System.AddonIsEnabled(plugin.video.jellycon)">ActivateWindow(Videos,plugin://plugin.video.jellycon/,return)</onclick>
+      <onclick condition="!System.AddonIsEnabled(plugin.video.jellycon)">ActivateWindow(AddonBrowser)</onclick>
+    </control>
+    <control type="button" id="40">
+      <left>1572</left><top>151</top><width>174</width><height>65</height>
+      <font>font27</font><label>设置</label><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
+      <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
+      <onleft>30</onleft><ondown>10</ondown>
+      <onclick>ActivateWindow(Settings)</onclick>
+    </control>
+  </controls>
+</window>
