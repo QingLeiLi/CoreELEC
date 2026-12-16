@@ -68,3 +68,5 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 在原环境 64 KiB CRC 校验通过后，将 `hdmimode` 与 `outputmode` 从 720p50 改成 1080p50，并将内部 Linux 启动脚本中唯一的 `vout=1080p60hz,en` 改为 1080p50，使早期与接管模式一致。环境读回 CRC 和字段比对通过，SHA256 `2f62a72ffed101fafd7035b777dd2abef39ffe3e35e5ed48d3e11ff66c61c531`。保留 U-Boot 二进制、其它 ENV 字段、救援顺序和 Kodi 自动匹配。用户已有整盘备份，未额外保存实盘副本。待同电视重启实测早期输出、图案是否重复和 Linux 接管。
 
 重启验收 boot `499b0cd8-be4c-4b6c-b910-e73de6ef1a92`。内部启动参数为 1080p50，HDMI 在 Linux 0.599 秒识别到 1920×1080p50、1.283 秒配置 VIC 31，实际输出 1080p50，Kodi 正常运行并于 16.09 秒提交首个 GUI 帧。开机图内容、是否有重复小图和肉眼黑屏窗口等待用户目视反馈。
+
+再次软重启 boot `7d000753-9e59-4469-9824-204594649905`。用户目视确认三次 CoreELEC 图均显示 1080p50，其间黑屏，最后 Kodi 可见；最长黑屏估算约 12 秒，尚无画面对齐时间戳。内核 0.526 秒置 HDMI AVMute，0.604 秒识别 1080p50，1.330 秒重新配置相同 VIC 31，3.913 秒 OSD RDMA replay，4.43–4.71 秒 initramfs 接管帧缓冲，5.37–5.54 秒加载 CoreELEC splash，11.86 秒启动 Kodi，15.951 秒提交首个 GUI 帧。Linux 日志未见此段有另一 VIC 输出，EDID 中列出的 VIC 16 是能力项。下一项对齐 TMDS/AVMute 解静音、OSD 当前显示面与电视黑屏边界，区分同模式 HDMI 重配和启动图页切换；不把启动图加载至 GUI 的间隔当成连续黑屏。
