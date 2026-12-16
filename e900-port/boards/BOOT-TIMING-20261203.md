@@ -156,3 +156,5 @@ boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`，用户报告第一张图前黑屏�
 已部署到 U 盘 `/storage/.config/system.d`，并在盒子上验证依赖无循环，Kodi、nmbd、smbd 均 active。源码镜像集成测试通过。尚未重启测速，下一次用同 U 盘核对两服务 readiness、启动关键链和 GUI 首帧。需要撤回时移除两份 `25-e900-samba-parallel-boot.conf` 并重新加载 systemd 配置。
 
 U 盘读取预取试验已在线设置 128→512 KiB，Kodi 仍在运行。启动服务只在 /flash 指向 USB 存储的 SCSI 分区且原读预取小于 512 KiB 时提升，利用文件系统读取 Kodi 程序和资源。eMMC 路径及文件系统检查保持原设置。下一轮在同盘核对 Kodi 服务到首帧与总时间，暂不把缓冲调整当作已测加速。临时机上回退可移除 Kodi 的 `25-e900-usb-readahead.conf` 与对应 helper 并执行 daemon-reload，重新启动时磁盘恢复驱动原预取设置。
+
+实机软重启 boot `7b9f13ef-2c86-4213-ae0a-e7ece50338a8`，仍从 U 盘挂载 SDA2。读预取为 512 KiB，Kodi、nmbd 和 smbd 均 active。图形目标在 10.851 秒活跃，Kodi 在 11.760 秒、smbd 在 12.019 秒活跃，关键链不再包含 Samba。首个 GUI 提交为 19.832 秒，对照此前 24.771 秒，快 4.938 秒；磁盘检查从 2.62 秒降至 1.84 秒。两项调整同轮启用，且磁盘检查耗时有自然波动，差值不能单独归因于读预取或 Samba。
