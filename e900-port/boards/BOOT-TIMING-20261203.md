@@ -97,3 +97,18 @@ Kodi的两个编译单元共享C++17 inline原子状态，避免“渲染点和�
 第一次实测固定同一 eMMC 镜像、电视已开机、HDMI 已提前接入、无救援介质。录像和设备采集用同一个 boot ID 关联，记录系统启动和电视显示两个终点。若接线时 `dispcap_wait` 仍长，先查 HPD 和 EDID/disp_cap 的就绪时间。若这段正常，则看 HDMI 重新同步、fb 操作以及 eMMC 检查。前期仍占大头时，再单独测 BL33 的 SD/USB 扫描和读盘。
 
 [87.73 s 的历史原始计时](evidence/firmware-47032240374-20261203/boot-timing.json) · [13.554 s 的历史启动日志](evidence/boot-chain-20261203/current-boot.txt) · [备份 BL33 复核](BOOT-CHAIN-20261203.md#2026-12-16-备份-bl33-与-env-离线复核)。
+
+
+## 2026-12-17 U 盘扩容前的启动基准
+
+同一 boot `2cb94f78-961d-4454-811c-2cc81c707800` 已保存自动计时 JSON，共 58 条事件。日志接收端持续运行，扩容和皮肤安装均在线完成，未引入新的启动样本。
+
+| 阶段 | 实测 |
+| --- | --- |
+| Linux 到 initramfs 切根 | 4.21 秒，其中磁盘检查花 2.12 秒 |
+| Linux 到 Kodi 启动 | 12.37 秒，显示能力等待约 12 毫秒 |
+| Kodi 启动到首个 GUI EGL 提交 | 5.28 秒，累计 17.65 秒 |
+| IPTV 频道列表 | IPTV Simple 487 毫秒加载 167 个频道 |
+| IPTV 等待自动播放请求 | PVR 从开始到请求播放约 167 秒，两次等待 EPG 失败，第三次 XML 不可解析 |
+
+IPTV 播放列表头给出外部 EPG `https://epg.zsdc.eu.org/t.xml.gz`。从盒子短超时复测仍停在 TLS 建连，当前本地 EPG 入口未返回可用指南。修通或更换可达 EPG 后，单独复测 PVR 启动，不将 EPG 延迟计入 Kodi GUI。systemd 当前关键链含 nmbd 约 2.01 秒和 OSD RDMA 服务约 0.70 秒，下一轮复测是否稳定重现。BootROM、BL、真实可见首帧继续用外部录像对照。
