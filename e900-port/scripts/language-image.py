@@ -16,7 +16,7 @@ SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 SIMPLE_SKIN = 'skin.e900.simple'
-SIMPLE_SKIN_VERSION = '1.0.0'
+SIMPLE_SKIN_VERSION = '1.1.0'
 SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
@@ -154,8 +154,32 @@ def install_simple_skin(addons, home):
     if assets is not None:
         for node in assets.findall('screenshot'):
             assets.remove(node)
-    if ET.parse(home).getroot().tag != 'window':
+    simple_home = ET.parse(home).getroot()
+    if simple_home.tag != 'window':
         raise ValueError('Invalid E900 Kodi home')
+    full_home = ET.parse(stock / 'xml/Home.xml').getroot()
+    menu = full_home.find(".//control[@id='9000']/content")
+    if menu is None or menu.find('item') is None:
+        raise ValueError('Missing Kodi Estuary home menu')
+    shortcut = ET.Element('item')
+    ET.SubElement(shortcut, 'label').text = '极简模式'
+    ET.SubElement(shortcut, 'thumb').text = 'icons/sidemenu/livetv.png'
+    ET.SubElement(shortcut, 'property', name='id').text = 'e900_simple_home'
+    ET.SubElement(shortcut, 'onclick').text = 'Skin.SetBool(e900_full_home,false)'
+    ET.SubElement(shortcut, 'onclick').text = 'ReloadSkin'
+    menu.insert(list(menu).index(menu.find('item')) + 1, shortcut)
+
+    # Resolve the mode before Kodi builds the window. Only the active home
+    # creates list providers, and both layouts keep their own default control.
+    selector = ET.Element('window')
+    layouts = ET.Element('includes')
+    for name, layout, condition in (
+            ('E900SimpleHome', simple_home, '!Skin.HasSetting(e900_full_home)'),
+            ('E900FullHome', full_home, 'Skin.HasSetting(e900_full_home)')):
+        ET.SubElement(selector, 'include', condition=condition).text = name
+        ET.SubElement(layouts, 'include', name=name).extend(layout)
+    includes = ET.parse(stock / 'xml/Includes.xml')
+    ET.SubElement(includes.getroot(), 'include', file='Includes_E900Home.xml')
     fonts = ET.parse(stock / 'xml/Font.xml')
     default = fonts.find("fontset[@id='Default']")
     arial = fonts.find("fontset[@id='Arial']")
@@ -169,7 +193,10 @@ def install_simple_skin(addons, home):
                     ignore=shutil.ignore_patterns('screenshot-*.jpg'))
     tree.write(destination / 'addon.xml', encoding='utf-8', xml_declaration=True)
     fonts.write(destination / 'xml/Font.xml', encoding='utf-8', xml_declaration=True)
-    shutil.copyfile(home, destination / 'xml/Home.xml')
+    includes.write(destination / 'xml/Includes.xml', encoding='utf-8', xml_declaration=True)
+    ET.ElementTree(layouts).write(destination / 'xml/Includes_E900Home.xml',
+                                  encoding='utf-8', xml_declaration=True)
+    ET.ElementTree(selector).write(destination / 'xml/Home.xml', encoding='utf-8', xml_declaration=True)
     return destination
 
 

@@ -64,7 +64,7 @@
       </focusedlayout>
     </control>
     <control type="button" id="30">
-      <left>1316</left><top>151</top><width>232</width><height>65</height>
+      <left>1098</left><top>151</top><width>218</width><height>65</height>
       <font>font27</font><label>全部影片</label><align>center</align><aligny>center</aligny>
       <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
       <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
@@ -75,12 +75,21 @@
       <onclick condition="!System.AddonIsEnabled(plugin.video.jellycon)">ActivateWindow(AddonBrowser)</onclick>
     </control>
     <control type="button" id="40">
-      <left>1572</left><top>151</top><width>174</width><height>65</height>
+      <left>1338</left><top>151</top><width>166</width><height>65</height>
       <font>font27</font><label>设置</label><align>center</align><aligny>center</aligny>
       <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
       <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
-      <onleft>30</onleft><ondown>10</ondown>
+      <onleft>30</onleft><onright>50</onright><ondown>10</ondown>
       <onclick>ActivateWindow(Settings)</onclick>
+    </control>
+    <control type="button" id="50">
+      <left>1526</left><top>151</top><width>220</width><height>65</height>
+      <font>font27</font><label>完整模式</label><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
+      <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
+      <onleft>40</onleft><ondown>10</ondown>
+      <onclick>Skin.SetBool(e900_full_home,true)</onclick>
+      <onclick>ReloadSkin</onclick>
     </control>
   </controls>
 </window>

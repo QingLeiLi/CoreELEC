@@ -64,7 +64,10 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     manifest.write_text('<addons><addon>resource.language.en_gb</addon><addon>service.coreelec.settings</addon></addons>')
     stock = root / 'usr/share/kodi/addons/skin.estuary'
     (stock / 'xml').mkdir(parents=True)
-    (stock / 'xml/Home.xml').write_text('<window />')
+    stock_home = '<window><defaultcontrol>9000</defaultcontrol><controls><control id="9000">' \
+                 '<content><item><label>Movies</label></item></content></control></controls></window>'
+    (stock / 'xml/Home.xml').write_text(stock_home)
+    (stock / 'xml/Includes.xml').write_text('<includes />')
     (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial">'
                                        '<font><filename>arial.ttf</filename></font></fontset></fonts>')
     (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
@@ -96,9 +99,24 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
         'skin.e900.simple', *[p['addon'] for p in language.IPTV_PACKAGES]]
     skin = stock.with_name(language.SIMPLE_SKIN)
     assert ET.parse(skin / 'addon.xml').getroot().get('id') == language.SIMPLE_SKIN
-    assert (stock / 'xml/Home.xml').read_text() == '<window />'
+    assert (stock / 'xml/Home.xml').read_text() == stock_home
     assert ET.parse(skin / 'xml/Font.xml').findtext("fontset[@id='Default']/font/filename") == 'arial.ttf'
-    home = ET.parse(skin / 'xml/Home.xml')
+    selector = ET.parse(skin / 'xml/Home.xml')
+    assert [(n.text, n.get('condition')) for n in selector.findall('include')] == [
+        ('E900SimpleHome', '!Skin.HasSetting(e900_full_home)'),
+        ('E900FullHome', 'Skin.HasSetting(e900_full_home)')]
+    assert len(ET.parse(skin / 'xml/Includes.xml').findall("include[@file='Includes_E900Home.xml']")) == 1
+    layouts = ET.parse(skin / 'xml/Includes_E900Home.xml')
+    home = layouts.find("include[@name='E900SimpleHome']")
+    full = layouts.find("include[@name='E900FullHome']")
+    assert full.findtext('defaultcontrol') == '9000'
+    full_items = full.findall(".//control[@id='9000']/content/item")
+    assert [n.findtext('label') for n in full_items] == ['Movies', '极简模式']
+    assert [n.text for n in full_items[1].findall('onclick')] == [
+        'Skin.SetBool(e900_full_home,false)', 'ReloadSkin']
+    assert [n.text for n in home.findall("controls/control[@id='50']/onclick")] == [
+        'Skin.SetBool(e900_full_home,true)', 'ReloadSkin']
+    assert home.findtext("controls/control[@id='40']/onright") == '50'
     assert home.findtext('defaultcontrol') == '10'
     assert home.findtext("controls/control[@id='10']/onclick") == 'Action(PlayPvrTV)'
     content = home.find("controls/control[@id='20']/content")

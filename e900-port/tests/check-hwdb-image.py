@@ -136,7 +136,9 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
     manifest.write_text('<addons><addon>resource.language.en_gb</addon></addons>')
     stock = image / 'usr/share/kodi/addons/skin.estuary'
     (stock / 'xml').mkdir(parents=True)
-    (stock / 'xml/Home.xml').write_text('<window />')
+    (stock / 'xml/Home.xml').write_text('<window><controls><control id="9000">'
+                                       '<content><item /></content></control></controls></window>')
+    (stock / 'xml/Includes.xml').write_text('<includes />')
     (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial" /></fonts>')
     (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
                                     '<extension point="xbmc.addon.metadata" /></addon>')
