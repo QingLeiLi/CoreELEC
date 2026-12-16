@@ -26,6 +26,8 @@ REGIONAL_DEFAULTS = {
     'lookandfeel.skin': SIMPLE_SKIN,
     # Native Kodi startup action: Play TV once the PVR manager is ready.
     'lookandfeel.startupaction': '1',
+    # 50 Hz desktop for live TV, but match the film cadence when supported.
+    'videoplayer.adjustrefreshrate': '2',  # On start/stop
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',

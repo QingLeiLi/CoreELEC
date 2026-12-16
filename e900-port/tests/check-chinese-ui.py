@@ -31,6 +31,7 @@ assert language.REGIONAL_DEFAULTS == {
     'lookandfeel.font': 'Arial',
     'lookandfeel.skin': 'skin.e900.simple',
     'lookandfeel.startupaction': '1',
+    'videoplayer.adjustrefreshrate': '2',
     'locale.country': 'Beijing (12h)',
     'locale.timezonecountry': 'China',
     'locale.timezone': 'Asia/Shanghai',

@@ -51,6 +51,7 @@ fatload() {
 }
 booti() {
     test "$*" = '0x11000000 0x15000000 0x18000000' || exit 99
+    case " $bootargs " in *' vout=1080p50hz,en '*) ;; *) exit 99 ;; esac
     echo "${bootargs##*e900_usb_scan=}" >> "$command_log"
     return 1
 }
