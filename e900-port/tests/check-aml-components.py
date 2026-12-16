@@ -79,6 +79,9 @@ with tempfile.TemporaryDirectory(prefix='e900-aml-components-') as directory:
                     ethaddr='DO-NOT-COPY', usid='DO-NOT-COPY', serverip='DO-NOT-COPY')
     env = builder.environment(original, layout)
     assert 'loglevel=7 ";' in env['start_emmc_autoscript']
+    assert env['hdmimode'] == env['outputmode'] == '1080p50hz'
+    assert 'vout=1080p50hz,en ' in env['start_emmc_autoscript']
+    assert env['preboot'] == original['preboot']
     record = builder.pack_env(env, 65536)
     assert len(record) == 65536 and b'DO-NOT-COPY' not in record
     assert struct.unpack_from('<I', record)[0] == zlib.crc32(record[4:])

@@ -30,6 +30,8 @@ POWEROFF_WOL_COMPONENT_SHA = '8534dbebc2f40bd6c71a74fddbced2d5b1688145ddfff13cb2
 LEGACY_EXT4 = ('none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,'
                'flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize')
 CONTRACT = PORT/'firmware/aml/E900V21C-GXLX2.json'
+BOOT_VIDEO_MODE = '1080p50hz'
+BOOT_SPLASH = PORT.parent/'distributions/CoreELEC/splash/Amlogic-ng/boot-logo-1080.bmp.gz'
 
 
 def module(name, filename):
@@ -93,13 +95,14 @@ def environment(original, layout):
     for key in identity:
         result.pop(key, None)
     result.update(bootcmd='run start_autoscript; run storeboot',
+                  hdmimode=BOOT_VIDEO_MODE, outputmode=BOOT_VIDEO_MODE,
                   upgrade_step='2', wipe_data='successful', wipe_cache='successful',
                   start_autoscript='if mmcinfo; then run start_mmc_autoscript; fi; if usb start; then run start_usb_autoscript; fi; run start_emmc_autoscript',
                   start_mmc_autoscript='if fatload mmc 0 1020000 s905_autoscript; then autoscr 1020000; fi;',
                   start_usb_autoscript='for usbdev in 0 1 2 3; do if fatload usb ${usbdev} 1020000 s905_autoscript; then autoscr 1020000; fi; done')
     args = (f'boot=LABEL={BOOT_LABEL} disk=LABEL={DATA_LABEL} '
             'console=ttyS0,115200 console=tty0 no_console_suspend '
-            'vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 '
+            f'vout={BOOT_VIDEO_MODE},en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 '
             'hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 SYSTEM_IMAGE=SYSTEM '
             # This borrowed BL33 appends systemd.show_status without inserting
             # a separator (observed on the first internal boot). Keep a final
@@ -332,12 +335,17 @@ def build(args):
 
     for name in base_names:
         shutil.copyfile(args.base_components/name, components/name)
+    logo = module('aml_boot_logo', 'aml-boot-logo.py')
+    logo_path = components/'logo.PARTITION'
+    logo_path.write_bytes(logo.replace_boot_pictures(
+        logo_path.read_bytes(), gzip.decompress(BOOT_SPLASH.read_bytes())))
     report = dict(schema=1, status='candidate-NOT-HARDWARE-VALIDATED', source=source['source'],
                   hardware_validated=False, device_accessed=False, emmc_written=False,
                   labels=dict(boot=BOOT_LABEL, storage=DATA_LABEL), layout=layout,
                   bootloader_policy='fixed Android base; does NOT include experimental WOL patch',
                   key_policy='no keys.conf, license files, device environment or credentials included',
                   ota_policy='upstream update disabled for raw boot-slot installation', artifacts=[])
+    report['boot_display'] = dict(mode=BOOT_VIDEO_MODE, logo_source_sha256=inputs.digest(BOOT_SPLASH))
     if private_radio:
         report['key_policy'] = 'private Wi-Fi and Bluetooth settings in data; do not distribute'
     burner = module('aml_burner', 'prepare-aml-burner.py')
@@ -359,7 +367,8 @@ def build(args):
         report['poweroff_wol_hardware_validated'] = False
     report['packager_sources'] = {name: inputs.digest(Path(__file__).with_name(name)) for name in
         ['build-aml-image.py', 'android-sparse.py', 'aml-inputs.py', 'plan-emmc-boot.py',
-         'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py', 'prepare-aml-burner.py']}
+         'make-emmc-probe-dtb.py', 'prepare-usb-image.py', 'validate-board.py', 'prepare-aml-burner.py',
+         'aml-boot-logo.py']}
     if private_radio:
         report['packager_sources']['radio-preset.py'] = inputs.digest(Path(__file__).with_name('radio-preset.py'))
     report['tools'] = {name: dict(path=str(getattr(args, name)), sha256=inputs.digest(getattr(args, name)))
