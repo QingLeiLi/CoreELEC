@@ -154,3 +154,5 @@ boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`，用户报告第一张图前黑屏�
 旧的 U 盘启动关键链中，NetBIOS 的 nmbd 曾耗约 2 秒，后面的 smbd 再耗约 0.4–0.6 秒。为 nmbd 和 smbd 加同一 systemd 排序配置，两个服务仍由原目标拉起，但在 multi-user.target 后继续运行，图形启动不再等待它们。保留原有文件共享开关、网络依赖、nmbd 到 smbd 的顺序及 Kodi 的 OSD 检查。
 
 已部署到 U 盘 `/storage/.config/system.d`，并在盒子上验证依赖无循环，Kodi、nmbd、smbd 均 active。源码镜像集成测试通过。尚未重启测速，下一次用同 U 盘核对两服务 readiness、启动关键链和 GUI 首帧。需要撤回时移除两份 `25-e900-samba-parallel-boot.conf` 并重新加载 systemd 配置。
+
+U 盘读取预取试验已在线设置 128→512 KiB，Kodi 仍在运行。启动服务只在 /flash 指向 USB 存储的 SCSI 分区且原读预取小于 512 KiB 时提升，利用文件系统读取 Kodi 程序和资源。eMMC 路径及文件系统检查保持原设置。下一轮在同盘核对 Kodi 服务到首帧与总时间，暂不把缓冲调整当作已测加速。临时机上回退可移除 Kodi 的 `25-e900-usb-readahead.conf` 与对应 helper 并执行 daemon-reload，重新启动时磁盘恢复驱动原预取设置。

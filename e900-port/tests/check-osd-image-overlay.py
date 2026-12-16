@@ -70,6 +70,9 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'Before=kodi.service' in unit and 'graphical.target' not in unit
   assert 'After=local-fs.target systemd-modules-load.service' in unit
   assert 'RequiresMountsFor=/storage' in unit
+  readahead = target / 'usr/lib/systemd/system/kodi.service.d/25-e900-usb-readahead.conf'
+  assert 'ExecStartPre=-/bin/sh /usr/lib/e900-boot/e900-usb-readahead.sh' in readahead.read_text()
+  assert (target / 'usr/lib/e900-boot/e900-usb-readahead.sh').is_file()
   for service in ('nmbd', 'smbd'):
     samba = target / f'usr/lib/systemd/system/{service}.service.d/25-e900-samba-parallel-boot.conf'
     assert samba.read_bytes() == (port / 'config/25-e900-samba-parallel-boot.conf').read_bytes()
