@@ -146,3 +146,5 @@ U 盘已放入 `/storage/.config/system.d/e900-osd-rdma-image.service` 临时覆
 boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`，用户报告第一张图前黑屏约 5 秒，本轮黑屏明显缩短，最后一张 CoreELEC 图之前曾看到几帧 Kodi 菜单。该 boot 的 Kodi 服务重启计数为 0，`kodi.log` 只有一次 Starting Kodi 和一次 1080p50 GUI 创建，Kodi 自己的 splash 配置为 false。内核从 10.645 秒采到 HDMI ready=1、AVMute=0、1080p50，至启动画面交接未见变化。15.910 秒 Kodi 首帧后，fb0 的 yoffset 在 0 和 1080 间切换；偏移不能证明被选页仍含启动图。
 
 同一 Kodi 进程启动期间，PVR 在加载首页约 1.4 秒后请求自动播放 CCTV-1，随后进入 VideoFullScreen，17.35 秒附近有解码器初始化日志。下一有参考的单变量对照先临时关闭 IPTV 开机自动播放，其他显示和引导参数照旧，比较有无菜单闪现后再出现启动图、HDMI 日志及首帧。若现象仍在，用可见画面与 OSD 页内容对齐；若消失，再查自动播放到首视频帧的 OSD 显隐时序。
+
+同一 BL 环境下切回 U 盘，boot `b830c5bc-7be4-4abe-8bf4-ac3f6af3e38a` 确认 SDA1/2、USB 枚举复用、1080p50 与 Kodi 正常。用户目视本次少一次黑屏。Linux 0.605 秒识别 1080p50、1.298 秒仍配置同一 VIC 31，24.771 秒首次提交 GUI，晚于此前 eMMC 样本的 15.910 秒。两次改了启动介质和用户态组，盒子端记录没有证据判定消失的具体画面阶段。
