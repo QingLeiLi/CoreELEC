@@ -92,7 +92,7 @@ Kodi的两个编译单元共享C++17 inline原子状态，避免“渲染点和�
 | BL33/U-Boot → Linux | 初始化安卓图，执行冷启烧录探测，然后 SD → USB → eMMC。烧录初始连接窗口为 700 ms，识别阶段另有条件超时。备份的 `bootdelay=1` 约 5 ms。SD/USB 扫描、eMMC 三次读入约 31.5 MiB、`booti` 交接分别待计时。 |
 | Linux → initramfs → systemd | 旧 run 47032240374 首个 init 标记在 3.92 s，显示接管 5.35 s，其中五个 fb 操作各约 1 s；模块加载 1.05 s，磁盘检查 0.74 s。最新镜像用现有标记复测，区分显示等待和存储等待。 |
 | systemd → Kodi 首次 GUI 提交 | 同次未接 HDMI，`kodi.dispcap_wait` 单独占 61.46 s，Kodi 服务标记到首次 GUI 提交另占约 7.48 s，内核到 GUI 合计 87.73 s。优先复测接电视时的显示能力等待。 |
-| Kodi 首次 GUI 提交 → 电视可见菜单 | 检查 HDMI 模式切换与真实画面时间，记录安卓标、CoreELEC 标和 Kodi 菜单。另一次旧启动到 `kodi.target` 为 13.554 s，那个标记没有记录电视画面。 |
+| Kodi 首次 GUI 提交 → 电视可见菜单 | 检查 HDMI 模式切换与真实画面时间，记录全屏安卓、一排小安卓、CoreELEC 图和 Kodi 菜单。已从厂商 logo 分区解出全屏安卓位图，BL33 的 `init_display` 读取 `bootup`。一排小安卓的来源待同次录像及 HDMI、framebuffer 日志对照。最新本地镜像的内核配置关闭了 `CONFIG_LOGO`。另一次旧启动到 `kodi.target` 为 13.554 s，那个标记没有记录电视画面。 |
 
 第一次实测固定同一 eMMC 镜像、电视已开机、HDMI 已提前接入、无救援介质。录像和设备采集用同一个 boot ID 关联，记录系统启动和电视显示两个终点。若接线时 `dispcap_wait` 仍长，先查 HPD 和 EDID/disp_cap 的就绪时间。若这段正常，则看 HDMI 重新同步、fb 操作以及 eMMC 检查。前期仍占大头时，再单独测 BL33 的 SD/USB 扫描和读盘。
 
