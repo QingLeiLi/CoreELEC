@@ -26,8 +26,51 @@ def rejects(function, *args):
     raise AssertionError("Invalid image/script accepted")
 
 
+script = PORT / 'boards/e900-usb-image.src'
+boot_flow = r'''
+command_log=$1
+script=$2
+scenario=$3
+bootargs=original
+scanned=no
+setenv() {
+    if [ "$#" = 1 ]; then unset "$1"; else printf -v "$1" '%s' "$2"; fi
+}
+usb() {
+    if [ "$1" = start ]; then
+        echo rescan >> "$command_log"
+        scanned=yes
+        return 0
+    fi
+    [ "$scenario" != cold ] || [ "$scanned" = yes ]
+}
+fatload() {
+    echo "$4" >> "$command_log"
+    [ "$4" != dtb.img ] || { [ "$scenario" != broken ] &&
+        { [ "$scenario" != retry ] || [ "$scanned" = yes ]; }; }
+}
+booti() {
+    test "$*" = '0x11000000 0x15000000 0x18000000' || exit 99
+    echo "${bootargs##*e900_usb_scan=}" >> "$command_log"
+    return 1
+}
+source "$script"
+test "$bootargs" = original && test -z "${e900_usb_scan-}${e900_usb_pass-}${e900_saved_bootargs-}"
+'''
+
 with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     root = pathlib.Path(directory)
+    ordered_payload = ['e900-Image', 'e900-uInitrd', 'dtb.img']
+    for scenario, expected in {
+        'warm': ordered_payload + ['reuse '],
+        'cold': ['rescan'] + ordered_payload + ['rescan '],
+        'retry': ordered_payload + ['rescan'] + ordered_payload + ['rescan '],
+        'broken': ordered_payload + ['rescan'] + ordered_payload,
+    }.items():
+        log = root / scenario
+        subprocess.run(['bash', '-c', boot_flow, 'usb-flow', log, script, scenario],
+                       check=True, capture_output=True)
+        assert log.read_text().splitlines() == expected, scenario
     image = root / "disk.img"
     sector = bytearray(512)
     sector[510:] = b"\x55\xaa"

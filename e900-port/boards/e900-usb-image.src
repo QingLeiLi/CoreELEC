@@ -1,15 +1,27 @@
 echo "E900V21C CoreELEC USB boot"
 setenv e900_saved_bootargs "${bootargs}"
-usb start
-if usb dev 0; then
-  if fatload usb 0:1 0x11000000 e900-Image; then
-    if fatload usb 0:1 0x15000000 e900-uInitrd; then
-      if fatload usb 0:1 0x18000000 dtb.img; then
-        setenv bootargs "boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 ssh panic=10 loglevel=4 "
-        booti 0x11000000 0x15000000 0x18000000
+setenv e900_usb_scan none
+for e900_usb_pass in reuse rescan; do
+  if test "${e900_usb_scan}" = none; then
+    if test "${e900_usb_pass}" = rescan; then usb start; fi
+    if usb dev 0; then
+      if fatload usb 0:1 0x11000000 e900-Image; then
+        if fatload usb 0:1 0x15000000 e900-uInitrd; then
+          if fatload usb 0:1 0x18000000 dtb.img; then
+            setenv e900_usb_scan "${e900_usb_pass}"
+          fi
+        fi
       fi
     fi
   fi
+done
+setenv e900_usb_pass
+if test "${e900_usb_scan}" != none; then
+  setenv bootargs "boot=LABEL=COREELEC disk=LABEL=STORAGE console=ttyS0,115200 console=tty0 no_console_suspend vout=1080p60hz,en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 hdr_policy=1 amvideo.gxlx2_hw_init_wait=0 ssh panic=10 loglevel=4 e900_usb_scan=${e900_usb_scan} "
+  setenv e900_usb_scan
+  booti 0x11000000 0x15000000 0x18000000
 fi
 setenv bootargs "${e900_saved_bootargs}"
+setenv e900_saved_bootargs
+setenv e900_usb_scan
 echo "E900 USB boot unavailable; return to existing bootloader fallback"
