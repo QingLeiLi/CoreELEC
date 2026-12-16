@@ -70,6 +70,9 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'Before=kodi.service' in unit and 'graphical.target' not in unit
   assert 'After=local-fs.target systemd-modules-load.service' in unit
   assert 'RequiresMountsFor=/storage' in unit
+  for service in ('nmbd', 'smbd'):
+    samba = target / f'usr/lib/systemd/system/{service}.service.d/25-e900-samba-parallel-boot.conf'
+    assert samba.read_bytes() == (port / 'config/25-e900-samba-parallel-boot.conf').read_bytes()
   assert 'ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-osd-rdma-boot.py' in unit
   assert 'ConditionKernelCommandLine=amvideo.gxlx2_hw_init_wait=0' in unit
   drop=(target/'usr/lib/systemd/system/kodi.service.d/30-e900-osd-rdma-image.conf').read_text()

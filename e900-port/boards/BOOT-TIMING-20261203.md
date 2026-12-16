@@ -148,3 +148,9 @@ boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`，用户报告第一张图前黑屏�
 同一 Kodi 进程启动期间，PVR 在加载首页约 1.4 秒后请求自动播放 CCTV-1，随后进入 VideoFullScreen，17.35 秒附近有解码器初始化日志。下一有参考的单变量对照先临时关闭 IPTV 开机自动播放，其他显示和引导参数照旧，比较有无菜单闪现后再出现启动图、HDMI 日志及首帧。若现象仍在，用可见画面与 OSD 页内容对齐；若消失，再查自动播放到首视频帧的 OSD 显隐时序。
 
 同一 BL 环境下切回 U 盘，boot `b830c5bc-7be4-4abe-8bf4-ac3f6af3e38a` 确认 SDA1/2、USB 枚举复用、1080p50 与 Kodi 正常。用户目视本次少一次黑屏。Linux 0.605 秒识别 1080p50、1.298 秒仍配置同一 VIC 31，24.771 秒首次提交 GUI，晚于此前 eMMC 样本的 15.910 秒。两次改了启动介质和用户态组，盒子端记录没有证据判定消失的具体画面阶段。
+
+### U 盘启动时并行启动 Samba
+
+旧的 U 盘启动关键链中，NetBIOS 的 nmbd 曾耗约 2 秒，后面的 smbd 再耗约 0.4–0.6 秒。为 nmbd 和 smbd 加同一 systemd 排序配置，两个服务仍由原目标拉起，但在 multi-user.target 后继续运行，图形启动不再等待它们。保留原有文件共享开关、网络依赖、nmbd 到 smbd 的顺序及 Kodi 的 OSD 检查。
+
+已部署到 U 盘 `/storage/.config/system.d`，并在盒子上验证依赖无循环，Kodi、nmbd、smbd 均 active。源码镜像集成测试通过。尚未重启测速，下一次用同 U 盘核对两服务 readiness、启动关键链和 GUI 首帧。需要撤回时移除两份 `25-e900-samba-parallel-boot.conf` 并重新加载 systemd 配置。

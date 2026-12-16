@@ -608,6 +608,8 @@ def image_overlay_files(profile):
         "usr/lib/systemd/system/e900-osd-rdma-image.service": (PORT / "config/e900-osd-rdma-image.service").read_bytes(),
         "usr/lib/systemd/system/kodi-waitonnetwork.service.d/20-e900-fast-boot.conf": (PORT / "config/20-e900-fast-boot.conf").read_bytes(),
         "usr/lib/systemd/system/kodi.service.d/30-e900-osd-rdma-image.conf": (PORT / "config/30-e900-osd-rdma-image.conf").read_bytes(),
+        "usr/lib/systemd/system/nmbd.service.d/25-e900-samba-parallel-boot.conf": (PORT / "config/25-e900-samba-parallel-boot.conf").read_bytes(),
+        "usr/lib/systemd/system/smbd.service.d/25-e900-samba-parallel-boot.conf": (PORT / "config/25-e900-samba-parallel-boot.conf").read_bytes(),
         "usr/lib/systemd/system/systemd-hwdb-update.service.d/20-e900-hwdb-prebuilt.conf": (PORT / "config/20-e900-hwdb-prebuilt.conf").read_bytes(),
     }
     return {**{prefix + name: data for name, data in files.items()},
