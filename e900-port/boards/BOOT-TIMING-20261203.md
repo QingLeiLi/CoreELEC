@@ -158,3 +158,11 @@ boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`，用户报告第一张图前黑屏�
 U 盘读取预取试验已在线设置 128→512 KiB，Kodi 仍在运行。启动服务只在 /flash 指向 USB 存储的 SCSI 分区且原读预取小于 512 KiB 时提升，利用文件系统读取 Kodi 程序和资源。eMMC 路径及文件系统检查保持原设置。下一轮在同盘核对 Kodi 服务到首帧与总时间，暂不把缓冲调整当作已测加速。临时机上回退可移除 Kodi 的 `25-e900-usb-readahead.conf` 与对应 helper 并执行 daemon-reload，重新启动时磁盘恢复驱动原预取设置。
 
 实机软重启 boot `7b9f13ef-2c86-4213-ae0a-e7ece50338a8`，仍从 U 盘挂载 SDA2。读预取为 512 KiB，Kodi、nmbd 和 smbd 均 active。图形目标在 10.851 秒活跃，Kodi 在 11.760 秒、smbd 在 12.019 秒活跃，关键链不再包含 Samba。首个 GUI 提交为 19.832 秒，对照此前 24.771 秒，快 4.938 秒；磁盘检查从 2.62 秒降至 1.84 秒。两项调整同轮启用，且磁盘检查耗时有自然波动，差值不能单独归因于读预取或 Samba。
+
+### 2026-12-17 1080p50 下的画面交接
+
+AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vout` 对齐到 1080p50，并替换 BL33 所用的三份开机位图。通用容器及校验已离线回读，Windows 整包线刷与电视上一次冷启动尚待验。接电视的历史样本在同一 VIC 31 下仍出现多次 Logo，保留 HDMI 重新静音、OSD 页切换与启动图重复显示这几项候选，按实际电视失锁与图像内容对齐。[BL 交接现场](BOOT-CHAIN-20261203.md)。
+
+无 HDMI 的 U 盘 boot `accdf597-c52d-4b8c-9230-3d75130529cb` 提供独立软件基准。内核 0.531 秒设置 AVMute，1.399 秒重装 OSD RDMA，8.651–8.658 秒执行 initramfs 的 splash 加载步骤，`dispcap_wait` 用时 61.521 秒，首个 GUI EGL 交换为 86.201 秒（boot clock）。HPD 和 ready 均为 0，因而这轮用于核对软件顺序和无 HDMI 等待，不能填写电视黑屏及 Logo 可见时间。
+
+下一轮沿用同一介质和电视输入，保留同一个 boot ID 的 HDMI AVMute、实际 VIC、OSD、splash 与首个 GUI 标记，同时用录像对齐电视信息栏。先观察接管边界。若菜单闪回 Logo，再单独取消 IPTV 自动播放，保持 BL 图、输出模式和 Kodi 其余设置一致。
