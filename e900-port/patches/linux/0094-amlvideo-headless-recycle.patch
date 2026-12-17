@@ -1,0 +1,55 @@
+Subject: Return QBUF frames directly in explicit headless sessions
+
+diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
+--- a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
++++ b/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
+@@ -50,6 +50,7 @@
+ #include <linux/amlogic/media/frame_sync/timestamp.h>
+ #include <linux/kernel.h>
+ #include <linux/amlogic/media/frame_sync/tsync.h>
++#include <linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h>
+ #include "common/vfp.h"
+ #include "amlvideo.h"
+ 
+@@ -104,6 +105,12 @@
+ 
+ static unsigned int vid_limit = 16;
+ module_param(vid_limit, uint, 0644);
++
++/* Explicit headless sessions have no display consumer to return the frame. */
++static bool e900_headless_recycle;
++module_param(e900_headless_recycle, bool, 0644);
++MODULE_PARM_DESC(e900_headless_recycle,
++	"Return primary video frames directly when HDMI has no sink");
+ MODULE_PARM_DESC(vid_limit, "capture memory limit in megabytes");
+ 
+ static int video_receiver_event_fun(int type, void *data, void*);
+@@ -551,16 +558,21 @@
+ 	u32 index;
+ 	struct vframe_s *vf;
+ 	struct vivi_dev *dev = video_drvdata(file);
+-	while ((vf = vfq_peek(&dev->q_omx)))
+-	{
++	bool recycle = IS_BUILTIN(CONFIG_AMLOGIC_HDMITX) &&
++		READ_ONCE(e900_headless_recycle) && !dev->inst &&
++		get_hpd_state() == 0;
++
++	while ((vf = vfq_pop(&dev->q_omx))) {
+ 		index = (u32)vf->pts_us64;
+-		vfq_push(&dev->q_ready, vfq_pop(&dev->q_omx));
++		if (recycle) {
++			amlvideo_vf_put(vf, dev);
++		} else {
++			vfq_push(&dev->q_ready, vf);
++			vf_notify_receiver(dev->vf_provider_name,
++				VFRAME_EVENT_PROVIDER_VFRAME_READY, NULL);
++		}
+ 		ATRACE_COUNTER(dev->v4l2_dev.name, vfq_level(&dev->q_omx));
+ 		ATRACE_COUNTER(dev->v4l2_dev.name, vfq_level(&dev->q_ready));
+-		vf_notify_receiver(
+-				dev->vf_provider_name,
+-				VFRAME_EVENT_PROVIDER_VFRAME_READY,
+-				NULL);
+ 
+ 		if (p->index == index)
+ 			break;

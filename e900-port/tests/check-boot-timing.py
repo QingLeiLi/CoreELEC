@@ -153,6 +153,8 @@ int main(int argc,char** argv){
     plugout=collector.parse_record('6,24,1845068368,-;hdmitx: system: plugout')
     assert plugout['stage']=='hdmi.hpd_plugout_worker' and plugout['sequence']==24
     assert collector.parse_record('6,24,1845068368,-;hdmitx: system: plugin ignored') is None
+    handoff=collector.parse_offline_record('[    1.287000@0]- hdmitx: system: e900 BL33 HDMI handoff: keeping VIC 31 PHY')
+    assert handoff['stage']=='hdmi.bl33_link_kept' and handoff['kernel_printk_s']==1.287
     for message, stage in [
         ('hdmitx_get_isaformat:0x0', 'hdmi.output_probe_isa_format'),
         ('P_HHI_HDMI_CLK_CNTL :0x100', 'hdmi.output_probe_clock'),

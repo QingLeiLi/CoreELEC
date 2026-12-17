@@ -1118,5 +1118,21 @@
     "git_blob_sha1": "95ee48a15e8fc064b72ff147f92b19f812ef4b41",
     "sha256": "629dca48e70550ff21f4fe440d3ec784c3ae9d21fe6c83a10b543f7243abb171",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/video_processor/video_dev/amlvideo.c",
+    "git_blob_sha1": "d6aee93e35c351e904bbf515d619ae1342992aef",
+    "sha256": "4859a75c4fc01fbffb7cfd650f7c251e09f813c29e5b63025c1ab016b80e387f",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c",
+    "git_blob_sha1": "f58d4e6e9c3ffeccc6202d7d2ae295f7349cb787",
+    "sha256": "d94e37ae2b1d3dea3097652246b8738401e6abfbf7d39edce192b16a1f45be22",
+    "verified": true
   }
 ]

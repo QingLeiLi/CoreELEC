@@ -1,0 +1,166 @@
+Subject: Keep the matching GXLX2 BL33 HDMI link on the initial HPD work
+
+diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
+--- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
++++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
+@@ -601,7 +601,43 @@
+ 	hdmitx_vdev.dv_info = &dv_dummy;
+ }
+ 
+-static int set_disp_mode_auto(void)
++/* The 50 Hz boot logo and the initial Linux output can share the live PHY. */
++static bool e900_keep_boot_hdmi(struct hdmitx_dev *hdev, enum hdmi_vic vic,
++			       const struct hdmi_format_para *para)
++{
++	unsigned int depth;
++	unsigned int colorspace;
++
++	if (!hdev->gxlx2_direct_hdmi || vic != HDMI_1080p50 || !para ||
++	    !hdev->edid_parsing || hdev->rxcap.ieeeoui != HDMI_IEEEOUI ||
++	    hdev->flag_3dfp || hdev->flag_3dss || hdev->flag_3dtb ||
++	    hdev->hdmi_current_eotf_type != EOTF_T_NULL ||
++	    (hdev->hdmitx_event & HDMI_TX_HPD_PLUGOUT) ||
++	    hdev->hwop.cntlmisc(hdev, MISC_HPD_GPI_ST, 0) != 1 ||
++	    !hdmitx_uboot_already_display(hdev->chip_type) ||
++	    !hd_read_reg(P_HHI_HDMI_PHY_CNTL0) ||
++	    hdev->hwop.getstate(hdev, STAT_VIDEO_VIC, 0) != (int)vic)
++		return false;
++
++	colorspace = hdmitx_rd_reg(HDMITX_DWC_FC_AVICONF0) & 3;
++	if (colorspace != para->cs || colorspace == COLORSPACE_YUV420 ||
++	    (colorspace == COLORSPACE_YUV444 && !(hdev->rxcap.native_Mode & 0x20)) ||
++	    (colorspace == COLORSPACE_YUV422 && !(hdev->rxcap.native_Mode & 0x10)))
++		return false;
++
++	if (colorspace == COLORSPACE_YUV422) {
++		depth = hdmitx_rd_reg(HDMITX_DWC_VP_REMAP) & 3;
++		return depth < 3 && para->cd == COLORDEPTH_24B + depth;
++	}
++
++	depth = (hdmitx_rd_reg(HDMITX_DWC_VP_PR_CD) >> 4) & 0xf;
++	if (depth == 0)
++		depth = 4;
++	return depth >= 4 && depth <= 7 &&
++	       para->cd == COLORDEPTH_24B + depth - 4;
++}
++
++static int set_disp_mode_auto_inner(bool boot_handoff)
+ {
+ 	int ret =  -1;
+ 
+@@ -812,11 +848,16 @@
+ 	/* nothing */
+ 	}
+ 
+-	hdmitx_pre_display_init();
+-
+-	hdev->cur_VIC = HDMI_Unknown;
+-/* if vic is HDMI_Unknown, hdmitx_set_display will disable HDMI */
+-	ret = hdmitx_set_display(hdev, vic);
++	if (boot_handoff && e900_keep_boot_hdmi(hdev, vic, para) &&
++	    hdmitx_adopt_display(hdev, vic)) {
++		pr_info(SYS "e900 BL33 HDMI handoff: keeping VIC %u PHY\n", vic);
++		ret = 0;
++	} else {
++		hdmitx_pre_display_init();
++		hdev->cur_VIC = HDMI_Unknown;
++		/* An unknown VIC disables HDMI. */
++		ret = hdmitx_set_display(hdev, vic);
++	}
+ 
+ 	if (ret >= 0) {
+ 		hdev->hwop.cntl(hdev, HDMITX_AVMUTE_CNTL, AVMUTE_CLEAR);
+@@ -851,6 +892,12 @@
+ 	hdev->backup_frac_rate_policy = hdev->frac_rate_policy;
+ 	hdev->backup_phy_idx = hdev->phy_idx;
+ 	return ret;
++}
++
++static int set_disp_mode_auto(void)
++{
++	WRITE_ONCE(hdmitx_device.e900_boot_handoff, 0);
++	return set_disp_mode_auto_inner(false);
+ }
+ 
+ /*disp_mode attr*/
+@@ -6145,7 +6192,7 @@
+ 		rx_set_receive_hdcp(bksv_buf, 1, 1, 0, 0);
+ 	}
+ 
+-	set_disp_mode_auto();
++	set_disp_mode_auto_inner(xchg(&hdev->e900_boot_handoff, 0));
+ 	info = hdmitx_get_current_vinfo();
+ 	if (info && (info->mode == VMODE_HDMI))
+ 		hdmitx_set_audio(hdev, &(hdev->cur_audio_param));
+@@ -6402,6 +6449,14 @@
+ 	INIT_DELAYED_WORK(&hdmitx_device->work_cedst, hdmitx_cedst_process);
+ 
+ 	hdmitx_device->tx_aud_cfg = 1; /* default audio configure is on */
++
++	/* Arm before installing the IRQ so a falling edge can cancel it. */
++	if (hdmitx_device->gxlx2_direct_hdmi && !hdmitx_device->drm_feature &&
++	    hdmitx_device->hpd_state && hdmitx_device->ready &&
++	    hdmitx_device->cur_VIC == HDMI_1080p50 &&
++	    hdmitx_device->hwop.cntlconfig(hdmitx_device,
++		CONF_GET_HDMI_DVI_MODE, 0) == HDMI_MODE)
++		WRITE_ONCE(hdmitx_device->e900_boot_handoff, 1);
+ 
+ 	/*Direct Rander Management use another irq*/
+ 	if (hdmitx_device->drm_feature == 0)
+diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c
+--- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c
++++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c
+@@ -667,6 +667,11 @@
+ 		pr_info(HW "HDMI hpd locked\n");
+ 		goto next;
+ 	}
++	/* A real falling edge invalidates the inherited link, even if
++	 * rising and falling IRQ bits are pending together.
++	 */
++	if (dat_top & BIT(2))
++		WRITE_ONCE(hdev->e900_boot_handoff, 0);
+ 	/* check HPD status */
+ 	if ((dat_top & (1 << 1)) && (dat_top & (1 << 2))) {
+ 		if (hdmitx_hpd_hw_op(HPD_READ_HPD_GPIO))
+diff --git a/include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h b/include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h
+--- a/include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h
++++ b/include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h
+@@ -337,6 +337,7 @@
+ 	int chip_type;
+ 	/* Experimental direct HDMI access with the existing GXL PHY profile. */
+ 	bool gxlx2_direct_hdmi;
++	int e900_boot_handoff;
+ 	int hdmi_init;
+ 	int hpdmode;
+ 	/* -1, no hdcp; 0, NULL; 1, 1.4; 2, 2.2 */
+@@ -779,6 +780,7 @@
+ 
+ extern int hdmitx_set_display(struct hdmitx_dev *hdmitx_device,
+ 	enum hdmi_vic VideoCode);
++bool hdmitx_adopt_display(struct hdmitx_dev *hdev, enum hdmi_vic vic);
+ 
+ extern int hdmi_set_3d(struct hdmitx_dev *hdmitx_device, int type,
+ 	unsigned int param);
+diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c
+--- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c
++++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_video.c
+@@ -935,6 +935,19 @@
+ 		return 1;
+ 	else
+ 		return 0;
++}
++
++/* Update the state normally attached by hdmitx_set_display, without MMIO. */
++bool hdmitx_adopt_display(struct hdmitx_dev *hdev, enum hdmi_vic vic)
++{
++	struct hdmitx_vidpara *param = hdmi_get_video_param(vic);
++
++	if (!param)
++		return false;
++	param->color = hdev->para->cs;
++	param->color_depth = hdev->para->cd;
++	hdev->cur_video_param = param;
++	return true;
+ }
+ 
+ int hdmitx_set_display(struct hdmitx_dev *hdev, enum hdmi_vic VideoCode)

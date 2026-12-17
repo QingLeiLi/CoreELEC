@@ -109,6 +109,10 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 
 日志解析补上了失败分支的 ISA 格式、时钟、PLL 三项。run296 的软启动记录在 Linux 0.522 秒读到 `0x0 / 0x100 / 0xc000027b`。时钟与 PLL 条件成立，格式为零，原驱动没有采纳 BL 输出。记录里随后进入 plug-out worker。采集只解析既有日志。GXL 的 RxSense helper 会写 PHY 寄存器，即使有恢复写入也不适合当作无扰动的接管判据。当前证据只支持现场区分「BL 输出可继承」与「必须重新初始化」，还不足以启用快速路径。[未接管启动日志](evidence/build296/boot738332e0/dmesg.txt)
 
+**2026-12-17 已实现首次启动交接修复（0093）。** 本机 direct-HDMI 路径在安装 IRQ 前记住已初始化的 BL33 HDMI 1080p50 链路，HPD 下降沿撤销资格，首次 plug-in 消费一次。读取 EDID 后，只有 HPD 仍高、EDID 为 HDMI、PLL 及 PHY 有效、实际 VIC 与当前目标都是 31，且实际色彩格式和位深匹配时才接管。命中后保留软件视频参数、音频及通知，跳过会关闭 PHY 的 `hdmitx_pre_display_init()`、以及紧随其后的完整 modeset。真实热插拔、晚接、格式变化和未启用 BL 输出时继续走完整设置。
+
+在 U 盘构建上验证时，保持电视、输入口与 1080p50。首次 worker 命中时日志为 `e900 BL33 HDMI handoff: keeping VIC 31 PHY`，启动报告标记为 `hdmi.bl33_link_kept`。检查同一 worker 没有紧随的 VIC 31 重配，并观察电视是否保持信号。另测无 HDMI 启动后晚接及普通拔插。主机已验证 VIC、HPD、EDID、PHY、色彩不符均回退；ARM 与实机待验。启动后续的 OSD/Kodi 图层切换仍按各自阶段验收。
+
 ### 红外恢复等待和内核跳转计时
 
 用相同的 BL33 SHA-256 和 `0x01000000` 反汇编基址。命令表偏移 `0xd8268` 的 `irkey` 指向 `0x100c3cc`。第四个参数解析后保存在 `w20`，`0x100c4d8` 取起点，`0x100c4f4–0x100c500` 取当前计数并按无符号差值与阈值比较。同调用 `0x100600c` 直接读 `0xc1109988`，即 GXL 的 ISA Timer E。该 BL33 在内核跳转前的 `0x1006ed0–0x1006ef4` 用同一读函数打印 `uboot time: %u us`，随后跳转到内核入口。这个数是固件定时器的读值，定时器何时清零与 SoC 上电的差值仍待验证。

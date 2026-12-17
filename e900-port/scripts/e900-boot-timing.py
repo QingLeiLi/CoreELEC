@@ -14,6 +14,7 @@ DMESG_STAMP = re.compile(r'^\[\s*(\d+)\.(\d{1,6})(?:@\d+)?\](?:[\s-]|[A-Za-z] )+
 HPD_WORKER = {
     'hdmitx: system: plugin': 'hdmi.hpd_plugin_worker',
     'hdmitx: system: plugout': 'hdmi.hpd_plugout_worker',
+    'hdmitx: system: e900 BL33 HDMI handoff: keeping VIC 31 PHY': 'hdmi.bl33_link_kept',
 }
 
 def parse_record(line):
