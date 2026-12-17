@@ -166,3 +166,5 @@ AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vo
 无 HDMI 的 U 盘 boot `accdf597-c52d-4b8c-9230-3d75130529cb` 提供独立软件基准。内核 0.531 秒设置 AVMute，1.399 秒重装 OSD RDMA，8.651–8.658 秒执行 initramfs 的 splash 加载步骤，`dispcap_wait` 用时 61.521 秒，首个 GUI EGL 交换为 86.201 秒（boot clock）。HPD 和 ready 均为 0，因而这轮用于核对软件顺序和无 HDMI 等待，不能填写电视黑屏及 Logo 可见时间。
 
 下一轮沿用同一介质和电视输入，保留同一个 boot ID 的 HDMI AVMute、实际 VIC、OSD、splash 与首个 GUI 标记，同时用录像对齐电视信息栏。先观察接管边界。若菜单闪回 Logo，再单独取消 IPTV 自动播放，保持 BL 图、输出模式和 Kodi 其余设置一致。
+
+源码确认有一个现成的单变量隔离手段。`nosplash` 由 initramfs 解析，令 `load_splash` 跳过 framebuffer 调整及 `splash-image`。它不经过 BL33 的位图路径。用接电视的正常冷启作参考后，如果黑屏或重复图仍无法归到同一阶段，可在救援 U 盘做一次带 `nosplash` 的对照。若中段图消失而黑屏仍在，继续看 HDMI 静音或 OSD 接管；若回闪仅随 Linux 启动图消失，下一步查 framebuffer 页。当前未改启动参数。
