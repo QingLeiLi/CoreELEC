@@ -1102,5 +1102,21 @@
     "git_blob_sha1": "0263717caa5ae9d3e1aa42a0d36be17f0271163f",
     "sha256": "64a16e12440f36c03d7528d129a2be43b6691f3587c42729fced83851b4e584e",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/amvdec_ports/aml_vcodec_adapt.h",
+    "git_blob_sha1": "b86cbffa275fbfcb35a1d6ae341ee806b350b517",
+    "sha256": "76f5a7f18f4a7da355554fe62b56e0a0711d8e21e8aaa5c65bac87bd80a5e148",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/amvdec_ports/aml_vcodec_adapt.c",
+    "git_blob_sha1": "95ee48a15e8fc064b72ff147f92b19f812ef4b41",
+    "sha256": "629dca48e70550ff21f4fe440d3ec784c3ae9d21fe6c83a10b543f7243abb171",
+    "verified": true
   }
 ]

@@ -1741,6 +1741,12 @@
       "path": "drivers/common/media_clock/clk/clk.c",
       "code": "get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_M8){",
       "count": 1
+    },
+    {
+      "patch": "media/0009-v4l2-decoder-init-rollback.patch",
+      "path": "drivers/amvdec_ports/aml_vcodec_adapt.c",
+      "code": "get_cpu_type()>=MESON_CPU_MAJOR_ID_TXLX){",
+      "count": 1
     }
   ]
 }
