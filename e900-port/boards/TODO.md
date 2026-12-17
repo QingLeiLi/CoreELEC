@@ -26,7 +26,7 @@
 - [ ] **PSCI/BL31 唤醒证据**：保留已验 0x10000，分开核查关机与休眠、唤醒原因和端到端恢复。写入 suspend_reason 的返回值缺陷仅归档。[A9-05](soc-gxlx2/A9-05-PSCI-BL31-ABI.md)。
 - [ ] **Canvas 分配与释放**：0071/0075 已修槽 0、重复释放记账与碎片搜索，待 ARM/实机；非并行低段重叠和 DI 多组失败回滚仍待。[A9-04](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md)。
 - [ ] **RDMA 共享队列生命周期**：0069/0076 已修冲突槽和 clear 后 staged 重提，正在执行的 DMA 与解绑排空仍待。[A9-03](soc-gxlx2/A9-03-RDMA-MANAGER.md)。
-- [ ] **媒体供电生命周期**：VDEC 供电引用早提交且可下溢，VD 延迟关电到期后有条件停滞。分开处理，当前 0067 不混测。[A9-02](soc-gxlx2/A9-02-MEDIA-POWER-RESET.md)。
+- [ ] **媒体供电生命周期**：media/0007 修复 VDEC 零引用释放下溢并保留无引用已上电清理，主机通过。PM 上电早提交以及 VD 延迟关电到期后停滞仍待修。[A9-02](soc-gxlx2/A9-02-MEDIA-POWER-RESET.md)。
 - [ ] **媒体时钟错误传播**：media/0006 修复调频失败的返回值和缓存，主机通过，ARM 和实机待验。开钟失败仍加引用、lookup defer 与 dummy ENCI gate 名称不一致继续独立处理。[A9-01](soc-gxlx2/A9-01-MEDIA-CLOCKS.md)。
 - [ ] **动态 HDR 信令与回退**：0070 已修 CUVA 延迟路径的未初始化 DRM；另核 HDR10+/CUVA 信令能力门控及退出清理，需真实动态格式和接收端。[A8-03](soc-gxlx2/A8-03-DYNAMIC-HDR.md)。
 - [ ] **HDR 实机颜色与恢复**：同一 SDR sink 对照模式 0/2，再单列 HDR sink 的透传和重播。[A8-01](soc-gxlx2/A8-01-HDR10-HLG-DISPATCH.md)。

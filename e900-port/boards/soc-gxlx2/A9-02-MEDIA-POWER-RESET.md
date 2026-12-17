@@ -21,3 +21,9 @@
 本批未修改固件行为。主机核对覆盖 GXL 表、VD1 延迟 worker 关键路径和 DOS 供电封装，不涵盖硬件复位完成。下一 A9-03 核共享 RDMA 提交及完成，承接 OSD 与有效帧对照。0067 独立验收。
 
 有效源码指纹：`vdec_power_ctrl.c` `5ac9b846fea019589efdb1ba3e2beb6da4bf641c65fd48787be15b5e95d037a4`，`vdec.c` `c302c977692bd8a5bfcf1a3f3225da898ee1dc84054f27e878f49b79ed556867`，`vpu_ctrl.h` `b0177175bdfd2d31ff06fef54174d4ca94476e43f981130775ef47a23fc3a572`，`video_hw.c` `e5a92588e6f1c6588397a1375bf29f4f7f4026c04899b0827f2f4975580e712b`。两份 DTB 的来源见[构建归档](../evidence/firmware-47465732933-20261206/provenance.json)和[内部 DTB 归档](../evidence/firmware-47465732933-20261206/internal.dtb.json)。
+
+## 2026-12-17 VDEC 关电引用下溢
+
+`media/0007` 在 `vdec_mutex` 内保护零引用。共享引用仍由最后一个持有者关闭。legacy backend 无引用但 `vdec_on()` 仍报告开着时，允许关掉固件或复位留下的核心。无引用且已关时，跳过关电。基于 runtime PM 的后端在没有 VDEC 引用时跳过释放，避免继续减少底层使用计数。主机测试用实际函数覆盖重复释放、同一核心两次取得后逐次释放、两种 legacy 后端清理、runtime PM 无主时保持、释放后重新打开及非法索引。
+
+`amstream` 的 MPTS 打开路径会预取得 VDEC1、HEVC 两个引用，再按输入格式关掉一个核心。错误回滚、不同调用者的引用归属以及返回 void 的 PM 上电失败仍需跟踪。本补丁使用已有的 `vdec_on()` 判断零引用的硬件状态。部分上电或关电的硬件状态待实机核查。

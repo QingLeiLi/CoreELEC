@@ -1,0 +1,41 @@
+Subject: [E900] avoid underflow when releasing VDEC power
+
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3813,19 +3813,29 @@
+ 
+ void vdec_poweroff(enum vdec_type_e core)
+ {
+-	if (core >= VDEC_MAX)
++	int *refs;
++
++	if ((unsigned int)core >= VDEC_MAX)
+ 		return;
+ 
+ 	mutex_lock(&vdec_mutex);
+-
+-	vdec_core->power_ref_count[core]--;
+-	if (vdec_core->power_ref_count[core] > 0) {
+-		mutex_unlock(&vdec_mutex);
+-		return;
++	refs = &vdec_core->power_ref_count[core];
++
++	if (*refs > 0) {
++		if (--*refs > 0)
++			goto unlock;
++	} else {
++		int pm_type = vdec_core->pm->pm_type;
++
++		/* Only the legacy backends can turn off unowned hardware. */
++		if ((pm_type != PM_POWER_CTRL_RW_REG &&
++		     pm_type != PM_POWER_CTRL_API) || !vdec_on(core))
++			goto unlock;
+ 	}
+ 
+ 	vdec_core->pm->power_off(vdec_core->cma_dev, core);
+ 
++unlock:
+ 	mutex_unlock(&vdec_mutex);
+ }
+ EXPORT_SYMBOL(vdec_poweroff);

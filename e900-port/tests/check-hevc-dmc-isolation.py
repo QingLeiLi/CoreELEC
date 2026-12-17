@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-dmc-') as td:
  for patch in sorted((P/'patches/media').glob('*.patch')):
   if patch.name==PATCH:old=(r/FILE).read_text()
   subprocess.run(['git','apply',str(patch)],cwd=r,check=True)
- new=(r/FILE).read_text()
+  if patch.name==PATCH:new=(r/FILE).read_text()
  restored=new.replace('\t\t/* GXLX2 bit8 is the legacy VPU read port, not HEVCB. */\n','').replace('AM_MESON_CPU_MAJOR_ID_G12A &&\n\t\t    get_cpu_major_id() != AM_MESON_CPU_MAJOR_ID_GXLX2)\n\t\t\tmask |= (1 << 8)', 'AM_MESON_CPU_MAJOR_ID_G12A)\n\t\t\tmask |= (1 << 8)')
  assert restored==old,'unexpected edits beyond the two HEVCB selectors'
  code=r'''

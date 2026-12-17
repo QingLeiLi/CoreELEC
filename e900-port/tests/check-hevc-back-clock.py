@@ -13,6 +13,7 @@ PORT = Path(__file__).resolve().parents[1]
 AUDIT = Path(os.environ.get('E900_AUDIT_ROOT', PORT.parent/'coreelec-audit'))
 CLOCK = Path('drivers/common/media_clock/clk')
 POWER = Path('drivers/frame_provider/decoder/utils/vdec_power_ctrl.c')
+VDEC = POWER.with_name('vdec.c')
 PATCH = PORT/'patches/media/0005-gxlx2-hevc-front-clock-only.patch'
 
 
@@ -90,6 +91,34 @@ static int clk_set_rate(struct clk *clk, int rate)
 static void mutex_lock(int *p) { (void)p; assert(lock_depth++ == 0); }
 static void mutex_unlock(int *p) { (void)p; assert(--lock_depth == 0); }
 static void clk_disable_unprepare(struct clk *p) { assert(p == &clock_storage && lock_depth == 1); ++back_disable; }
+static int vdec_mutex, power_on_calls, power_off_calls;
+static bool powered[VDEC_MAX];
+enum { PM_POWER_CTRL_RW_REG, PM_POWER_CTRL_API, PM_POWER_DOMAIN };
+static void power_on(void *dev, enum vdec_type_e core)
+{
+    (void)dev;
+    assert(lock_depth == 1);
+    powered[core] = true;
+    ++power_on_calls;
+}
+static void power_off(void *dev, enum vdec_type_e core)
+{
+    (void)dev;
+    assert(lock_depth == 1);
+    powered[core] = false;
+    ++power_off_calls;
+}
+static bool vdec_on(enum vdec_type_e core) { return powered[core]; }
+static struct {
+    void (*power_on)(void *, enum vdec_type_e);
+    void (*power_off)(void *, enum vdec_type_e);
+    int pm_type;
+} vdec_pm = {power_on, power_off, PM_POWER_CTRL_RW_REG};
+static struct {
+    void *cma_dev;
+    typeof(vdec_pm) *pm;
+    int power_ref_count[VDEC_MAX];
+} decoder = {.pm = &vdec_pm}, *vdec_core = &decoder;
 struct manager { int (*clock_get)(enum vdec_type_e); };
 static int clock_get(enum vdec_type_e id) { return clock_real_clk[id]; }
 static struct manager front_mgr = {clock_get}, back_mgr = {clock_get};
@@ -108,6 +137,40 @@ static void register_vdec_clk_mgr(int *cpus, enum vdec_type_e id, struct manager
 MAIN = r'''
 int main(void)
 {
+    vdec_poweroff(VDEC_MAX);
+    vdec_poweroff((enum vdec_type_e)-1);
+    vdec_poweroff(VDEC_HEVC);
+    assert(decoder.power_ref_count[VDEC_HEVC] == 0 && power_off_calls == 0);
+
+    powered[VDEC_1] = true;
+    vdec_poweroff(VDEC_1);
+    vdec_poweroff(VDEC_1);
+    assert(!powered[VDEC_1] && decoder.power_ref_count[VDEC_1] == 0);
+    assert(power_off_calls == 1);
+    vdec_pm.pm_type = PM_POWER_DOMAIN;
+    powered[VDEC_1] = true;
+    vdec_poweroff(VDEC_1);
+    assert(powered[VDEC_1] && decoder.power_ref_count[VDEC_1] == 0);
+    assert(power_off_calls == 1);
+    vdec_pm.pm_type = PM_POWER_CTRL_API;
+    vdec_poweroff(VDEC_1);
+    assert(!powered[VDEC_1] && power_off_calls == 2);
+    vdec_pm.pm_type = PM_POWER_CTRL_RW_REG;
+
+    vdec_poweron(VDEC_HEVC);
+    vdec_poweron(VDEC_HEVC);
+    assert(decoder.power_ref_count[VDEC_HEVC] == 2 && power_on_calls == 1);
+    vdec_poweroff(VDEC_HEVC);
+    assert(powered[VDEC_HEVC] && decoder.power_ref_count[VDEC_HEVC] == 1);
+    assert(power_off_calls == 2);
+    vdec_poweroff(VDEC_HEVC);
+    vdec_poweroff(VDEC_HEVC);
+    assert(!powered[VDEC_HEVC] && decoder.power_ref_count[VDEC_HEVC] == 0);
+    assert(power_off_calls == 3);
+    vdec_poweron(VDEC_HEVC);
+    assert(powered[VDEC_HEVC] && decoder.power_ref_count[VDEC_HEVC] == 1);
+    assert(power_on_calls == 2 && lock_depth == 0);
+
     for (cpu = 0; cpu < 256; ++cpu) {
         bool back_expected = cpu >= AM_MESON_CPU_MAJOR_ID_G12A &&
                              cpu != AM_MESON_CPU_MAJOR_ID_GXLX2;
@@ -184,12 +247,13 @@ int main(void)
     assert(clock_real_clk[VDEC_HEVC] == 500);
     puts("PASS: 256 CPU IDs, registration, both power paths, four codecs, absent getter and balanced backend release");
     puts("PASS: missing mux and rejected rate preserve applied rate; same-source retry on single and dual HEVC clock paths");
+    puts("PASS: VDEC unmatched release, firmware-on cleanup, shared ownership and reopen");
 }
 '''
 
 with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
     root = Path(temporary)
-    files = {CLOCK/'clk.c', CLOCK/'clk.h', CLOCK/'clkg12.c', POWER,
+    files = {CLOCK/'clk.c', CLOCK/'clk.h', CLOCK/'clkg12.c', POWER, VDEC,
              Path('drivers/common/chips/decoder_cpu_ver_info.h')}
     for entry in json.loads((PORT/'tests/source-fixtures.json').read_text()):
         file = Path(entry['path'])
@@ -200,7 +264,8 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
         (root/file).parent.mkdir(parents=True, exist_ok=True)
         (root/file).write_bytes(data)
     for patch in (PORT/'patches/media/0002-gxlx2-experimental-clock-registration.patch',
-                  PATCH, PORT/'patches/media/0006-retry-failed-clock-changes.patch'):
+                  PATCH, PORT/'patches/media/0006-retry-failed-clock-changes.patch',
+                  PORT/'patches/media/0007-avoid-vdec-power-reference-underflow.patch'):
         subprocess.run(['git', 'apply', str(patch)], cwd=root, check=True)
     chip = (root/'drivers/common/chips/decoder_cpu_ver_info.h').read_text()
     ids = re.search(r'enum AM_MESON_CPU_MAJOR_ID\s*\{[^}]+\};', chip).group()
@@ -224,6 +289,8 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
         function(source, 'vdec_clk_get'),
         function(power, 'pm_vdec_clock_on'),
         function(power, 'pm_vdec_clock_off'),
+        function((root/VDEC).read_text(), 'vdec_poweron'),
+        function((root/VDEC).read_text(), 'vdec_poweroff'),
         'static void legacy_clock_on(void) {\n'+legacy_on+'\n}',
         'static void legacy_clock_off(void) {\n'+legacy_off+'\n}',
         function(arch, 'hevc_back_clock_off')
