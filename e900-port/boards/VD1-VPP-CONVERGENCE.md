@@ -11,6 +11,13 @@
 这次裁切将首个带参数集的 IDR 提前约 1.68 秒，但首视频 PES 的 PTS 仍比首音频 PES 晚约 0.94 秒，原片约 0.95 秒。可排除“只能等首个带参数集的 IDR”作为单一解释，音视频起始时间差保持可疑。下一轮先对照是否存在音频时钟选择或呈现队列满，捕捉 `PLAYER_STARTED`、`GENERAL_RESYNC`、当前时钟、队首 PTS 及可用呈现槽，之后再做同一视频的无音轨对照。CCTV-2 高清和旧 720p HEVC 需保留为回归。
 
 
+**2026-12-17 同 boot 无音轨与 V4L2 对照。** `accdf597-c52d-4b8c-9230-3d75130529cb`，HPD=0。无音轨版只把音频 PID 402 的 3,410 个 TS 包替换为等长空包，并在 22 份 PMT 移除音频条目、重算 CRC。视频 PID 401 的全部 TS 包和 PCR 保持逐字节一致，视频包 SHA-256 为 `d8ce8cdb94e8b6ba12dd32021eeb89bcca35a5493881d728812121dba832bd58`。原片在 1.869 秒到 8 帧，13.04 秒仍为 8。无音轨版经 event server 打开后在 2.072 秒到 8 帧，16.051 秒仍为 8，日志无音频打开，`GENERAL_RESYNC` 对齐到 1.580 秒，首帧 PTS 1.680 秒。两次均统计到 544 条解复用视频消息、111 条进入硬解的 AddData 日志、8 次出帧。首次无音轨尝试的 JSON-RPC 请求返回 Invalid params，未打开文件，不计入对照。无音轨仍卡住，音轨或音频主时钟不是触发的必要条件。
+
+两次分别借出 8 个 V4L2 帧，日志里相同索引全部调用 ReleaseFrame。原片另一次用 strace 跟踪：第 3 秒有 8 次 DQBUF 成功，随后第 4–8 秒记录到 939 次 DQBUF 返回 EAGAIN，无新增成功；实际核到 6 次 QBUF 返回成功，其他归还以 Kodi 日志记录为准。最后一次观察到的 HEVC 写入在第 5 秒，随后仍持续读输入缓冲状态并尝试取帧。这把长停顿缩到 **Amlogic 解码输入与帧提供者的交互**。上层没有完全停止轮询，且归还早于持续卡住。驱动 `vidioc_dqbuf` 在内部队列满、上游 `vf_peek` 为空或 `vf_get` 失败时都可返回 EAGAIN，现有轨迹尚未区分这些分支。
+
+固定 CoreELEC Kodi 源码中，frame 模式在没有取到画面且硬解输入缓冲仍高于 10% 时返回 `VC_NONE`。`ProcessDecoderOutput()` 对 `VC_BUFFER` 才直接返回 false，主循环可因此继续优先处理控制消息。停前日志中的约 13% 是送包时估算值，不是停顿期间 ioctl 的回读。下一轮读取实际缓冲和 `vdec.h265.00` provider 计数，区分是该分支压住送包，还是驱动仍握有不可交付的帧。保持旧 720p HEVC 与 CCTV-2 对照。已切回 CCTV-2，恢复诊断开关和静音状态，删除临时无音轨版，原片保留。[固定 Kodi AMLCodec](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp) · [固定 Kodi VideoPlayerVideo](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp)。
+
+
 **49114068739 已部署到 U 盘（2026-12-14）。** 构建提交 `362ff1c7d4`，`decoder / image`。新版软重启后实际运行 `21.3-Omega_devel_20261213131728`，boot `bc1bd192-041b-48a1-bfbe-d0c5e659a333`，`/flash` 和 `/storage` 分别为 `/dev/sda1`、`/dev/sda2`。引导参数没有 DI 试验覆盖，实读 `e900_di_mc_trial=-1`、`e900_di_mc_mode=2`。Kodi 已启动，JellyCon 插件和授权文件仍在，持久网络日志通过 Wi-Fi 收到同 boot 的 `E900_DEPLOY_NETLOG`。U 盘 `/flash/e900-rollback-before-49114068739` 保留上一套启动文件。同一 boot 随后完成 CCTV-1 首播和两次本地 HEVC 硬解试播。
 
 **49114068739 的 HEVC 时钟实机验收。** 同一 720p SDR 样片首播和 Stop/replay 两轮均使用 `amvdec_h265`，各采样窗解码和显示提交均前进 150 帧，丢帧与解码错误计数为 0。前端每轮均从 498 MHz 提到 664 MHz，停止后引用归零。两轮启停窗内没有后端日志或负引用。仅验证该样片的运行和时钟，未获 HEVC 目视反馈。[记录](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md#49114068739-实机复验)。

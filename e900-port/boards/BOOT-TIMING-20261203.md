@@ -168,3 +168,5 @@ AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vo
 下一轮沿用同一介质和电视输入，保留同一个 boot ID 的 HDMI AVMute、实际 VIC、OSD、splash 与首个 GUI 标记，同时用录像对齐电视信息栏。先观察接管边界。若菜单闪回 Logo，再单独取消 IPTV 自动播放，保持 BL 图、输出模式和 Kodi 其余设置一致。
 
 源码确认有一个现成的单变量隔离手段。`nosplash` 由 initramfs 解析，令 `load_splash` 跳过 framebuffer 调整及 `splash-image`。它不经过 BL33 的位图路径。用接电视的正常冷启作参考后，如果黑屏或重复图仍无法归到同一阶段，可在救援 U 盘做一次带 `nosplash` 的对照。若中段图消失而黑屏仍在，继续看 HDMI 静音或 OSD 接管；若回闪仅随 Linux 启动图消失，下一步查 framebuffer 页。当前未改启动参数。
+
+两次 U 盘已存报告提供启动阶段的白盒对照。boot `6a61e4b0` 在 0.612 秒发现 720p50hz，1.356 秒配置 VIC 16；boot `7b9f13ef` 在 0.609 秒发现 1080p50hz，1.337 秒仍执行 VIC 31 配置，随后才进入 `platform_init`（1.410 秒）、fb0 几何／unblank（1.430／1.470 秒）和 Linux splash（3.720 秒）。报告没有 `hdmi.mode_null`、`hdmi.frac_policy` 或 `hdmi.mode_set` 标记。源码确认只有检测到 HPD 且模式或分数策略不匹配时，`platform_init` 才写显示模式。由此应在目视复测中分别标注 1.337 秒附近的内核同 VIC 配置与后续 fb0 接管，不能把同一模式下的首次硬件配置算成脚本又切了一次分辨率。两次报告的软件标记均无丢失，实际电视失锁和画面边界仍需要同次录像。
