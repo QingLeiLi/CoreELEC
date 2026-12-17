@@ -208,6 +208,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-video-pipeline.py"
           python3 "$PORT_ROOT/tests/check-vd-sram-poweroff.py"
           python3 "$PORT_ROOT/tests/check-mali-overlay.py"
+          python3 "$PORT_ROOT/tests/check-hdmi-monitor.py"
           python3 "$PORT_ROOT/tests/check-legacy-csc-routing.py"
           python3 "$PORT_ROOT/tests/check-all-output-legacy.py"
           python3 "$PORT_ROOT/tests/check-idle-diagnostics.py"
