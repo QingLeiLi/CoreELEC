@@ -72,3 +72,16 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 再次软重启 boot `7d000753-9e59-4469-9824-204594649905`。用户目视确认三次 CoreELEC 图均显示 1080p50，其间黑屏，最后 Kodi 可见；最长黑屏估算约 12 秒，尚无画面对齐时间戳。内核 0.526 秒请求清除 HDMI AVMute（驱动日志值 1），0.604 秒识别 1080p50，1.330 秒重新配置相同 VIC 31，3.913 秒 OSD RDMA replay，4.43–4.71 秒 initramfs 接管帧缓冲，5.37–5.54 秒加载 CoreELEC splash，11.86 秒启动 Kodi，15.951 秒提交首个 GUI 帧。Linux 日志未见此段有另一 VIC 输出，EDID 中列出的 VIC 16 是能力项。下一项对齐 TMDS/AVMute 解静音、OSD 当前显示面与电视黑屏边界，区分同模式 HDMI 重配和启动图页切换；不把启动图加载至 GUI 的间隔当成连续黑屏。
 
 一次性只读采样 boot `29e7b541-a5e2-4efb-9f06-b7c43e762f5f`。启动图加载 5.35–5.52 秒，11.78 秒启动 Kodi，15.910 秒提交首个 GUI 帧。观察器从 10.645 秒开始，所有变化样本均为 1080p50、HPD=1、ready=1、AVMute=0；首次采到的 framebuffer 页切换是 15.967 秒，偏移从 0 切到 1080，之后继续翻页。该轮无法读回 fb0 blank，未检查页内像素，也未覆盖前 10.645 秒。已定位的可核对边界是 HDMI 稳定、OSD 未翻页到首个 GUI 提交附近；尚无电视目视时间对应，不能凭页偏移排除原页被清空或接收端重新锁定。一次性服务已消费触发文件，采样结束。
+
+## 2026-12-17 BL33 公开源码初步比对
+
+用 AML 构建输入中的解压 BL33 核对。930,168 字节，SHA-256 `70599849681cd299913482d60398ffcc8165aba71504d6c293080def95b56d66`，版本为 `2015.01 (Mar 29 2021 - 19:48:51)`。离线目录中另有 503,296 字节的 LZ4C 包裹样本，二者不能直接做二进制 diff。公开参照用 [BayLibre 的 Amlogic OpenLinux BSP](https://github.com/BayLibre/u-boot/tree/n-amlogic-openlinux-20170606) 与 [Khadas VIM 2015.01 源码](https://github.com/khadas/u-boot)。两个快照均有 GXL P212 的参考配置和 Optimus 烧录命令，未找到 GXLX2/P291/P295 板级实现。P212 可作为功能参照，精确的厂商提交仍未知。
+
+| 路径 | 对比证据 | 工作量 |
+| --- | --- | --- |
+| Logo 与启动顺序 | P212 `board/amlogic/configs/gxl_p212_v1.h` 的 `init_display` 有 `osd open/clear`、`imgread pic logo bootup`、`bmp display/scale`。本机 BL33 字符串 `0xa5b25` 出现相同命令，但先读图并执行 `bmp pixel`，再打开和清理 OSD。P212 `board_late_init` 和本机 `0xaa19e/0xaa1b3` 都有 `cvbs init;hdmitx hpd`、`vout output $outputmode`。 | 中等。命令路径可沿用，帧缓冲像素格式和首次输出时序要按本机核对。 |
+| HDMI TX／PHY | 930,168 字节的本机 BL33 以 `0x01000000` 为反汇编基址，在 `0x1002050` 与 `0x1002158` 构造 `0xda800000`，在 `0x1002064/0x1002068` 及 `0x1002174/0x1002178` 构造 `0xda808000`，附近确有寄存器读写。公开 BSP 的 GXL HDMI 路径有编码器、PHY 和正常访问器，但所查快照无这组直连基址。内核已用 GXL PHY／PLL 加 GXLX2 直连作参考。 | 中高。先独立移植寄存器访问和板级时钟，再用固定 1080p50 验证首图并检查 Linux 接管是否重配。 |
+| 外置及内部启动 | 本机支持旧 vendor 命令集和 `booti`。当前 CoreELEC 的 `start_emmc_autoscript` 是 AML 构建时加入的 ENV 脚本，用 `store read boot` 的 vendor 分区接口读取 Image/initrd/DTB。P212 BSP 有旧 Amlogic MMC 和分区实现，但 E900V21C 的 eMMC 控制器、MPT/ENV、回退从板级验证。 | 外置只读启动中等；完整 eMMC 替换高。USB 原型可以先只保证读盘和交接，不为第一版实现持久 ENV。 |
+| 烧录及电源回归 | 公开 BSP 有 Optimus 代码，本机也嵌有同模块源文件名。Windows 当前使用的 RAM 烧录载荷与持久启动 BL33 是两个验收对象。 | 高。测试真正替换时保留已知的 DDR、BL31、电源固件及烧录载荷，单独确认恢复入口和 WOL。 |
+
+先验收由旧 BL33 从 USB 启动新 U-Boot，读回三个启动文件摘要并引导 CoreELEC。若要验证早期 Logo，第二阶段需由现有早期固件直接加载候选 BL33，才能隔离旧 BL33 的出图。没有上机编译结果或实机试图；本轮仅核对公开源码和本地构建输入，未改变盒子和固件产物。
