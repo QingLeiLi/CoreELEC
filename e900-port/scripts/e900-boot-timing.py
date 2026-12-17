@@ -11,6 +11,10 @@ import time
 
 STAGE = re.compile(r'\be900-boot: stage=([a-zA-Z0-9_.-]+)\b(.*)')
 DMESG_STAMP = re.compile(r'^\[\s*(\d+)\.(\d{1,6})(?:@\d+)?\](?:[\s-]|[A-Za-z] )+(.*)$')
+HPD_WORKER = {
+    'hdmitx: system: plugin': 'hdmi.hpd_plugin_worker',
+    'hdmitx: system: plugout': 'hdmi.hpd_plugout_worker',
+}
 
 def parse_record(line):
     # Native /dev/kmsg format: priority,sequence,timestamp_usec,flags;message.
@@ -22,6 +26,10 @@ def parse_record(line):
         return None
     mark = STAGE.search(msg)
     if not mark:
+        message = msg.strip()
+        if message in HPD_WORKER:
+            return {'stage': HPD_WORKER[message], 'kernel_printk_s': int(values[2])/1000000,
+                    'sequence': int(values[1]), 'pid': None, 'rc': 0, 'message': message}
         native = (
             ('Booting Linux on physical CPU', 'linux.first_printk'),
             ('Freeing unused kernel memory:', 'linux.init_memory_freed'),

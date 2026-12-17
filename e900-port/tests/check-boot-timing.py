@@ -148,6 +148,11 @@ int main(int argc,char** argv){
     assert collector.parse_record('6,3,535956,-;hdmitx: hw: avmute set to 0')['action']=='off'
     bl=collector.parse_offline_record('[    0.535908@2]- hdmitx: hw: alread display in uboot 0x1f')
     assert bl['stage']=='hdmi.bl_output_detected'
+    plugin=collector.parse_offline_record('[    1.142264@0]- hdmitx: system: plugin')
+    assert plugin['stage']=='hdmi.hpd_plugin_worker' and plugin['kernel_printk_s']==1.142264
+    plugout=collector.parse_record('6,24,1845068368,-;hdmitx: system: plugout')
+    assert plugout['stage']=='hdmi.hpd_plugout_worker' and plugout['sequence']==24
+    assert collector.parse_record('6,24,1845068368,-;hdmitx: system: plugin ignored') is None
     mode=collector.parse_offline_record('6,25,1287144,-;hdmitx: system: get current mode: 1080p60hz')
     assert mode['stage']=='hdmi.mode_request' and mode['sequence']==25
     assert collector.parse_offline_record('[    1.287144@0]- switch to normal input') is None

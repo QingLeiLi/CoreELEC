@@ -98,3 +98,9 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 | 冷启烧录窗口 | `update 700 2000` 的两项分别用于等待连接和连接后的识别。普通无主机路径的静态初始窗口是 700 ms。现有 `bootdelay=1` 的轮询仅约 5 ms。 | 保留显式烧录入口。仅在 Windows 烧录识别基线可复现时，测试缩短普通冷启的第一段等待，分别记录正常启动和主动烧录。 |
 
 本轮只读，没有修改 BL、ENV 或打包参数。画面连续性优先按当前待办实测，性能侧先测已有启动路径的分段耗时，再决定是否改脚本或移植 BL33。
+
+### 已接管的 BL 输出为何仍会重新配置
+
+固定内核已有直接接管路径。`hdmi_hwp_init()` 检查 TX 时钟、PLL 使能及 ISA 格式。有有效 BL 输出时，它读回 VIC、色彩格式和位深，避免 reset 分支。`hdmitx_set_current_vmode()` 收到 `VMODE_INIT_BIT_MASK` 也只更新软件参数。随后 `hdmi_task_handle()` 看到 HPD 高会写 `MISC_TRIGGER_HPD`，主动触发一次 plug-in work。worker 读 EDID 后仍调用 `set_disp_mode_auto()`，经过 `hdmitx_pre_display_init()` 暂停 TMDS PHY，然后重写 HDMI 模式。即使 BL 已被接管且 VIC 一致，这条后续路径仍存在。
+
+历史 `current-boot.txt` 的 Linux 时间是 0.536 秒确认 BL 正在输出、0.539 秒走 vout 初始化接管、1.142 秒进 plug-in worker、1.287 秒申请模式、1.350 秒进入 TX 配置。新增 `hdmi.hpd_plugin_worker` 与 `hdmi.hpd_plugout_worker` 报告标记可直接从原日志取出 worker 边界。这个历史样本发生过 50→60 Hz 变化，未测电视实际失锁时间。固定 1080p50 下如果最早失锁落在同一段，优先评估只对启动触发的同配置 worker 复用 TX，仍执行 EDID、通知及用户态状态初始化。真实热插拔、电视换接、模式或色彩参数不一致以及已失锁仍走完整设置。相关源码与历史日志确认了调用链，未改驱动行为。[历史启动日志](evidence/boot-chain-20261203/current-boot.txt)
