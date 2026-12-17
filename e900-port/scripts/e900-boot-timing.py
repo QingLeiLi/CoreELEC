@@ -10,6 +10,7 @@ import subprocess
 import time
 
 STAGE = re.compile(r'\be900-boot: stage=([a-zA-Z0-9_.-]+)\b(.*)')
+DMESG_STAMP = re.compile(r'^\[\s*(\d+)\.(\d{1,6})(?:@\d+)?\](?:[\s-]|[A-Za-z] )+(.*)$')
 
 def parse_record(line):
     # Native /dev/kmsg format: priority,sequence,timestamp_usec,flags;message.
@@ -27,6 +28,8 @@ def parse_record(line):
             ('e900-hw-init: complete ', 'media.fixed_init_complete'),
             ('e900-osd-rearm: replay ', 'osd.kernel_rearm_submitted'),
             ('hdmitx: mode name ', 'hdmi.detected_mode'),
+            ('hdmitx: system: get current mode:', 'hdmi.mode_request'),
+            ('hdmitx: hw: avmute set to ', 'hdmi.avmute_request'),
             ('config hdmitx IP vic =', 'hdmi.hw_config_entry'),
         )
         for text, stage in native:
@@ -43,6 +46,22 @@ def parse_record(line):
     except (KeyError, ValueError):
         return None
     return result
+
+
+def parse_offline_record(line):
+    record = parse_record(line)
+    if record is not None:
+        return record
+    stamp = DMESG_STAMP.match(line)
+    if stamp is None:
+        return None
+    seconds, fraction, message = stamp.groups()
+    usec = int(seconds) * 1000000 + int(fraction.ljust(6, '0'))
+    record = parse_record('6,0,%d,-;%s' % (usec, message))
+    if record is not None:
+        record['sequence'] = None
+    return record
+
 
 def summarize(events, boot, status, dropped=0):
     spans=[]; pending={}
@@ -129,10 +148,10 @@ def watch(timeout=90):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input',type=Path,help='Offline native kmsg text; no hardware access or persistence')
+    parser.add_argument('--input',type=Path,help='Offline native kmsg or timestamped dmesg text')
     args=parser.parse_args()
     if args.input:
-        events=[r for line in args.input.read_text().splitlines() if (r:=parse_record(line))]
+        events=[r for line in args.input.read_text().splitlines() if (r:=parse_offline_record(line))]
         print(json.dumps(summarize(events,'offline','offline'),indent=2))
     else:
         watch()

@@ -140,6 +140,12 @@ int main(int argc,char** argv){
     native=collector.parse_record('6,1,3,-;Booting Linux on physical CPU 0x0')
     assert native['stage']=='linux.first_printk' and 'boottime_s' not in native
     assert collector.summarize([native],'test','pending')['kernel_to_gui_swap_s'] is None
+    mute=collector.parse_offline_record('[    0.535954@2]- hdmitx: hw: avmute set to 1')
+    assert mute['stage']=='hdmi.avmute_request' and mute['kernel_printk_s']==0.535954
+    assert mute['sequence'] is None and 'boottime_s' not in mute
+    mode=collector.parse_offline_record('6,25,1287144,-;hdmitx: system: get current mode: 1080p60hz')
+    assert mode['stage']=='hdmi.mode_request' and mode['sequence']==25
+    assert collector.parse_offline_record('[    1.287144@0]- switch to normal input') is None
     old=dict(pins=installer.PINS,profile='decoder',patches=[],host_codegen=installer.HOST_CODEGEN)
     new=dict(old,boot_timing=[fix[2] for fix in fixes])
     assert installer.invalidated_packages(old,new)==['busybox','kodi','linux','media_modules-aml']

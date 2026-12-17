@@ -25,6 +25,11 @@
 至此已定位到没有可复用的 HEVC 图像槽。Kodi 归还 V4L2 索引后，`amlvideo` 把帧移到 `q_ready` 并通知下游，真正退回 HEVC provider 还要等显示链的 put。同 boot 无 HDMI 时 `osd-vsync, vsync` IRQ 累计仅 1 次，不能把这组无屏持续滞留直接当成接电视时的根因。接屏复测先在同一轮对齐显示 VSYNC 增量、ppmgr/DI 的 get/put、积压和 `not_run_ready`，找出返回帧的首个断点。此前接屏能恢复到约 50 fps，暂时保留原 DPB 计数和缓冲参数。
 
 
+**2026-12-17 同步记录 HDMI、VSYNC 和各级帧回收。** `python3 e900-port/scripts/e900-debug.py flow --seconds 15 --interval 0.25` 将只读序列输出为 JSON Lines。可用 SSH 将脚本从 stdin 送进盒子，无需替换固件。先启动采样，再发播放命令或记录人为操作时间；每轮保留头部 boot ID 和完整时间序列。比较 `vsync_irqs`、`ppmgr` 的 get/put、DI 计数和 HEVC 输入块、核心状态，按同一播放会话判断哪一级先停。不要把无 HDMI 的采样当成接屏验收。
+
+盒子 boot `accdf597-c52d-4b8c-9230-3d75130529cb` 完成 40 点的无 HDMI 参考采样。VSYNC IRQ 始终保持 1，停顿后 `ppmgr.get_dec_count` 从 1 增到 7 而 `put_dec_count` 为 0，ppmgr 供下游的 get/put 及 DI get/put/release 均为 0，视频 PTS 为 0。HEVC 保持 8 帧，779,693 字节／15 块在输入队列。旧显示路径源码中的 `get_dec_count` 是 ppmgr 从上游取帧次数，`put_dec_count` 才是其将上游帧还回的次数。本轮在无 VSYNC 时，证据支持帧停在 ppmgr 向下游交付之前。还需要接上原电视后比较启动停顿期间 VSYNC 是否推进，以及 ppmgr/DI 中第一个不再交付或归还的计数。最终脚本的 ppmgr 队列状态字段另在盒子上读回验证。原 4K 样片保留，已切回 CCTV-2。
+
+
 **49114068739 已部署到 U 盘（2026-12-14）。** 构建提交 `362ff1c7d4`，`decoder / image`。新版软重启后实际运行 `21.3-Omega_devel_20261213131728`，boot `bc1bd192-041b-48a1-bfbe-d0c5e659a333`，`/flash` 和 `/storage` 分别为 `/dev/sda1`、`/dev/sda2`。引导参数没有 DI 试验覆盖，实读 `e900_di_mc_trial=-1`、`e900_di_mc_mode=2`。Kodi 已启动，JellyCon 插件和授权文件仍在，持久网络日志通过 Wi-Fi 收到同 boot 的 `E900_DEPLOY_NETLOG`。U 盘 `/flash/e900-rollback-before-49114068739` 保留上一套启动文件。同一 boot 随后完成 CCTV-1 首播和两次本地 HEVC 硬解试播。
 
 **49114068739 的 HEVC 时钟实机验收。** 同一 720p SDR 样片首播和 Stop/replay 两轮均使用 `amvdec_h265`，各采样窗解码和显示提交均前进 150 帧，丢帧与解码错误计数为 0。前端每轮均从 498 MHz 提到 664 MHz，停止后引用归零。两轮启停窗内没有后端日志或负引用。仅验证该样片的运行和时钟，未获 HEVC 目视反馈。[记录](soc-gxlx2/A7-02-HEVC-CLOCK-SAO.md#49114068739-实机复验)。

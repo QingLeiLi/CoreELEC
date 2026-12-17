@@ -49,6 +49,20 @@ READS = {
     'video_state': '/sys/class/video/video_state',
     'display_mode': '/sys/class/display/mode',
 }
+FLOW_READS = {
+    'hpd': '/sys/class/amhdmitx/amhdmitx0/hpd_state',
+    'hdmi_ready': '/sys/class/amhdmitx/amhdmitx0/ready',
+    'video_ready': '/sys/class/video/vframe_ready_cnt',
+    'video_layer': '/sys/class/video/video_layer1_state',
+    'ppmgr_queue': '/sys/class/ppmgr/ppmgr_vframe_states',
+}
+FLOW_COUNTERS = {
+    '/sys/module/amvdec_h265/parameters': (
+        'decode_frame_count', 'display_frame_count', 'run_count', 'not_run_ready', 'input_empty'),
+    '/sys/class/ppmgr': ('get_count', 'put_count', 'get_dec_count', 'put_dec_count'),
+    '/sys/class/video': ('get_di_count', 'put_di_count', 'di_release_count'),
+    '/sys/class/tsync': ('pts_video', 'pts_audio', 'pts_pcrscr'),
+}
 
 
 def path(name):
@@ -195,6 +209,65 @@ def state():
     return result
 
 
+def vsync_counts(interrupts):
+    counts = {}
+    for line in interrupts.splitlines():
+        irq, separator, values = line.partition(':')
+        if not separator or not irq.strip().isdigit():
+            continue
+        fields = values.split()
+        cpu_count = 0
+        for field in fields:
+            if not field.isdecimal():
+                break
+            cpu_count += 1
+        source = ' '.join(fields[cpu_count:])
+        if cpu_count and re.search(r'\b(?:vsync|vsyncviu\w*)\b', source, re.IGNORECASE):
+            counts[irq.strip()] = {'source': source, 'count': sum(map(int, fields[:cpu_count]))}
+    return counts
+
+
+def flow_sample():
+    sample = {'monotonic_ns': time.monotonic_ns()}
+    for name in ('decoder', 'vfm', 'display_mode'):
+        sample[name] = read(READS[name]).get('text', '').strip() or None
+    for name, source in FLOW_READS.items():
+        sample[name] = read(source).get('text', '').strip() or None
+    sample['vsync_irqs'] = vsync_counts(read(READS['interrupts']).get('text', ''))
+    chunks = read('/sys/class/vdec/dump_vdec_chunks').get('text', '')
+    # Keep the reported data bytes and chunk count, not kernel addresses.
+    sample['input'] = [dict(id=int(ident), bytes=int(size), chunks=int(count))
+                       for ident, size, count in re.findall(
+                           r'^\[(\d+)\]blocks:[^\n]*?dsize=(\d+),frames:(\d+)', chunks, re.M)]
+    core = read('/sys/class/vdec/core').get('text', '')
+    sample['decoder_core'] = [dict(id=int(ident), status=status, mode=mode, active_mask=mask)
+                              for ident, status, mode, mask in re.findall(
+                                  r'vdec\.(\d+) [^\n]*?status\s*=\s*(\w+),\s*'
+                                  r'type\s*=\s*(\w+),\s*active_mask\s*=\s*(\w+)', core)]
+    sample['counters'] = {
+        source.rsplit('/', 1)[-1] if not source.endswith('/parameters') else 'amvdec_h265': {
+            name: read(source + '/' + name).get('text', '').strip() or None for name in names}
+        for source, names in FLOW_COUNTERS.items()}
+    return sample
+
+
+def flow(seconds, interval):
+    if not 1 <= seconds <= 60 or not 0.1 <= interval <= 2:
+        raise ValueError('Duration must be 1–60 seconds and interval 0.1–2 seconds')
+    boot = read(READS['boot_id']).get('text', '').strip() or None
+    started = time.monotonic()
+    deadline = started + seconds
+    # JSON Lines preserve earlier samples if the SSH session or device stops.
+    print(json.dumps({'kind': 'flow_header', 'schema': 1, 'boot_id': boot,
+                      'duration_s': seconds, 'interval_s': interval}), flush=True)
+    while time.monotonic() < deadline:
+        tick = time.monotonic()
+        print(json.dumps({'kind': 'flow_sample', **flow_sample()}), flush=True)
+        remaining = min(tick + interval, deadline) - time.monotonic()
+        if remaining > 0:
+            time.sleep(remaining)
+
+
 def snapshot(args):
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,48}', args.label):
         raise ValueError('Label must be 1..48 letters/digits/underscore/hyphen')
@@ -315,11 +388,19 @@ def main():
     s.add_argument('--output', default='/storage/e900-debug'); s.add_argument('--pixels', action='store_true')
     s.add_argument('--pipeline-pixels', action='store_true', help='Opt-in fixed legacy intermediate sparse pixel scan; calibration required')
     c = sub.add_parser('compare'); c.add_argument('normal'); c.add_argument('abnormal')
+    f = sub.add_parser('flow', help='Read-only timeline of decoder input, frame returns and VSYNC')
+    f.add_argument('--seconds', type=float, default=15)
+    f.add_argument('--interval', type=float, default=0.25)
     args = p.parse_args()
     if args.command == 'compare':
         print(json.dumps(compare(args.normal, args.abnormal), indent=2))
     elif args.command == 'snapshot':
         snapshot(args)
+    elif args.command == 'flow':
+        try:
+            flow(args.seconds, args.interval)
+        except ValueError as error:
+            p.error(str(error))
     else:
         if args.command == 'disarm':
             knob('amvideo', 'gxlx2_stage_samples', 0)
