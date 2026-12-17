@@ -33,3 +33,9 @@
 `linux/0092` 保留共享的 100 次 worker 宽限期。到期后，只要某层仍有 pending，后续 VSYNC 调度的 worker 就继续读取硬件 VPP_MISC。该层 preblend 和 postblend 都清零后，只对该层执行一次 SRAM 关电。重新启用仍在同一锁下撤销 pending。移除了只在 worker 中被清除、没有消费者的两项 layer changed 标记，避免它们在另一把锁下读改写同一个 pending 字。Dolby 计数和处理独立保留。
 
 源代码主机回归复现原 worker 到期后无法补关，验证改版在两层先后结束混合、重新启用取消、重复调度以及独立 Dolby 到期时的行为。ARM 和实机待验，尚未关联当前播放故障。现场复测需确认同次播放的 pending、实际混合状态与 SRAM 读回，覆盖停播及快速重开。
+
+### 上电修复的调用者边界
+
+`vdec_poweron()` 和后端 `power_on` 都返回 void。legacy sleep 失败发生在开钟之前，解除隔离失败发生在开钟和 SRAM 上电之后，不能用同一个无条件回滚。当前 `vdec_on()` 仅读取 sleep 与时钟状态，隔离仍然开启时也可能报告已上电。runtime PM 后端从 `pm_runtime_get_sync()` 丢掉错误；该接口在失败时也增加 usage count，需要补偿。
+
+确认了两条普通调用路径的所有权缺口。`amstream_open()` 在 `vdec_create()` 前拿 gate 和解码核引用。主实例或从实例创建失败时只清 port 标志、释放对象，未回滚此前取得的 gate 和解码核引用。多实例 MPTS 在格式确定前取得 VDEC1 和 HEVC，随后根据格式释放一个，关闭时再按最终格式推导释放目标。`vdec_ports_init()` 在 `enable_hardware()` 前建立实例，enable 和 component init 的错误直接向上传递；常规回收根据 port 类型释放，未记录本次实际取得的引用。先为这些路径建立逐实例持有和逐步回退，再传递后端错误，避免失败方的 close 消耗其他实例的引用。此处尚未修改 PM 接口。
