@@ -143,6 +143,11 @@ int main(int argc,char** argv){
     mute=collector.parse_offline_record('[    0.535954@2]- hdmitx: hw: avmute set to 1')
     assert mute['stage']=='hdmi.avmute_request' and mute['kernel_printk_s']==0.535954
     assert mute['sequence'] is None and 'boottime_s' not in mute
+    assert mute['action']=='clear'
+    assert collector.parse_record('6,2,535955,-;hdmitx: hw: avmute set to 2')['action']=='set'
+    assert collector.parse_record('6,3,535956,-;hdmitx: hw: avmute set to 0')['action']=='off'
+    bl=collector.parse_offline_record('[    0.535908@2]- hdmitx: hw: alread display in uboot 0x1f')
+    assert bl['stage']=='hdmi.bl_output_detected'
     mode=collector.parse_offline_record('6,25,1287144,-;hdmitx: system: get current mode: 1080p60hz')
     assert mode['stage']=='hdmi.mode_request' and mode['sequence']==25
     assert collector.parse_offline_record('[    1.287144@0]- switch to normal input') is None

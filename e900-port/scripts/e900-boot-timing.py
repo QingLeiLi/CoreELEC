@@ -28,14 +28,22 @@ def parse_record(line):
             ('e900-hw-init: complete ', 'media.fixed_init_complete'),
             ('e900-osd-rearm: replay ', 'osd.kernel_rearm_submitted'),
             ('hdmitx: mode name ', 'hdmi.detected_mode'),
+            ('hdmitx: hw: alread display in uboot 0x', 'hdmi.bl_output_detected'),
+            ('hdmitx: alread display in uboot', 'hdmi.vout_init_skip_modeset'),
             ('hdmitx: system: get current mode:', 'hdmi.mode_request'),
             ('hdmitx: hw: avmute set to ', 'hdmi.avmute_request'),
+            ('hdmitx: video: already init VIC =', 'hdmi.vic_before_config'),
             ('config hdmitx IP vic =', 'hdmi.hw_config_entry'),
         )
         for text, stage in native:
             if text in msg:
-                return {'stage':stage,'kernel_printk_s':int(values[2])/1000000,
-                        'sequence':int(values[1]),'pid':None,'rc':0,'message':msg.strip()[:256]}
+                event = {'stage':stage,'kernel_printk_s':int(values[2])/1000000,
+                         'sequence':int(values[1]),'pid':None,'rc':0,'message':msg.strip()[:256]}
+                if stage == 'hdmi.avmute_request':
+                    # hdmi_tx_module.h MISC_AVMUTE_OP values, not the sysfs write values.
+                    action = msg.split(text, 1)[1].strip()
+                    event['action'] = {'0':'off','1':'clear','2':'set'}.get(action, 'unknown')
+                return event
         return None
     fields = dict(re.findall(r'([a-z_]+)=([^\s]+)', mark[2]))
     result = {'stage':mark[1], 'kernel_printk_s':int(values[2])/1000000,

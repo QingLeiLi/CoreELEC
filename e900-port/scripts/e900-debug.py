@@ -54,7 +54,8 @@ FLOW_READS = {
     'hdmi_ready': '/sys/class/amhdmitx/amhdmitx0/ready',
     'video_ready': '/sys/class/video/vframe_ready_cnt',
     'video_layer': '/sys/class/video/video_layer1_state',
-    'ppmgr_queue': '/sys/class/ppmgr/ppmgr_vframe_states',
+    # The sysfs getter calls the upstream provider, not ppmgr's output queue.
+    'ppmgr_upstream_queue': '/sys/class/ppmgr/ppmgr_vframe_states',
 }
 FLOW_COUNTERS = {
     '/sys/module/amvdec_h265/parameters': (

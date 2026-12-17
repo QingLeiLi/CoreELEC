@@ -163,7 +163,7 @@ U 盘读取预取试验已在线设置 128→512 KiB，Kodi 仍在运行。启�
 
 AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vout` 对齐到 1080p50，并替换 BL33 所用的三份开机位图。通用容器及校验已离线回读，Windows 整包线刷与电视上一次冷启动尚待验。接电视的历史样本在同一 VIC 31 下仍出现多次 Logo，保留 HDMI 重新静音、OSD 页切换与启动图重复显示这几项候选，按实际电视失锁与图像内容对齐。[BL 交接现场](BOOT-CHAIN-20261203.md)。
 
-无 HDMI 的 U 盘 boot `accdf597-c52d-4b8c-9230-3d75130529cb` 提供独立软件基准。内核 0.531 秒设置 AVMute，1.399 秒重装 OSD RDMA，8.651–8.658 秒执行 initramfs 的 splash 加载步骤，`dispcap_wait` 用时 61.521 秒，首个 GUI EGL 交换为 86.201 秒（boot clock）。HPD 和 ready 均为 0，因而这轮用于核对软件顺序和无 HDMI 等待，不能填写电视黑屏及 Logo 可见时间。
+无 HDMI 的 U 盘 boot `accdf597-c52d-4b8c-9230-3d75130529cb` 提供独立软件基准。内核 0.531 秒请求清除 AVMute（驱动日志值 1），1.399 秒重装 OSD RDMA，8.651–8.658 秒执行 initramfs 的 splash 加载步骤，`dispcap_wait` 用时 61.521 秒，首个 GUI EGL 交换为 86.201 秒（boot clock）。HPD 和 ready 均为 0，因而这轮用于核对软件顺序和无 HDMI 等待，不能填写电视黑屏及 Logo 可见时间。
 
 下一轮沿用同一介质和电视输入，保留同一个 boot ID 的 HDMI AVMute、实际 VIC、OSD、splash 与首个 GUI 标记，同时用录像对齐电视信息栏。先观察接管边界。若菜单闪回 Logo，再单独取消 IPTV 自动播放，保持 BL 图、输出模式和 Kodi 其余设置一致。
 
@@ -174,3 +174,9 @@ AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vo
 白盒复核内核固定 HDMI 路径：plug-in worker 读 EDID 后调用 `set_disp_mode_auto()`。常规成功路径调用 `hdmitx_pre_display_init()`，先关 TMDS PHY、静音音频和清理旧包，再写入 HDMI 模式并清 AVMute。因此即使 BL33 与 Linux 的 VIC 都为 31，这段仍可造成电视重新锁定。不能只比较分辨率后跳过初始化，色彩格式、位深、实际 PHY 及接收端状态也涉及兼容。接电视后的对照应先用画面／信息栏核实最早一次失锁是否贴合约 1.337 秒的硬件配置。若黑屏发生在 fb0 和 splash 阶段，再使用已确认的 `nosplash` 单变量；仅凭软件日志及无屏启动仍无法选定需要修的阶段。
 
 `python3 e900-port/scripts/e900-boot-timing.py --input <同一启动的内核记录>` 现在可直接读带时间戳的普通 dmesg 或原有的 native kmsg。记录 `hdmi.avmute_request`、`hdmi.mode_request` 和 `hdmi.hw_config_entry`，用于在一份报告中对齐 fb0 接管、启动图和 Kodi。文本 dmesg 没有原始 kmsg 序号，报告将其留空。AVMute 请求只证明驱动走过该调用，实际黑屏和电视重新锁定仍由同次录像判定。已用归档的历史启动日志验证提取与排序，盒子当前断开 HDMI。
+
+### 区分 BL 接管和 AVMute 命令
+
+内核 `MISC_AVMUTE_OP` 的值为 0 关闭、1 清除、2 设置。sysfs 的写入字符串与内核枚举不同。已校正此前把启动日志 `avmute set to 1` 解释成静音的记录。采集工具新增 `action` 字段，并分别保留 BL 硬件输出识别、vout 初始化跳过完整模式配置以及下一轮配置前的 VIC。后者是在 `set_disp_mode_auto()` 执行 `hdmitx_pre_display_init()` 后读出，VIC 0 不等于 BL 从未输出。
+
+用归档 `current-boot.txt` 复跑。0.535908 秒识别到已启用的 BL 输出（ISA format `0x1f`），0.535954 秒清除 AVMute，0.538646 秒 vout 初始化未做完整模式配置。1.287144 秒请求 1080p60，1.287197 秒在前置清理后读到 VIC 0、目标 VIC 16，1.350251 秒进入 VIC 16 的硬件配置。1.287–1.350 秒是可观测到的内核模式设置区间。该记录属于早期 50→60 启动，用于验证阶段辨识，接电视的固定 50 Hz 冷启仍需同次验证。
