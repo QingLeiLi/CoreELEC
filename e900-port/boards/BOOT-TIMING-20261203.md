@@ -170,3 +170,5 @@ AML 包提交 `727b4f3129` 将 `hdmimode`、`outputmode` 与内置 Linux 的 `vo
 源码确认有一个现成的单变量隔离手段。`nosplash` 由 initramfs 解析，令 `load_splash` 跳过 framebuffer 调整及 `splash-image`。它不经过 BL33 的位图路径。用接电视的正常冷启作参考后，如果黑屏或重复图仍无法归到同一阶段，可在救援 U 盘做一次带 `nosplash` 的对照。若中段图消失而黑屏仍在，继续看 HDMI 静音或 OSD 接管；若回闪仅随 Linux 启动图消失，下一步查 framebuffer 页。当前未改启动参数。
 
 两次 U 盘已存报告提供启动阶段的白盒对照。boot `6a61e4b0` 在 0.612 秒发现 720p50hz，1.356 秒配置 VIC 16；boot `7b9f13ef` 在 0.609 秒发现 1080p50hz，1.337 秒仍执行 VIC 31 配置，随后才进入 `platform_init`（1.410 秒）、fb0 几何／unblank（1.430／1.470 秒）和 Linux splash（3.720 秒）。报告没有 `hdmi.mode_null`、`hdmi.frac_policy` 或 `hdmi.mode_set` 标记。源码确认只有检测到 HPD 且模式或分数策略不匹配时，`platform_init` 才写显示模式。由此应在目视复测中分别标注 1.337 秒附近的内核同 VIC 配置与后续 fb0 接管，不能把同一模式下的首次硬件配置算成脚本又切了一次分辨率。两次报告的软件标记均无丢失，实际电视失锁和画面边界仍需要同次录像。
+
+白盒复核内核固定 HDMI 路径：plug-in worker 读 EDID 后调用 `set_disp_mode_auto()`。常规成功路径调用 `hdmitx_pre_display_init()`，先关 TMDS PHY、静音音频和清理旧包，再写入 HDMI 模式并清 AVMute。因此即使 BL33 与 Linux 的 VIC 都为 31，这段仍可造成电视重新锁定。不能只比较分辨率后跳过初始化，色彩格式、位深、实际 PHY 及接收端状态也涉及兼容。接电视后的对照应先用画面／信息栏核实最早一次失锁是否贴合约 1.337 秒的硬件配置。若黑屏发生在 fb0 和 splash 阶段，再使用已确认的 `nosplash` 单变量；仅凭软件日志及无屏启动仍无法选定需要修的阶段。
