@@ -41,12 +41,13 @@ enum { VFORMAT_HEVC, VFORMAT_VP9, VFORMAT_AVS2, VFORMAT_AV1,
        VFORMAT_H264_ENC, VFORMAT_JPEG_ENC, VFORMAT_H264_4K2K, VFORMAT_H264 };
 static int cpu, front_gate, back_gate, front_enable, back_enable, front_off, back_off;
 static int front_rate, back_rate, back_disable, lock_depth, registered_front, registered_back;
+static int front_error, back_error, ccf_error, ccf_rate;
 static int clock_real_clk[VDEC_MAX];
 static int clock_source_wxhxfps_saved[VDEC_MAX+1];
 static int get_cpu_major_id(void) { return cpu; }
 static int get_clk_with_source(int format, int size) { (void)format; (void)size; return 664; }
-static int hevc_clock_set(int clk) { front_rate = clk; return 11; }
-static int hevc_back_clock_set(int clk) { back_rate = clk; return 22; }
+static int hevc_clock_set(int clk) { front_rate = clk; return front_error ? front_error : 11; }
+static int hevc_back_clock_set(int clk) { back_rate = clk; return back_error ? back_error : 22; }
 static int vdec2_clock_set(int clk) { return clk; }
 static int vdec_clock_set(int clk) { return clk; }
 static int hcodec_clock_set(int clk) { return clk; }
@@ -66,13 +67,29 @@ static void amports_switch_gate(const char *name, int enable)
     else if (!strcmp(name, "clk_hevc_mux") || !strcmp(name, "clk_hevcf_mux"))
         ++front_gate;
 }
-struct gate { int mutex, ref_count; const char *name; int *clk; };
-static int clock_storage;
+struct clk { int unused; };
+struct gate { int mutex, ref_count; const char *name; struct clk *clk; };
+static struct clk clock_storage;
 static struct gate back = {0, 0, "clk_hevcb_mux", &clock_storage};
-static struct { struct gate *hevc_back_mux_node; } gclk = {&back};
+static struct gate front = {0, 0, "clk_hevc_mux", &clock_storage};
+static struct { struct gate *hevc_back_mux_node, *hevc_mux_node;
+                struct gate *vdec_mux_node, *hcodec_mux_node; } gclk = {&back, &front, &front, &front};
+static int set_frq_enable, hevc_frq;
+#define MHz 1000000
+#define TL1_HEVC_MAX_CLK 800
+#define IS_ERR_OR_NULL(p) (!(p))
+#define WRITE_VREG(...) ((void)0)
+#define WRITE_VREG_BITS(...) ((void)0)
+#define CHECK_RET(ret) ((void)(ret))
+static int clk_set_rate(struct clk *clk, int rate)
+{
+    assert(clk == &clock_storage);
+    ccf_rate = rate;
+    return ccf_error;
+}
 static void mutex_lock(int *p) { (void)p; assert(lock_depth++ == 0); }
 static void mutex_unlock(int *p) { (void)p; assert(--lock_depth == 0); }
-static void clk_disable_unprepare(int *p) { assert(p == &clock_storage && lock_depth == 1); ++back_disable; }
+static void clk_disable_unprepare(struct clk *p) { assert(p == &clock_storage && lock_depth == 1); ++back_disable; }
 struct manager { int (*clock_get)(enum vdec_type_e); };
 static int clock_get(enum vdec_type_e id) { return clock_real_clk[id]; }
 static struct manager front_mgr = {clock_get}, back_mgr = {clock_get};
@@ -129,7 +146,44 @@ int main(void)
     arch_back_clock_off();
     assert(back.ref_count == 0 && back_disable == 1 && vdec_clk_get(VDEC_HEVCB) == 0);
     assert(vdec_clk_get(VDEC_HEVC) == 664 && lock_depth == 0);
+
+    cpu = AM_MESON_CPU_MAJOR_ID_GXLX2;
+    back_rate = 0;
+    front_error = -EIO;
+    assert(vdec_source_changed_for_clk_set(VFORMAT_HEVC, 3840, 2160, 50) == -EIO);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVC] == -1 && back_rate == 0);
+    front_error = 0;
+    assert(vdec_source_changed_for_clk_set(VFORMAT_HEVC, 3840, 2160, 50) == 11);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVC] == 3840*2160*50 && back_rate == 0);
+
+    cpu = AM_MESON_CPU_MAJOR_ID_G12A;
+    front_error = -EIO;
+    assert(vdec_source_changed_for_clk_set(VFORMAT_HEVC, 1280, 720, 30) == -EIO);
+    assert(back_rate == 0 && clock_source_wxhxfps_saved[VDEC_HEVCB] == -1);
+    front_error = 0;
+    back_error = -EAGAIN;
+    assert(vdec_source_changed_for_clk_set(VFORMAT_HEVC, 1280, 720, 30) == -EAGAIN);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVC] == -1);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVCB] == -1 && back_rate == 664);
+    back_error = 0;
+    assert(vdec_source_changed_for_clk_set(VFORMAT_HEVC, 1280, 720, 30) == 22);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVC] == 1280*720*30);
+    assert(clock_source_wxhxfps_saved[VDEC_HEVCB] == 1280*720*30);
+
+    cpu = AM_MESON_CPU_MAJOR_ID_GXLX2;
+    clock_real_clk[VDEC_HEVC] = 498;
+    front.clk = NULL;
+    assert(arch_hevc_clock_set(500) == -ENODEV && ccf_rate == 0);
+    front.clk = &clock_storage;
+    ccf_error = -EIO;
+    assert(arch_hevc_clock_set(500) == -EIO && ccf_rate == 500*MHz);
+    assert(clock_real_clk[VDEC_HEVC] == 498);
+    ccf_error = 0;
+    ccf_rate = 0;
+    assert(arch_hevc_clock_set(500) == 500 && ccf_rate == 500*MHz);
+    assert(clock_real_clk[VDEC_HEVC] == 500);
     puts("PASS: 256 CPU IDs, registration, both power paths, four codecs, absent getter and balanced backend release");
+    puts("PASS: missing mux and rejected rate preserve applied rate; same-source retry on single and dual HEVC clock paths");
 }
 '''
 
@@ -145,12 +199,16 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
         assert hashlib.sha256(data).hexdigest() == entry['sha256'], file
         (root/file).parent.mkdir(parents=True, exist_ok=True)
         (root/file).write_bytes(data)
-    subprocess.run(['git', 'apply', str(PORT/'patches/media/0002-gxlx2-experimental-clock-registration.patch'),
-                    str(PATCH)], cwd=root, check=True)
+    for patch in (PORT/'patches/media/0002-gxlx2-experimental-clock-registration.patch',
+                  PATCH, PORT/'patches/media/0006-retry-failed-clock-changes.patch'):
+        subprocess.run(['git', 'apply', str(patch)], cwd=root, check=True)
     chip = (root/'drivers/common/chips/decoder_cpu_ver_info.h').read_text()
     ids = re.search(r'enum AM_MESON_CPU_MAJOR_ID\s*\{[^}]+\};', chip).group()
     clk_header = (root/CLOCK/'clk.h').read_text()
     source = (root/CLOCK/'clk.c').read_text()
+    arch = (root/CLOCK/'clkg12.c').read_text()
+    ccf = arch[arch.index('static int vdec_set_clk(int dec, int rate)'):]
+    ccf_hevc = arch[arch.rindex('static int hevc_clock_set(int clk)\n{'):]
     power = (root/POWER).read_text()
     register = re.search(r'(register_vdec_clk_mgr\(cpus, VDEC_HEVC, [^\n]+\n\s*if \([^\n]+\n[^\n]+)',
                          clk_header)[1]
@@ -159,7 +217,7 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
     legacy_off = re.search(r'\t{4}/\* disable hevc clock \*/\n(.*?)\n\t{4}/\* hevc power off \*/',
                            power, re.S)[1]
     c = root/'test.c'
-    c.write_text(PRELUDE + ids + '\n' + '\n'.join((
+    c.write_text('#include <errno.h>\n' + PRELUDE + ids + '\n' + '\n'.join((
         function(clk_header, 'vdec_has_hevc_back_clock'),
         'static void register_hevc_clocks(void) { int *cpus = NULL;\n'+register+'\n}',
         function(source, 'vdec_source_changed_for_clk_set'),
@@ -168,8 +226,10 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-clock-') as temporary:
         function(power, 'pm_vdec_clock_off'),
         'static void legacy_clock_on(void) {\n'+legacy_on+'\n}',
         'static void legacy_clock_off(void) {\n'+legacy_off+'\n}',
-        function((root/CLOCK/'clkg12.c').read_text(), 'hevc_back_clock_off')
+        function(arch, 'hevc_back_clock_off')
         .replace('hevc_back_clock_off(', 'arch_back_clock_off(', 1),
+        function(ccf, 'vdec_set_clk'),
+        function(ccf_hevc, 'hevc_clock_set').replace('hevc_clock_set(', 'arch_hevc_clock_set(', 1),
     )) + MAIN)
     executable = root/'test'
     subprocess.run([shutil.which('clang') or 'cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror',

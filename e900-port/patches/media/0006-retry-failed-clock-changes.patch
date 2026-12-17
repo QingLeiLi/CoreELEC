@@ -1,0 +1,174 @@
+Subject: [E900] keep failed media clock changes retryable
+
+diff --git a/drivers/common/media_clock/clk/clk.c b/drivers/common/media_clock/clk/clk.c
+--- a/drivers/common/media_clock/clk/clk.c
++++ b/drivers/common/media_clock/clk/clk.c
+@@ -316,7 +316,9 @@
+ 
+ int vdec_source_changed_for_clk_set(int format, int width, int height, int fps)
+ {
+-	int clk = get_clk_with_source(format, width * height * fps);
++	int source = width * height * fps;
++	int clk = get_clk_with_source(format, source);
++	int core, second = VDEC_MAX;
+ 	int ret_clk;
+ 
+ 	if (clk < 0) {
+@@ -339,25 +341,34 @@
+ 	if (format == VFORMAT_HEVC || format == VFORMAT_VP9
+ 		|| format == VFORMAT_AVS2
+ 		|| format == VFORMAT_AV1) {
++		core = VDEC_HEVC;
++		if (vdec_has_hevc_back_clock())
++			second = VDEC_HEVCB;
+ 		ret_clk = hevc_clock_set(clk);
+-		clock_source_wxhxfps_saved[VDEC_HEVC] = width * height * fps;
+-		if (vdec_has_hevc_back_clock()) {
++		if (ret_clk >= 0 && second == VDEC_HEVCB)
+ 			ret_clk = hevc_back_clock_set(clk);
+-			clock_source_wxhxfps_saved[VDEC_HEVCB] = width * height * fps;
++	} else if (format == VFORMAT_H264_ENC || format == VFORMAT_JPEG_ENC) {
++		core = VDEC_HCODEC;
++		ret_clk = hcodec_clock_set(clk);
++	} else {
++		core = VDEC_1;
++		if (format == VFORMAT_H264_4K2K &&
++		    get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_M8) {
++			core = VDEC_2;
++			second = VDEC_1;
++			ret_clk = vdec2_clock_set(clk);
++			if (ret_clk >= 0)
++				ret_clk = vdec_clock_set(clk);
++		} else {
++			ret_clk = vdec_clock_set(clk);
+ 		}
+-	} else if (format == VFORMAT_H264_ENC || format == VFORMAT_JPEG_ENC) {
+-		ret_clk = hcodec_clock_set(clk);
+-		clock_source_wxhxfps_saved[VDEC_HCODEC] = width * height * fps;
+-	} else if (format == VFORMAT_H264_4K2K &&
+-		get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_M8) {
+-		ret_clk = vdec2_clock_set(clk);
+-		clock_source_wxhxfps_saved[VDEC_2] = width * height * fps;
+-		ret_clk = vdec_clock_set(clk);
+-		clock_source_wxhxfps_saved[VDEC_1] = width * height * fps;
+-	} else {
+-		ret_clk = vdec_clock_set(clk);
+-		clock_source_wxhxfps_saved[VDEC_1] = width * height * fps;
+-	}
++	}
++
++	/* A partial clock change must be retried for the same source. */
++	clock_source_wxhxfps_saved[core] = ret_clk < 0 ? -1 : source;
++	if (second != VDEC_MAX)
++		clock_source_wxhxfps_saved[second] =
++			clock_source_wxhxfps_saved[core];
+ 	return ret_clk;
+ }
+ EXPORT_SYMBOL(vdec_source_changed_for_clk_set);
+diff --git a/drivers/common/media_clock/clk/clkg12.c b/drivers/common/media_clock/clk/clkg12.c
+--- a/drivers/common/media_clock/clk/clkg12.c
++++ b/drivers/common/media_clock/clk/clkg12.c
+@@ -17,6 +17,7 @@
+ #define DEBUG
+ #include <linux/init.h>
+ #include <linux/kernel.h>
++#include <linux/errno.h>
+ #include <linux/types.h>
+ #include <linux/clk.h>
+ #include <linux/delay.h>
+@@ -503,13 +503,13 @@
+ 
+ 	if (IS_ERR_OR_NULL(clk)) {
+ 		pr_info("the mux clk err.\n");
+-		return -1;
++		return -ENODEV;
+ 	}
+ 
+ 	ret = clk_set_rate(clk, rate);
+ 	CHECK_RET(ret);
+ 
+-	return 0;
++	return ret;
+ }
+ 
+ static int vdec_clock_init(void)
+@@ -720,6 +720,8 @@
+ #else
+ static int vdec_clock_set(int clk)
+ {
++	int ret;
++
+ 	if (clk == 1)
+ 		clk = 200;
+ 	else if (clk == 2) {
+@@ -751,7 +753,9 @@
+ 		clk = vdec_frq;
+ 	}
+ 
+-	vdec_set_clk(VDEC_1, clk * MHz);
++	ret = vdec_set_clk(VDEC_1, clk * MHz);
++	if (ret)
++		return ret;
+ 
+ 	clock_real_clk[VDEC_1] = clk;
+ 
+@@ -773,6 +777,8 @@
+ 
+ static int hevc_back_clock_set(int clk)
+ {
++	int ret;
++
+ 	if (clk == 1)
+ 		clk = 200;
+ 	else if (clk == 2) {
+@@ -811,7 +817,9 @@
+ 		}
+ 	}
+ 
+-	vdec_set_clk(VDEC_HEVCB, clk * MHz);
++	ret = vdec_set_clk(VDEC_HEVCB, clk * MHz);
++	if (ret)
++		return ret;
+ 
+ 	clock_real_clk[VDEC_HEVCB] = clk;
+ 	pr_debug("hevc back mux clock is %lu Hz\n",
+@@ -822,6 +830,8 @@
+ 
+ static int hevc_clock_set(int clk)
+ {
++	int ret;
++
+ 	if (clk == 1)
+ 		clk = 200;
+ 	else if (clk == 2) {
+@@ -852,7 +862,9 @@
+ 		clk = hevc_frq;
+ 	}
+ 
+-	vdec_set_clk(VDEC_HEVC, clk * MHz);
++	ret = vdec_set_clk(VDEC_HEVC, clk * MHz);
++	if (ret)
++		return ret;
+ 
+ 	clock_real_clk[VDEC_HEVC] = clk;
+ 
+@@ -864,6 +876,8 @@
+ 
+ static int hcodec_clock_set(int clk)
+ {
++	int ret;
++
+ 	if (clk == 1)
+ 		clk = 200;
+ 	else if (clk == 2) {
+@@ -886,7 +900,9 @@
+ 		clk = 667;
+ 	}
+ 
+-	vdec_set_clk(VDEC_HCODEC, clk * MHz);
++	ret = vdec_set_clk(VDEC_HCODEC, clk * MHz);
++	if (ret)
++		return ret;
+ 
+ 	clock_real_clk[VDEC_HCODEC] = clk;
+ 

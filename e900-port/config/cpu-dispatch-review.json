@@ -1735,6 +1735,12 @@
       "path": "drivers/common/media_clock/clk/clk.h",
       "code": "cpu!=AM_MESON_CPU_MAJOR_ID_GXLX2;",
       "count": 1
+    },
+    {
+      "patch": "media/0006-retry-failed-clock-changes.patch",
+      "path": "drivers/common/media_clock/clk/clk.c",
+      "code": "get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_M8){",
+      "count": 1
     }
   ]
 }

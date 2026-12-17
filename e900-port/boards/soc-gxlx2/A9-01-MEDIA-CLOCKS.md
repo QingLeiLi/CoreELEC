@@ -22,3 +22,9 @@
 [实际镜像 DTB 来源](../evidence/firmware-47465732933-20261206/provenance.json) · [同次部署日志](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz) · [build294 时钟证据](../evidence/a7-02-hevc-pipeline-20261210/source-clock-sao.json)
 
 固定内核归档中 `clk_media.c` SHA-256 `d98caf70fc628a83e19c23f143280f0aecf38479400b59fde7ac36e9a9371ea8`，绑定头文件 `ce6bdf108023dc5a89b21bad30afbdd091e13ee0fffb56d94207d03f31a39b89`。
+
+## 2026-12-17 调频失败修复
+
+`media/0006` 将 CCF 调频错误返回给调用者，并阻止四个 CCF setter 在失败时覆盖最后一次成功的 MHz。一次调频涉及两个时钟时，只有两段都成功才确认该输入。失败使两个输入缓存失效，下一次收到相同参数时可重试，保留成功时的返回值和既有 CPU 分派。GXLX2 仍只调 HEVC 前端。
+
+用固定媒体源码应用补丁，提取实际 CCF setter 和上层分发，在主机注入缺失 mux、调频拒绝、双时钟第二段失败，检查返回值、缓存和重试。此补丁处理调频，首次 gate enable 引用记账与 lookup defer 仍需独立核查调用者和回滚。ARM 构建与实机回归待验，4K HLG 帧归还故障仍按原证据推进。
