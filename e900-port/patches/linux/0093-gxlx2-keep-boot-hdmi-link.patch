@@ -3,7 +3,7 @@ Subject: Keep the matching GXLX2 BL33 HDMI link on the initial HPD work
 diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
 --- a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
 +++ b/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c
-@@ -601,7 +601,43 @@
+@@ -601,7 +601,71 @@
  	hdmitx_vdev.dv_info = &dv_dummy;
  }
  
@@ -12,43 +12,71 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drive
 +static bool e900_keep_boot_hdmi(struct hdmitx_dev *hdev, enum hdmi_vic vic,
 +			       const struct hdmi_format_para *para)
 +{
-+	unsigned int depth;
-+	unsigned int colorspace;
++	unsigned int depth, colorspace, phy;
++	int current_vic, hpd;
++	bool same_depth;
 +
 +	if (!hdev->gxlx2_direct_hdmi || vic != HDMI_1080p50 || !para ||
 +	    !hdev->edid_parsing || hdev->rxcap.ieeeoui != HDMI_IEEEOUI ||
 +	    hdev->flag_3dfp || hdev->flag_3dss || hdev->flag_3dtb ||
 +	    hdev->hdmi_current_eotf_type != EOTF_T_NULL ||
-+	    (hdev->hdmitx_event & HDMI_TX_HPD_PLUGOUT) ||
-+	    hdev->hwop.cntlmisc(hdev, MISC_HPD_GPI_ST, 0) != 1 ||
-+	    !hdmitx_uboot_already_display(hdev->chip_type) ||
-+	    !hd_read_reg(P_HHI_HDMI_PHY_CNTL0) ||
-+	    hdev->hwop.getstate(hdev, STAT_VIDEO_VIC, 0) != (int)vic)
++	    (hdev->hdmitx_event & HDMI_TX_HPD_PLUGOUT)) {
++		pr_info(SYS "e900 BL33 HDMI fallback: admission target_vic=%d para=%d edid=%d oui=%06x 3d=%d eotf=%d event=%x\n",
++			vic, !!para, hdev->edid_parsing, hdev->rxcap.ieeeoui,
++			hdev->flag_3dfp || hdev->flag_3dss || hdev->flag_3dtb,
++			hdev->hdmi_current_eotf_type, hdev->hdmitx_event);
 +		return false;
++	}
++
++	hpd = hdev->hwop.cntlmisc(hdev, MISC_HPD_GPI_ST, 0);
++	if (hpd != 1) {
++		pr_info(SYS "e900 BL33 HDMI fallback: hpd_gpio=%d\n", hpd);
++		return false;
++	}
++
++	/* This helper already reports ISA format, TX clock and PLL on failure. */
++	if (!hdmitx_uboot_already_display(hdev->chip_type)) {
++		pr_info(SYS "e900 BL33 HDMI fallback: inherited output probe failed\n");
++		return false;
++	}
++
++	phy = hd_read_reg(P_HHI_HDMI_PHY_CNTL0);
++	current_vic = hdev->hwop.getstate(hdev, STAT_VIDEO_VIC, 0);
++	if (!phy || current_vic != (int)vic) {
++		pr_info(SYS "e900 BL33 HDMI fallback: phy=%08x hw_vic=%d target_vic=%d\n",
++			phy, current_vic, vic);
++		return false;
++	}
 +
 +	colorspace = hdmitx_rd_reg(HDMITX_DWC_FC_AVICONF0) & 3;
 +	if (colorspace != para->cs || colorspace == COLORSPACE_YUV420 ||
 +	    (colorspace == COLORSPACE_YUV444 && !(hdev->rxcap.native_Mode & 0x20)) ||
-+	    (colorspace == COLORSPACE_YUV422 && !(hdev->rxcap.native_Mode & 0x10)))
++	    (colorspace == COLORSPACE_YUV422 && !(hdev->rxcap.native_Mode & 0x10))) {
++		pr_info(SYS "e900 BL33 HDMI fallback: hw_cs=%u target_cs=%u sink_caps=%02x\n",
++			colorspace, para->cs, hdev->rxcap.native_Mode);
 +		return false;
++	}
 +
 +	if (colorspace == COLORSPACE_YUV422) {
 +		depth = hdmitx_rd_reg(HDMITX_DWC_VP_REMAP) & 3;
-+		return depth < 3 && para->cd == COLORDEPTH_24B + depth;
++		same_depth = depth < 3 && para->cd == COLORDEPTH_24B + depth;
++	} else {
++		depth = (hdmitx_rd_reg(HDMITX_DWC_VP_PR_CD) >> 4) & 0xf;
++		if (depth == 0)
++			depth = 4;
++		same_depth = depth >= 4 && depth <= 7 &&
++			     para->cd == COLORDEPTH_24B + depth - 4;
 +	}
-+
-+	depth = (hdmitx_rd_reg(HDMITX_DWC_VP_PR_CD) >> 4) & 0xf;
-+	if (depth == 0)
-+		depth = 4;
-+	return depth >= 4 && depth <= 7 &&
-+	       para->cd == COLORDEPTH_24B + depth - 4;
++	pr_info(SYS "e900 BL33 HDMI format: hw_cs=%u hw_depth_code=%u target_cd=%u match=%d\n",
++		colorspace, depth, para->cd, same_depth);
++	return same_depth;
 +}
 +
 +static int set_disp_mode_auto_inner(bool boot_handoff)
  {
  	int ret =  -1;
  
-@@ -812,11 +848,16 @@
+@@ -812,11 +876,16 @@
  	/* nothing */
  	}
  
@@ -70,7 +98,7 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drive
  
  	if (ret >= 0) {
  		hdev->hwop.cntl(hdev, HDMITX_AVMUTE_CNTL, AVMUTE_CLEAR);
-@@ -851,6 +892,12 @@
+@@ -851,6 +920,13 @@
  	hdev->backup_frac_rate_policy = hdev->frac_rate_policy;
  	hdev->backup_phy_idx = hdev->phy_idx;
  	return ret;
@@ -78,12 +106,13 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drive
 +
 +static int set_disp_mode_auto(void)
 +{
-+	WRITE_ONCE(hdmitx_device.e900_boot_handoff, 0);
++	if (xchg(&hdmitx_device.e900_boot_handoff, 0))
++		pr_info(SYS "e900 BL33 HDMI cancel: explicit modeset\n");
 +	return set_disp_mode_auto_inner(false);
  }
  
  /*disp_mode attr*/
-@@ -6145,7 +6192,7 @@
+@@ -6145,7 +6221,7 @@
  		rx_set_receive_hdcp(bksv_buf, 1, 1, 0, 0);
  	}
  
@@ -92,18 +121,27 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drive
  	info = hdmitx_get_current_vinfo();
  	if (info && (info->mode == VMODE_HDMI))
  		hdmitx_set_audio(hdev, &(hdev->cur_audio_param));
-@@ -6402,6 +6449,14 @@
+@@ -6402,6 +6478,23 @@
  	INIT_DELAYED_WORK(&hdmitx_device->work_cedst, hdmitx_cedst_process);
  
  	hdmitx_device->tx_aud_cfg = 1; /* default audio configure is on */
 +
 +	/* Arm before installing the IRQ so a falling edge can cancel it. */
-+	if (hdmitx_device->gxlx2_direct_hdmi && !hdmitx_device->drm_feature &&
-+	    hdmitx_device->hpd_state && hdmitx_device->ready &&
-+	    hdmitx_device->cur_VIC == HDMI_1080p50 &&
-+	    hdmitx_device->hwop.cntlconfig(hdmitx_device,
-+		CONF_GET_HDMI_DVI_MODE, 0) == HDMI_MODE)
-+		WRITE_ONCE(hdmitx_device->e900_boot_handoff, 1);
++	if (hdmitx_device->gxlx2_direct_hdmi) {
++		int inherited_hdmi = -1;
++
++		if (!hdmitx_device->drm_feature && hdmitx_device->hpd_state &&
++		    hdmitx_device->ready && hdmitx_device->cur_VIC == HDMI_1080p50) {
++			inherited_hdmi = hdmitx_device->hwop.cntlconfig(hdmitx_device,
++				CONF_GET_HDMI_DVI_MODE, 0) == HDMI_MODE;
++			if (inherited_hdmi)
++				WRITE_ONCE(hdmitx_device->e900_boot_handoff, 1);
++		}
++		pr_info(SYS "e900 BL33 HDMI candidate: armed=%d hpd=%d ready=%d vic=%d hdmi=%d drm=%d\n",
++			READ_ONCE(hdmitx_device->e900_boot_handoff),
++			hdmitx_device->hpd_state, hdmitx_device->ready,
++			hdmitx_device->cur_VIC, inherited_hdmi, hdmitx_device->drm_feature);
++	}
  
  	/*Direct Rander Management use another irq*/
  	if (hdmitx_device->drm_feature == 0)
@@ -117,8 +155,8 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c b/driv
 +	/* A real falling edge invalidates the inherited link, even if
 +	 * rising and falling IRQ bits are pending together.
 +	 */
-+	if (dat_top & BIT(2))
-+		WRITE_ONCE(hdev->e900_boot_handoff, 0);
++	if ((dat_top & BIT(2)) && xchg(&hdev->e900_boot_handoff, 0))
++		pr_info(SYS "e900 BL33 HDMI cancel: HPD falling irq=%x\n", dat_top);
  	/* check HPD status */
  	if ((dat_top & (1 << 1)) && (dat_top & (1 << 2))) {
  		if (hdmitx_hpd_hw_op(HPD_READ_HPD_GPIO))

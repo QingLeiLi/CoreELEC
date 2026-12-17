@@ -30,6 +30,9 @@ PRELUDE = r"""
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+#define pr_info(...) do { if (false) printf(__VA_ARGS__); } while (0)
+#define SYS ""
 #define READ_ONCE(x) (x)
 #define IS_BUILTIN(x) (x)
 #define CONFIG_AMLOGIC_HDMITX 1
@@ -56,7 +59,7 @@ struct hdmitx_dev {
     struct hdmitx_vidpara *cur_video_param;
 };
 static unsigned int registers[16];
-static int hpd, actual_vic, gets, puts, notifications;
+static int hpd, actual_vic, hpd_reads, frame_returns, notifications;
 static bool bl_active, e900_headless_recycle;
 static struct hdmitx_vidpara video_param;
 static unsigned int hdmitx_rd_reg(unsigned int reg) { return registers[reg]; }
@@ -85,7 +88,7 @@ struct file { struct vivi_dev *dev; };
 struct v4l2_buffer { u32 index; };
 #define VFRAME_EVENT_PROVIDER_VFRAME_READY 7
 static struct vivi_dev *video_drvdata(struct file *file) { return file->dev; }
-static int get_hpd_state(void) { gets++; return hpd; }
+static int get_hpd_state(void) { hpd_reads++; return hpd; }
 static struct vframe_s *vfq_pop(struct queue *q)
 {
     return q->in == q->out ? NULL : q->frames[q->out++];
@@ -96,7 +99,7 @@ static void amlvideo_vf_put(struct vframe_s *vf, void *data)
 {
     assert(data && !vf->returned);
     vf->returned = true;
-    puts++;
+    frame_returns++;
 }
 static void vf_notify_receiver(const char *name, int event, void *data)
 {
@@ -166,7 +169,7 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     struct vframe_s a = {3, false}, b = {4, false}, c = {5, false};
 
     hpd = plugged;
-    gets = puts = notifications = 0;
+    hpd_reads = frame_returns = notifications = 0;
     e900_headless_recycle = enabled;
     vfq_push(&dev.q_omx, &a);
     vfq_push(&dev.q_omx, &b);
@@ -174,10 +177,10 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     assert(!vidioc_qbuf(&file, NULL, &buffer));
     assert(vfq_level(&dev.q_omx) == 1 && !c.returned);
     assert(a.returned == expect_recycle && b.returned == expect_recycle);
-    assert(puts == (expect_recycle ? 2 : 0));
+    assert(frame_returns == (expect_recycle ? 2 : 0));
     assert(notifications == (expect_recycle ? 0 : 2));
     assert(vfq_level(&dev.q_ready) == (expect_recycle ? 0 : 2));
-    assert(gets == (enabled && !inst));
+    assert(hpd_reads == (enabled && !inst));
 }
 
 int main(void)
@@ -210,7 +213,7 @@ with tempfile.TemporaryDirectory(prefix="e900-handoff-headless-") as temp:
     assert main.count("set_disp_mode_auto_inner(xchg(") == 1
     assert "set_disp_mode_auto_inner(xchg(" in function(main, "hdmitx_hpd_plugin_handler")
     irq = function(hw, "intr_handler")
-    assert irq.index("WRITE_ONCE(hdev->e900_boot_handoff, 0)") < irq.index("/* check HPD status */")
+    assert irq.index("xchg(&hdev->e900_boot_handoff, 0)") < irq.index("/* check HPD status */")
     set_mode = function(main, "set_disp_mode_auto_inner")
     assert set_mode.index("hdmitx_adopt_display(hdev, vic)") < set_mode.index("hdmitx_pre_display_init()")
     assert set_mode.index("hdmitx_set_display(hdev, vic)") < set_mode.index("hdmitx_set_audio(hdev,")

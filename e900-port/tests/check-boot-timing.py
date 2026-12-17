@@ -155,6 +155,15 @@ int main(int argc,char** argv){
     assert collector.parse_record('6,24,1845068368,-;hdmitx: system: plugin ignored') is None
     handoff=collector.parse_offline_record('[    1.287000@0]- hdmitx: system: e900 BL33 HDMI handoff: keeping VIC 31 PHY')
     assert handoff['stage']=='hdmi.bl33_link_kept' and handoff['kernel_printk_s']==1.287
+    for detail, stage in (
+        ('candidate: armed=0 hpd=0 ready=0 vic=0 hdmi=-1 drm=0', 'hdmi.bl33_candidate'),
+        ('cancel: HPD falling irq=6', 'hdmi.bl33_cancel'),
+        ('fallback: hpd_gpio=0', 'hdmi.bl33_fallback'),
+        ('format: hw_cs=0 hw_depth_code=4 target_cd=5 match=0', 'hdmi.bl33_format'),
+    ):
+        msg = f'hdmitx: system: e900 BL33 HDMI {detail}'
+        event = collector.parse_offline_record(f'[    1.000000@0]- {msg}')
+        assert event['stage'] == stage and event['message'] == msg
     for message, stage in [
         ('hdmitx_get_isaformat:0x0', 'hdmi.output_probe_isa_format'),
         ('P_HHI_HDMI_CLK_CNTL :0x100', 'hdmi.output_probe_clock'),

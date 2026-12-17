@@ -113,6 +113,8 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 
 在 U 盘构建上验证时，保持电视、输入口与 1080p50。首次 worker 命中时日志为 `e900 BL33 HDMI handoff: keeping VIC 31 PHY`，启动报告标记为 `hdmi.bl33_link_kept`。检查同一 worker 没有紧随的 VIC 31 重配，并观察电视是否保持信号。另测无 HDMI 启动后晚接及普通拔插。主机已验证 VIC、HPD、EDID、PHY、色彩不符均回退；ARM 与实机待验。启动后续的 OSD/Kodi 图层切换仍按各自阶段验收。
 
+一次冷启日志可判定接管去向。读取 `hdmi.bl33_candidate` 的 armed、HPD、ready、VIC 和已继承的 HDMI/DVI 状态。已武装后，`hdmi.bl33_cancel` 说明被 HPD 下沿或主动设模撤销。plug-in 仍尝试接管时，`hdmi.bl33_fallback` 与 `hdmi.bl33_format` 记录 EDID、GPIO、有效输出探测、PHY/VIC、色彩格式及位深匹配结果。原来的 `hdmi.output_probe_isa_format`、`hdmi.output_probe_clock`、`hdmi.output_probe_pll` 继续提供早期探测的实际读值。新事件每次启动只沿一次性接管路径出现，旧电视是否实际失锁仍需观察。
+
 ### 红外恢复等待和内核跳转计时
 
 用相同的 BL33 SHA-256 和 `0x01000000` 反汇编基址。命令表偏移 `0xd8268` 的 `irkey` 指向 `0x100c3cc`。第四个参数解析后保存在 `w20`，`0x100c4d8` 取起点，`0x100c4f4–0x100c500` 取当前计数并按无符号差值与阈值比较。同调用 `0x100600c` 直接读 `0xc1109988`，即 GXL 的 ISA Timer E。该 BL33 在内核跳转前的 `0x1006ed0–0x1006ef4` 用同一读函数打印 `uboot time: %u us`，随后跳转到内核入口。这个数是固件定时器的读值，定时器何时清零与 SoC 上电的差值仍待验证。
