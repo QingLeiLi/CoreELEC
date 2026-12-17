@@ -153,6 +153,13 @@ int main(int argc,char** argv){
     plugout=collector.parse_record('6,24,1845068368,-;hdmitx: system: plugout')
     assert plugout['stage']=='hdmi.hpd_plugout_worker' and plugout['sequence']==24
     assert collector.parse_record('6,24,1845068368,-;hdmitx: system: plugin ignored') is None
+    for message, stage in [
+        ('hdmitx_get_isaformat:0x0', 'hdmi.output_probe_isa_format'),
+        ('P_HHI_HDMI_CLK_CNTL :0x100', 'hdmi.output_probe_clock'),
+        ('P_HHI_HDMI_PLL_CNTL :0xc000027b', 'hdmi.output_probe_pll'),
+    ]:
+        event=collector.parse_offline_record('[    0.522494@3]- hdmitx: hw: '+message)
+        assert event['stage']==stage and event['message'].endswith(message)
     mode=collector.parse_offline_record('6,25,1287144,-;hdmitx: system: get current mode: 1080p60hz')
     assert mode['stage']=='hdmi.mode_request' and mode['sequence']==25
     assert collector.parse_offline_record('[    1.287144@0]- switch to normal input') is None

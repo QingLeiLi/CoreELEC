@@ -104,3 +104,7 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 固定内核已有直接接管路径。`hdmi_hwp_init()` 检查 TX 时钟、PLL 使能及 ISA 格式。有有效 BL 输出时，它读回 VIC、色彩格式和位深，避免 reset 分支。`hdmitx_set_current_vmode()` 收到 `VMODE_INIT_BIT_MASK` 也只更新软件参数。随后 `hdmi_task_handle()` 看到 HPD 高会写 `MISC_TRIGGER_HPD`，主动触发一次 plug-in work。worker 读 EDID 后仍调用 `set_disp_mode_auto()`，经过 `hdmitx_pre_display_init()` 暂停 TMDS PHY，然后重写 HDMI 模式。即使 BL 已被接管且 VIC 一致，这条后续路径仍存在。
 
 历史 `current-boot.txt` 的 Linux 时间是 0.536 秒确认 BL 正在输出、0.539 秒走 vout 初始化接管、1.142 秒进 plug-in worker、1.287 秒申请模式、1.350 秒进入 TX 配置。新增 `hdmi.hpd_plugin_worker` 与 `hdmi.hpd_plugout_worker` 报告标记可直接从原日志取出 worker 边界。这个历史样本发生过 50→60 Hz 变化，未测电视实际失锁时间。固定 1080p50 下如果最早失锁落在同一段，优先评估只对启动触发的同配置 worker 复用 TX，仍执行 EDID、通知及用户态状态初始化。真实热插拔、电视换接、模式或色彩参数不一致以及已失锁仍走完整设置。相关源码与历史日志确认了调用链，未改驱动行为。[历史启动日志](evidence/boot-chain-20261203/current-boot.txt)
+
+**接管条件复核。** 固定 Linux 里的 `hdmitx_check_same_vmodeattr()` 比较软件备份的格式、分数频率策略和 PHY 索引。格式备份可由启动参数预先初始化，不能代表 BL 的实际输出。`hdmi_hwp_init()` 读取 AVI／VP 的真实输出参数，但 `hdmitx_set_current_vmode()` 的接管分支随后用 `update_current_para()` 重新选软件格式，候选实现应在这一覆盖前保留实际读回。旧 `is_tv_changed()` 只有收到有效 BL 校验串才有区分力。本机 BL33 的 `storeargs`、已生成 AML 的公开 ENV 和归档内部启动命令行都未见 `hdmichecksum=`。因此不能用该函数返回 false 认定是同一台电视。
+
+日志解析补上了失败分支的 ISA 格式、时钟、PLL 三项。run296 的软启动记录在 Linux 0.522 秒读到 `0x0 / 0x100 / 0xc000027b`。时钟与 PLL 条件成立，格式为零，原驱动没有采纳 BL 输出。记录里随后进入 plug-out worker。采集只解析既有日志。GXL 的 RxSense helper 会写 PHY 寄存器，即使有恢复写入也不适合当作无扰动的接管判据。当前证据只支持现场区分「BL 输出可继承」与「必须重新初始化」，还不足以启用快速路径。[未接管启动日志](evidence/build296/boot738332e0/dmesg.txt)
