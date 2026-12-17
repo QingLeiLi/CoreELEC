@@ -202,6 +202,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-media-buses.py"
           python3 "$PORT_ROOT/tests/check-hevc-dmc-isolation.py"
           python3 "$PORT_ROOT/tests/check-hevc-back-clock.py"
+          python3 "$PORT_ROOT/tests/check-amstream-power-ownership.py"
           python3 "$PORT_ROOT/tests/check-post2.py"
           python3 "$PORT_ROOT/tests/check-video-pipeline.py"
           python3 "$PORT_ROOT/tests/check-vd-sram-poweroff.py"

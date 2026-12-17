@@ -39,3 +39,9 @@
 `vdec_poweron()` 和后端 `power_on` 都返回 void。legacy sleep 失败发生在开钟之前，解除隔离失败发生在开钟和 SRAM 上电之后，不能用同一个无条件回滚。当前 `vdec_on()` 仅读取 sleep 与时钟状态，隔离仍然开启时也可能报告已上电。runtime PM 后端从 `pm_runtime_get_sync()` 丢掉错误；该接口在失败时也增加 usage count，需要补偿。
 
 确认了两条普通调用路径的所有权缺口。`amstream_open()` 在 `vdec_create()` 前拿 gate 和解码核引用。主实例或从实例创建失败时只清 port 标志、释放对象，未回滚此前取得的 gate 和解码核引用。多实例 MPTS 在格式确定前取得 VDEC1 和 HEVC，随后根据格式释放一个，关闭时再按最终格式推导释放目标。`vdec_ports_init()` 在 `enable_hardware()` 前建立实例，enable 和 component init 的错误直接向上传递；常规回收根据 port 类型释放，未记录本次实际取得的引用。先为这些路径建立逐实例持有和逐步回退，再传递后端错误，避免失败方的 close 消耗其他实例的引用。此处尚未修改 PM 接口。
+
+### amstream 实例所有权
+
+`media/0008` 把主从构造放在 gate／解码核获取和 port 状态发布之前，仍由 `amstream_mutex` 序列化。主设备只是已构造、尚未启动时，用 `vdec_destroy()` 清理从设备分配失败，跳过面向已运行解码器的停止流程。`vdec_create()` 在结构分配失败时同时归还已保留的实例 ID。
+
+每个 open 的私有结构记录初始 VDEC1／HEVC 引用，MPTS 选核只归还自己曾取的引用。H.264 4K 的额外 HEVC 引用独立记录且同一个 open 只取一次。close 释放实际持有的引用，覆盖尚未设置格式就关闭的情况。用实际 open／close 和所有权函数做主机失败注入，验证主从分配失败不改 gate、解码核计数或已发布状态，以及 close 保留其他持有者的引用。ARM 和实机待验。现有 PM 接口仍返回 void，下一步仍需处理后端上电失败及 V4L2 调用路径。

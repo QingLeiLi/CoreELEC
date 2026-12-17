@@ -1,0 +1,302 @@
+Subject: [E900] account for decoder references owned by each amstream open
+
+diff --git a/drivers/stream_input/amports/amports_priv.h b/drivers/stream_input/amports/amports_priv.h
+--- a/drivers/stream_input/amports/amports_priv.h
++++ b/drivers/stream_input/amports/amports_priv.h
+@@ -27,6 +27,8 @@
+ 	struct vdec_s *vdec;
+ 	struct stream_port_s *port;
+ 	struct mutex mutex;
++	unsigned int decoder_power_mask;
++	bool h264_4k_power_held;
+ };
+ 
+ struct stream_buf_s *get_buf_by_type(u32 type);
+diff --git a/drivers/stream_input/amports/amstream.c b/drivers/stream_input/amports/amstream.c
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -641,6 +641,32 @@
+ 	}
+ }
+ 
++static void amstream_get_decoder_power(struct port_priv_s *priv,
++				      enum vdec_type_e core)
++{
++	vdec_poweron(core);
++	priv->decoder_power_mask |= BIT(core);
++}
++
++static void amstream_put_decoder_power(struct port_priv_s *priv,
++				      enum vdec_type_e core)
++{
++	if (priv->decoder_power_mask & BIT(core)) {
++		priv->decoder_power_mask &= ~BIT(core);
++		vdec_poweroff(core);
++	}
++}
++
++static void amstream_release_decoder_power(struct port_priv_s *priv)
++{
++	if (priv->h264_4k_power_held) {
++		priv->h264_4k_power_held = false;
++		vdec_poweroff(VDEC_HEVC);
++	}
++	amstream_put_decoder_power(priv, VDEC_HEVC);
++	amstream_put_decoder_power(priv, VDEC_1);
++}
++
+ static int video_port_init(struct port_priv_s *priv,
+ 			  struct stream_buf_s *pbuf)
+ {
+@@ -666,8 +692,10 @@
+ 			priv->vdec->sys_info->width) > 1920*1088) {
+ 		port->is_4k = true;
+ 		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_TXLX
+-				&& port->vformat == VFORMAT_H264) {
++				&& port->vformat == VFORMAT_H264
++				&& !priv->h264_4k_power_held) {
+ 			vdec_poweron(VDEC_HEVC);
++			priv->h264_4k_power_held = true;
+ 		}
+ 	} else {
+ 		port->is_4k = false;
+@@ -705,9 +733,9 @@
+ 	if (has_hevc_vdec()) {
+ 		if (port->type & PORT_TYPE_MPTS) {
+ 			if (pbuf->type == BUF_TYPE_HEVC)
+-				vdec_poweroff(VDEC_1);
++				amstream_put_decoder_power(priv, VDEC_1);
+ 			else
+-				vdec_poweroff(VDEC_HEVC);
++				amstream_put_decoder_power(priv, VDEC_HEVC);
+ 		}
+ 	}
+ 
+@@ -1707,8 +1735,12 @@
+ {
+ 	s32 i;
+ 	struct stream_port_s *s;
+-	struct stream_port_s *port = &ports[iminor(inode)];
++	struct stream_port_s *port;
+ 	struct port_priv_s *priv;
++
++	if (iminor(inode) >= amstream_port_num)
++		return -ENODEV;
++	port = &ports[iminor(inode)];
+ 
+ 	VDEC_PRINT_FUN_LINENO(__func__, __LINE__);
+ 	if (vdec_get_debug_flags() & 0x10000000)
+@@ -1722,8 +1754,6 @@
+ 	}
+ 	pr_info("%s, port name %s\n", __func__, port->name);
+ #endif
+-	if (iminor(inode) >= amstream_port_num)
+-		return -ENODEV;
+ 
+ 	//pr_err("%s, port name %s\n", __func__, port->name);
+ 	//pr_err("%s [pid=%d,tgid=%d]\n", __func__, current->pid, current->tgid);
+@@ -1776,6 +1806,23 @@
+ 	mutex_init(&priv->mutex);
+ 
+ 	priv->port = port;
++
++	/* Reserve and construct instances before acquiring decoder power. */
++	if (port->type & PORT_TYPE_VIDEO) {
++		priv->vdec = vdec_create(port, NULL);
++		if (!priv->vdec)
++			goto free_priv;
++
++		if (!(port->type & PORT_TYPE_FRAME) &&
++		    ((port->type & PORT_TYPE_DUALDEC) ||
++		     (vdec_get_debug_flags() & 0x100))) {
++			priv->vdec->slave = vdec_create(port, priv->vdec);
++			if (!priv->vdec->slave) {
++				vdec_destroy(priv->vdec);
++				goto free_priv;
++			}
++		}
++	}
+ 
+ 	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M6) {
+ 		/* TODO: mod gate */
+@@ -1795,13 +1842,13 @@
+ 			if (has_hevc_vdec()) {
+ 				if (port->type &
+ 					(PORT_TYPE_MPTS | PORT_TYPE_HEVC))
+-					vdec_poweron(VDEC_HEVC);
++					amstream_get_decoder_power(priv, VDEC_HEVC);
+ 
+ 				if ((port->type & PORT_TYPE_HEVC) == 0)
+-					vdec_poweron(VDEC_1);
++					amstream_get_decoder_power(priv, VDEC_1);
+ 			} else {
+ 				if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8)
+-					vdec_poweron(VDEC_1);
++					amstream_get_decoder_power(priv, VDEC_1);
+ 			}
+ 		}
+ 
+@@ -1830,32 +1877,13 @@
+ #endif
+ 	mutex_unlock(&amstream_mutex);
+ 
+-	if (port->type & PORT_TYPE_VIDEO) {
+-		priv->vdec = vdec_create(port, NULL);
+-
+-		if (priv->vdec == NULL) {
+-			port->flag = 0;
+-			kfree(priv);
+-			pr_err("amstream: vdec creation failed\n");
+-			return -ENOMEM;
+-		}
+-		if (!(port->type & PORT_TYPE_FRAME)) {
+-			if ((port->type & PORT_TYPE_DUALDEC) ||
+-				(vdec_get_debug_flags() & 0x100)) {
+-				priv->vdec->slave = vdec_create(port, priv->vdec);
+-
+-				if (priv->vdec->slave == NULL) {
+-					vdec_release(priv->vdec);
+-					port->flag = 0;
+-					kfree(priv);
+-					pr_err("amstream: sub vdec creation failed\n");
+-					return -ENOMEM;
+-				}
+-			}
+-		}
+-	}
+-
+ 	return 0;
++
++free_priv:
++	mutex_destroy(&priv->mutex);
++	kfree(priv);
++	mutex_unlock(&amstream_mutex);
++	return -ENOMEM;
+ }
+ 
+ static int amstream_release(struct inode *inode, struct file *file)
+@@ -1863,9 +1891,6 @@
+ 	struct port_priv_s *priv = file->private_data;
+ 	struct stream_port_s *port = priv->port;
+ 	struct vdec_s *slave = NULL;
+-#ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+-	u32 port_flag = 0;
+-#endif
+ 	if (vdec_get_debug_flags() & 0x10000000)
+ 		pr_info("%s, port type %d\n", __func__, port->type);
+ 
+@@ -1878,9 +1903,6 @@
+ 		amstream_port_release(priv);
+ 
+ 	if (priv->vdec) {
+-#ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+-		port_flag = priv->vdec->port_flag;
+-#endif
+ 		if (priv->vdec->slave)
+ 			slave = priv->vdec->slave;
+ 		vdec_release(priv->vdec);
+@@ -1917,31 +1939,10 @@
+ 		debug_file_pos = 0;
+ 	}
+ #endif
++	amstream_release_decoder_power(priv);
++
+ 	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M6) {
+ 		if (port->type & PORT_TYPE_VIDEO) {
+-			if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8) {
+-#ifndef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+-				if (has_hevc_vdec())
+-					vdec_poweroff(VDEC_HEVC);
+-
+-				vdec_poweroff(VDEC_1);
+-#else
+-			if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_TXLX
+-				&& port->vformat == VFORMAT_H264
+-				&& port->is_4k) {
+-				vdec_poweroff(VDEC_HEVC);
+-			}
+-
+-			if ((port->vformat == VFORMAT_HEVC
+-					|| port->vformat == VFORMAT_AVS2
+-					|| port->vformat == VFORMAT_AV1
+-					|| port->vformat == VFORMAT_VP9)) {
+-					vdec_poweroff(VDEC_HEVC);
+-				} else {
+-					vdec_poweroff(VDEC_1);
+-				}
+-#endif
+-			}
+ 			/* TODO: mod gate */
+ 			/* switch_mod_gate_by_name("vdec", 0); */
+ 			amports_switch_gate("vdec", 0);
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -1154,37 +1154,38 @@
+ 		return NULL;
+ 	}
+ 	vdec = vzalloc(sizeof(struct vdec_s));
+-
+-	/* TBD */
+-	if (vdec) {
+-		vdec->magic = 0x43454456;
+-		vdec->id = -1;
+-		vdec->type = type;
+-		vdec->port = port;
+-		vdec->sys_info = &vdec->sys_info_store;
+-
+-		INIT_LIST_HEAD(&vdec->list);
+-
+-		atomic_inc(&vdec_core->vdec_nr);
++	if (!vdec) {
++		ida_simple_remove(&vdec_core->ida, id);
++		return NULL;
++	}
++
++	vdec->magic = 0x43454456;
++	vdec->id = -1;
++	vdec->type = type;
++	vdec->port = port;
++	vdec->sys_info = &vdec->sys_info_store;
++
++	INIT_LIST_HEAD(&vdec->list);
++
++	atomic_inc(&vdec_core->vdec_nr);
+ #ifdef CONFIG_AMLOGIC_V4L_VIDEO3
+-		v4lvideo_dec_count_increase();
++	v4lvideo_dec_count_increase();
+ #endif
+-		vdec->id = id;
+-		vdec->video_id = 0xffffffff;
+-		vdec_input_init(&vdec->input, vdec);
+-		vdec->input.vdec_is_input_frame_empty = vdec_is_input_frame_empty;
+-		vdec->input.vdec_up = vdec_up;
+-		if (master) {
+-			vdec->master = master;
+-			master->slave = vdec;
+-			master->sched = 1;
+-		}
+-		if (enable_mvdec_info) {
+-			vdec->mvfrm = (struct vdec_frames_s *)
+-				vzalloc(sizeof(struct vdec_frames_s));
+-			if (!vdec->mvfrm)
+-				pr_err("vzalloc: vdec_frames_s failed\n");
+-		}
++	vdec->id = id;
++	vdec->video_id = 0xffffffff;
++	vdec_input_init(&vdec->input, vdec);
++	vdec->input.vdec_is_input_frame_empty = vdec_is_input_frame_empty;
++	vdec->input.vdec_up = vdec_up;
++	if (master) {
++		vdec->master = master;
++		master->slave = vdec;
++		master->sched = 1;
++	}
++	if (enable_mvdec_info) {
++		vdec->mvfrm = (struct vdec_frames_s *)
++			vzalloc(sizeof(struct vdec_frames_s));
++		if (!vdec->mvfrm)
++			pr_err("vzalloc: vdec_frames_s failed\n");
+ 	}
+ 
+ 	pr_debug("vdec_create instance %p, total %d, PM: %s\n", vdec,
