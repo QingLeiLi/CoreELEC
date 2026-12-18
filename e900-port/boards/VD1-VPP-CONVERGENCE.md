@@ -6,6 +6,12 @@
 
 ## 当前状态与下一项
 
+**2026-12-18 构建 50193322269 无屏实机验收。** `775294e2ca` 的 decoder/image，VDIN capture 开、source trace 关。只更新 U 盘启动文件，保留现有 1080p50 引导脚本及用户配置。七个文件写入后 SHA-256 一致。首次更新的 SSH 超时，回读确认旧启动集仍与备份匹配。软重启旧版后 FAT 自检生成恢复文件，将该文件校验后移至同一 U 盘数据分区；用独立任务重新部署。当前运行 `21.3-Omega_devel_20261218003634`，boot `f648a9d8-7de0-4d81-8c9f-adc013e3a10b`，`/flash` 为只读挂载的 `/dev/sda1`，`/storage` 为 `/dev/sda2`。回滚目录为 `/storage/e900-backups-50193322269/before`。回滚与早期恢复文件均留存。
+
+同 boot 的 HPD=0、VSYNC IRQ 增量=0。Kodi 在无 EDID 的既有等待超时后启动，JSON-RPC 可用。Wi‑Fi `192.168.31.102` 可达网关，收发错误计数为零；蓝牙 hci0 显示已上电；VDIN sysfs 存在，中文插件和 IPTV Simple 已打包，已有配置加载 167 个频道。无 IPTV 专网，未验直播。蓝牙只验控制器状态，未验遥控。
+
+同一 4K 样片各采 16 秒。默认路径复现 8 帧，`dq_full=0`、`dq_get_empty=0`、`dq_no_provider_frame=10201`，`q_display=8`，HEVC 输入仍有 15 块，`not_run_ready=6763`。仅打开无屏直接归还后，首播和 Stop/replay 分别新增 447、446 次 HEVC 送出，以及 443、441 次直接归还。三轮 HEVC 前端均从 498 MHz 升至 664 MHz，退出后时钟引用回到 0、解码器已释放。已恢复 `e900_frame_stats=N`、`e900_headless_recycle=N` 和原静音状态。结论仅覆盖无屏下的帧推进及回收，电视接管、晚接和 VDIN 像素回采留待接电视。原始日志在 `cloud-artifacts/50193322269/` 下的 `postboot.log`、`headless-4k.log`、`after-headless.log`。
+
 **下一版 4K 帧归还采样。** 新增主实例计数，按需向 `/sys/module/amlvideodri/parameters/e900_frame_stats` 写 `Y`，先采空闲基线再开播，结束写回 `N`。按同一轮前后增量比较 `dq_ok`、队列满 `dq_full`、上游未就绪 `dq_no_provider_frame`、取帧竞争 `dq_get_empty`、进入显示链 `q_display` 和直接归还 `q_direct`。`e900-debug.py flow` 已同采这些计数、回收开关、VSYNC、ppmgr/DI 和 HEVC 调度。先在接屏正常的状态重跑同一 4K 样片，确认 8 帧平台最先变化的计数，再验无屏回收和保护条件。计数始终默认关闭，开关无持久写入。已有的 4K 旧版对照保留，避免为采集工具单独构建。
 
 **2026-12-18 同一旧 U 盘版，接 HDMI 冷启动对照。** 新 boot `f07c5814-8ed2-437d-be3a-aa6163a78b0a`，1080p50、HPD/ready 均为 1。播放前 IRQ 29 一秒从 1762 增到 1813。原 4K 样片首播和重播一开始均累积约 8 帧，随后分别在播放请求后约 4.21 秒、3.46 秒观察到 ppmgr 开始归还并继续出帧。正常播放窗口显示提交约 50 帧/秒，两轮分别新增 441、443 帧。用户目视确认首播正常。两轮之间及结束后恢复原 PVR 频道，最终日志确认已切回，静音还原为关闭。冷启动链路可用时，启播仍有约 1.5–2 秒的 8 帧平台，但没有晚接无信号时的持续停顿。新版 BL33 接管与晚接恢复仍待各自验收。原始采样在本机 `coreelec-audit/brtv-4k-hdmi-20261218/connected-cold-{first,replay}.log`。
