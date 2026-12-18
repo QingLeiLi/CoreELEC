@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**2026-12-19 构建 50193322269 晚接 HDMI 与现有 IPTV 播放。** 无屏启动的 boot `f648a9d8-7de0-4d81-8c9f-adc013e3a10b` 未变。最近一次 plug-in 于内核时间 50761.98 秒完成，`rc=0 ready=1 vic=31 encp=1`，此后采样确认 HPD=1、1080p50，4.5 秒内 VSYNC 增加 225 次。Kodi 当时已在播放 CCTV-2 高清，H.264 帧计数增加 211，ppmgr 上游 get/put 各增加 213，错误和丢帧计数在窗口内各保持 2。保留原频道，未启动本地 4K 样片。此轮验证了晚接后的时序及帧流恢复，电视画面、接着电视冷启动的 BL33 接管及 VDIN 回采仍待验。原始记录在 `cloud-artifacts/50193322269/late-attach-20261219.log` 和 `connected-existing-playback-20261219.log`。
+
 **2026-12-18 构建 50193322269 无屏实机验收。** `775294e2ca` 的 decoder/image，VDIN capture 开、source trace 关。只更新 U 盘启动文件，保留现有 1080p50 引导脚本及用户配置。七个文件写入后 SHA-256 一致。首次更新的 SSH 超时，回读确认旧启动集仍与备份匹配。软重启旧版后 FAT 自检生成恢复文件，将该文件校验后移至同一 U 盘数据分区；用独立任务重新部署。当前运行 `21.3-Omega_devel_20261218003634`，boot `f648a9d8-7de0-4d81-8c9f-adc013e3a10b`，`/flash` 为只读挂载的 `/dev/sda1`，`/storage` 为 `/dev/sda2`。回滚目录为 `/storage/e900-backups-50193322269/before`。回滚与早期恢复文件均留存。
 
 同 boot 的 HPD=0、VSYNC IRQ 增量=0。Kodi 在无 EDID 的既有等待超时后启动，JSON-RPC 可用。Wi‑Fi `192.168.31.102` 可达网关，收发错误计数为零；蓝牙 hci0 显示已上电；VDIN sysfs 存在，中文插件和 IPTV Simple 已打包，已有配置加载 167 个频道。无 IPTV 专网，未验直播。蓝牙只验控制器状态，未验遥控。
