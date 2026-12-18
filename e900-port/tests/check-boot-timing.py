@@ -164,6 +164,9 @@ int main(int argc,char** argv){
         msg = f'hdmitx: system: e900 BL33 HDMI {detail}'
         event = collector.parse_offline_record(f'[    1.000000@0]- {msg}')
         assert event['stage'] == stage and event['message'] == msg
+    result = collector.parse_offline_record(
+        '[    1.020000@0]- hdmitx: system: e900 HDMI plugin result: rc=0 ready=1 vic=31 encp=1')
+    assert result['stage'] == 'hdmi.plugin_result' and 'encp=1' in result['message']
     for message, stage in [
         ('hdmitx_get_isaformat:0x0', 'hdmi.output_probe_isa_format'),
         ('P_HHI_HDMI_CLK_CNTL :0x100', 'hdmi.output_probe_clock'),

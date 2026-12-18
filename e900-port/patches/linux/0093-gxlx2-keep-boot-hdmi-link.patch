@@ -112,16 +112,35 @@ diff --git a/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c b/drive
  }
  
  /*disp_mode attr*/
-@@ -6145,7 +6221,7 @@
+@@ -6102,6 +6178,7 @@
+ static void hdmitx_hpd_plugin_handler(struct work_struct *work)
+ {
+ 	char bksv_buf[5];
++	int ret;
+ 	struct vinfo_s *info = NULL;
+ 	struct hdmitx_dev *hdev = container_of((struct delayed_work *)work,
+ 		struct hdmitx_dev, work_hpd_plugin);
+@@ -6145,7 +6222,18 @@
  		rx_set_receive_hdcp(bksv_buf, 1, 1, 0, 0);
  	}
  
 -	set_disp_mode_auto();
-+	set_disp_mode_auto_inner(xchg(&hdev->e900_boot_handoff, 0));
++	ret = set_disp_mode_auto_inner(xchg(&hdev->e900_boot_handoff, 0));
++	if (hdev->gxlx2_direct_hdmi &&
++	    hdev->hwop.cntlmisc(hdev, MISC_HPD_GPI_ST, 0) == 1) {
++		pr_info(SYS "e900 HDMI plugin result: rc=%d ready=%d vic=%d encp=%x hdmi_route=%x vid_clk=%x gates=%x phy=%x pll=%x\n",
++			ret, hdev->ready, hdev->cur_VIC,
++			hd_read_reg(P_ENCP_VIDEO_EN),
++			hd_read_reg(P_VPU_HDMI_SETTING),
++			hd_read_reg(P_HHI_VID_CLK_CNTL),
++			hd_read_reg(P_HHI_VID_CLK_CNTL2),
++			hd_read_reg(P_HHI_HDMI_PHY_CNTL0),
++			hd_read_reg(P_HHI_HDMI_PLL_CNTL));
++	}
  	info = hdmitx_get_current_vinfo();
  	if (info && (info->mode == VMODE_HDMI))
  		hdmitx_set_audio(hdev, &(hdev->cur_audio_param));
-@@ -6402,6 +6478,23 @@
+@@ -6402,6 +6490,23 @@
  	INIT_DELAYED_WORK(&hdmitx_device->work_cedst, hdmitx_cedst_process);
  
  	hdmitx_device->tx_aud_cfg = 1; /* default audio configure is on */

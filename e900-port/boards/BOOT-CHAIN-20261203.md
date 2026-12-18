@@ -115,6 +115,8 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 
 一次冷启日志可判定接管去向。读取 `hdmi.bl33_candidate` 的 armed、HPD、ready、VIC 和已继承的 HDMI/DVI 状态。已武装后，`hdmi.bl33_cancel` 说明被 HPD 下沿或主动设模撤销。plug-in 仍尝试接管时，`hdmi.bl33_fallback` 与 `hdmi.bl33_format` 记录 EDID、GPIO、有效输出探测、PHY/VIC、色彩格式及位深匹配结果。原来的 `hdmi.output_probe_isa_format`、`hdmi.output_probe_clock`、`hdmi.output_probe_pll` 继续提供早期探测的实际读值。新事件每次启动只沿一次性接管路径出现，旧电视是否实际失锁仍需观察。
 
+**下一版同一 U 盘镜像的验收顺序。** HDMI 插入 worker 在实际 GPIO 为高时输出一次 `hdmi.plugin_result`，包括设模返回值、VIC、ENCP enable、到 TX 的路由、视频时钟和门控、PHY、PLL。与 `/proc/interrupts` 的 VSYNC 增量及旧电视信号状态对齐，寄存器状态不能替代后两项。先保持 HDMI 接通冷启，检查接管报告及原电视画面。再从同一镜像无 HDMI 启动，等 Kodi 起来后接回原电视，采启动日志、`e900-debug.py flow`、已有 `e900-hdmi-snapshot.py` 固定寄存器快照及 HDMI monitor journal。若再次出现 HPD=1 且 VSYNC=0，先保留这一窗口再恢复电视，不在无信号时重复播放。
+
 ### 红外恢复等待和内核跳转计时
 
 用相同的 BL33 SHA-256 和 `0x01000000` 反汇编基址。命令表偏移 `0xd8268` 的 `irkey` 指向 `0x100c3cc`。第四个参数解析后保存在 `w20`，`0x100c4d8` 取起点，`0x100c4f4–0x100c500` 取当前计数并按无符号差值与阈值比较。同调用 `0x100600c` 直接读 `0xc1109988`，即 GXL 的 ISA Timer E。该 BL33 在内核跳转前的 `0x1006ed0–0x1006ef4` 用同一读函数打印 `uboot time: %u us`，随后跳转到内核入口。这个数是固件定时器的读值，定时器何时清零与 SoC 上电的差值仍待验证。

@@ -47,6 +47,7 @@ def parse_record(line):
             ('e900 BL33 HDMI cancel:', 'hdmi.bl33_cancel'),
             ('e900 BL33 HDMI fallback:', 'hdmi.bl33_fallback'),
             ('e900 BL33 HDMI format:', 'hdmi.bl33_format'),
+            ('e900 HDMI plugin result:', 'hdmi.plugin_result'),
             ('hdmitx: hw: avmute set to ', 'hdmi.avmute_request'),
             ('hdmitx: video: already init VIC =', 'hdmi.vic_before_config'),
             ('config hdmitx IP vic =', 'hdmi.hw_config_entry'),

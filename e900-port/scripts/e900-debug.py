@@ -56,6 +56,9 @@ FLOW_READS = {
     'video_layer': '/sys/class/video/video_layer1_state',
     # The sysfs getter calls the upstream provider, not ppmgr's output queue.
     'ppmgr_upstream_queue': '/sys/class/ppmgr/ppmgr_vframe_states',
+    'amlvideo_frame_counts': '/sys/module/amlvideodri/parameters/e900_frame_counts',
+    'amlvideo_frame_stats': '/sys/module/amlvideodri/parameters/e900_frame_stats',
+    'amlvideo_headless_recycle': '/sys/module/amlvideodri/parameters/e900_headless_recycle',
 }
 FLOW_COUNTERS = {
     '/sys/module/amvdec_h265/parameters': (

@@ -3,7 +3,15 @@ Subject: Return QBUF frames directly in explicit headless sessions
 diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
 --- a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
 +++ b/drivers/amlogic/media/video_processor/video_dev/amlvideo.c
-@@ -50,6 +50,7 @@
+@@ -17,6 +17,7 @@
+ 
+ #include <linux/module.h>
+ #include <linux/delay.h>
++#include <linux/atomic.h>
+ #include <linux/errno.h>
+ #include <linux/fs.h>
+ #include <linux/kernel.h>
+@@ -50,6 +51,7 @@
  #include <linux/amlogic/media/frame_sync/timestamp.h>
  #include <linux/kernel.h>
  #include <linux/amlogic/media/frame_sync/tsync.h>
@@ -11,7 +19,7 @@ diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/driver
  #include "common/vfp.h"
  #include "amlvideo.h"
  
-@@ -104,6 +105,12 @@
+@@ -104,6 +106,39 @@
  
  static unsigned int vid_limit = 16;
  module_param(vid_limit, uint, 0644);
@@ -21,10 +29,37 @@ diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/driver
 +module_param(e900_headless_recycle, bool, 0644);
 +MODULE_PARM_DESC(e900_headless_recycle,
 +	"Return primary video frames directly when HDMI has no sink");
++
++static bool e900_frame_stats;
++module_param(e900_frame_stats, bool, 0644);
++
++static atomic_t e900_dq_ok = ATOMIC_INIT(0);
++static atomic_t e900_dq_full = ATOMIC_INIT(0);
++static atomic_t e900_dq_no_provider_frame = ATOMIC_INIT(0);
++static atomic_t e900_dq_get_empty = ATOMIC_INIT(0);
++static atomic_t e900_q_display = ATOMIC_INIT(0);
++static atomic_t e900_q_direct = ATOMIC_INIT(0);
++
++static int e900_frame_counts_get(char *buf, const struct kernel_param *kp)
++{
++	return scnprintf(buf, PAGE_SIZE,
++		"dq_ok=%u dq_full=%u dq_no_provider_frame=%u dq_get_empty=%u q_display=%u q_direct=%u\n",
++		(unsigned int)atomic_read(&e900_dq_ok),
++		(unsigned int)atomic_read(&e900_dq_full),
++		(unsigned int)atomic_read(&e900_dq_no_provider_frame),
++		(unsigned int)atomic_read(&e900_dq_get_empty),
++		(unsigned int)atomic_read(&e900_q_display),
++		(unsigned int)atomic_read(&e900_q_direct));
++}
++
++static const struct kernel_param_ops e900_frame_counts_ops = {
++	.get = e900_frame_counts_get,
++};
++module_param_cb(e900_frame_counts, &e900_frame_counts_ops, NULL, 0444);
  MODULE_PARM_DESC(vid_limit, "capture memory limit in megabytes");
  
  static int video_receiver_event_fun(int type, void *data, void*);
-@@ -551,16 +558,21 @@
+@@ -551,16 +586,25 @@
  	u32 index;
  	struct vframe_s *vf;
  	struct vivi_dev *dev = video_drvdata(file);
@@ -34,9 +69,13 @@ diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/driver
 +		READ_ONCE(e900_headless_recycle) && !dev->inst &&
 +		get_hpd_state() == 0;
 +
++	bool observe = READ_ONCE(e900_frame_stats) && !dev->inst;
++
 +	while ((vf = vfq_pop(&dev->q_omx))) {
  		index = (u32)vf->pts_us64;
 -		vfq_push(&dev->q_ready, vfq_pop(&dev->q_omx));
++		if (observe)
++			atomic_inc(recycle ? &e900_q_direct : &e900_q_display);
 +		if (recycle) {
 +			amlvideo_vf_put(vf, dev);
 +		} else {
@@ -53,3 +92,44 @@ diff --git a/drivers/amlogic/media/video_processor/video_dev/amlvideo.c b/driver
  
  		if (p->index == index)
  			break;
+@@ -575,17 +619,27 @@
+ 	u64 pts_us64 = 0;
+ 	u64 pts_tmp;
+ 	struct vframe_s *next_vf;
+-
+-	if (vfq_level(&dev->q_omx) == AMLVIDEO_POOL_SIZE - 1 || vfq_level(&dev->q_ready) == AMLVIDEO_POOL_SIZE - 1)
++	bool observe = READ_ONCE(e900_frame_stats) && !dev->inst;
++
++	if (vfq_level(&dev->q_omx) == AMLVIDEO_POOL_SIZE - 1 ||
++	    vfq_level(&dev->q_ready) == AMLVIDEO_POOL_SIZE - 1) {
++		if (observe)
++			atomic_inc(&e900_dq_full);
+ 		return -EAGAIN;
+-
+-	if (!vf_peek(dev->vf_receiver_name))
++	}
++
++	if (!vf_peek(dev->vf_receiver_name)) {
++		if (observe)
++			atomic_inc(&e900_dq_no_provider_frame);
+ 		return -EAGAIN;
++	}
+ 
+ 	mutex_lock(&dev->vf_mutex);
+ 
+ 	dev->vf = vf_get(dev->vf_receiver_name);
+ 	if (!dev->vf) {
++		if (observe)
++			atomic_inc(&e900_dq_get_empty);
+ 		/* printk("%s, %s, %d\n", __FILE__, __FUNCTION__, __LINE__); */
+ 		mutex_unlock(&dev->vf_mutex);
+ 		return -EAGAIN;
+@@ -650,6 +704,8 @@
+ 	dev->last_pts_us64 = pts_us64;
+ 	dev->vf->pts_us64 = omx_freerun_index;
+ 	vfq_push(&dev->q_omx, dev->vf);
++	if (observe)
++		atomic_inc(&e900_dq_ok);
+ 	ATRACE_COUNTER(dev->v4l2_dev.name, vfq_level(&dev->q_omx));
+ 
+ 	if ((dev->vf->type & VIDTYPE_COMPRESS) != 0) {

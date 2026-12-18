@@ -60,7 +60,9 @@ struct hdmitx_dev {
 };
 static unsigned int registers[16];
 static int hpd, actual_vic, hpd_reads, frame_returns, notifications;
-static bool bl_active, e900_headless_recycle;
+static bool bl_active, e900_headless_recycle, e900_frame_stats;
+static unsigned int e900_q_direct, e900_q_display;
+static void atomic_inc(unsigned int *value) { (*value)++; }
 static struct hdmitx_vidpara video_param;
 static unsigned int hdmitx_rd_reg(unsigned int reg) { return registers[reg]; }
 static unsigned int hd_read_reg(unsigned int reg) { return registers[reg]; }
@@ -168,8 +170,10 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     struct v4l2_buffer buffer = { 4 };
     struct vframe_s a = {3, false}, b = {4, false}, c = {5, false};
 
+    e900_frame_stats = true;
     hpd = plugged;
     hpd_reads = frame_returns = notifications = 0;
+    e900_q_direct = e900_q_display = 0;
     e900_headless_recycle = enabled;
     vfq_push(&dev.q_omx, &a);
     vfq_push(&dev.q_omx, &b);
@@ -181,6 +185,8 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     assert(notifications == (expect_recycle ? 0 : 2));
     assert(vfq_level(&dev.q_ready) == (expect_recycle ? 0 : 2));
     assert(hpd_reads == (enabled && !inst));
+    assert(e900_q_direct == (unsigned int)(!inst && expect_recycle ? 2 : 0));
+    assert(e900_q_display == (unsigned int)(!inst && !expect_recycle ? 2 : 0));
 }
 
 int main(void)
@@ -211,7 +217,17 @@ with tempfile.TemporaryDirectory(prefix="e900-handoff-headless-") as temp:
             subprocess.run(["git", "apply", *includes, str(patch)], cwd=root, check=True)
     main, hw, _, video, amlvideo = ((root / p).read_text() for p in paths)
     assert main.count("set_disp_mode_auto_inner(xchg(") == 1
-    assert "set_disp_mode_auto_inner(xchg(" in function(main, "hdmitx_hpd_plugin_handler")
+    plugin = function(main, "hdmitx_hpd_plugin_handler")
+    assert plugin.index("set_disp_mode_auto_inner(xchg(") < plugin.index("e900 HDMI plugin result:")
+    dqbuf = function(amlvideo, "vidioc_dqbuf")
+    for branch, counter in (
+        ("AMLVIDEO_POOL_SIZE - 1) {", "e900_dq_full"),
+        ("if (!vf_peek(dev->vf_receiver_name)) {", "e900_dq_no_provider_frame"),
+        ("if (!dev->vf) {", "e900_dq_get_empty"),
+        ("vfq_push(&dev->q_omx, dev->vf);", "e900_dq_ok"),
+    ):
+        fragment = dqbuf.split(branch, 1)[1].split("atomic_inc(", 1)[1]
+        assert fragment.startswith("&" + counter + ")"), counter
     irq = function(hw, "intr_handler")
     assert irq.index("xchg(&hdev->e900_boot_handoff, 0)") < irq.index("/* check HPD status */")
     set_mode = function(main, "set_disp_mode_auto_inner")
