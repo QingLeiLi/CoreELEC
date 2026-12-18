@@ -22,6 +22,12 @@ python3 e900-port/scripts/build-aml-image.py
 
 Kodi 的播放刷新率来自同次系统构建，新版默认在播放开始与停止时自动匹配。当前盒子的手动改动已通过内部启动验证，用更新打包器生成的完整 AML 仍要做 Windows 线刷验证。
 
+## 可选私有预设
+
+在仓库根目录的 `private-extensions/` 放置 `radio-preset.tar.gz`。运行上面的 AML 打包命令时，脚本会自动把 Wi-Fi 和蓝牙配对预设写入 `data.PARTITION`。文件缺席时生成通用包。需要指定其他文件时可传 `--private-radio PATH`。
+
+目录已由 Git 忽略。私有镜像输出在项目的 `private-device-presets/`，含设备凭据，仅供自己使用。此入口使用已下载的 Actions 构建产物。
+
 ## 当前版本
 
 内核来源68570169b9e64f224c8eddcce1330458ca454edd / Actions46845869682，包含受控MPT补丁0059。之后新增的打包脚本无需重新编译内核。首个完整候选已离线生成并逐组件解包比对；受控MPT只读实机枚举/挂载也已通过；内部启动和Windows线刷未验，不能放入正式交付。

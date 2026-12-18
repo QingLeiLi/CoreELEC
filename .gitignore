@@ -40,3 +40,6 @@ tools/mkpkg/*.git
 
 # ignore old linux configs
 projects/**/*.old
+
+# Optional E900 provisioning inputs containing device credentials
+/private-extensions/

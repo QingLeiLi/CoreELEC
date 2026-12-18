@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -30,6 +31,7 @@ POWEROFF_WOL_COMPONENT_SHA = '8534dbebc2f40bd6c71a74fddbced2d5b1688145ddfff13cb2
 LEGACY_EXT4 = ('none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,'
                'flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize')
 CONTRACT = PORT/'firmware/aml/E900V21C-GXLX2.json'
+PRIVATE_EXTENSIONS = PORT.parent/'private-extensions'
 BOOT_VIDEO_MODE = '1080p50hz'
 BOOT_SPLASH = PORT.parent/'distributions/CoreELEC/splash/Amlogic-ng/boot-logo-1080.bmp.gz'
 
@@ -46,6 +48,26 @@ planner = module('emmc_plan', 'plan-emmc-boot.py')
 sparse = module('android_sparse', 'android-sparse.py')
 dtb = module('emmc_dtb', 'make-emmc-probe-dtb.py')
 usb = module('usb_image', 'prepare-usb-image.py')
+
+
+def select_private_radio(explicit=None, directory=PRIVATE_EXTENSIONS):
+    path = explicit if explicit is not None else directory/'radio-preset.tar.gz'
+    if explicit is None and not path.exists() and not path.is_symlink():
+        return None
+    if not path.is_file() or path.is_symlink():
+        raise ValueError('Private radio preset must be a regular file')
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+        if event.get('repository', {}).get('private') is not True:
+            raise ValueError('Private AML packaging requires a private repository')
+    return path.resolve()
+
+
+def local_debugfs(explicit, private_radio):
+    if explicit is not None or private_radio is None:
+        return explicit
+    native = PORT.parent.parent/'tools/aml-native/debugfs'
+    return native if native.is_file() else None
 
 
 def defaults(uboot):
@@ -278,7 +300,7 @@ def filesystem_images(selected, table, components, temp, args, run):
     radio_files = 0
     if getattr(args, 'private_radio', None):
         radio = module('radio_preset', 'radio-preset.py')
-        radio_files = radio.provision_ext4(raw_data, args.private_radio, args.debugfs)
+        radio_files = radio.provision_ext4(raw_data, args.private_radio, local_debugfs(getattr(args, 'debugfs', None), args.private_radio))
     sparse.encode(raw_data, components/'data.PARTITION')
     expanded_data = temp/'storage-check.raw'
     sparse.expand(components/'data.PARTITION', expanded_data, table['data']['bytes'])
@@ -417,12 +439,13 @@ def build(args):
     print('Prepared candidate container; hardware validation remains mandatory:', image_path)
 
 
-def integrate_latest():
+def integrate_latest(private_radio=None, debugfs=None):
     """No-option local entry: reuse the existing extractor, BL and AML builders.
 
     Input is the newest complete downloaded Actions artifact, never a device.
     Fixed native tools/base stay under the existing project workspace.
     """
+    private_radio = select_private_radio(private_radio)
     project = PORT.parent.parent
     python = project/'tools/aml-python/bin/python'
     if importlib.util.find_spec('keystone') is None:
@@ -431,9 +454,8 @@ def integrate_latest():
             if not (old/'bin/python').is_file():
                 raise ValueError('Missing local AML Python environment (keystone/capstone); see firmware/aml/README.md')
             shutil.copytree(old, python.parent.parent, symlinks=True)
-        # Keep the same single entry, without adding caller options.
-        import os
-        os.execv(str(python), [str(python), str(Path(__file__).resolve())])
+        # Re-exec with the same arguments in the local AML environment.
+        os.execv(str(python), [str(python), str(Path(__file__).resolve()), *sys.argv[1:]])
     candidates = []
     for path in (project/'cloud-artifacts').glob('*/unpacked/export/decoder/build-metadata.json'):
         state = json.loads(path.read_text())
@@ -475,12 +497,11 @@ def integrate_latest():
     config = native/'mke2fs.conf'
     if not config.exists():
         shutil.copyfile(archived/'Mac-platform-tools-37.0.2/mke2fs.conf', config)
-    import os
     os.environ['MKE2FS_CONFIG'] = str(config)
     work_root = project/'aml-burn-work'
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     work = work_root/('integration-'+str(run_id)+'-'+stamp)
-    work.mkdir()
+    work.mkdir(mode=0o700 if private_radio else 0o755)
     base = work_root/'android-base'
     input_dir = work_root/('inputs-'+str(run_id))
     if not input_dir.exists():
@@ -512,15 +533,23 @@ def integrate_latest():
     args = argparse.Namespace(inputs=input_dir/'inputs.json', base_components=base,
                               uboot_payload=work/'bl33.bin', layout=CONTRACT,
                               capacity=None, backup=None, wol_candidate=prefix,
+                              private_radio=private_radio, debugfs=debugfs,
                               output=work/'aml', **{n:tools[n] for n in ['dtc','mformat','mcopy','mke2fs','packer']})
     print('Building AML container with matching poweroff BL; no device writes', flush=True)
     build(args)
     built = json.loads((args.output/'manifest.json').read_text())
-    downloads = project.parents[1]
-    output = downloads/('E900V21C-CoreELEC-AML-'+str(run_id)+'-'+stamp)
-    output.mkdir()
-    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+'-POWEROFF-WOL-ENVFIX-LZ4-TEST.img'
+    destination = project.parents[1]
+    if private_radio:
+        destination = project/'private-device-presets'
+        destination.mkdir(mode=0o700, exist_ok=True)
+    label = 'E900V21C-CoreELEC-AML-'+str(run_id)+'-'+stamp
+    output = destination / (label+'-PRIVATE' if private_radio else label)
+    output.mkdir(mode=0o700 if private_radio else 0o755)
+    suffix = '-POWEROFF-WOL-ENVFIX-LZ4-PRIVATE-TEST.img' if private_radio else '-POWEROFF-WOL-ENVFIX-LZ4-TEST.img'
+    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+suffix
     shutil.copyfile(args.output/built['image'], output/filename)
+    if private_radio:
+        (output/filename).chmod(0o600)
     shutil.copyfile(args.output/'manifest.json', output/'build-manifest.json')
     shutil.copyfile(archived/'USB_Burning_Tool_v2.1.2.zip', output/'USB_Burning_Tool_v2.1.2.zip')
     (output/'恢复用').mkdir()
@@ -545,10 +574,17 @@ def integrate_latest():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 1:
-        integrate_latest()
+    private_options = argparse.ArgumentParser(add_help=False)
+    private_options.add_argument('--private-radio', type=Path)
+    private_options.add_argument('--debugfs', type=Path)
+    options, remaining = private_options.parse_known_args()
+    if not remaining:
+        integrate_latest(options.private_radio, options.debugfs)
         sys.exit(0)
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog='The latest-artifact mode automatically reads private-extensions/radio-preset.tar.gz when present.',
+    )
     for name in ('inputs', 'base-components', 'uboot-payload', 'dtc', 'mformat', 'mcopy', 'mke2fs', 'packer', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--layout', type=Path, default=CONTRACT,
@@ -560,4 +596,6 @@ if __name__ == '__main__':
     parser.add_argument('--private-radio', type=Path,
                         help='Local E900 Wi-Fi and Bluetooth backup for this particular device')
     parser.add_argument('--debugfs', type=Path, help='Optional e2fsprogs debugfs path for --private-radio')
-    build(parser.parse_args())
+    args = parser.parse_args()
+    args.private_radio = select_private_radio(args.private_radio)
+    build(args)
