@@ -63,8 +63,24 @@ case "$action" in
   image)
     source_log="$WORK_ROOT/logs/source-$profile"
     mkdir -p "$source_log"
-    ./scripts/pkgjson | ./scripts/genbuildplan.py --with-json "$source_log/plan.json" --build image > "$source_log/plan.txt"
+    packages=(image)
+    if [ "$profile" = decoder ]; then
+      packages+=(pvr.iptvsimple)
+    fi
+    ./scripts/pkgjson | ./scripts/genbuildplan.py --with-json "$source_log/plan.json" --build "${packages[@]}" > "$source_log/plan.txt"
     python3 "$PORT_ROOT/scripts/prefetch-sources.py" "$source_log/plan.json" "$source_log"
+    if [ "$profile" = decoder ]; then
+      ./scripts/build xmlstarlet:host
+      ./scripts/build 7-zip:host
+      ADDON_OVERWRITE=yes ./scripts/create_addon pvr.iptvsimple
+      mapfile -t iptv_addons < <(find "${TARGET_DIR:-$repo/target}/addons" -type f -path '*/pvr.iptvsimple/pvr.iptvsimple-21.11.1.1.zip')
+      if [ "${#iptv_addons[@]}" -ne 1 ]; then
+        echo 'Expected one source-built IPTV Simple package.' >&2
+        exit 1
+      fi
+      E900_BUILT_IPTV_SIMPLE=$(realpath "${iptv_addons[0]}")
+      export E900_BUILT_IPTV_SIMPLE
+    fi
     make image
     ;;
 esac

@@ -3,6 +3,7 @@
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -72,43 +73,64 @@ IPTV_PACKAGES = [
 ]
 
 
+def extract_iptv_archive(archive, package):
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != package['sha256']:
+        raise ValueError('Changed IPTV archive: ' + package['addon'])
+    extracted = {}
+    with zipfile.ZipFile(archive) as z:
+        for info in z.infolist():
+            name = Path(info.filename)
+            if (name.is_absolute() or '..' in name.parts or
+                    not name.parts or name.parts[0] != package['addon']):
+                raise ValueError('Unexpected IPTV archive path')
+            if info.is_dir():
+                continue
+            dest = 'usr/share/kodi/addons/' + info.filename
+            if dest in extracted:
+                raise ValueError('Duplicate IPTV archive file')
+            extracted[dest] = z.read(info)
+    prefix = 'usr/share/kodi/addons/' + package['addon'] + '/'
+    addon = ET.fromstring(extracted[prefix + 'addon.xml'])
+    if addon.get('id') != package['addon'] or addon.get('version') != package['version']:
+        raise ValueError('Unexpected IPTV addon identity')
+    extension = next(n for n in addon.findall('extension') if n.get('library_linux'))
+    library = extracted[prefix + extension.get('library_linux')]
+    if library[:6] != b'\x7fELF\x01\x01' or int.from_bytes(library[18:20], 'little') != 40:
+        raise ValueError('IPTV addon requires little-endian ARM32 ELF')
+    return extracted, dict(package, files={n: hashlib.sha256(v).hexdigest() for n, v in extracted.items()})
+
+
 def iptv_overlay(port):
     files, records = {}, []
     for package in IPTV_PACKAGES:
         archive = Path(port) / 'vendor/kodi' / package['zip']
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != package['sha256']:
-            raise ValueError('Changed IPTV archive: ' + package['addon'])
-        extracted = {}
-        with zipfile.ZipFile(archive) as z:
-            for info in z.infolist():
-                name = Path(info.filename)
-                if (name.is_absolute() or '..' in name.parts or
-                        not name.parts or name.parts[0] != package['addon']):
-                    raise ValueError('Unexpected IPTV archive path')
-                if info.is_dir():
-                    continue
-                dest = 'usr/share/kodi/addons/' + info.filename
-                if dest in extracted:
-                    raise ValueError('Duplicate IPTV archive file')
-                extracted[dest] = z.read(info)
-        addon = ET.fromstring(extracted['usr/share/kodi/addons/' + package['addon'] + '/addon.xml'])
-        if addon.get('id') != package['addon'] or addon.get('version') != package['version']:
-            raise ValueError('Unexpected IPTV addon identity')
-        extension = next(n for n in addon.findall('extension') if n.get('library_linux'))
-        library = extracted['usr/share/kodi/addons/' + package['addon'] + '/' + extension.get('library_linux')]
-        if library[:6] != b'\x7fELF\x01\x01' or int.from_bytes(library[18:20], 'little') != 40:
-            raise ValueError('IPTV addon requires little-endian ARM32 ELF')
+        extracted, record = extract_iptv_archive(archive, package)
         files.update(extracted)
-        records.append(dict(package, files={n: hashlib.sha256(b).hexdigest() for n, b in extracted.items()}))
+        records.append(record)
     files['usr/share/e900/iptv-addons.json'] = (json.dumps(records, indent=2) + '\n').encode()
     return files
 
 
 def prepare_iptv(image, manifest_tree):
-    records = json.loads((image / 'usr/share/e900/iptv-addons.json').read_text())
-    if (len(records) != len(IPTV_PACKAGES) or
-            [{k: r[k] for k in p} for r, p in zip(records, IPTV_PACKAGES)] != IPTV_PACKAGES):
+    metadata_path = image / 'usr/share/e900/iptv-addons.json'
+    records = json.loads(metadata_path.read_text())
+    declared = [{k: r[k] for k in IPTV_PACKAGES[0]} for r in records]
+    built_archive = os.environ.get('E900_BUILT_IPTV_SIMPLE')
+    built = None
+    allowed = [IPTV_PACKAGES]
+    if built_archive:
+        archive = Path(built_archive)
+        if archive.name != 'pvr.iptvsimple-21.11.1.1.zip':
+            raise ValueError('Unexpected source-built IPTV package version')
+        package = dict(addon='pvr.iptvsimple', version='21.11.1.1',
+                       url='https://github.com/kodi-pvr/pvr.iptvsimple/tree/21.11.0-Omega',
+                       bytes=archive.stat().st_size,
+                       sha256=hashlib.sha256(archive.read_bytes()).hexdigest(), zip=archive.name)
+        extracted, built = extract_iptv_archive(archive, package)
+        allowed.append([package if p['addon'] == 'pvr.iptvsimple' else p for p in IPTV_PACKAGES])
+    if declared not in allowed:
         raise ValueError('Unexpected IPTV image provenance')
+
     ids = {p['addon'] for p in IPTV_PACKAGES}
     for record in records:
         prefix = 'usr/share/kodi/addons/' + record['addon'] + '/'
@@ -134,6 +156,27 @@ def prepare_iptv(image, manifest_tree):
             ET.SubElement(manifest_tree.getroot(), 'addon').text = record['addon']
         elif len(existing) != 1:
             raise ValueError('Duplicate IPTV addon manifest entry')
+
+
+    if built:
+        manifest_name = 'usr/share/kodi/addons/pvr.iptvsimple/addon.xml'
+        for dep in ET.fromstring(extracted[manifest_name]).findall('requires/import'):
+            if (not dep.get('addon').startswith('kodi.') and dep.get('addon') not in ids
+                    and dep.get('optional') != 'true'):
+                raise ValueError('Missing source-built IPTV dependency: ' + dep.get('addon'))
+
+    if built and declared == IPTV_PACKAGES:
+        # The stock overlay is verified before replacement in the generated image tree.
+        destination = image / 'usr/share/kodi/addons/pvr.iptvsimple'
+        if destination.is_symlink() or not destination.resolve().is_relative_to(image):
+            raise ValueError('Source-built addon destination outside image')
+        shutil.rmtree(destination)
+        for name, data in extracted.items():
+            path = image / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        records = [built if record['addon'] == 'pvr.iptvsimple' else record for record in records]
+        metadata_path.write_text(json.dumps(records, indent=2) + '\n')
 
 
 def install_simple_skin(addons, home):

@@ -12,6 +12,7 @@ import tempfile
 import types
 from urllib.parse import parse_qs, urlsplit
 import xml.etree.ElementTree as ET
+import zipfile
 
 PORT = Path(__file__).resolve().parents[1]
 AUDIT = Path(os.environ.get('E900_AUDIT_ROOT', PORT.parent / 'coreelec-audit'))
@@ -171,6 +172,30 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert defaults.read_bytes() == defaults_once and user.read_bytes() == user_before
     assert not (root / 'storage/iptv').exists(), 'User-specific channels must not enter firmware'
     print('PASS: all four official ARM32 IPTV addons registered once; corrupt binary rejected; no household playlist or profile overwrite')
+    stock_pvr = root / 'usr/share/kodi/addons/pvr.iptvsimple'
+    old_addon = (stock_pvr / 'addon.xml').read_bytes()
+    pvr_tree = ET.fromstring(old_addon)
+    pvr_tree.set('version', '21.11.1.1')
+    library = next(n.get('library_linux') for n in pvr_tree.findall('extension') if n.get('library_linux'))
+    built = root / 'pvr.iptvsimple-21.11.1.1.zip'
+    with zipfile.ZipFile(built, 'w') as z:
+        z.writestr('pvr.iptvsimple/addon.xml', ET.tostring(pvr_tree))
+        z.writestr('pvr.iptvsimple/' + library, (stock_pvr / library).read_bytes())
+    try:
+        os.environ['E900_BUILT_IPTV_SIMPLE'] = str(built)
+        language.prepare(root)
+        inventory = root / 'usr/share/e900/iptv-addons.json'
+        source_inventory = inventory.read_bytes()
+        upgraded = next(r for r in json.loads(source_inventory) if r['addon'] == 'pvr.iptvsimple')
+        assert upgraded['version'] == '21.11.1.1'
+        assert upgraded['sha256'] == hashlib.sha256(built.read_bytes()).hexdigest()
+        assert not (stock_pvr / 'resources').exists()
+        assert manifest.read_bytes() == once and user.read_bytes() == user_before
+        language.prepare(root)
+        assert inventory.read_bytes() == source_inventory
+    finally:
+        os.environ.pop('E900_BUILT_IPTV_SIMPLE', None)
+    print('PASS: source-built ARM addon replaces stock in the generated image and retains manifest provenance')
     resource = root / 'usr/share/kodi/addons/resource.language.zh_cn/resources/strings.po'
     resource.write_text('damaged')
     try:
