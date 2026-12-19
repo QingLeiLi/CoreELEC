@@ -95,6 +95,12 @@ with tempfile.TemporaryDirectory(prefix="e900-cache-check-") as temporary:
                for profile in ("baseline", "identify", "hdmi"))
     updated = dict(previous, patches=[dict(source=rtp_start_patch, sha256="rtp-start-patch")])
     assert installer.invalidated_packages(previous, updated) == ["kodi"]
+    epg_patch = "pvr.iptvsimple/0001-reject-incomplete-compressed-content.patch"
+    assert epg_patch in installer.selected_patches("decoder")
+    assert all(epg_patch not in installer.selected_patches(profile)
+               for profile in ("baseline", "identify", "hdmi"))
+    updated = dict(previous, patches=[dict(source=epg_patch, sha256="epg-patch")])
+    assert installer.invalidated_packages(previous, updated) == ["pvr.iptvsimple"]
     repo = root / "work/CoreELEC-identify"
     for relative in ["projects/Amlogic-ce/packages/linux/package.mk",
                      "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/package.mk",

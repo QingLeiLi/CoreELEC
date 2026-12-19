@@ -1,0 +1,181 @@
+--- a/src/iptvsimple/utilities/FileUtils.cpp
++++ b/src/iptvsimple/utilities/FileUtils.cpp
+@@ -9,6 +9,11 @@
+ 
+ #include "../InstanceSettings.h"
+ 
++#include <algorithm>
++#include <array>
++#include <limits>
++#include <memory>
++
+ #include <lzma.h>
+ #include <zlib.h>
+ 
+@@ -67,105 +72,73 @@
+ 
+ bool FileUtils::GzipInflate(const std::string& compressedBytes, std::string& uncompressedBytes)
+ {
+-  if (compressedBytes.size() == 0)
+-  {
+-    uncompressedBytes = compressedBytes;
++  uncompressedBytes.clear();
++  if (compressedBytes.empty())
+     return true;
+-  }
+-
++  if (compressedBytes.size() > std::numeric_limits<uInt>::max())
++    return false;
++
++  z_stream stream{};
++  if (inflateInit2(&stream, 16 + MAX_WBITS) != Z_OK)
++    return false;
++  std::unique_ptr<z_stream, decltype(&inflateEnd)> cleanup(&stream, inflateEnd);
++
++  stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(compressedBytes.data()));
++  stream.avail_in = static_cast<uInt>(compressedBytes.size());
++  std::array<Bytef, 32768> buffer;
++  std::string decoded;
++  for (;;)
++  {
++    stream.next_out = buffer.data();
++    stream.avail_out = buffer.size();
++    const int status = inflate(&stream, Z_NO_FLUSH);
++    if (status != Z_OK && status != Z_STREAM_END)
++      return false;
++    decoded.append(reinterpret_cast<const char*>(buffer.data()), buffer.size() - stream.avail_out);
++    if (status == Z_STREAM_END)
++    {
++      // An XMLTV producer can concatenate gzip members, optionally with zero padding at EOF.
++      if (stream.avail_in == 0 ||
++          std::all_of(stream.next_in, stream.next_in + stream.avail_in,
++                      [](Bytef value) { return value == 0; }))
++        break;
++      if (inflateReset(&stream) != Z_OK)
++        return false;
++    }
++  }
++
++  uncompressedBytes.swap(decoded);
++  return true;
++}
++
++bool FileUtils::XzDecompress(const std::string& compressedBytes, std::string& uncompressedBytes)
++{
+   uncompressedBytes.clear();
+-
+-  unsigned uncompLength = compressedBytes.size();
+-  const unsigned half_length = compressedBytes.size() / 2;
+-
+-  char* uncomp = static_cast<char*>(calloc(sizeof(char), uncompLength));
+-
+-  z_stream strm;
+-  strm.next_in = (Bytef*)compressedBytes.c_str();
+-  strm.avail_in = compressedBytes.size();
+-  strm.total_out = 0;
+-  strm.zalloc = Z_NULL;
+-  strm.zfree = Z_NULL;
+-
+-  int status = inflateInit2(&strm, 16 + MAX_WBITS);
+-  if (status != Z_OK)
+-  {
+-    free(uncomp);
++  if (compressedBytes.empty())
++    return true;
++
++  lzma_stream stream = LZMA_STREAM_INIT;
++  if (lzma_stream_decoder(&stream, UINT64_MAX, LZMA_TELL_UNSUPPORTED_CHECK | LZMA_CONCATENATED) != LZMA_OK)
+     return false;
+-  }
+-
+-  bool done = false;
+-  while (!done)
+-  {
+-    // If our output buffer is too small
+-    if (strm.total_out >= uncompLength)
+-    {
+-      // Increase size of output buffer
+-      uncomp = static_cast<char*>(realloc(uncomp, uncompLength + half_length));
+-      if (!uncomp)
+-        return false;
+-      uncompLength += half_length;
+-    }
+-
+-    strm.next_out = reinterpret_cast<Bytef*>(uncomp + strm.total_out);
+-    strm.avail_out = uncompLength - strm.total_out;
+-
+-    // Inflate another chunk.
+-    int err = inflate(&strm, Z_SYNC_FLUSH);
+-    if (err == Z_STREAM_END)
+-      done = true;
+-    else if (err != Z_OK)
++  std::unique_ptr<lzma_stream, decltype(&lzma_end)> cleanup(&stream, lzma_end);
++
++  stream.next_in = reinterpret_cast<const uint8_t*>(compressedBytes.data());
++  stream.avail_in = compressedBytes.size();
++  std::array<uint8_t, 32768> buffer;
++  std::string decoded;
++  for (;;)
++  {
++    stream.next_out = buffer.data();
++    stream.avail_out = buffer.size();
++    const lzma_ret status = lzma_code(&stream, LZMA_FINISH);
++    if (status != LZMA_OK && status != LZMA_STREAM_END)
++      return false;
++    decoded.append(reinterpret_cast<const char*>(buffer.data()), buffer.size() - stream.avail_out);
++    if (status == LZMA_STREAM_END)
+       break;
+   }
+ 
+-  status = inflateEnd(&strm);
+-  if (status != Z_OK)
+-  {
+-    free(uncomp);
+-    return false;
+-  }
+-
+-  for (size_t i = 0; i < strm.total_out; ++i)
+-    uncompressedBytes += uncomp[i];
+-
+-  free(uncomp);
+-  return true;
+-}
+-
+-bool FileUtils::XzDecompress(const std::string& compressedBytes, std::string& uncompressedBytes)
+-{
+-  if (compressedBytes.size() == 0)
+-  {
+-    uncompressedBytes = compressedBytes;
+-    return true;
+-  }
+-
+-  uncompressedBytes.clear();
+-
+-  lzma_stream strm = LZMA_STREAM_INIT;
+-  lzma_ret ret = lzma_stream_decoder(&strm, UINT64_MAX, LZMA_TELL_UNSUPPORTED_CHECK | LZMA_CONCATENATED);
+-
+-  if (ret != LZMA_OK)
+-    return false;
+-
+-  uint8_t* in_buf = (uint8_t*) compressedBytes.c_str();
+-  uint8_t out_buf[LZMA_OUT_BUF_MAX];
+-  size_t out_len;
+-
+-  strm.next_in = in_buf;
+-  strm.avail_in = compressedBytes.size();
+-  do
+-  {
+-    strm.next_out = out_buf;
+-    strm.avail_out = LZMA_OUT_BUF_MAX;
+-    ret = lzma_code(&strm, LZMA_FINISH);
+-
+-    out_len = LZMA_OUT_BUF_MAX - strm.avail_out;
+-    uncompressedBytes.append((char*) out_buf, out_len);
+-    out_buf[0] = 0;
+-  } while (strm.avail_out == 0);
+-  lzma_end (&strm);
+-
++  uncompressedBytes.swap(decoded);
+   return true;
+ }
+ 
