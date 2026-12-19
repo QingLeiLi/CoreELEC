@@ -16,6 +16,7 @@ WIRELESS_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/uwe5631-aml/p
 SETTINGS_DIR = "projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches"
 BLUEZ_DIR = "packages/network/bluez/patches"
 CONNMAN_DIR = "packages/network/connman/patches"
+FFMPEG_DIR = "packages/multimedia/ffmpeg/patches/libreelec"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
 PROFILES = {
     "baseline": [],
@@ -125,7 +126,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "connman/0001-e900-close-ap-before-station-scan.patch",
                                          "settings/0001-bluetooth-localized-prompts.patch",
                                          "settings/0002-wizard-offline-chinese.patch",
-                                         "bluez/0001-opt-in-att-mtu23.patch"]
+                                         "bluez/0001-opt-in-att-mtu23.patch",
+                                         "ffmpeg/0001-rtp-demuxer-honor-url-buffer-size.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")
@@ -229,6 +231,8 @@ def invalidated_packages(previous, state):
         packages.add("CoreELEC-settings")
     if any(name.startswith("connman/") for name in changed):
         packages.add("connman")
+    if any(name.startswith("ffmpeg/") for name in changed):
+        packages.add("ffmpeg")
     old_sources = {entry["package"]: entry for entry in previous.get("source_downloads", [])}
     new_sources = {entry["package"]: entry for entry in state.get("source_downloads", [])}
     changed_sources = {name for name in old_sources.keys() | new_sources.keys()
@@ -665,7 +669,7 @@ def install(repo, profile):
         source = PORT / "patches" / relative
         dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
                     "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR, "bluez": BLUEZ_DIR,
-                    "connman": CONNMAN_DIR}[relative.split("/", 1)[0]]
+                    "connman": CONNMAN_DIR, "ffmpeg": FFMPEG_DIR}[relative.split("/", 1)[0]]
         destination = repo / dest_dir / ("9000-e900-" + source.name)
         entries.append(dict(source=relative, destination=str(destination.relative_to(repo)),
                             sha256=hashlib.sha256(patch_content(relative)).hexdigest()))

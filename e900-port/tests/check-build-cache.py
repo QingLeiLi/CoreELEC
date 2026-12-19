@@ -83,6 +83,12 @@ with tempfile.TemporaryDirectory(prefix="e900-cache-check-") as temporary:
     previous = dict(pins=installer.PINS, profile="decoder", patches=[], build_options=None)
     updated = dict(previous, build_options=dict(sha256="new-options"))
     assert installer.invalidated_packages(previous, updated) == ["linux", "media_modules-aml"]
+    rtp_patch = "ffmpeg/0001-rtp-demuxer-honor-url-buffer-size.patch"
+    assert rtp_patch in installer.selected_patches("decoder")
+    assert all(rtp_patch not in installer.selected_patches(profile)
+               for profile in ("baseline", "identify", "hdmi"))
+    updated = dict(previous, patches=[dict(source=rtp_patch, sha256="rtp-patch")])
+    assert installer.invalidated_packages(previous, updated) == ["ffmpeg"]
     repo = root / "work/CoreELEC-identify"
     for relative in ["projects/Amlogic-ce/packages/linux/package.mk",
                      "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/package.mk",

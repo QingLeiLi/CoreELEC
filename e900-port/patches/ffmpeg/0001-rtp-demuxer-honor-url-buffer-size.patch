@@ -1,0 +1,18 @@
+--- a/libavformat/rtsp.c
++++ b/libavformat/rtsp.c
+@@ -2519,6 +2519,15 @@
+     const char *p;
+     AVBPrint sdp;
+     AVDictionary *opts = NULL;
++    char buffer_size[64];
++
++    /* Carry the RTP URL option into both the probe and the SDP transport. */
++    p = strchr(s->url, '?');
++    if (p && av_find_info_tag(buffer_size, sizeof(buffer_size), "buffer_size", p)) {
++        ret = av_opt_set(rt, "buffer_size", buffer_size, 0);
++        if (ret < 0)
++            return ret;
++    }
+ 
+     if (!ff_network_init())
+         return AVERROR(EIO);
