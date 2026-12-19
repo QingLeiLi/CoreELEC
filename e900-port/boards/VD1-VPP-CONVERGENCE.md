@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**2026-12-20 从既有零丢包日志补出第一次开流时的轨道状态。** 02:57:17.222 探测返回后，Program 400 的轨道 0 是 50 fps HEVC，但没有宽高。轨道 1 的 AC-3 已有 48 kHz、5.1 和 448 kb/s。音频在 02:57:17.342 进入同步。02:57:18.824 解复用器报告流变化，节目号、轨道索引、编码和音频参数在两份描述中一致，视频此时才有 3840×2160。播放器再次选择两个默认轨道，随后视频同步使用已运行的时钟。该差异与 `ParsePacket` 在首次取得视频 extradata 时同时更新宽高、`IsProgramChange` 检查 extradata 长度一致。轨道 dump 没有 extradata 字节数，尚不能宣称已经实测锁定具体判断。
+
+固定源码的直连 RTP 会进入 `m_streaminfo`，正常情况下没有为 RTP 设置 `m_checkTransportStream`。因此 `IsTransportStreamReady` 可以在视频配置未齐时放行音频。现有 MPEG-TS 等待路径可作最小对照。只对已经识别到 HEVC 且探测结束时仍缺视频配置的 RTP 启用现有就绪判断，同时核对它对首个 DTS 原点与音频丢弃的影响。验收用相同 HDR 源和零 socket 丢包条件，记录初始 extradata、首个有效 DTS、音频开始时刻和视频首帧。保留同频道稳态流变化、CCTV-2 与纯音频回归。没有调整播放时钟或驱动。轨道对照原始记录为 `cloud-artifacts/50504106642/hdr-zero-loss-stream-description-20261220.log`。[解复用及就绪检查](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp#L528)
+
 **2026-12-20 零丢包时的 Kodi 重同步分支已对上实机。** `CDVDDemuxFFmpeg::Read` 先 `ParsePacket` 再判断 `IsProgramChange`。命中后重建流描述并返回 `DMX_SPECIALID_STREAMCHANGE`，播放器据此调用 `OpenDefaultStreams(false)`。零丢包轮在 02:57:18.824 报告流变化，随后在 02:57:19.645 命中 `VideoPlayer::Sync - Video - Waiting`。这个分支将现有约 1.080 秒的播放时钟发给视频线程，未按首个约 3.737 秒的视频 PTS 重新同步。源码条件为视频已到 `SYNC_WAITSYNC`，且视频被标记为延续同步或音频已进入同步。现有日志仍未区分两个条件，也未标明是 `IsProgramChange` 的哪项变化触发。下一步只补原因、音视频状态和首个可呈现帧时间，再对照等待视频后才提交共同起点的方案，验收时同时检查音画同步。[解复用源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp#L1085) [同步分支](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoPlayer.cpp#L2042)
 
 **2026-12-20 构建 50504106642 的 ARM FFmpeg 实测。** 在 U 盘现有系统上仅让 Kodi 临时加载该镜像的 `libavformat.so.60.3.100`。构建包含 `b902033cb6`，云端日志确认补丁应用且编译。用同一盒子直接调用新旧 FFmpeg 并发送相同 4 MiB URL 请求时，旧库的 RTP socket 为 768 KiB，新库实际达到 8 MiB，证明选项抵达内核。Kodi 的 RTP URL 若把 `?` 直接跟在端口后，应用内部日志显示查询串已消失。写成 `rtp://组播地址:端口/?buffer_size=8388608`，同时暂时允许内核接受 8 MiB 请求，Kodi 确实得到 16 MiB 的 `SO_RCVBUF`。本轮打开的是与 PVR 同源的直接 RTP，未改变频道表或私人预设。
