@@ -89,6 +89,12 @@ with tempfile.TemporaryDirectory(prefix="e900-cache-check-") as temporary:
                for profile in ("baseline", "identify", "hdmi"))
     updated = dict(previous, patches=[dict(source=rtp_patch, sha256="rtp-patch")])
     assert installer.invalidated_packages(previous, updated) == ["ffmpeg"]
+    rtp_start_patch = "kodi/0002-e900-rtp-video-start-trial.patch"
+    assert rtp_start_patch in installer.selected_patches("decoder")
+    assert all(rtp_start_patch not in installer.selected_patches(profile)
+               for profile in ("baseline", "identify", "hdmi"))
+    updated = dict(previous, patches=[dict(source=rtp_start_patch, sha256="rtp-start-patch")])
+    assert installer.invalidated_packages(previous, updated) == ["kodi"]
     repo = root / "work/CoreELEC-identify"
     for relative in ["projects/Amlogic-ce/packages/linux/package.mk",
                      "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/package.mk",

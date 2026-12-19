@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**2026-12-20 已接入可开关的 Kodi 起播对照。** decoder 的 `0002-e900-rtp-video-start-trial.patch` 默认保留原播放路径。为下一次点播创建 `/run/e900-rtp-av-start` 后，只对选中节目有音频和单路 HEVC 视频、且探测结束仍缺视频配置的 RTP 启用。解复用器继续解析，暂不向播放器交付这个节目开头的音视频包，直到首个带有效 PTS/DTS、关键帧标记和已知配置的视频包。等待超过 3 秒或节目变化会恢复原交付路径。沿用原有时间戳原点、播放时钟、解码器和渲染选帧。删掉标记即可让下次开流回到原路径，测试两臂无需重启 Kodi。新增日志记录 extradata 长度变化、跳过的包数以及重同步时音频和视频的状态。
+
+下一次 decoder/image 将只因本补丁清 Kodi 包缓存。ARM 产物可用后，在与上一轮相同的 16 MiB 实际 socket 缓冲下，对同一北京 4K HDR 源按关、开、开、关复测。先确认开臂命中 `waiting for HEVC` 且以 `first video` 结束，同时每轮核对 UDP 零丢包。记录切台至首帧、持续出帧、音频开始与 PTS 差，再走真实 PVR 和 CCTV-2 回归。超时退回、无码流重开或缓存溢出样本单独记录。补丁已零 fuzz 应用于固定 Kodi 源，主机提取的实际控制函数通过默认关闭、有效关键帧、超时、节目变化、普通 H.264、MPEG-TS 和纯音频检查。构建缓存及既有启动计时回归通过。ARM Kodi 构建、实机和音画验收待完成。
+
 **2026-12-20 从既有零丢包日志补出第一次开流时的轨道状态。** 02:57:17.222 探测返回后，Program 400 的轨道 0 是 50 fps HEVC，但没有宽高。轨道 1 的 AC-3 已有 48 kHz、5.1 和 448 kb/s。音频在 02:57:17.342 进入同步。02:57:18.824 解复用器报告流变化，节目号、轨道索引、编码和音频参数在两份描述中一致，视频此时才有 3840×2160。播放器再次选择两个默认轨道，随后视频同步使用已运行的时钟。该差异与 `ParsePacket` 在首次取得视频 extradata 时同时更新宽高、`IsProgramChange` 检查 extradata 长度一致。轨道 dump 没有 extradata 字节数，尚不能宣称已经实测锁定具体判断。
 
 固定源码的直连 RTP 会进入 `m_streaminfo`，正常情况下没有为 RTP 设置 `m_checkTransportStream`。因此 `IsTransportStreamReady` 可以在视频配置未齐时放行音频。现有 MPEG-TS 等待路径可作最小对照。只对已经识别到 HEVC 且探测结束时仍缺视频配置的 RTP 启用现有就绪判断，同时核对它对首个 DTS 原点与音频丢弃的影响。验收用相同 HDR 源和零 socket 丢包条件，记录初始 extradata、首个有效 DTS、音频开始时刻和视频首帧。保留同频道稳态流变化、CCTV-2 与纯音频回归。没有调整播放时钟或驱动。轨道对照原始记录为 `cloud-artifacts/50504106642/hdr-zero-loss-stream-description-20261220.log`。[解复用及就绪检查](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp#L528)

@@ -1,0 +1,143 @@
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -129,6 +129,8 @@
+   TRANSPORT_STREAM_STATE TransportStreamAudioState();
+   TRANSPORT_STREAM_STATE TransportStreamVideoState();
+   bool IsTransportStreamReady();
++  void ArmRtpVideoStartWait();
++  bool WaitForRtpVideoStart(const AVPacket& packet);
+   void ResetVideoStreams();
+   AVDictionary* GetFFMpegOptionsFromInput();
+   double ConvertTimestamp(int64_t pts, int den, int num);
+@@ -174,6 +176,10 @@
+ 
+   bool m_streaminfo;
+   bool m_checkTransportStream;
++  int m_rtpStartVideo{-1};
++  unsigned int m_rtpStartProgram{0};
++  unsigned int m_rtpStartDrops{0};
++  XbmcThreads::EndTime<> m_rtpStartDeadline;
+   int m_displayTime = 0;
+   double m_dtsAtDisplayTime;
+   bool m_seekToKeyFrame = false;
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -663,6 +663,7 @@
+   m_dtsAtDisplayTime = DVD_NOPTS_VALUE;
+   m_startTime = 0;
+   m_seekStream = -1;
++  ArmRtpVideoStartWait();
+ 
+   return true;
+ }
+@@ -1102,7 +1103,7 @@
+ 
+         AVStream* stream = m_pFormatContext->streams[m_pkt.pkt.stream_index];
+ 
+-        if (IsTransportStreamReady())
++        if (!WaitForRtpVideoStart(m_pkt.pkt) && IsTransportStreamReady())
+         {
+           // libavformat is confused by the interleaved SSIF.
+           if ((!m_pSSIF || m_pSSIF->IsBluRay()) && m_program != UINT_MAX)
+@@ -2372,7 +2373,13 @@
+     }
+     if (m_pFormatContext->streams[idx]->codecpar->extradata_size !=
+         static_cast<int>(stream->extraData.GetSize()))
++    {
++      if (strcmp(m_pFormatContext->iformat->name, "rtp") == 0)
++        CLog::Log(LOGDEBUG, "RTP stream parameters changed: stream {} extradata {} -> {}",
++                  idx, stream->extraData.GetSize(),
++                  m_pFormatContext->streams[idx]->codecpar->extradata_size);
+       return true;
++    }
+   }
+   return false;
+ }
+@@ -2648,6 +2655,73 @@
+     return TRANSPORT_STREAM_STATE::READY;
+ 
+   return (hasVideo) ? TRANSPORT_STREAM_STATE::NOTREADY : TRANSPORT_STREAM_STATE::NONE;
++}
++
++void CDVDDemuxFFmpeg::ArmRtpVideoStartWait()
++{
++  m_rtpStartVideo = -1;
++  if (m_checkTransportStream || strcmp(m_pFormatContext->iformat->name, "rtp") != 0 ||
++      m_program >= m_pFormatContext->nb_programs ||
++      !XFILE::CFile::Exists("/run/e900-rtp-av-start"))
++    return;
++
++  const AVProgram& program = *m_pFormatContext->programs[m_program];
++  const AVCodecParameters* video = nullptr;
++  int videoIndex = -1;
++  bool hasAudio = false;
++  for (unsigned int i = 0; i < program.nb_stream_indexes; ++i)
++  {
++    const unsigned int index = program.stream_index[i];
++    const AVStream& stream = *m_pFormatContext->streams[index];
++    if (stream.discard >= AVDISCARD_ALL || (stream.disposition & AV_DISPOSITION_ATTACHED_PIC))
++      continue;
++    const AVCodecParameters& params = *stream.codecpar;
++    if (params.codec_type == AVMEDIA_TYPE_AUDIO)
++      hasAudio = true;
++    if (params.codec_type != AVMEDIA_TYPE_VIDEO)
++      continue;
++    if (video)
++      return;
++    video = &params;
++    videoIndex = index;
++  }
++
++  if (!hasAudio || !video || video->codec_id != AV_CODEC_ID_HEVC ||
++      (video->width > 0 && video->height > 0 && video->extradata_size > 0))
++    return;
++
++  m_rtpStartVideo = videoIndex;
++  m_rtpStartProgram = m_program;
++  m_rtpStartDrops = 0;
++  m_rtpStartDeadline.Set(3s);
++  CLog::Log(LOGINFO, "E900 RTP startup: waiting for HEVC stream {} ({}x{}, extradata {})",
++            videoIndex, video->width, video->height, video->extradata_size);
++}
++
++bool CDVDDemuxFFmpeg::WaitForRtpVideoStart(const AVPacket& packet)
++{
++  if (m_rtpStartVideo < 0)
++    return false;
++
++  const AVCodecParameters& params = *m_pFormatContext->streams[packet.stream_index]->codecpar;
++  const bool firstVideo = packet.stream_index == m_rtpStartVideo &&
++                          params.codec_id == AV_CODEC_ID_HEVC &&
++                          params.width > 0 && params.height > 0 && params.extradata_size > 0 &&
++                          (packet.flags & AV_PKT_FLAG_KEY) && packet.dts != AV_NOPTS_VALUE &&
++                          packet.pts != AV_NOPTS_VALUE;
++  if (firstVideo || m_program != m_rtpStartProgram || m_rtpStartDeadline.IsTimePast())
++  {
++    CLog::Log(LOGINFO, "E900 RTP startup: {} after {} packets, stream {} PTS {} DTS {}",
++              firstVideo ? "first video" : (m_program != m_rtpStartProgram ? "program changed"
++                                                                          : "timeout"),
++              m_rtpStartDrops, packet.stream_index, packet.pts, packet.dts);
++    m_rtpStartVideo = -1;
++    return false;
++  }
++
++  // Keep the shared timestamp origin. Do not queue older audio from before the keyframe.
++  ++m_rtpStartDrops;
++  return true;
+ }
+ 
+ bool CDVDDemuxFFmpeg::IsTransportStreamReady()
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -2043,7 +2043,10 @@
+              (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CONT ||
+              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC))
+     {
+-      CLog::Log(LOGDEBUG, LOGVIDEO, "VideoPlayer::Sync - Video - Waiting, clock: {:.3f}", m_clock.GetClock());
++      CLog::Log(LOGDEBUG, LOGVIDEO,
++                "VideoPlayer::Sync - Video - Waiting, clock: {:.3f}, audio state: {}, video avsync: {}",
++                m_clock.GetClock(), static_cast<int>(m_CurrentAudio.syncState),
++                static_cast<int>(m_CurrentVideo.avsync));
+       m_CurrentVideo.syncState = IDVDStreamPlayer::SYNC_INSYNC;
+       m_CurrentVideo.avsync = CCurrentStream::AV_SYNC_NONE;
+       m_VideoPlayerVideo->SendMessage(
