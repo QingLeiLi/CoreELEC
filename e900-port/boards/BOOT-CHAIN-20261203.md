@@ -115,6 +115,8 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 
 一次冷启日志可判定接管去向。读取 `hdmi.bl33_candidate` 的 armed、HPD、ready、VIC 和已继承的 HDMI/DVI 状态。已武装后，`hdmi.bl33_cancel` 说明被 HPD 下沿或主动设模撤销。plug-in 仍尝试接管时，`hdmi.bl33_fallback` 与 `hdmi.bl33_format` 记录 EDID、GPIO、有效输出探测、PHY/VIC、色彩格式及位深匹配结果。原来的 `hdmi.output_probe_isa_format`、`hdmi.output_probe_clock`、`hdmi.output_probe_pll` 继续提供早期探测的实际读值。新事件每次启动只沿一次性接管路径出现，旧电视是否实际失锁仍需观察。
 
+**2026-12-19 最新实机的一次启动记录。** boot `0ea0af6f-7fcb-441a-b71f-26cf34aeecf5` 中，0.543 秒读到 ISA 格式 `0x0`，0.625 秒候选状态为 `armed=0 hpd=1 ready=0 vic=0 hdmi=-1`。1.359 秒完整设模成功并启用 VIC 31 的 ENCP。3.966 秒发生 plug-out，5.681 秒 plug-in，5.887 秒再次设模成功。该轮验证了格式未知时回退至完整设模，仍待捕到 BL33 确实先建立有效输出且电视保持信号的一轮。启动资料归档为 `cloud-artifacts/50193322269/hdmi-boot-current-20261219.log`。
+
 **下一版同一 U 盘镜像的验收顺序。** HDMI 插入 worker 在实际 GPIO 为高时输出一次 `hdmi.plugin_result`，包括设模返回值、VIC、ENCP enable、到 TX 的路由、视频时钟和门控、PHY、PLL。与 `/proc/interrupts` 的 VSYNC 增量及旧电视信号状态对齐，寄存器状态不能替代后两项。先保持 HDMI 接通冷启，检查接管报告及原电视画面。再从同一镜像无 HDMI 启动，等 Kodi 起来后接回原电视，采启动日志、`e900-debug.py flow`、已有 `e900-hdmi-snapshot.py` 固定寄存器快照及 HDMI monitor journal。若再次出现 HPD=1 且 VSYNC=0，先保留这一窗口再恢复电视，不在无信号时重复播放。
 
 ### 红外恢复等待和内核跳转计时
