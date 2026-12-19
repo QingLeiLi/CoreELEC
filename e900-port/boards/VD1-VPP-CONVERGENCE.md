@@ -6,6 +6,8 @@
 
 ## 当前状态与下一项
 
+**2026-12-20 零丢包时的 Kodi 重同步分支已对上实机。** `CDVDDemuxFFmpeg::Read` 先 `ParsePacket` 再判断 `IsProgramChange`。命中后重建流描述并返回 `DMX_SPECIALID_STREAMCHANGE`，播放器据此调用 `OpenDefaultStreams(false)`。零丢包轮在 02:57:18.824 报告流变化，随后在 02:57:19.645 命中 `VideoPlayer::Sync - Video - Waiting`。这个分支将现有约 1.080 秒的播放时钟发给视频线程，未按首个约 3.737 秒的视频 PTS 重新同步。源码条件为视频已到 `SYNC_WAITSYNC`，且视频被标记为延续同步或音频已进入同步。现有日志仍未区分两个条件，也未标明是 `IsProgramChange` 的哪项变化触发。下一步只补原因、音视频状态和首个可呈现帧时间，再对照等待视频后才提交共同起点的方案，验收时同时检查音画同步。[解复用源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp#L1085) [同步分支](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoPlayer.cpp#L2042)
+
 **2026-12-20 构建 50504106642 的 ARM FFmpeg 实测。** 在 U 盘现有系统上仅让 Kodi 临时加载该镜像的 `libavformat.so.60.3.100`。构建包含 `b902033cb6`，云端日志确认补丁应用且编译。用同一盒子直接调用新旧 FFmpeg 并发送相同 4 MiB URL 请求时，旧库的 RTP socket 为 768 KiB，新库实际达到 8 MiB，证明选项抵达内核。Kodi 的 RTP URL 若把 `?` 直接跟在端口后，应用内部日志显示查询串已消失。写成 `rtp://组播地址:端口/?buffer_size=8388608`，同时暂时允许内核接受 8 MiB 请求，Kodi 确实得到 16 MiB 的 `SO_RCVBUF`。本轮打开的是与 PVR 同源的直接 RTP，未改变频道表或私人预设。
 
 在 Kodi 的三轮同源对照里，8 MiB 实际缓冲的两轮分别溢出 332 和 2,591 个 RTP 数据包，默认实际 416 KiB 的一轮溢出 271 包。切入的 GOP 位置及解复用暂停不同，单轮之间不能用丢包数评估固定比例。随后 16 MiB 实际缓冲的两轮 RTP 数据套接字和系统 `RcvbufErrors` 增量均为零，峰值排队约 4.57 和 1.97 MiB。两轮从 8 到 9 帧仍约 3.25 秒，分别在切台应答后约 5.71 和 6.70 秒观察到第九帧。后一轮渲染实读为首帧 PTS 3.737 秒，`renderPts` 1.147 秒，相差 2.589 秒，随后等了 2.64 秒到第九帧出队。证明消除内核丢包后仍有单独的播放时钟等待。预定 24 MiB 对照因切回时 Kodi 正在换频道，`Player.GetItem` 瞬时失败而未发出打开请求，未计入结果。
