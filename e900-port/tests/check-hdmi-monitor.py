@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
-"""Reproduce delayed EDID, unplug and fallback for the staged HDMI service."""
+"""Exercise the installed HDMI monitor with kernel events and a virtual clock."""
 import importlib.util
 from pathlib import Path
-import shlex
 import subprocess
 import tempfile
+from unittest.mock import patch
 
 PORT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("installer", PORT / "scripts/install-patches.py")
-installer = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(installer)
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+installer = load("installer", PORT / "scripts/install-patches.py")
 prefix = "projects/Amlogic-ce/devices/Amlogic-ng/filesystem/"
-script = prefix + "usr/lib/e900-boot/e900-hdmi-monitor.sh"
+script = prefix + "usr/lib/e900-boot/e900-hdmi-monitor.py"
 unit = prefix + "usr/lib/systemd/system/kodi-aml-hdmimonitor.service.d/20-e900-hdmi-monitor.conf"
 kodi_unit = prefix + "usr/lib/systemd/system/kodi.service.d/46-e900-hdmi-monitor.conf"
 overlay = installer.image_overlay_files("decoder")
-assert b"ExecStart=/bin/sh /usr/lib/e900-boot/e900-hdmi-monitor.sh" in overlay[unit]
+assert b"ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-hdmi-monitor.py" in overlay[unit]
 assert b"PartOf=kodi.service" in overlay[unit]
 assert b"Wants=kodi-aml-hdmimonitor.service" in overlay[kodi_unit]
-assert b"e900-hdmi-monitor.sh record-kodi-start" in overlay[kodi_unit]
+assert b"e900-hdmi-monitor.py record-kodi-start" in overlay[kodi_unit]
 assert not {script, unit, kodi_unit} & installer.image_overlay_files("hdmi").keys()
 
 EMPTY = ("0", "0", "null", "", "ng")
@@ -27,114 +34,115 @@ NO_CAP = ("1", "1", "1080p50hz", "null edid", "ng")
 VALID = ("1", "1", "1080p50hz", "1080p60hz\n1080p50hz*", "ok")
 OTHER = ("1", "1", "1080p60hz", VALID[3], "ok")
 FALLBACK = ("1", "1", "1080p50hz", VALID[3], "ng")
+PACKET = (b"change@/devices/virtual/amhdmitx/amhdmitx0\0ACTION=change\0"
+          b"SUBSYSTEM=amhdmitx\0")
 
 
-def run(root, initial, states, user_modes="", new_runs=None, active_after=0):
-    connector = root / "connector"
-    connector.mkdir()
-    calls = root / "calls"
-    counter = root / "counter"
-    start_record = root / "start"
-    monitor = root / "monitor"
-    targets = [connector / name for name in ("hpd_state", "ready")]
-    targets += [root / "mode", connector / "disp_cap", connector / "edid_parsing"]
+def simulate(monitor, initial, transitions, events, user_modes="", blocked_until=0):
+    root = monitor.KODI_START.parent
+    clock = 0
+    calls = []
+    timeouts = []
+    paths = (
+        monitor.CONNECTOR / "hpd_state", monitor.CONNECTOR / "ready",
+        monitor.DISPLAY_MODE, monitor.CONNECTOR / "disp_cap",
+        monitor.CONNECTOR / "edid_parsing",
+    )
+    monitor.USER_MODES.write_text(user_modes)
 
-    def commands(state):
-        return "\n".join("printf '%s\\n' " + shlex.quote(value) + " > " + shlex.quote(str(path))
-                         for value, path in zip(state, targets))
+    def update(state):
+        for path, value in zip(paths, state):
+            path.write_text(value + "\r\n")
 
-    def step(tick, state):
-        result = commands(state)
-        if new_runs and tick in new_runs:
-            record = new_runs[tick]
-            if record == "record recovery start":
-                result += f"\nINVOCATION_ID=recovery sh {shlex.quote(str(monitor))} record-kodi-start"
-            else:
-                result += f"\nprintf '%s\\n' {shlex.quote(record)} > {shlex.quote(str(start_record))}"
-        return f"{tick})\n{result}\n;;"
+    update(initial)
+    monitor.record_start("first")
+    initial_state = monitor.KODI_START.read_text().strip()
+    events = iter(events)
+    pending = next(events, None)
+    transitions = iter(transitions)
+    change = next(transitions, None)
 
-    for value, path in zip(initial, targets):
-        path.write_text(value + "\n")
-    (root / "user").write_text(user_modes)
-    counter.write_text("0")
-    mock = root / "mock"
-    mock.mkdir()
-    sleep = mock / "sleep"
-    cases = "\n".join(step(index, state) for index, state in enumerate(states, 1))
-    sleep.write_text(f"""#!/bin/sh
-n=$(cat '{counter}')
-n=$((n + 1))
-printf '%s' "$n" > '{counter}'
-case "$n" in
-{cases}
-*) exit 1 ;;
-esac
-""")
-    systemctl = mock / "systemctl"
-    systemctl.write_text(f"""#!/bin/sh
-if [ "$1" = --quiet ]; then
-    [ "$(cat '{counter}')" -ge {active_after} ]
-    exit $?
-fi
-echo "$(cat '{counter}') $*" >> '{calls}'
-""")
-    sleep.chmod(0o755)
-    systemctl.chmod(0o755)
-    text = overlay[script].decode()
-    text = text.replace("/sys/class/amhdmitx/amhdmitx0", str(connector))
-    text = text.replace("/sys/class/display/mode", str(root / "mode"))
-    text = text.replace("/storage/.kodi/userdata/disp_cap", str(root / "user"))
-    text = text.replace("/run/e900-hdmi-kodi-start", str(start_record))
-    monitor.write_text(f"PATH='{mock}':$PATH\nINVOCATION_ID=${{INVOCATION_ID:-first}}\n" + text)
-    subprocess.run(["sh", str(monitor), "record-kodi-start"],
-                   text=True, capture_output=True, timeout=10, check=True)
-    initial_record = start_record.read_text().strip()
-    result = subprocess.run(["sh", str(monitor)],
-                   text=True, capture_output=True, timeout=10, check=True)
-    return initial_record, calls.read_text().splitlines() if calls.exists() else [], result.stdout
+    def receive(timeout):
+        nonlocal clock, pending, change
+        timeouts.append(timeout)
+        deadline = clock + timeout if timeout is not None else float("inf")
+        if pending is not None and pending[0] <= deadline:
+            clock, event = pending
+            pending = next(events, None)
+        elif timeout is not None:
+            clock, event = deadline, None
+        else:
+            raise StopIteration
+        while change is not None and change[0] <= clock:
+            update(change[1])
+            if len(change) == 3:
+                monitor.record_start(change[2])
+            change = next(transitions, None)
+        return event
+
+    def systemctl(args):
+        if args[1] == "--quiet":
+            return subprocess.CompletedProcess(args, int(clock < blocked_until))
+        calls.append((clock, args[1:]))
+        return subprocess.CompletedProcess(args, 0)
+
+    with patch.object(monitor.subprocess, "run", systemctl):
+        try:
+            monitor.monitor(receive, lambda: clock)
+        except StopIteration:
+            pass
+    assert all(args == ["--no-block", "try-restart", "kodi.service"] for _, args in calls)
+    return initial_state, [t for t, _ in calls], timeouts
 
 
-with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temporary:
-    root = Path(temporary)
-    inputs = [
-        (VALID, [EMPTY, VALID], "", None),
-        (EMPTY, [HPD_ONLY, NO_CAP, VALID, VALID, VALID, VALID], "", 5),
-        (HPD_ONLY, [VALID, VALID, EMPTY, VALID, VALID, VALID], "", 6),
-        (EMPTY, [VALID, VALID, OTHER, OTHER, OTHER], "", 5),
-        (EMPTY, [FALLBACK] * 12, "", 9),
-        (EMPTY, [NO_CAP] * 12, "", None),
-        (EMPTY, [NO_CAP] * 12, "1080p50hz\n", 9),
+with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temp:
+    root = Path(temp)
+    staged = root / "monitor.py"
+    staged.write_bytes(overlay[script])
+    monitor = load("monitor", staged)
+    assert monitor.hpd_event(PACKET + b"hdmitx_hpd=1\0", (0, 1)) is True
+    assert monitor.hpd_event(PACKET + b"hdmitx_hpd=0\0", (0, 1)) is False
+    assert monitor.hpd_event(PACKET + b"hdmitx_audio=1\0", (0, 1)) is None
+    assert monitor.hpd_event(PACKET + b"hdmitx_hpd=1\0", (42, 1)) is None
+    assert monitor.hpd_event(PACKET.replace(b"amhdmitx0", b"amhdmitx1") +
+                             b"hdmitx_hpd=1\0", (0, 1)) is None
+
+    cases = [
+        ("idle", EMPTY, [], [], "", 0, []),
+        ("normal replug", VALID, [(1, EMPTY), (2, VALID)], [(1, False), (2, True)], "", 0, []),
+        ("delayed ready", EMPTY, [(1, HPD_ONLY), (2, NO_CAP), (4, VALID)], [(1, True)], "", 0, [6]),
+        ("bouncing", EMPTY, [(1, VALID), (3, EMPTY), (5, VALID)], [(1, True), (3, False), (5, True)],
+         "", 0, [8]),
+        ("mode change", EMPTY, [(1, VALID), (3, OTHER)], [(1, True)], "", 0, [5]),
+        ("fallback", EMPTY, [(1, FALLBACK)], [(1, True)], "", 0, [10]),
+        ("invalid EDID", EMPTY, [(1, NO_CAP)], [(1, True)], "", 0, []),
+        ("user override", EMPTY, [(1, NO_CAP)], [(1, True)], "1080p50hz\n", 0, [10]),
+        ("connected before subscription", HPD_ONLY, [(1, VALID)], [], "", 0, [3]),
+        ("new headless invocation", VALID,
+         [(1, EMPTY, "second"), (3, VALID)], [(1, False), (3, True)], "", 0, [6]),
+        ("wait for Kodi", EMPTY, [(1, VALID)], [(1, True)], "", 6, [6]),
+        ("recovery renegotiation", EMPTY,
+         [(1, VALID), (5, EMPTY, "recovery"), (6, VALID)],
+         [(1, True), (5, False), (6, True)], "", 0, [4]),
     ]
-    for index, (first, samples, user, restart_at) in enumerate(inputs):
+    for index, (label, initial, transitions, events, user_modes, blocked, expected) in enumerate(cases):
         case = root / str(index)
-        case.mkdir()
-        expected = [] if restart_at is None else [f"{restart_at} --no-block try-restart kodi.service"]
-        initial_record, calls, output = run(case, first, samples, user)
-        assert initial_record == ("first ready" if index == 0 else "first waiting"), index
-        assert calls == expected, (index, calls)
-        if index == 0:
-            assert "display connected" in output
+        monitor.CONNECTOR = case / "connector"
+        monitor.CONNECTOR.mkdir(parents=True)
+        monitor.DISPLAY_MODE = case / "mode"
+        monitor.USER_MODES = case / "user"
+        monitor.KODI_START = case / "start"
+        monitor.RECOVERY_REQUEST = case / "start.recovery"
+        initial_state, calls, timeouts = simulate(
+            monitor, initial, transitions, events, user_modes, blocked)
+        assert calls == expected, (label, calls)
+        assert initial_state == ("first ready" if initial == VALID else "first waiting"), label
+        if label in ("idle", "normal replug"):
+            assert set(timeouts) == {None}, (label, timeouts)
+        if label == "invalid EDID":
+            assert timeouts[-1] is None, timeouts
+        if label == "recovery renegotiation":
+            assert monitor.KODI_START.read_text().strip() == "recovery recovery"
+            assert not monitor.RECOVERY_REQUEST.exists()
 
-    case = root / "rearm"
-    case.mkdir()
-    initial_record, calls, output = run(
-        case, VALID, [VALID, EMPTY, EMPTY, VALID, VALID, VALID, VALID, EMPTY, VALID, VALID, VALID],
-        new_runs={3: "second waiting", 7: "third ready"})
-    assert initial_record == "first ready"
-    assert calls == ["6 --no-block try-restart kodi.service"], calls
-    assert "display disconnected" in output
-
-    case = root / "inactive"
-    case.mkdir()
-    _, calls, _ = run(case, EMPTY, [VALID] * 7, active_after=5)
-    assert calls == ["5 --no-block try-restart kodi.service"], calls
-
-    case = root / "recovery-reconnect"
-    case.mkdir()
-    _, calls, _ = run(case, EMPTY, [VALID] * 3 + [EMPTY] + [VALID] * 10,
-                      new_runs={4: "record recovery start"})
-    assert calls == ["3 --no-block try-restart kodi.service"], calls
-    assert (case / "start").read_text().strip() == "recovery recovery"
-    assert not (case / "start.recovery").exists()
-
-print("PASS: HDMI monitor re-arms for later headless Kodi runs and leaves connected-start hotplug alone")
+print("PASS: kernel HPD event filtering, idle blocking, bounded EDID recovery and Kodi lifecycle")
