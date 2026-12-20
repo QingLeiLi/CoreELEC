@@ -136,7 +136,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "kodi/0005-e900-pvr-rtp-receive-buffer-trial.patch",
                                          "kodi/0006-e900-rtp-start-clock-preroll-trial.patch",
                                          "pvr.iptvsimple/0001-reject-incomplete-compressed-content.patch",
-                                         "pvr.iptvsimple/0002-refresh-xmltv-in-background.patch"]
+                                         "pvr.iptvsimple/0002-refresh-xmltv-in-background.patch",
+                                         "pvr.iptvsimple/0003-reload-guide-cache-after-clock-adjustment.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"
 HOST_CODEGEN = dict(schema=1, cflags="-march=x86-64 -mtune=generic",
                     upstream_optimize_sha256="8291f139ca78f0d949cc85e6f94b6d48c946fd28485c8ba12d5c810aaec61429")

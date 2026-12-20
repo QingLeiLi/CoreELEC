@@ -1,0 +1,150 @@
+--- a/src/iptvsimple/Epg.h
++++ b/src/iptvsimple/Epg.h
+@@ -60,6 +60,7 @@
+     bool PublishGuide(const std::string& source, const std::string& cache,
+                       const std::string& staged, const pugi::xml_document& document,
+                       const std::string& genres);
++    bool LoadLocalGuideCache();
+     std::vector<unsigned int> GuideChannelIds() const;
+ 
+ 
+@@ -80,7 +81,6 @@
+ 
+     bool ApplyGuide(const pugi::xml_node& root, const std::string& genres = {});
+     bool ApplyGenres(const std::string& data);
+-    void LoadLocalGuideCache();
+     void MergeEpgDataIntoMedia();
+ 
+ 
+--- a/src/iptvsimple/Epg.cpp
++++ b/src/iptvsimple/Epg.cpp
+@@ -201,29 +201,29 @@
+       m_settings->GetUserPath(), m_settings->GetXMLTVCacheFilename() + ".verified"));
+ }
+ 
+-void Epg::LoadLocalGuideCache()
++bool Epg::LoadLocalGuideCache()
+ {
+   const std::string cache = GuideCachePath();
+   if (cache.empty())
+-    return;
++    return false;
+ 
+   std::ifstream input(cache, std::ios::binary | std::ios::ate);
+   const std::string source = RemoteGuideSource();
+   const auto length = input.tellg();
+   if (!input || length <= static_cast<std::streamoff>(source.size() + 1) ||
+       length > static_cast<std::streamoff>(source.size() + 1 + MAX_GUIDE_BYTES))
+-    return;
++    return false;
+ 
+   input.seekg(0);
+   std::string storedSource(source.size() + 1, '\0');
+   if (!input.read(storedSource.data(), storedSource.size()) ||
+       storedSource.compare(0, source.size(), source) != 0 || storedSource.back() != '\0')
+-    return;
++    return false;
+ 
+   std::string data(static_cast<size_t>(length) - storedSource.size(), '\0');
+   pugi::xml_document document;
+-  if (input.read(data.data(), data.size()) && ParseGuide(data, document))
+-    ApplyGuide(document.document_element());
++  return input.read(data.data(), data.size()) && ParseGuide(data, document) &&
++         ApplyGuide(document.document_element());
+ }
+ 
+ bool Epg::ApplyGuide(const pugi::xml_node& root, const std::string& genres)
+@@ -236,13 +236,15 @@
+   }
+ 
+   const auto now = std::time(nullptr);
+-  m_lastStart = now - m_epgMaxPastDaysSeconds;
+-  m_lastEnd = now + m_epgMaxFutureDaysSeconds;
+-  if (!LoadEpgEntries(root, m_lastStart, m_lastEnd))
++  const int start = now - m_epgMaxPastDaysSeconds;
++  const int end = now + m_epgMaxFutureDaysSeconds;
++  if (!LoadEpgEntries(root, start, end))
+   {
+     m_channelEpgs = std::move(previous);
+     return false;
+   }
++  m_lastStart = start;
++  m_lastEnd = end;
+   if (m_settings->GetGenresPathType() == PathType::LOCAL_PATH)
+     LoadGenres();
+   else if (!genres.empty())
+--- a/src/IptvSimple.cpp
++++ b/src/IptvSimple.cpp
+@@ -137,7 +137,8 @@
+ 
+ void IptvSimple::Process()
+ {
+-  unsigned int refreshTimer = 0;
++  std::chrono::steady_clock::duration refreshTimer{};
++  auto lastTick = std::chrono::steady_clock::now();
+   auto nextGuideRefresh = std::chrono::steady_clock::time_point{};
+   std::string previousGuide;
+   time_t lastRefreshTimeSeconds = std::time(nullptr);
+@@ -149,11 +150,18 @@
+ 
+     time_t currentRefreshTimeSeconds = std::time(nullptr);
+     std::tm timeInfo = SafeLocaltime(currentRefreshTimeSeconds);
+-    refreshTimer += static_cast<unsigned int>(currentRefreshTimeSeconds - lastRefreshTimeSeconds);
++    const auto tick = std::chrono::steady_clock::now();
++    const auto elapsed = tick - lastTick;
++    const double clockAdjustment =
++        std::difftime(currentRefreshTimeSeconds, lastRefreshTimeSeconds) -
++        std::chrono::duration<double>(elapsed).count();
++    const bool clockChanged = clockAdjustment < -5 || clockAdjustment > 5;
++    refreshTimer += elapsed;
++    lastTick = tick;
+     lastRefreshTimeSeconds = currentRefreshTimeSeconds;
+ 
+     if (m_settings->GetM3URefreshMode() == RefreshMode::REPEATED_REFRESH &&
+-        refreshTimer >= (m_settings->GetM3URefreshIntervalMins() * 60))
++        refreshTimer >= std::chrono::minutes(m_settings->GetM3URefreshIntervalMins()))
+     {
+       Logger::Log(LEVEL_DEBUG, "%s - Refreshing Channels, Grous and EPG at minute interval: %d", __func__, m_settings->GetM3URefreshIntervalMins());
+       m_reloadChannelsGroupsAndEPG = true;
+@@ -169,6 +177,7 @@
+     std::string guide;
+     std::string cache;
+     std::string genreSource;
++    std::vector<unsigned int> cachedChannels;
+     {
+       std::lock_guard<std::mutex> lock(m_mutex);
+       if (m_running && m_reloadChannelsGroupsAndEPG)
+@@ -180,18 +189,32 @@
+         m_epg.ReloadEPG(); // Reloading EPG also updates media
+ 
+         m_reloadChannelsGroupsAndEPG = false;
+-        refreshTimer = 0;
++        refreshTimer = {};
+         nextGuideRefresh = {};
+       }
+       guide = m_epg.RemoteGuideSource();
+       if (!guide.empty())
+       {
+         cache = m_epg.GuideCachePath();
++        if (clockChanged && m_running)
++        {
++          nextGuideRefresh = {};
++          if (m_epg.LoadLocalGuideCache())
++            cachedChannels = m_epg.GuideChannelIds();
++        }
+         if (m_settings->GetGenresPathType() == PathType::REMOTE_PATH)
+           genreSource = m_settings->GetGenresUrl();
+       }
+     }
+     lastRefreshHour = timeInfo.tm_hour;
++
++    if (!cachedChannels.empty())
++    {
++      for (unsigned int channel : cachedChannels)
++        TriggerEpgUpdate(channel);
++      TriggerRecordingUpdate();
++      Logger::Log(LEVEL_INFO, "%s - Reloaded cached XMLTV after system clock adjustment", __func__);
++    }
+ 
+     if (guide.empty() || !m_running ||
+         (guide == previousGuide && std::chrono::steady_clock::now() < nextGuideRefresh))
