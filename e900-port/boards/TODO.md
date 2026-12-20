@@ -6,7 +6,7 @@
 
   - **U 盘实机首轮（50529545185）**。软重启 boot `883b5afa-2915-4421-bc72-058aa2579a09`，旧 XMLTV 缓存仍在。PVR 后台首次取指南在盒子旧日期下因 TLS 校验失败，日志确认保留缓存。约 0.60 秒后记录直播开始，1080p25 解码计数随后由 5539 增至 7295。ConnMan 在开机 46.386 秒校时。截至开机 184 秒未观察到后台成功发布，当时缓存大小和修改时间均未变化。稍后在北京 HDR 播放期间成功发布 2729 条，写入 528459 字节的 `xmltv.xml.cache-1.verified`，同一播放会话随后持续出帧。仍待验从新缓存启动、无缓存、源超时、坏 XML 和电视端切台观感。[实机记录](evidence/pvr-usb-50529545185-20261220.md)。
 
-- [ ] **PVR 启动期 JSON-RPC 开频道崩溃（2026-12-20）**：Kodi HTTP 已可访问、PVR 仍初始化时，`Player.Open(channelid)` 可在 `CPVRChannelGroup::GetByChannelID` 处崩溃。12 MB 临时库及原库各发生一次，同栈。测试脚本的启动就绪判据需等待 PVR 及当前频道列表，Kodi 源码另查频道组未就绪的路径。已撤掉临时库，systemd 恢复全屏视频。[现场记录](VD1-VPP-CONVERGENCE.md#当前状态与下一项)。
+- [ ] **PVR 启动期 JSON-RPC 开频道崩溃（2026-12-20）**：Kodi HTTP 已可访问、PVR 仍初始化时，`Player.Open(channelid)` 可在 `CPVRChannelGroup::GetByChannelID` 处崩溃。12 MB 临时库及原库各发生一次，同栈。固定 Kodi 源码确认 PVR Manager 先卸载旧组，再加载数据，到最后才置 `STATE_STARTED`。容器已存在时仍可能拿不到电视或电台的全部频道组，原 `GetChannelById()` 直接解引用。decoder 的 `kodi/0003-pvr-channel-lookup-readiness.patch` 让 `Player.Open(channelid)` 在 PVR 启动完成前返回 `FailedToExecute`，共享查询对未初始化的电视／电台组均返回安全结果，保留电视优先命中规则。测试工具也改为等待 `PVR.GetProperties.available` 和当前进程频道列表。补丁对固定源码零 fuzz，提取实际 C++ 函数验证未就绪、电视或电台单独缺失及正常查找，模拟验证轮询和超时，构建缓存回归通过且只使 Kodi 失效。待 ARM 编译和设备验证。已撤掉临时库，systemd 恢复全屏视频。[现场记录](VD1-VPP-CONVERGENCE.md#当前状态与下一项)。
 
 - [ ] **北京 4K HDR 组播起播丢包**。构建 50504106642 的补丁已在 ARM Kodi 直开同源 RTP 验证。端口后保留 `/?buffer_size=8388608`，配合暂时允许 8 MiB 请求，实际 socket 16 MiB 两轮零内核丢包，仍各有约 3.25 秒的 8 帧平台。真实 PVR 基线确认频道缓存项缺少缓冲参数。新版同源直连增大缓冲后四轮零丢包。起播开关实际命中的一轮仍有约 2 秒平台，已核对实时联合同步选钟。待把缓冲接入真实 PVR 并验证连续切台，继续核对实时同步时钟和实际呈现。[同窗证据](VD1-VPP-CONVERGENCE.md#当前状态与下一项)。
 

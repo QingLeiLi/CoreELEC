@@ -1,0 +1,38 @@
+--- a/xbmc/interfaces/json-rpc/PlayerOperations.cpp
++++ b/xbmc/interfaces/json-rpc/PlayerOperations.cpp
+@@ -871,8 +871,12 @@
+   }
+   else if (parameterObject["item"].isMember("channelid"))
+   {
++    auto& pvrManager = CServiceBroker::GetPVRManager();
++    if (!pvrManager.IsStarted())
++      return FailedToExecute;
++
+     const std::shared_ptr<const CPVRChannelGroupsContainer> channelGroupContainer =
+-        CServiceBroker::GetPVRManager().ChannelGroups();
++        pvrManager.ChannelGroups();
+     if (!channelGroupContainer)
+       return FailedToExecute;
+ 
+--- a/xbmc/pvr/channels/PVRChannelGroupsContainer.cpp
++++ b/xbmc/pvr/channels/PVRChannelGroupsContainer.cpp
+@@ -90,11 +90,15 @@
+ 
+ std::shared_ptr<CPVRChannel> CPVRChannelGroupsContainer::GetChannelById(int iChannelId) const
+ {
+-  std::shared_ptr<CPVRChannel> channel = m_groupsTV->GetGroupAll()->GetByChannelID(iChannelId);
+-  if (!channel)
+-    channel = m_groupsRadio->GetGroupAll()->GetByChannelID(iChannelId);
++  const auto tv = m_groupsTV->GetGroupAll();
++  if (tv)
++  {
++    if (auto channel = tv->GetByChannelID(iChannelId))
++      return channel;
++  }
+ 
+-  return channel;
++  const auto radio = m_groupsRadio->GetGroupAll();
++  return radio ? radio->GetByChannelID(iChannelId) : nullptr;
+ }
+ 
+ std::shared_ptr<CPVRChannel> CPVRChannelGroupsContainer::GetChannelForEpgTag(
