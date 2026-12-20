@@ -59,3 +59,5 @@ decoder 的 Kodi unit 随每次启动记录 systemd Invocation ID 与显示状�
 主机使用安装脚本产出的实际 overlay 验证内核事件过滤、空闲阻塞、订阅竞态、正常拔插、同 boot 后续无屏重启、EDID 时序变化及恢复期间 HPD 抖动。仍需打包后实测无屏启动接回、正常拔插及恢复期间插头抖动。
 
 在当前盒子上用隔离进程订阅内核事件并确认可读到真实 HPD 与模式，systemd 255 对新 unit 的离线检查通过。5 秒空闲试跑消耗 2.721 毫秒 CPU（单核口径约 0.054%），测试进程峰值 RSS 为 9332 KiB，其中包含 Python 与测量脚本。
+
+用户在运行中的 USB 50529545185 拔插 HDMI。被动监听从内核 `amhdmitx0` 依次收到 `hdmitx_hpd=0`、`hdmitx_hpd=1`，间隔 5.420 秒。插入事件时 HPD/ready 已恢复为 1，模式保持 1080p50、Kodi PID 始终为 29705。驱动记录从 `plugin` 到 `rc=0` 约 178 ms，该时间是驱动配置耗时。用户确认电视画面恢复。原始记录 `cloud-artifacts/50529545185/hdmi-hpd-live-replug-20261220.log`。本轮验证了真实事件和正常会话拔插，事件驱动恢复尚待无屏启动复测。
