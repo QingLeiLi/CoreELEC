@@ -17,6 +17,55 @@ RENDER = re.compile(
 
 AUDIO = re.compile(r"OutputPacket: pts:(-?[\d.]+) curr_pts:(-?[\d.]+) clock:(-?[\d.]+)")
 RESYNC = re.compile(r"CVideoPlayer(Audio|Video) - CDVDMsg::GENERAL_RESYNC\((-?[\d.]+)")
+KODI_THREAD = re.compile(r" T:(\d+)\s")
+RTP_EXTRADATA = re.compile(r"RTP stream parameters changed: stream (\d+) extradata (\d+) -> (\d+)")
+
+
+def startup_phases(lines, begin, candidates):
+    """Read native Kodi milestones, preserving unobserved times as null."""
+    pending_probes = {}
+    probes = []
+    demux_changes = []
+    extradata_changes = []
+    hevc_opens = []
+
+    def elapsed(stamp):
+        return round((stamp - begin).total_seconds(), 3)
+
+    for stamp, line in lines:
+        thread = KODI_THREAD.search(line)
+        if thread is None:
+            continue
+        thread_id = thread[1]
+        if "Open - avformat_find_stream_info starting" in line:
+            pending_probes[thread_id] = stamp
+        elif "Open - av_find_stream_info finished" in line:
+            started = pending_probes.pop(thread_id, None)
+            probes.append({
+                "start_s": elapsed(started) if started is not None else None,
+                "end_s": elapsed(stamp),
+                "duration_s": round((stamp - started).total_seconds(), 3)
+                if started is not None else None,
+            })
+        elif "CDVDDemuxFFmpeg::Read() stream change" in line:
+            demux_changes.append(elapsed(stamp))
+        elif "CAMLCodec::OpenDecoder hints." in line and "hints.codec(173)" in line:
+            hevc_opens.append(elapsed(stamp))
+        elif match := RTP_EXTRADATA.search(line):
+            stream, previous, current = map(int, match.groups())
+            extradata_changes.append({"at_s": elapsed(stamp), "stream": stream,
+                                      "previous_bytes": previous, "current_bytes": current})
+
+    selected = next((row[0] for row in candidates if row[3] and not row[4]), None)
+    return {
+        "stream_info_probes": probes,
+        "unmatched_probe_starts_s": sorted(map(elapsed, pending_probes.values())),
+        "demux_stream_changes_s": demux_changes,
+        "rtp_extradata_changes": extradata_changes,
+        "hevc_decoder_open_attempts_s": hevc_opens,
+        "first_clock_selected_sample_after_decode_sample_s":
+            elapsed(selected) if selected is not None else None,
+    }
 
 
 def software_av(render, audio, resyncs, sink_errors):
@@ -125,6 +174,7 @@ def report(start, end, rows):
     render = []
     sync_branches = []
     audio = []
+    kodi_lines = []
     resyncs = {"audio": [], "video": []}
     sink_errors = 0
     for row in rows:
@@ -134,6 +184,7 @@ def report(start, end, rows):
         stamp = datetime.fromisoformat(line[:23])
         if not begin_time <= stamp <= end_time:
             continue
+        kodi_lines.append((stamp, line))
         match = RENDER.search(line)
         if match:
             render.append((stamp, float(match[1]), float(match[2]), match[3] == "1", match[4] == "1"))
@@ -193,6 +244,7 @@ def report(start, end, rows):
         "decoded_counter_decreases": sum(a[1] > b[1] for a, b in zip(frames, frames[1:])),
         "render_samples_after_first_decode_sample": len(candidates),
         "queue_wait": queue_wait,
+        "startup_phases": startup_phases(kodi_lines, begin_time, candidates),
         "sync_events": sync_branches,
         "software_av": software_av(candidates, sorted(audio), resyncs, sink_errors),
     }
