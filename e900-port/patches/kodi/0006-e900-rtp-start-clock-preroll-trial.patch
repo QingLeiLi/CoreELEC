@@ -1,0 +1,36 @@
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -2070,10 +2070,30 @@
+       }
+       else if (m_CurrentAudio.starttime != DVD_NOPTS_VALUE && m_CurrentAudio.packets > 0)
+       {
++        clock = m_CurrentAudio.starttime - m_CurrentAudio.cachetime;
+         if (m_pInputStream->IsRealtime())
+-          clock = m_CurrentAudio.starttime - m_CurrentAudio.cachetime - DVD_MSEC_TO_TIME(1000);
+-        else
+-          clock = m_CurrentAudio.starttime - m_CurrentAudio.cachetime;
++        {
++          // Try removing only the fixed live preroll after both RTP tracks have reported a
++          // valid start. Preserve the reported audio delay and the video cache bound below.
++          const bool hevcRtpFirstSync =
++              !m_State.streamsReady && m_playSpeed == DVD_PLAYSPEED_NORMAL &&
++              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC &&
++              m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_WAITSYNC &&
++              m_CurrentVideo.starttime != DVD_NOPTS_VALUE && m_CurrentVideo.packets > 0 &&
++              m_CurrentVideo.hint.codec == AV_CODEC_ID_HEVC &&
++              m_pInputStream->GetURL().IsProtocol("rtp");
++          const bool skipFixedPreroll =
++              hevcRtpFirstSync && XFILE::CFile::Exists("/run/e900-rtp-clock-preroll-trial");
++          if (!skipFixedPreroll)
++            clock -= DVD_MSEC_TO_TIME(1000);
++
++          if (hevcRtpFirstSync)
++            CLog::Log(LOGDEBUG,
++                      "E900 RTP clock: fixed preroll {} ms, audio candidate {:.3f}, "
++                      "video bound {:.3f}",
++                      skipFixedPreroll ? 0 : 1000, clock / DVD_TIME_BASE,
++                      (m_CurrentVideo.starttime - m_CurrentVideo.cachetotal) / DVD_TIME_BASE);
++        }
+ 
+         if (m_CurrentVideo.starttime != DVD_NOPTS_VALUE && (m_CurrentVideo.packets > 0))
+         {
