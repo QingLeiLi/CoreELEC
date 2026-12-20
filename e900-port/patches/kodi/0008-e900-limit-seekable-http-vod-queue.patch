@@ -1,0 +1,129 @@
+Subject: [E900] restore the Kodi Omega queue time limit for seekable HTTP VOD
+
+Reuse the upstream GetLevel() fullness rule for this input type,
+retain CoreELEC byte limits, and remove the fork-only per-packet log.
+Reference: xbmc/xbmc tag 21.3-Omega.
+
+--- a/xbmc/cores/VideoPlayer/DVDMessageQueue.h
++++ b/xbmc/cores/VideoPlayer/DVDMessageQueue.h
+@@ -80,7 +80,8 @@
+   void WaitUntilEmpty();
+ 
+   // non messagequeue related functions
+-  bool IsFull() const { return GetLevel(true) == 100; }
++  bool IsFull() const;
++  void SetTimeBasedFullness(bool enabled);
+   int GetLevel(bool data_level = false) const;
+ 
+   void SetMaxDataSize(int iMaxDataSize) { m_iMaxDataSize = iMaxDataSize; }
+@@ -99,6 +100,8 @@
+   mutable CCriticalSection m_section;
+ 
+   std::atomic<bool> m_bAbortRequest = false;
++  std::atomic<bool> m_timeBasedFullness{false};
++  mutable std::atomic<bool> m_reportedTimeFullness{false};
+   bool m_bInitialized;
+   bool m_drain = false;
+ 
+--- a/xbmc/cores/VideoPlayer/DVDMessageQueue.cpp
++++ b/xbmc/cores/VideoPlayer/DVDMessageQueue.cpp
+@@ -307,6 +307,32 @@
+   }
+ }
+ 
++void CDVDMessageQueue::SetTimeBasedFullness(bool enabled)
++{
++  m_reportedTimeFullness.store(false, std::memory_order_relaxed);
++  m_timeBasedFullness.store(enabled, std::memory_order_relaxed);
++}
++
++bool CDVDMessageQueue::IsFull() const
++{
++  // Retain the CoreELEC byte limit. For seekable HTTP VOD, also use the
++  // Kodi Omega fullness rule, which falls back to bytes without timestamps.
++  const int byteLevel = GetLevel(true);
++  if (byteLevel == 100)
++    return true;
++  if (!m_timeBasedFullness.load(std::memory_order_relaxed))
++    return false;
++
++  const bool full = GetLevel() == 100;
++  if (full && !m_reportedTimeFullness.load(std::memory_order_relaxed) &&
++      !m_reportedTimeFullness.exchange(true, std::memory_order_relaxed))
++  {
++    CLog::Log(LOGINFO, "E900 VOD queue: {} reached time limit (queued={}s bytes={}%)",
++              m_owner, GetTimeSize(), byteLevel);
++  }
++  return full;
++}
++
+ int CDVDMessageQueue::GetLevel(bool data_level) const
+ {
+   std::unique_lock<CCriticalSection> lock(m_section);
+--- a/xbmc/cores/VideoPlayer/IVideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/IVideoPlayer.h
+@@ -44,6 +44,7 @@
+   virtual void FlushMessages() = 0;
+   virtual bool IsInited() const = 0;
+   virtual bool AcceptsData() const = 0;
++  virtual void SetTimeBasedQueueLimit(bool) {}
+   virtual bool IsStalled() const = 0;
+ 
+   enum ESyncState
+--- a/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerAudio.h
+@@ -41,6 +41,10 @@
+ 
+   // waits until all available data has been rendered
+   bool AcceptsData() const override;
++  void SetTimeBasedQueueLimit(bool enabled) override
++  {
++    m_messageQueue.SetTimeBasedFullness(enabled);
++  }
+   bool HasData() const override { return m_messageQueue.GetDataSize() > 0; }
+   int  GetLevel() const override { return m_messageQueue.GetLevel(); }
+   bool IsInited() const override { return m_messageQueue.IsInited(); }
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+@@ -56,6 +56,10 @@
+   void CloseStream(bool bWaitForBuffers) override;
+   void Flush(bool sync) override;
+   bool AcceptsData() const override;
++  void SetTimeBasedQueueLimit(bool enabled) override
++  {
++    m_messageQueue.SetTimeBasedFullness(enabled);
++  }
+   bool HasData() const override;
+   bool IsInited() const override;
+   void SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority = 0) override;
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -861,6 +861,18 @@
+   if (len > 0 && tim > 0)
+     m_pInputStream->SetReadRate(static_cast<uint32_t>(len * 1000 / tim));
+ 
++  const auto inputUrl = m_pInputStream->GetURL();
++  const bool timeBasedQueue = len > 0 && tim > 0 && !m_item.HasPVRChannelInfoTag() &&
++                              !URIUtils::IsPVRChannel(m_item.GetPath()) &&
++                              m_pInputStream->IsStreamType(DVDSTREAM_TYPE_FILE) &&
++                              !m_pInputStream->IsRealtime() &&
++                              (inputUrl.IsProtocol("http") || inputUrl.IsProtocol("https")) &&
++                              m_pInputStream->Seek(0, SEEK_POSSIBLE) == 1;
++  m_VideoPlayerAudio->SetTimeBasedQueueLimit(timeBasedQueue);
++  m_VideoPlayerVideo->SetTimeBasedQueueLimit(timeBasedQueue);
++  if (timeBasedQueue)
++    CLog::Log(LOGINFO, "E900 VOD queue: Kodi Omega time limit enabled for seekable HTTP");
++
+   m_offset_pts = 0;
+ 
+   return true;
+@@ -1746,9 +1758,6 @@
+   if (CheckSceneSkip(m_CurrentVideo))
+     drop = true;
+ 
+-  CLog::Log(LOGDEBUG, "CVideoPlayer::ProcessVideoData size:{:d} dts:{:.3f} pts:{:.3f} dur:{:.3f}ms, clock:{:.3f} level:{:d}",
+-    pPacket->iSize, pPacket->dts/DVD_TIME_BASE, pPacket->pts/DVD_TIME_BASE, pPacket->duration/1000.0,
+-    static_cast<double>(m_clock.GetClock()/DVD_TIME_BASE),m_processInfo->GetLevelVQ());
+   m_VideoPlayerVideo->SendMessage(std::make_shared<CDVDMsgDemuxerPacket>(pPacket, drop));
+ 
+   if (!drop)

@@ -95,6 +95,12 @@ with tempfile.TemporaryDirectory(prefix="e900-cache-check-") as temporary:
                for profile in ("baseline", "identify", "hdmi"))
     updated = dict(previous, patches=[dict(source=rtp_start_patch, sha256="rtp-start-patch")])
     assert installer.invalidated_packages(previous, updated) == ["kodi"]
+    vod_patch = "kodi/0008-e900-limit-seekable-http-vod-queue.patch"
+    assert vod_patch in installer.selected_patches("decoder")
+    assert all(vod_patch not in installer.selected_patches(profile)
+               for profile in ("baseline", "identify", "hdmi"))
+    updated = dict(previous, patches=[dict(source=vod_patch, sha256="vod-queue-patch")])
+    assert installer.invalidated_packages(previous, updated) == ["kodi"]
     epg_patch = "pvr.iptvsimple/0001-reject-incomplete-compressed-content.patch"
     assert epg_patch in installer.selected_patches("decoder")
     assert all(epg_patch not in installer.selected_patches(profile)
