@@ -1,7 +1,7 @@
 Subject: [E900] restore the Kodi Omega queue time limit for seekable HTTP VOD
 
 Reuse the upstream GetLevel() fullness rule for this input type,
-retain CoreELEC byte limits, and remove the fork-only per-packet log.
+retain CoreELEC byte limits, and make the fork-only packet log opt-in.
 Reference: xbmc/xbmc tag 21.3-Omega.
 
 --- a/xbmc/cores/VideoPlayer/DVDMessageQueue.h
@@ -96,12 +96,24 @@ Reference: xbmc/xbmc tag 21.3-Omega.
    bool HasData() const override;
    bool IsInited() const override;
    void SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority = 0) override;
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -512,6 +512,7 @@
+   int m_playSpeed;
+   int m_streamPlayerSpeed;
+   int m_demuxerSpeed = DVD_PLAYSPEED_NORMAL;
++  bool m_logVideoPackets = false;
+   struct SSpeedState
+   {
+     double lastpts{0.0}; // holds last display pts during ff/rw operations
 --- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
-@@ -861,6 +861,18 @@
+@@ -861,6 +861,20 @@
    if (len > 0 && tim > 0)
      m_pInputStream->SetReadRate(static_cast<uint32_t>(len * 1000 / tim));
  
++  m_logVideoPackets = XFILE::CFile::Exists("/run/e900-video-packet-log");
++
 +  const auto inputUrl = m_pInputStream->GetURL();
 +  const bool timeBasedQueue = len > 0 && tim > 0 && !m_item.HasPVRChannelInfoTag() &&
 +                              !URIUtils::IsPVRChannel(m_item.GetPath()) &&
@@ -117,13 +129,22 @@ Reference: xbmc/xbmc tag 21.3-Omega.
    m_offset_pts = 0;
  
    return true;
-@@ -1746,9 +1758,6 @@
+@@ -1746,9 +1760,15 @@
    if (CheckSceneSkip(m_CurrentVideo))
      drop = true;
  
 -  CLog::Log(LOGDEBUG, "CVideoPlayer::ProcessVideoData size:{:d} dts:{:.3f} pts:{:.3f} dur:{:.3f}ms, clock:{:.3f} level:{:d}",
 -    pPacket->iSize, pPacket->dts/DVD_TIME_BASE, pPacket->pts/DVD_TIME_BASE, pPacket->duration/1000.0,
 -    static_cast<double>(m_clock.GetClock()/DVD_TIME_BASE),m_processInfo->GetLevelVQ());
++  if (m_logVideoPackets &&
++      CServiceBroker::GetLogging().CanLogComponent(LOGVIDEO))
++  {
++    CLog::Log(LOGDEBUG,
++              "CVideoPlayer::ProcessVideoData size:{:d} dts:{:.3f} pts:{:.3f} dur:{:.3f}ms, clock:{:.3f} level:{:d}",
++              pPacket->iSize, pPacket->dts / DVD_TIME_BASE, pPacket->pts / DVD_TIME_BASE,
++              pPacket->duration / 1000.0, m_clock.GetClock() / DVD_TIME_BASE,
++              m_processInfo->GetLevelVQ());
++  }
    m_VideoPlayerVideo->SendMessage(std::make_shared<CDVDMsgDemuxerPacket>(pPacket, drop));
  
    if (!drop)
