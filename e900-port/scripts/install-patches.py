@@ -133,6 +133,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "kodi/0002-e900-rtp-video-start-trial.patch",
                                          "kodi/0003-pvr-channel-lookup-readiness.patch",
                                          "kodi/0004-e900-pvr-close-outgoing-video-trial.patch",
+                                         "kodi/0005-e900-pvr-rtp-receive-buffer-trial.patch",
                                          "pvr.iptvsimple/0001-reject-incomplete-compressed-content.patch",
                                          "pvr.iptvsimple/0002-refresh-xmltv-in-background.patch"]
 BOARD = "gxlx2_p291_1g_e900v21c"

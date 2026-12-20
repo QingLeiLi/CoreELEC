@@ -6,6 +6,10 @@
 
 ## 当前状态与下一项
 
+**真实 PVR 的 RTP 缓冲接入。** decoder 的 `0005-e900-pvr-rtp-receive-buffer-trial.patch` 默认关闭。存在 `/run/e900-pvr-rtp-buffer` 时，Kodi 在 `GetFFMpegOptionsFromInput()` 仅对使用 FFmpeg 的 RTP 直播频道传 8 MiB 接收缓冲请求。PVR 的 `StartPlayback()` 用 `SetDynPath()` 更新实际 URL，保留频道标签。Kodi 的两次开流都会重新生成选项字典。FFmpeg 在 RTP `read_header` 前把字典应用到私有配置，此配置传给探测和 SDP 重开；已有 URL 参数仍会覆盖。HTTP、RTSP、UDP 直开及无 PVR 标签的 RTP 不命中。该变更无需改频道列表，不会为其他流自动配置系统上限。测试时同时临时设 `net.core.rmem_max=8388608`，结束后删标记并恢复原上限。
+
+实机当前 IPTV 有线地址缺失，组播未能加入。改用独立 ARM FFmpeg 进程，经本机回环接收现有北京 HDR 样片，保持 Kodi 和电视状态。四轮按默认、字典、字典、默认。同样的内核上限下，字典两轮 RTP/RTCP 套接字均读回 16777216 字节，UDP 溢出增量均为 0。默认两轮均为 786432 字节，人工回放负载下分别溢出 2096、2530。此独立测试验证了参数传递和接收缓冲，不用其探测耗时估算真实首屏。实机原上限 212992 已恢复。原始记录 `cloud-artifacts/50529545185/rtp-dictionary-loopback-20261220.log`。新补丁尚未 ARM 构建。下一轮接回 IPTV 网线后，用新 U 盘从真实 PVR 复核选项、套接字丢包和 CCTV-2 回归，再测起播开关与音画同步。
+
 **PVR 换台提前关闭旧硬解试验。** decoder 的 `0004-e900-pvr-close-outgoing-video-trial.patch` 默认关闭。仅当旧、新项目是不同 PVR 直播频道、旧视频为硬解、音频线程已经启动且存在 `/run/e900-pvr-close-old-video` 时，复用 `CloseStream(false)` 关闭旧视频线程及 codec。成功关闭后只在本次 flush 排除旧视频的重置与同步等待，旧音频、其他轨道、渲染队列与新流探测仍走已有流程。普通 seek、同台重开、软解和无活动音频都走原路径。解码器关闭仍可能让电视出现短暂黑场。该试验的验收顺序为等 PVR 初始化完成、保持相同节目源及 HDMI 模式、按关开开关对照真实 PVR 的 CCTV-2→北京 HDR 及反向。记录 `closed outgoing video before probing`、旧 codec reset/重建次数、请求到连续出帧、播放线程 CPU 与电视观感。删除标记后下一次切台恢复原流程。按固定 Kodi 源码顺序应用无 fuzz，提取的实际条件和 flush 分支通过本地主机 C++ 验证，构建缓存检查通过。尚未 ARM 编译或部署。
 
 **2026-12-20 Kodi 播放级探测对照中止，发现 PVR 启动期崩溃。** 当前镜像的 FFmpeg 提取库和临时库只改变 `probesize` 默认值，独立 ARM 进程分别读回 5000000 和 12000000。5 MB 基线直开同源两轮 UDP 零丢包，各打开一次 HEVC，无流重开，切开后达到 25 帧用时 5.579 和 7.162 秒。注入仅在 `/run`，脚本在 Kodi 的 HTTP JSON-RPC 已接受连接但 PVR 尚未启动完成时调用 `Player.Open(channelid)`，导致崩溃。撤掉临时库后，恢复脚本同样过早调用频道接口，原库进程也发生同样崩溃。两份栈均为 `CPlayerOperations::Open → CPVRChannelGroupsContainer::GetChannelById → CPVRChannelGroup::GetByChannelID → pthread_mutex_lock`。12 MB 未开始有效播放轮，不能与 5 MB 比较。systemd 自动恢复后原库已读回，临时 drop-in 不存在，UDP 上限 212992，Kodi 进入全屏视频，音量 55、未静音。等待电视端恢复确认。以后实机自动化等 PVR Manager 完成并取得当前频道列表后才发频道切换，不沿用上一进程缓存的 ID。原始基线 `cloud-artifacts/50529545185/kodi-probe-ab-20261220.jsonl`，实机崩溃日志时间 `104639` 和 `104740`。

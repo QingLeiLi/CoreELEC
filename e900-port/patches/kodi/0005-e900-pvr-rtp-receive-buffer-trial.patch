@@ -1,0 +1,18 @@
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -776,6 +776,15 @@
+   CURL url = m_pInput->GetURL();
+   AVDictionary* options = nullptr;
+ 
++  // The RTP demuxer carries this receive-buffer request into the probe and SDP sockets.
++  if (input && url.IsProtocol("rtp") && input->GetItem().HasPVRChannelInfoTag() &&
++      XFILE::CFile::Exists("/run/e900-pvr-rtp-buffer"))
++  {
++    constexpr int receiveBuffer = 8 * 1024 * 1024;
++    av_dict_set_int(&options, "buffer_size", receiveBuffer, 0);
++    CLog::Log(LOGDEBUG, "E900 PVR RTP: requested {} byte receive buffer", receiveBuffer);
++  }
++
+   // For a local file we need the following protocol whitelist
+   if (url.GetProtocol().empty() || url.IsProtocol("file"))
+     av_dict_set(&options, "protocol_whitelist", "file,http,https,tcp,tls,crypto", 0);
