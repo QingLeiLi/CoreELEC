@@ -117,6 +117,10 @@ U 盘脚本将 Linux 启动参数设为 `vout=1080p50hz,en`。initramfs 的 Amlo
 
 **2026-12-19 最新实机的一次启动记录。** boot `0ea0af6f-7fcb-441a-b71f-26cf34aeecf5` 中，0.543 秒读到 ISA 格式 `0x0`，0.625 秒候选状态为 `armed=0 hpd=1 ready=0 vic=0 hdmi=-1`。1.359 秒完整设模成功并启用 VIC 31 的 ENCP。3.966 秒发生 plug-out，5.681 秒 plug-in，5.887 秒再次设模成功。该轮验证了格式未知时回退至完整设模，仍待捕到 BL33 确实先建立有效输出且电视保持信号的一轮。启动资料归档为 `cloud-artifacts/50193322269/hdmi-boot-current-20261219.log`。
 
+**2026-12-20 已武装的接管因色深不同回退。** 同一 U 盘镜像的 boot `7b92cd0d-962b-4e8c-b2cf-0f314e94c47f` 在 0.620 秒读到 `armed=1 hpd=1 ready=1 vic=31 hdmi=1 drm=0`。1.269 秒实际读到 YUV444 深度码 4（8 位），目标深度码为 6（12 位），所以匹配为 0。1.340 秒完整配置 VIC 31、YUV444 12 位，1.351 秒成功。固定驱动在格式属性里没有显式 `bit` 时依据 EDID 自动选择色深，这次日志与该逻辑一致。17.484 秒为同 boot 首个 Kodi GUI EGL 提交，电视实际信号连续性待观察。
+
+**下一次单变量实测。** 只把已复核的 U 盘启动脚本 `s905_autoscript` 加上 `hdmitx=444,8bit`。保留 1080p50、BL、内核、选盘顺序和其余文件。当前活动脚本的 SHA-256 为 `278bef2c70491d385b98da36674e9b5450483e03cb961ad71c18d328e01b0d1f`，在现有归档中已找到字节一致的原件。新的 U-Boot 容器通过头和负载校验，提取固定内核的 `hdmitx_boot_para_setup` 主机执行得到 `444,8bit`。原件、对照件和摘要保存在 `cloud-artifacts/50504106642/bl33-8bit-trial/`，文件还未部署。接屏启动后先检查 `/proc/cmdline` 确实含该参数，再核对 `match=1`、`hdmi.bl33_link_kept`、首次 worker 有没有重设 VIC，以及电视能否保持信号。完成后恢复原脚本并单独验证实际晚接和普通热插拔。仅比较一次性启动输出，不能用本试验证明播放时可沿用固定 8 位色深。
+
 **下一版同一 U 盘镜像的验收顺序。** HDMI 插入 worker 在实际 GPIO 为高时输出一次 `hdmi.plugin_result`，包括设模返回值、VIC、ENCP enable、到 TX 的路由、视频时钟和门控、PHY、PLL。与 `/proc/interrupts` 的 VSYNC 增量及旧电视信号状态对齐，寄存器状态不能替代后两项。先保持 HDMI 接通冷启，检查接管报告及原电视画面。再从同一镜像无 HDMI 启动，等 Kodi 起来后接回原电视，采启动日志、`e900-debug.py flow`、已有 `e900-hdmi-snapshot.py` 固定寄存器快照及 HDMI monitor journal。若再次出现 HPD=1 且 VSYNC=0，先保留这一窗口再恢复电视，不在无信号时重复播放。
 
 ### 红外恢复等待和内核跳转计时
