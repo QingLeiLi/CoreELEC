@@ -17,7 +17,7 @@ SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 SIMPLE_SKIN = 'skin.e900.simple'
-SIMPLE_SKIN_VERSION = '1.1.0'
+SIMPLE_SKIN_VERSION = '1.1.1'
 SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
@@ -218,6 +218,11 @@ def install_simple_skin(addons, home):
     # creates list providers, and both layouts keep their own default control.
     selector = ET.Element('window')
     layouts = ET.Element('includes')
+    artwork = ET.SubElement(layouts, 'variable', name='E900HomeArtwork')
+    for art in ('poster', 'tvshow.poster', 'thumb'):
+        item_art = f'ListItem.Art({art})'
+        ET.SubElement(artwork, 'value', condition=f'!String.IsEmpty({item_art})').text = f'$INFO[{item_art}]'
+    ET.SubElement(artwork, 'value').text = 'DefaultVideo.png'
     for name, layout, condition in (
             ('E900SimpleHome', simple_home, '!Skin.HasSetting(e900_full_home)'),
             ('E900FullHome', full_home, 'Skin.HasSetting(e900_full_home)')):

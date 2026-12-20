@@ -127,8 +127,17 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     options = parse_qs(plugin.query)
     items = urlsplit(options['url'][0])
     assert options['mode'] == ['GET_CONTENT'] and items.path == '/Users/{userid}/Items'
-    assert parse_qs(items.query)['IncludeItemTypes'] == ['Movie']
+    assert parse_qs(items.query)['IncludeItemTypes'] == ['Movie,Episode']
     assert parse_qs(items.query)['Limit'] == [content.get('limit')]
+    artwork = layouts.findall("variable[@name='E900HomeArtwork']/value")
+    assert [value.text for value in artwork] == [
+        '$INFO[ListItem.Art(poster)]', '$INFO[ListItem.Art(tvshow.poster)]',
+        '$INFO[ListItem.Art(thumb)]', 'DefaultVideo.png',
+    ]
+    assert all(value.get('condition') == f'!String.IsEmpty({value.text[6:-1]})' for value in artwork[:-1])
+    for layout_name in ('itemlayout', 'focusedlayout'):
+        textures = home.findall(f"controls/control[@id='20']/{layout_name}/control/texture")
+        assert any(texture.text == '$VAR[E900HomeArtwork]' for texture in textures)
     # The same final-image hook must register the whole native IPTV closure,
     # reject a damaged binary, and recover idempotently after restoration.
     iptv_ids = {p['addon'] for p in language.IPTV_PACKAGES}
