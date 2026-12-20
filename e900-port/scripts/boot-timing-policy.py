@@ -27,6 +27,16 @@ e900_bt_mark() {
   return "${2:-0}"
 }
 '''
+HEADLESS_WAIT = '''    # Give a sink time to assert HPD before shortening an explicit headless startup.
+    if [ -f /run/e900-fast-headless-kodi ] && [ "$TIMEWAITED" -ge 2 ] &&
+       grep -q '^[[:space:]]*0[[:space:]]*$' /sys/class/amhdmitx/amhdmitx0/hpd_state 2>/dev/null &&
+       grep -q '^[[:space:]]*0[[:space:]]*$' /sys/class/amhdmitx/amhdmitx0/ready 2>/dev/null; then
+      echo "HDMI disconnected. Proceeding with explicit headless Kodi startup."
+      TIMEOUT=$TIMEWAITED
+      break
+    fi
+'''
+
 def block(code):
     return '# E900_BT_BEGIN\n'+code+'# E900_BT_END\n'
 def insert(s, anchor, addition, after=False):
@@ -35,8 +45,9 @@ def insert(s, anchor, addition, after=False):
     return s.replace(anchor, anchor+block(addition) if after else block(addition)+anchor)
 def instrument(path, base):
     if path == PATHS[2]:
-        return insert(base, '# SPDX-License-Identifier: GPL-2.0-or-later\n',
-                      COMMON + "e900_bt_mark kodi.dispcap_wait.begin\ntrap 'e900_bt_mark kodi.dispcap_wait.end \"$?\"' EXIT\n", True)
+        s = insert(base, '# SPDX-License-Identifier: GPL-2.0-or-later\n',
+                   COMMON + "e900_bt_mark kodi.dispcap_wait.begin\ntrap 'e900_bt_mark kodi.dispcap_wait.end \"$?\"' EXIT\n", True)
+        return insert(s, '    sleep "$WAIT"\n', HEADLESS_WAIT)
     if path == PATHS[0]:
         anchor='/usr/bin/busybox mount -t tmpfs -o mode=755,size=20%,nr_inodes=800k,nosuid,nodev,strictatime tmpfs /run\n'
         s=insert(base, anchor, COMMON+'e900_bt_mark init.special_mounts_ready\n', True)

@@ -38,6 +38,51 @@ with tempfile.TemporaryDirectory(prefix='e900-boot-timing-') as tmp:
             stripped=re.sub(r'^# E900_BT_BEGIN\n.*?^# E900_BT_END\n','',content,flags=re.M|re.S)
             assert stripped==originals[path], 'Altered original boot commands: ' + path
     assert fixes==policy.plan(P,repo,True,[f[2] for f in fixes])
+    display_wait = (repo/policy.PATHS[2]).read_text()
+    for name, enabled, hpd, ready, user_cap, late_cap, expected in (
+        ('default', False, '0', '0', False, None, 61),
+        ('headless', True, '0', '0\r\n', False, None, 2),
+        ('connected', True, '1', '0', False, 4, 4),
+        ('ready-with-low-hpd', True, '0', '1', False, 4, 4),
+        ('unknown-hpd', True, None, '0', False, 4, 4),
+        ('user-override', True, '0', '0', True, None, 0),
+    ):
+        case = root/name
+        case.mkdir()
+        (case/'cap').touch()
+        if enabled:
+            (case/'headless').touch()
+        if hpd is not None:
+            (case/'hpd').write_text(hpd)
+        (case/'ready').write_text(ready)
+        if user_cap:
+            (case/'disp_cap').write_text('1080p50hz\n')
+        substitutions = {
+            '/storage/.kodi/userdata': str(case),
+            '/sys/class/amhdmitx/amhdmitx0/disp_cap': str(case/'cap'),
+            '/sys/class/amhdmitx/amhdmitx0/hpd_state': str(case/'hpd'),
+            '/sys/class/amhdmitx/amhdmitx0/ready': str(case/'ready'),
+            '/run/e900-fast-headless-kodi': str(case/'headless'),
+            '/run/disp_add': str(case/'fallback'),
+            '/dev/kmsg': str(case/'kmsg'),
+        }
+        source = display_wait
+        for before, after in substitutions.items():
+            source = source.replace(before, after)
+        fake_sleep = f'    printf s >> "{case/"waits"}"\n'
+        if late_cap is not None:
+            fake_sleep += f'    [ "$TIMEWAITED" -ne {late_cap-1} ] || printf "1080p50hz\\n" > "$SYSTEMDISPCAP"\n'
+        if name == 'connected':
+            # HPD asserts during the initial grace period, before the branch may short-circuit.
+            (case/'hpd').write_text('0')
+            fake_sleep += f'    [ "$TIMEWAITED" -ne 0 ] || printf 1 > "{case/"hpd"}"\n'
+        source = source.replace('    sleep "$WAIT"\n', fake_sleep)
+        result = subprocess.run(['sh', '-c', source], capture_output=True, text=True, check=True)
+        waits = case/'waits'
+        assert (len(waits.read_text()) if waits.exists() else 0) == expected, (name, result.stdout)
+        assert ('Proceeding with explicit headless' in result.stdout) == (name == 'headless'), name
+        assert (case/'fallback').exists() == (name in ('headless', 'default')), name
+
     # Exercise both supported reference states even when a developer runs this
     # against an untouched checkout: CI starts from already-managed scripts.
     managed = {path:content for path,content,_ in fixes}
