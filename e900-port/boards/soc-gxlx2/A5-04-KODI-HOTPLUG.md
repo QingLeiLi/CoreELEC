@@ -37,3 +37,13 @@
 USB 50529545185 的 Kodi 时钟对照两次进入 `start-pre`，`aml-wait-for-dispcap.sh` 在 HPD=0、ready=0、用户与系统能力列表均空时等待约 61 秒。decoder 的启动策略现支持在服务启动前放置 `/run/e900-fast-headless-kodi`，允许能力列表仍空且 HPD 与 ready 明确为 0 时结束两秒等待，沿用原脚本的回退步骤。两秒内 HPD 拉高、任一状态缺失、用户已提供能力列表或未放置标记时，继续原行为。标记只在当前 boot 有效，默认关闭。这样可在无显示器调试时加快软重启，并把机器是否能从晚接 HDMI 恢复留作独立验收。
 
 使用实际安装版本 U 盘、实机节点和隔离的临时输出测试新脚本，耗时 2.04 秒，未重启 Kodi。实机 `ready` 带 CRLF，检查已接受空白而仍要求状态值为 0。主机测试覆盖默认 61 秒、HPD 在宽限期拉高时继续等 EDID、ready 已置位、节点缺失和用户覆盖。编译缓存只清 Kodi。下一版要测 Kodi 完整启动、晚接恢复以及正常接线启动，当前 USB 服务仍用原脚本。
+
+## 同一 boot 内 Kodi 无屏重启后再插 HDMI（2026-12-20）
+
+USB 50529545185，boot `883b5afa-2915-4421-bc72-058aa2579a09`。systemd 实读显示 HDMI 监控进程在该 boot 约 15.120 秒启动、15.206 秒成功退出。启动期 HDMI 在约 1.319 秒已有有效模式，满足监控脚本的立即退出条件。monitor 由 `kodi.target.wants` 拉起，unit 只有 `After=kodi.service`，因此 Kodi 在同一 boot 内单独重启时没有重新启动 monitor。
+
+Kodi 20:06:55 开始等显示能力，超时后 20:06:57 无屏启动。PID 25523 的窗口创建日志记录请求为 1280×720、0 Hz，最后一条 `CreateNewWindow` 在 20:07:34。内核在 41538.521 秒识别插入，41544.503 秒断开，41546.233 秒再插入，随后取得有效 EDID 并配置 VIC 31、1080p50、YUV444 12 位。读到 HPD=1、ready=1、AVMUTE=0、vid_mute=0，VSYNC 每秒增加 50。Kodi 进程没有变化，热插拔后没有窗口重建日志。Kodi AML 窗口代码可枚举模式和重建 EGL surface，本轮没有看到运行中的 HDMI 插入触发这条路径。
+
+用户按方向键后，Kodi RPC 仍可读到确认对话框，屏保已退出。截屏前后均为 `System.ScreenSaverActive=False`、`System.DPMSActive=False`，Kodi 应用截图仍是全黑，和此前截图逐字节一致，SHA-256 为 `5ce63c6f2b0bc3843f9401a15e0a51248a2e4b1ac96fbf60fc84fb2fd16fa7d5`。fb0 当前页也采到全黑。原图位于 `cloud-artifacts/50529545185/hdmi-black-kodi-awake-20261220.png`。
+
+已确定现有一次性监控漏掉同一 boot 内后来出现的无屏 Kodi 进程。应用层已采到黑色，电视端是否另有问题仍待显示对照。最小因果验证是在同一线和当前 1080p50 下，仅在 EDID 已稳定时重启 Kodi 一次，同时核对新窗口日志、应用截图和屏幕。验证前未关对话框、未重启、未写 HDMI 参数。源码修复应关联每次 Kodi 进程启动时的显示状态，并只对已确认无屏启动、后来取得稳定显示的该进程执行一次恢复，避免正常热插拔循环重启。
