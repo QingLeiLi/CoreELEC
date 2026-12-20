@@ -6,6 +6,14 @@
 
 ## 当前状态与下一项
 
+**Jellyfin 起播突发读入和同步日志（2026-12-20，USB 50529545185）。** 原播放和关闭组件日志的同片复播，在 6.183／6.055 秒内各经过 ProcessVideoData 的视频包均为 7500 个、20363662 字节，覆盖媒体时间戳约 0.04–299.96 秒。FFmpeg 确认影片全长 300.05 秒，播放器时钟当时只到约 5.7 秒。已知的是投递包和时间范围，无法从这些日志读出某一时刻准确的队列驻留字节。
+
+固定 CoreELEC Kodi 的 IsFull 调用 GetLevel(true)，只按字节判满。普通 GetLevel 可按时间，视频配置是 40 MiB 和 8 秒，音频是 32 MiB 和 8 秒。因此日志显示 100% 时，续读门槛仍会接受数据。官方 Kodi 21.3 的 IsFull 调用 GetLevel，时间戳有效时按时间判满，无有效时间戳时按字节回退。限制点播队列时长的修复需保留直播、无时间戳和高码率时的行为。[官方 Kodi 21.3 队列源码](https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/cores/VideoPlayer/DVDMessageQueue.h#L82)
+
+ProcessVideoData 在送包前写普通 LOGDEBUG，官方 21.3 无这条逐包日志。关闭组件后的首七秒仍写 7983 行，其中 7500 行来自该处。当前盒子日志 FD 直接指向 U 盘 ext4。按构建摘要核对的 spdlog 1.13.0 在创建日志消息时先取时间戳，dist_sink_mt 在向子 sink 分发或 flush 时各持同一 mutex，文件 sink 的 fwrite 和 fflush 同步执行。fflush 把数据送到内核，未逐行调用 fsync。现有证据确认突发工作量和共享锁的阻塞路径，缺少卡顿现场的锁等待、调度和写入时延记录。[spdlog 分发锁](https://github.com/gabime/spdlog/blob/v1.13.0/include/spdlog/sinks/base_sink-inl.h#L25) · [文件输出](https://github.com/gabime/spdlog/blob/v1.13.0/include/spdlog/details/file_helper-inl.h#L73)
+
+独立的日志配置缺陷。CLog 的 m_componentLogEnabled 和 m_componentLogLevels 为普通成员，由设置回调写，由播放线程 CanLogComponent 读，两条路径没有为这两个字段同步，更新掩码时还先清零再逐项 OR。修复时先计算完整掩码、再单次原子发布。没有证据将其关联到本次卡顿。原始统计见 cloud-artifacts/50529545185 下的 jellyfin-demux-start-log-burst-20261220.txt 和 jellyfin-quiet-window-log-classes-20261220.txt。
+
 **Jellyfin 卡顿的帧内定位与缺陷清单（2026-12-20，USB 50529545185）。** Kodi `AMLCodec.cpp` 中，`DequeueBuffer()` 在 ioctl 返回成功后先同步写 DQ 日志，再更新索引并返回。外层 `GetPicture()` 随即设置 `m_tp_last_frame`，然后才查 VDEC 状态、更新 DAR 并写 GetPicture 日志。下一帧 `elf` 是其进入 `GetPicture()` 后、调用 DQ 之前读取的 wall-clock 差值，因此前一帧更新时间可由「前一帧 GetPicture 日志时间减本帧 elf」和「本帧 DQ 日志时间减本帧 elf」夹住，误差包括毫秒截断。以同线程、相邻帧、无模式或时钟变化的记录计算：
 
 |帧|DQ 日志|GetPicture 日志|下一帧 elf|上一帧计时更新的估计窗口|
