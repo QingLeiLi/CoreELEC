@@ -1,0 +1,74 @@
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -39,6 +39,7 @@
+ #include "cores/VideoPlayer/Process/ProcessInfo.h"
+ #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
+ #include "dialogs/GUIDialogKaiToast.h"
++#include "filesystem/File.h"
+ #include "guilib/GUIComponent.h"
+ #include "guilib/GUIWindowManager.h"
+ #include "guilib/LocalizeStrings.h"
+@@ -2658,7 +2659,18 @@
+         m_callback.OnPlayBackStarted(m_item);
+       });
+ 
+-      FlushBuffers(DVD_NOPTS_VALUE, true, true);
++      bool videoClosed = false;
++      if (URIUtils::IsPVRChannel(fileItem.GetPath()) && URIUtils::IsPVRChannel(m_item.GetPath()) &&
++          fileItem.GetPath() != m_item.GetPath() && m_processInfo->IsVideoHwDecoder() &&
++          m_CurrentAudio.id >= 0 && m_VideoPlayerAudio->IsInited() &&
++          XFILE::CFile::Exists("/run/e900-pvr-close-old-video"))
++      {
++        // The new channel will open its own decoder after probing. Do not reset the outgoing one.
++        videoClosed = CloseStream(m_CurrentVideo, false);
++        if (videoClosed)
++          CLog::Log(LOGINFO, "E900 PVR switch: closed outgoing video before probing");
++      }
++      FlushBuffers(DVD_NOPTS_VALUE, true, true, videoClosed);
+       m_renderManager.Flush(false, false);
+       m_pDemuxer.reset();
+       m_pSubtitleDemuxer.reset();
+@@ -3984,7 +3996,7 @@
+   return true;
+ }
+ 
+-void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
++void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync, bool videoClosed)
+ {
+   CLog::Log(LOGDEBUG, "CVideoPlayer::FlushBuffers - flushing buffers");
+ 
+@@ -4034,7 +4046,8 @@
+   m_CurrentAudioID3.packets = 0;
+ 
+   m_VideoPlayerAudio->Flush(sync);
+-  m_VideoPlayerVideo->Flush(sync);
++  if (!videoClosed)
++    m_VideoPlayerVideo->Flush(sync);
+   m_VideoPlayerSubtitle->Flush();
+   m_VideoPlayerTeletext->Flush();
+   m_VideoPlayerRadioRDS->Flush();
+@@ -4045,9 +4058,11 @@
+        m_playSpeed <= DVD_PLAYSPEED_NORMAL * m_processInfo->MaxTempoPlatform()))
+   {
+     // make sure players are properly flushed, should put them in stalled state
+-    auto msg = std::make_shared<CDVDMsgGeneralSynchronize>(1s, SYNCSOURCE_AUDIO | SYNCSOURCE_VIDEO);
++    const auto sources = videoClosed ? SYNCSOURCE_AUDIO : SYNCSOURCE_AUDIO | SYNCSOURCE_VIDEO;
++    auto msg = std::make_shared<CDVDMsgGeneralSynchronize>(1s, sources);
+     m_VideoPlayerAudio->SendMessage(msg, 1);
+-    m_VideoPlayerVideo->SendMessage(msg, 1);
++    if (!videoClosed)
++      m_VideoPlayerVideo->SendMessage(msg, 1);
+     msg->Wait(m_bStop, 0);
+ 
+     // purge any pending PLAYER_STARTED messages
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -438,7 +438,7 @@
+   double GetQueueTime();
+   CacheInfo GetCachingTimes();
+ 
+-  void FlushBuffers(double pts, bool accurate, bool sync);
++  void FlushBuffers(double pts, bool accurate, bool sync, bool videoClosed = false);
+ 
+   void HandleMessages();
+   void HandlePlaySpeed();
