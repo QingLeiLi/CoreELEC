@@ -1,0 +1,43 @@
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -2670,8 +2670,13 @@
+ {
+   m_rtpStartVideo = -1;
+   if (m_checkTransportStream || strcmp(m_pFormatContext->iformat->name, "rtp") != 0 ||
+-      m_program >= m_pFormatContext->nb_programs ||
+-      !XFILE::CFile::Exists("/run/e900-rtp-av-start"))
++      m_program >= m_pFormatContext->nb_programs)
++    return;
++
++  const bool waitForMissingConfig = XFILE::CFile::Exists("/run/e900-rtp-av-start");
++  const bool waitWithConfig = m_pInput->IsRealtime() &&
++                              XFILE::CFile::Exists("/run/e900-rtp-align-keyframe");
++  if (!waitForMissingConfig && !waitWithConfig)
+     return;
+ 
+   const AVProgram& program = *m_pFormatContext->programs[m_program];
+@@ -2695,16 +2700,20 @@
+     videoIndex = index;
+   }
+ 
+-  if (!hasAudio || !video || video->codec_id != AV_CODEC_ID_HEVC ||
+-      (video->width > 0 && video->height > 0 && video->extradata_size > 0))
++  if (!hasAudio || !video || video->codec_id != AV_CODEC_ID_HEVC)
++    return;
++
++  const bool configured = video->width > 0 && video->height > 0 && video->extradata_size > 0;
++  if (configured ? !waitWithConfig : !waitForMissingConfig)
+     return;
+ 
+   m_rtpStartVideo = videoIndex;
+   m_rtpStartProgram = m_program;
+   m_rtpStartDrops = 0;
+   m_rtpStartDeadline.Set(3s);
+-  CLog::Log(LOGINFO, "E900 RTP startup: waiting for HEVC stream {} ({}x{}, extradata {})",
+-            videoIndex, video->width, video->height, video->extradata_size);
++  CLog::Log(LOGINFO, "E900 RTP startup: waiting for HEVC stream {} ({}x{}, extradata {}, {})",
++            videoIndex, video->width, video->height, video->extradata_size,
++            configured ? "probe configured" : "probe missing video configuration");
+ }
+ 
+ bool CDVDDemuxFFmpeg::WaitForRtpVideoStart(const AVPacket& packet)
