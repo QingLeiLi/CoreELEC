@@ -27,7 +27,7 @@
 
 - [ ] **显式无 HDMI 时缩短 Kodi 显示等待**。时钟实验发现无屏服务重启在显示能力等待卡约 61 秒。加入默认关闭的 RAM 标记试验，仅在 HPD/ready 均明确断开时缩短等待。实机独立脚本测得 2.04 秒。待新镜像完整启动对照及晚接 HDMI 验收。[证据](soc-gxlx2/A5-04-KODI-HOTPLUG.md#显式无-hdmi-启动试验)
 
-- [ ] **热插拔与首次 Kodi 重启（2026-12-11）**：decoder 镜像监控已改为等待 HPD、ready 和可用模式连续稳定，再排队恢复一次。主机通过，待实机晚接。归档第一次 EGL 窗口创建仍曾报 EGL_BAD_ALLOC，需继续核对窗口与 fb0 生命周期及实际错误返回。[A5-04](soc-gxlx2/A5-04-KODI-HOTPLUG.md)。
+- [ ] **热插拔与 Kodi 无屏启动（2026-12-20）**：同 boot 内 Kodi 无屏重启后，内核收到热插入，旧的一次性监控已退出，Kodi 应用截图全黑。只重启 Kodi 已恢复电视画面。源码已改为每次 Kodi 启动重新判断并持续监听拔插，仅无屏启动才在链路稳定后恢复一次，有屏启动的正常拔插不打断播放。主机和 systemd unit 检验通过，待新镜像复验。归档第一次 EGL 窗口创建仍曾报 EGL_BAD_ALLOC，需继续核对窗口与 fb0 生命周期及实际错误返回。[A5-04](soc-gxlx2/A5-04-KODI-HOTPLUG.md)。
 - [ ] **整合版 IPTV 实机复测**：48551440081 已从 eMMC 启动。当前家庭 LAN 上两网卡均未收到 CCTV-1 组播，demux 超时。接 IPTV 专口并确认有包后再验 0067。[两项现场记录](evidence/firmware-48551440081-20261211/README.md)。
 - [ ] **A12 汇总与验收**：首轮 83 项主机回归与部分实机复核完成，HEVC 后端关停负计数再现。其余按 [分项证据与条件](soc-gxlx2/A12-VALIDATION-20261213.md) 推进。
 - [ ] **审查修复整合构建**：`052d9b40de` 含前批修复及 VADJ 表保护、白平衡 bank、LUT 空参数、Canvas 碎片搜索、RDMA staged 丢弃。用同一 decoder/image 验收，各观察项留原始证据。[回归顺序](VD1-VPP-CONVERGENCE.md)。

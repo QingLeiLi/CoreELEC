@@ -621,6 +621,7 @@ def image_overlay_files(profile):
         "usr/lib/systemd/system/libmali.service.d/20-e900-libmali-overlay.conf": (PORT / "config/20-e900-libmali-overlay.conf").read_bytes(),
         "usr/lib/e900-boot/e900-hdmi-monitor.sh": (PORT / "scripts/e900-hdmi-monitor.sh").read_bytes(),
         "usr/lib/systemd/system/kodi-aml-hdmimonitor.service.d/20-e900-hdmi-monitor.conf": (PORT / "config/20-e900-hdmi-monitor.conf").read_bytes(),
+        "usr/lib/systemd/system/kodi.service.d/46-e900-hdmi-monitor.conf": (PORT / "config/46-e900-hdmi-monitor.conf").read_bytes(),
         "etc/rc_maps.cfg": (PORT / "config/e900-rc_maps.cfg").read_bytes(),
         "usr/lib/udev/rules.d/99-e900-unicom-ble-remote.rules": (PORT / "config/99-e900-unicom-ble-remote.rules").read_bytes(),
         "usr/lib/e900-boot/e900-bt-att-policy.sh": (PORT / "scripts/e900-bt-att-policy.sh").read_bytes(),
