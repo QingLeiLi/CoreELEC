@@ -8,7 +8,7 @@
 
 借用固件基准是此前E900V22E-YYFROM提取的bootloader.PARTITION；此前实时mmcblk0首4MiB快照在512字节偏移处与该容器一致。**本轮没有重新读取当前eMMC或SRAM**，所以“当前”指既有借用基准，不能把它冒充新的在线身份确认。之前文档“本机早期备份BL301”指刷借用系统后的快照，不能称为原厂；本次才检查用户旧机原厂备份。
 
-提取文件保留在仓库外`../trial-build297/factory-bootloader-offline/`，原始备份未修改。仓库只保存[manifest与关键反汇编](evidence/build297/factory-bootloader/manifest.json)。gxlimg为本地已编译工具，反汇编capstone5.0.9、ARM Thumb模式，按回调注册、PC literal与真实控制流确定函数范围，非仅靠字符串搜索。
+原厂与借用 BL 组件现随 [启动固件参考](../firmware/BL-REFERENCE.md) 保存，原始设备分区采样留本机。[历史 manifest 与反汇编](evidence/build297/factory-bootloader/manifest.json)记录该轮对照。gxlimg为本地已编译工具，反汇编capstone5.0.9、ARM Thumb模式，按回调注册、PC literal与真实控制流确定函数范围，非仅靠字符串搜索。
 
 ## 已确认差异
 

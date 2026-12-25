@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "borrowed/bl2.sign",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL2 DDR 初始化阶段，保留原封装",
+      "bytes": 49152,
+      "sha256": "36dd9fa83a9a54ac5a4e52a1bc00329d4bff6ea08987b44f06de5929d295c592"
+    },
+    {
+      "path": "borrowed/bl30.bin",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL30 固件对照用的离线提取件",
+      "bytes": 29696,
+      "sha256": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498"
+    },
+    {
+      "path": "borrowed/bl30.enc",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL30 电源管理固件的原始封装",
+      "bytes": 30208,
+      "sha256": "e8ca99524eaddb1b5f45f38946e75e82f1e0d8f4a29b5dbe67955307b2756edf"
+    },
+    {
+      "path": "borrowed/bl301.bin",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL301 待机流程对照用的离线提取件",
+      "bytes": 8704,
+      "sha256": "88be586b27da016b6cb460c03d6c27e6e410bf28c34ecb2297190ef933e0c549"
+    },
+    {
+      "path": "borrowed/bl301.enc",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL301 板级待机固件的原始封装",
+      "bytes": 9216,
+      "sha256": "c2faf39dc9e9945b00433370623886df35227c4f00accdae0d76109d5d254507"
+    },
+    {
+      "path": "borrowed/bl31.enc",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL31 固件接口的原始封装",
+      "bytes": 103936,
+      "sha256": "28e9228b3d11e2893c80552e13b84fd719336cad88443e6823723a226af65cf5"
+    },
+    {
+      "path": "borrowed/bl33.enc",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "BL33 厂商 U-Boot 的原始封装",
+      "bytes": 503808,
+      "sha256": "5d8236eed99d80cdb748929794d569f24d4856bb352cb7953c38577ff286f902"
+    },
+    {
+      "path": "borrowed/bootloader.PARTITION",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "固定 Android 底包的启动容器，与本地 AML 当前基底一致",
+      "bytes": 2096640,
+      "sha256": "e983a555e01f93a3bd7ad571d74302531e6ed509c3a959641a3ae935593757f6"
+    },
+    {
+      "path": "borrowed/detect-key-candidate.disasm",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "旧借用 BL301 唤醒判定函数的反汇编摘录，移除行尾空白",
+      "bytes": 10671,
+      "sha256": "424ad1ec8844123981313314211c1de2f12ff9149a63ce1d86180e226ed38d07"
+    },
+    {
+      "path": "borrowed/fip",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "离线分析用的 FIP 对照件",
+      "bytes": 15872,
+      "sha256": "951d74ae9cdf6110102e18326d44894b472d547b21050b9bb55843702da0428b"
+    },
+    {
+      "path": "borrowed/fip.enc",
+      "source": "E900V22E-YYFROM Android 4.4.2 过渡固件；归档源 android_tv_e900v22e_e900v22d_s905l3b.tar.xz。",
+      "role": "原容器中的 FIP 封装",
+      "bytes": 16384,
+      "sha256": "eb2067280c5ead38a17411c4cd130bd5628d4ad37860ae48e129eece0f4d7955"
+    },
+    {
+      "path": "factory/bl2.sign",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL2 DDR 初始化阶段，保留原封装",
+      "bytes": 49152,
+      "sha256": "ffa1cae94782ee4e2f0257604e14c7f1ac7c9bd3ccef174f31d29218347837fa"
+    },
+    {
+      "path": "factory/bl30.bin",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL30 固件对照用的离线提取件",
+      "bytes": 29696,
+      "sha256": "85c5663a6cdf8056901d3bf86e99c3893b515b75ab5eb707ea6420879d61c498"
+    },
+    {
+      "path": "factory/bl30.enc",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL30 电源管理固件的原始封装",
+      "bytes": 30208,
+      "sha256": "fe598b6e00f93df219ee1f5236b19763f2c851ab8e6feef2fc406cc0d1f3459e"
+    },
+    {
+      "path": "factory/bl301.bin",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL301 待机流程对照用的离线提取件",
+      "bytes": 8192,
+      "sha256": "baec5aaab0d127b2c9aef93898dfcdaf97acd6c566e57bfcd8ce46f75e5e5fe2"
+    },
+    {
+      "path": "factory/bl301.enc",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL301 板级待机固件的原始封装",
+      "bytes": 8704,
+      "sha256": "b58db2a817d55251ea0d2b4b6b6fe1b7ec25df651a6b1d9b12ef28bca49704ac"
+    },
+    {
+      "path": "factory/bl31.enc",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL31 固件接口的原始封装",
+      "bytes": 103936,
+      "sha256": "982f7b9b194ca2227cda7acf476ee4b6b71053451c1a166e3a29ccc83d81cd3b"
+    },
+    {
+      "path": "factory/bl33.bin",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL33 厂商 U-Boot 的离线对照件",
+      "bytes": 430592,
+      "sha256": "503d32557ba9b964338c09c5e740cc02c41d9b720c53bfa70a325ccb5d848de3"
+    },
+    {
+      "path": "factory/bl33.enc",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "BL33 厂商 U-Boot 的原始封装",
+      "bytes": 431104,
+      "sha256": "c09160f093fba90ed285096e07bf358453ba33a60e2a63e368589fbc0f944fd3"
+    },
+    {
+      "path": "factory/bootloader.PARTITION",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "从原厂备份提取的启动容器",
+      "bytes": 2097152,
+      "sha256": "a92fa19cab025ff35e3490df34991b07e5d6fb7f1ad6cff7c8ebf52d5cd900e6"
+    },
+    {
+      "path": "factory/fip",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "离线分析用的 FIP 对照件",
+      "bytes": 15872,
+      "sha256": "0ac76534a3fb79acc1a7546d0f39cd922de876f3cae64b63483a7b1109b48ec0"
+    },
+    {
+      "path": "factory/fip.enc",
+      "source": "2026-05-04 旧盒原厂 eMMC 用户区备份；设备身份和完整备份目录见 BL-REFERENCE.md。",
+      "role": "原容器中的 FIP 封装",
+      "bytes": 16384,
+      "sha256": "809a68c41c450e7a9f5469f79697a63c068c4fbe07161419e9aa65de9efe475b"
+    }
+  ]
+}

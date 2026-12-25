@@ -2,16 +2,17 @@
 
 适用对象是已核对的创维 E900V21C，P291、S905L3-B／GXLX2、1 GiB DDR3、8 GB eMMC。以板号、内存与整盘备份身份核对机器。E900 外壳型号相同也可能使用不同主板。
 
-## 本机文件与用途
+## 文件与来源
 
-二进制及设备备份样本存在仓库根目录的 `private-extensions/bootloader-reference/`，已由 Git 忽略。提交仅保存文档、可维护的源码和构建脚本。
+Git 中的 [`bl-reference/`](bl-reference/) 保留两个互相独立的 BL 参考集。[逐文件来源清单](bl-reference/manifest.json)记录原始来源、用途、大小和 SHA-256。进入该目录后运行 `shasum -a 256 -c SHA256SUMS` 即可校验。
 
-| 本机目录或文件 | 来源与用途 |
+| 目录 | 来源与用途 |
 |---|---|
-| `factory-bootloader-offline/` | 2026-05-04 旧盒原厂 eMMC 备份的用户区前 4 MiB 和 boot0／boot1 采样、启动容器与离线分析结果。用于核对原厂来源及与过渡底包的差别。原厂恢复以 `IPTV/backup/1055E4A92BD1（旧）/emmc_image/` 中三份完整备份为准。 |
-| `bootloader-offline/` | 早期 build297 研究使用的借用基准，来自曾成功启动的 `E900V22E-YYFROM` 过渡 Android 固件。与当前设备 BL 版本的关系须现场核对。当前 AML 打包仍由 `aml-burn-work/android-base/bootloader.PARTITION` 取配套组件。 |
-| `sprdbt_tty.original.ko` | 当时无线模块对照的单独附件，位于 BL 引导范围之外。仅用于该次内核版本的对照，不装入其他构建。 |
-| `SHA256SUMS` | 保留的本地分析样本摘要。进入 `private-extensions/bootloader-reference` 后可运行 `shasum -a 256 -c SHA256SUMS` 校验。 |
+| `bl-reference/factory/` | 2026-05-04 旧盒原厂 eMMC 用户区备份中提取的启动容器与组件，供原厂对照。完整备份位于本机 `IPTV/backup/1055E4A92BD1（旧）/emmc_image/`。 |
+| `bl-reference/borrowed/` | 成功启动的 `E900V22E-YYFROM` 过渡 Android 固件，源归档为 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz`。其中 `bootloader.PARTITION` 与当前本地 AML 打包使用的底包组件一致。 |
+| `private-extensions/bootloader-reference/` | 本机设备分区采样、完整提取过程记录和 `sprdbt_tty.original.ko` 无线对照附件。这里仍由 Git 忽略，与设备预设同属本机资料。 |
+
+两个参考集用于比对来源和行为。实际 AML 打包仍按配套底包和构建产物选择组件；对照样本不能替代对应设备的完整恢复备份。
 
 ## 可维护部分与验收边界
 
