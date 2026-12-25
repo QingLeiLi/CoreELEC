@@ -16,6 +16,35 @@ python3 e900-port/scripts/build-aml-image.py
 
 最新系统已在本机 eMMC 软启动：run47279070941 / 6d778b770a，V3/8-bit DDR/50MHz；下面旧685/4-bit等内容是历史，不能覆盖本段的最新策略。完整新 AML 的 Windows 烧录及关机 WOL 实测仍待完成。
 
+### 重建本地 Android 基底
+
+`aml-burn-work/android-base/` 来自此前成功线刷并启动 Android 4.4.2 的 `E900V22E-YYFROM.img`。旧盒 `1055E4A92BD1（旧）` 的 eMMC 整盘备份用于原厂对照和本机恢复，日常 AML 打包使用前者。
+
+原镜像来自 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz`。在本地项目外层进入 `aml-burn-work` 的上一级，把 `BASE_IMG` 设为已保留的 `E900V22E-YYFROM.img` 路径。以下命令解包到新目录并核对型号清单中 10 个组件的摘要，整个过程只处理本地文件。
+
+```bash
+base_dir=aml-burn-work/android-base.rebuilt
+mkdir "$base_dir" &&
+  aml-burn-work/tools/aml_image_v2_packer -d "$BASE_IMG" "$base_dir" &&
+  python3 - "$base_dir" <<'PYTHON'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+base = Path(sys.argv[1])
+contract = Path('github-CoreELEC/e900-port/firmware/aml/E900V21C-GXLX2.json')
+for name, expected in json.loads(contract.read_text())['base_components'].items():
+    with (base / name).open('rb') as component:
+        actual = hashlib.file_digest(component, 'sha256').hexdigest()
+    if actual != expected['sha256']:
+        raise SystemExit(f'底包组件摘要不匹配：{name}')
+print('底包组件校验通过')
+PYTHON
+```
+
+校验通过且 `aml-burn-work/android-base` 缺失时，把 `android-base.rebuilt` 改名为 `android-base`。现有基底可继续使用。`tools/` 和至少一份原镜像需保留。旧 `prepared-*`、Android 往返验证镜像和读回副本可从工作目录归档，旧 `inputs-*` 可从同一 run 的 USB 镜像与元数据重新提取。已交付镜像、原厂备份及线刷验证证据要单独保存。
+
 ### 开机图与刷新率
 
 打包时使用仓库的 CoreELEC 开机图，替换原 `logo.PARTITION` 的 `bootup`、`bootup_1080` 和 `bootup_720`，保留原资源布局和升级提示图，并重算容器 CRC。生成的 U-Boot 环境和内部 CoreELEC 启动参数都设为 1080p50。打包清单记录图源摘要，线刷包解包后会逐组件读回校验。
