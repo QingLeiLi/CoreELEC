@@ -51,6 +51,8 @@ PYTHON
 
 Kodi 的播放刷新率来自同次系统构建，新版默认在播放开始与停止时自动匹配。当前盒子的手动改动已通过内部启动验证，用更新打包器生成的完整 AML 仍要做 Windows 线刷验证。
 
+BL 样本的来源、固件阶段与校验入口见[启动固件材料](../BL-REFERENCE.md)。
+
 ## 可选私有预设
 
 在仓库根目录的 `private-extensions/` 放置 `radio-preset.tar.gz`。运行上面的 AML 打包命令时，脚本会自动把 Wi-Fi 和蓝牙配对预设写入 `data.PARTITION`。文件缺席时生成通用包。需要指定其他文件时可传 `--private-radio PATH`。

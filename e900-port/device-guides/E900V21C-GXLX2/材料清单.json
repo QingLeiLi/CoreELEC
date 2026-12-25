@@ -1,6 +1,6 @@
 {
   "date": "2026-11-27",
-  "total_bytes": 5773018631,
+  "total_bytes": 1279001428,
   "files": [
     {
       "path": "01-Android/android_tv_e900v22e_e900v22d_s905l3b.tar.xz",
@@ -101,16 +101,6 @@
       "path": "02-工具/Mac-platform-tools-37.0.2/sqlite3",
       "bytes": 6739040,
       "sha256": "100786e60ba7ba16dfb2321431a48aeeda90d42834bd0fbfe334f25d68ea5b52"
-    },
-    {
-      "path": "03-Armbian/Armbian_26.05.0_amlogic_s905l3b-e900v22e_trixie_6.18.26_server_2026.05.01.img",
-      "bytes": 3686793216,
-      "sha256": "e02fd83b844ceda2ca98a9dd6a894712c43195df87ba0411a4fa61950d7a050f"
-    },
-    {
-      "path": "03-Armbian/Armbian_26.05.0_amlogic_s905l3b-e900v22e_trixie_6.18.26_server_2026.05.01.img.gz",
-      "bytes": 807223987,
-      "sha256": "4bc96714931ae95bfb62ac67e8a457030e840e9532185b7745113563aad4ebc5"
     }
   ]
 }
