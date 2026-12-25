@@ -39,3 +39,5 @@ build297 的七个配套运行文件和三组已归档恢复材料已核对。`a
 ## 早期本地移植目录
 
 `coreelec-port` 是正式迁入 `github-CoreELEC/e900-port` 前的本地工作区，包含旧 Docker／云构建配置、USB 探针、早期显示实验记录和上游参考树。早期结果确认了从外置 USB 启动 Linux 4.9、GXLX2 CPU 识别及媒体路径进展。早期阶段的离屏 Kodi 和解码器状态只覆盖当时验证范围。历次记录见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)，现行补丁、构建与实机基准统一从[项目入口](../README.md)查阅。旧目录已移除；需要上游临时树时，按[本地参考树重建](CACHE-RECOVERY.md#在本机重建参考树)操作。
+
+早期 `coreelec-audit` 已清理。USB 对照、原厂遥控、显示链路、启动器和本地夹具入口已集中在[审查结论与复核方法](AUDIT-SUMMARY.md)。
