@@ -9,7 +9,7 @@
 | 装配与枚举 | 镜像 `e900-unisoc.conf` 主动加载 sprdwl_ng，依赖拉起 uwe5621_bsp_sdio。归档依次出现 WCN probe/Wi-Fi power-on、约 7.36s 的 4-bit/49.8MHz High Speed 卡枚举、`wcnmodem.bin` 下载、`wifi_56630001_3ant.ini` 和 wlan0。更早同 boot 的 CMD52/8 超时发生在成功枚举之前，不能据此判最终启动失败。 |
 | 无线可用性 | build295 同 boot 在 5GHz 关联、取得地址，并实际通过绑定 wlan0 的网关/外网及局域网传输。run47465732933 证明自动绑卡和接口创建；此轮未单独证明联网。扫描挂住后只重启 supplicant 的同 boot 对照已记录完整内核通知，不能与 AP 残留/固件 assert 或热重装故障混为同一原因。 |
 
-[实际启动原始日志](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz) · [首次 Wi-Fi 通信证据](../BUILD295-WIRELESS-20261129.md) · [扫描对照](../evidence/radio-scan-convergence-20261202/README.md) · [外部 IRQ 恢复](../evidence/emmc-v3-resume-20261203/README.md)
+[实际启动原始日志](../evidence/firmware-47465732933-20261206/postboot.dmesg.gz) · [首次 Wi-Fi 通信证据](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD295-WIRELESS-20261129.md) · [扫描对照](../evidence/radio-scan-convergence-20261202/README.md) · [外部 IRQ 恢复](../evidence/emmc-v3-resume-20261203/README.md)
 
 ## UHS 选择、降级和生命周期
 

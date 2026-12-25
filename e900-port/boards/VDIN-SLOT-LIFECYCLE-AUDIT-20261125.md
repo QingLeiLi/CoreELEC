@@ -1,6 +1,6 @@
 # VDIN回采slot与新鲜度白盒审计
 
-日期：2026-11-25；仅离线阅读固定4.9源码与补丁0012/0013/0014/**0018**/0026，**未操作黑屏设备**。目的：审查[A1独立复核](A1-REPEAT-20261125.md)中VDIN包计数/时间戳推进、像素内容却跨slot保持相同的证据边界。固定源码在本地`../coreelec-audit/gen3-research-20261124/linux-amlogic/drivers/amlogic/media/vin/tvin/vdin/`，实际Build291还应用了本仓库补丁。
+日期：2026-11-25；仅离线阅读固定4.9源码与补丁0012/0013/0014/**0018**/0026，**未操作黑屏设备**。目的：审查[A1独立复核](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/A1-REPEAT-20261125.md)中VDIN包计数/时间戳推进、像素内容却跨slot保持相同的证据边界。固定源码在本地`../coreelec-audit/gen3-research-20261124/linux-amlogic/drivers/amlogic/media/vin/tvin/vdin/`，实际Build291还应用了本仓库补丁。
 
 ## 已能从源码追到的关系
 

@@ -4,7 +4,7 @@
 
 ## 0. 交接范围与责任
 
-本计划替代旧文档中尚未执行的泛化PPS/CSC矩阵。先读本计划、[独立复核](INDEPENDENT-REVIEW-20261125.md)和[当前台账](VD1-VPP-CONVERGENCE.md)。历史结论只作为有明确boot/版本的证据。
+本计划替代旧文档中尚未执行的泛化PPS/CSC矩阵。先读本计划、[独立复核](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/INDEPENDENT-REVIEW-20261125.md)和[当前台账](VD1-VPP-CONVERGENCE.md)。历史结论只作为有明确boot/版本的证据。
 
 - **当前交接授权：执行准备、离线证据核验、形成A1就绪报告。**本次写计划不等于用户已同意现在重启黑屏设备。首轮改变画面的操作前，应确认用户是否允许新启动并做A1；需要观察/动设备时遵守用户“先等回复再操作”的要求。已明确授权的一轮内不重复询问同一动作。
 - sol按批准的试验编号执行，保留成功、失败和无效证据；不能自行换成其他CPU族、GEN3掩码、RDMA关闭或显示策略修复。
@@ -55,7 +55,7 @@
 3. 准备参数化的一次性驱动脚本。首播逻辑可参考项目根`trial-build291/start-baseline-rpc.py`，但必须把写死的输出目录改成run目录，存档脚本原文。用TCP JSON-RPC并保存request/reply；不能以UDP kodi-send退出0作为已播放证明。
 4. 将repo版本采集器及依赖部署到run目录`tools/`或独立工具目录；用`--help`确认`--off-seconds`可用。不要混用设备上的旧同名脚本。相关依赖见第6节。
 5. 补充收尾包装：无论Python返回0/1/2、SSH断开或超时，都保存返回码/日志和已生成文件；不能使用一个长`&&`链让失败后证据整理被跳过。
-6. 离线检查器为`e900-port/scripts/check-a1-transition.py`，调用及审计见[A1检查器审计](A1-GATE-AUDIT-20261125.md)。覆盖boot一致性、mode2/guard、global边界、实际hold位、PPS/CSC变化、提交溢出、图像新鲜度。已有短轮负对照已证明它**会拒绝**“hold3生效”判定（该历史数据真实混合位确实关闭过）。这项检查仅验证解析和拒绝能力，不伪造A1实测。
+6. 离线检查器为`e900-port/scripts/check-a1-transition.py`，调用及审计见[A1检查器审计](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/A1-GATE-AUDIT-20261125.md)。覆盖boot一致性、mode2/guard、global边界、实际hold位、PPS/CSC变化、提交溢出、图像新鲜度。已有短轮负对照已证明它**会拒绝**“hold3生效”判定（该历史数据真实混合位确实关闭过）。这项检查仅验证解析和拒绝能力，不伪造A1实测。
 7. 只运行与准备脚本相关的检查：`python3 e900-port/tests/check-register-transition-client.py`及新增离线检查；无需重跑全套内核/镜像验证。
 8. 交astra一份就绪报告：工具路径/commit、准备命令、预计输出、停止/收尾逻辑、尚需用户确认的动作。审核通过、用户允许该轮后才改变设备。
 
@@ -242,12 +242,12 @@ astra输出四项：`VALID / PARTIAL / INVALID`、可接受的因果结论、需
 - [x] 独立证据审查完成，修正FIFO时序和23地址交集的解释。
 - [x] 本计划编写完成，含A1命令、条件分支、缺口/超时规则和审计接口。
 - [x] 离线有效性检查完成：sol草稿经astra修正，原始负对照及相关主机测试通过；不代表A1实测。
-- [x] sol准备A1参数化执行/收尾脚本和[就绪报告](A1-PREPARATION-20261125.md)。
+- [x] sol准备A1参数化执行/收尾脚本和[就绪报告](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/A1-PREPARATION-20261125.md)。
 - [x] astra审准备并修正：一次性阶段、先加锁、代次清理、RPC及退出码；相关主机检查通过。
 - [x] 用户明确回复继续，授权该轮新软件boot/首播/一次A1；现场身份、版本、部署与VDIN前提由执行者核对。
-- [x] A1一次有效执行及原始证据已归档：[结果](A1-RESULT-20261125.md)，boot `fec930cf`，前后双帧均正常；先前过期基线run无效，未触发脉冲。
+- [x] A1一次有效执行及原始证据已归档：[结果](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/A1-RESULT-20261125.md)，boot `fec930cf`，前后双帧均正常；先前过期基线run无效，未触发脉冲。
 - [x] astra已审原始页、参数、PNG及收尾，判VALID A1；本轮回环未复现，未取得物理电视反馈。
-- [x] 经用户授权完成独立boot A1复核；[结果](A1-REPEAT-20261125.md)为PARTIAL：实际hold生效，用户报告物理电视黑屏；after及一次无扰动补采的彩条像素完全相同，不能判输出持续正常。
+- [x] 经用户授权完成独立boot A1复核；[结果](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/A1-REPEAT-20261125.md)为PARTIAL：实际hold生效，用户报告物理电视黑屏；after及一次无扰动补采的彩条像素完全相同，不能判输出持续正常。
 - [ ] 暂停Hpre/A2和新的设备试验，先离线审VDIN写目标→ready index→快照slot及回环观测边界；用户黑屏现场不再改变。
 
 开始交接时设备历史状态是黑屏；现已完成一轮A1并按结果页记录最新状态。每项完成在本节和主台账同步更新，不能只在聊天中口头说完成。

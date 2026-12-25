@@ -13,4 +13,4 @@ G12数值判断在本机是否选到了不兼容硬件路径，仍需跟踪结�
 
 ## 2026-11-25 实机更新
 
-0030/0031已随run45456482461完成ARM构建并在USB启动。视频初始化完成，运行时PPS/CSC日志可读；重播及global_output恢复异常仍存在。详见[BUILD290-VALIDATION.md](BUILD290-VALIDATION.md)，不能再把本保护修复描述为黑屏已解决。
+0030/0031已随run45456482461完成ARM构建并在USB启动。视频初始化完成，运行时PPS/CSC日志可读；重播及global_output恢复异常仍存在。详见[BUILD290-VALIDATION.md](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD290-VALIDATION.md)，不能再把本保护修复描述为黑屏已解决。

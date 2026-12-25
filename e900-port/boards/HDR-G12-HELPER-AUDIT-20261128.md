@@ -31,6 +31,6 @@
 
 ## 可复现与下一步
 
-`E900_AUDIT_ROOT=../coreelec-audit python3 e900-port/tests/check-hdr-helper-routing.py`：完整补丁应用；五个真实helper判定在GXL/G12A/GXLX2的取值；HLG source branch与真实调用/CTRL核对均通过。该文件刻意标注是**剩余路径审计**，不是认为这些选择正确，后续修改时应同步更新审计判据。
+当时的独立检查通过了五个 helper 的 CPU 分支及 HLG 实机 CTRL 对照。旧脚本可从 `a0e1f7459d` 查阅。当前 CI 由 `check-all-output-legacy.py` 验证迁移阶段，由 `check-media-capabilities.py` 验证最终的共享分支。
 
 若用户继续允许最小成本试验，优先仅将`hlg_process`与`hdr_process`的各一处分支改走已有legacy实现（连同现有293L五处选择保留），再分别测试自动HDR→SDR。不能把global CPU ID伪造为GXL，也不要顺手改所有函数；矩阵/LUT写序、自动mode设置和默认/格式回归必须单列。当前尚未准备或部署这两个额外指令修改，也未证明legacy tone-map适用于此硅片。

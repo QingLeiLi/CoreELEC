@@ -64,4 +64,4 @@
 3. 采集需要分离LUT payload与控制/生命周期，避免52446条payload挤掉入口/使能/退出事件；旧溢出原包只证明保留前缀，不能排除后续HDR2写者。get_hist需独立命中/写者证据，不能靠hdr_func计数覆盖。
 4. 若再推广HDR10/HLG源码修复，先明确禁止或隔离剩余HDR2旁路的范围，并为其它CPU保持原行为；HDR10+等方向另立试验，不顺手放开。
 
-相关：[五处正式修复](LEGACY-CSC-FIX-20261128.md)、[HLG G12实机命中](HDR-G12-HELPER-AUDIT-20261128.md)、[293H结果](BUILD293H-HDR-HELPER-TRIAL-20261128.md)。
+相关：[五处正式修复](LEGACY-CSC-FIX-20261128.md)、[HLG G12实机命中](HDR-G12-HELPER-AUDIT-20261128.md)、[293H结果](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD293H-HDR-HELPER-TRIAL-20261128.md)。

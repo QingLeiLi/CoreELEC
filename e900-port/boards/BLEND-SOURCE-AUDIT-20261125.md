@@ -61,7 +61,7 @@ video.c:4244 primary_render_frame：即使没有new_vpp_setting，get_video_enab
 
 ## 后续落实
 
-0030已修运行时SR专属访问的能力保护，保留共享尺寸与其他CPU行为；0031已将上述PPS重刷和amvecm业务状态/分支计数接入边界记录。本文前述“未记录”描述审计时的af48dae4f4状态，新增实现见[RUNTIME-SR-FIX.md](RUNTIME-SR-FIX.md)。0030/0031已随Build290完成ARM构建并取得业务计数；保护修复未消除黑屏，见[实机记录](BUILD290-VALIDATION.md)。
+0030已修运行时SR专属访问的能力保护，保留共享尺寸与其他CPU行为；0031已将上述PPS重刷和amvecm业务状态/分支计数接入边界记录。本文前述“未记录”描述审计时的af48dae4f4状态，新增实现见[RUNTIME-SR-FIX.md](RUNTIME-SR-FIX.md)。0030/0031已随Build290完成ARM构建并取得业务计数；保护修复未消除黑屏，见[实机记录](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD290-VALIDATION.md)。
 
 
 ## 独立视频 RDMA 看门狗（0032，已在Build290运行）

@@ -1,7 +1,7 @@
 # GXLX2 native boot: registration ordering
 
 Update 2026-11-19: the unmodified source-built run 44441905557 has booted.
-See [runtime and unattended results](NATIVE-RUN-44441905557.md); physical
+See [runtime and unattended results](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/NATIVE-RUN-44441905557.md); physical
 HDMI playback remains pending because HPD is 0.
 
 The first nine-patch source build (58a677f, run 44288134295) did not boot on

@@ -7,7 +7,7 @@
 
 ## 从RDMA完成链收敛到DDR取表
 
-原包：[axi-status-clock.txt](evidence/293H-menu-black-20261128/axi-status-clock.txt)、[axi-memory-context.txt](evidence/293H-menu-black-20261128/axi-memory-context.txt)。读取前后reset_count17953、VSync439710均相同。
+原包：[axi-status-clock.txt](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/axi-status-clock.txt)、[axi-memory-context.txt](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/axi-memory-context.txt)。读取前后reset_count17953、VSync439710均相同。
 
 - RDMA_STATUS=9b0a，STATUS2=2020，STATUS3=0。
 - 以[S905X厂商文档](https://www.scs.stanford.edu/~zyedidia/docs/amlogic/s905x.pdf)339–340页作为相近GXL参考：STATUS读地址状态=2（请求），current/pipe ID=3，pending=0x0a（通道1、3），完成位0；STATUS2读写FIFO数量0、room32，STATUS3写pending0。不是已证明完成却漏调用callback，也不是已发现FIFO错误。
@@ -31,7 +31,7 @@ S905X厂商端口表将bit4定义为HEVC，bit8定义为VPU读接口0。于是�
 
 通过运行DT `codec_io/io_dmc_base/reg`确认基址c8838000、长度400，再用已有devmem仅只读DMC_REQ_CTRL(offset0)及DMC_CHAN_STS(offset32 words)。没有从安全控制区或Canvas地址猜基址。
 
-读值：REQ_CTRL=**deef**，CHAN_STS=fffff。bit4、bit8、bit13均0。相较保留VPU读通道的dfef，正好多清bit8。它证明故障态该位关闭，不单凭它证明GXLX2的位义/最终像素结果。原包：[dmc-request-mask.txt](evidence/293H-menu-black-20261128/dmc-request-mask.txt)。
+读值：REQ_CTRL=**deef**，CHAN_STS=fffff。bit4、bit8、bit13均0。相较保留VPU读通道的dfef，正好多清bit8。它证明故障态该位关闭，不单凭它证明GXLX2的位义/最终像素结果。原包：[dmc-request-mask.txt](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/dmc-request-mask.txt)。
 
 ## 源码修正与验证边界
 
@@ -55,7 +55,7 @@ S905X厂商端口表将bit4定义为HEVC，bit8定义为VPU读接口0。于是�
 
 ## 用户允许后的单bit恢复：中断及菜单恢复
 
-原包：[dmc-bit8-trial.json](evidence/293H-menu-black-20261128/dmc-bit8-trial.json)、[稳定性读回](evidence/293H-menu-black-20261128/dmc-bit8-stable.txt)、[结果摘要](evidence/293H-menu-black-20261128/dmc-bit8-result.json)。同boot、旧293H，Player.GetActivePlayers=[]，运行DT映射再次核对，REQ仍deef。
+原包：[dmc-bit8-trial.json](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/dmc-bit8-trial.json)、[稳定性读回](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/dmc-bit8-stable.txt)、[结果摘要](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/evidence/293H-menu-black-20261128/dmc-bit8-result.json)。同boot、旧293H，Player.GetActivePlayers=[]，运行DT映射再次核对，REQ仍deef。
 
 只写REQ=`old|0x100`，读回dfef，XOR差值严格100，其它位保持。没有重启、播放、唤醒屏保、CTRL或复位写入。驱动本来运行的watchdog仍存在，恢复初期又自然复位一次；这是恢复过程的背景，不描述为完全无复位的独立环境。
 

@@ -42,7 +42,7 @@
 
 HDR策略参数默认值未被顺手修改：全走legacy不等于自动将`hdr_mode=0`变为auto，也不代表HDR→SDR已正确tone-map。后续格式实验记录实际mode及sink能力；先取得SDR正常参考，再按预定流程检查，黑态不叠加试验。
 
-参考：[切换前覆盖审查](LEGACY-ROUTING-COVERAGE-20261128.md)、[293H实机结果](BUILD293H-HDR-HELPER-TRIAL-20261128.md)。
+参考：[切换前覆盖审查](LEGACY-ROUTING-COVERAGE-20261128.md)、[293H实机结果](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD293H-HDR-HELPER-TRIAL-20261128.md)。
 
 ## 提交后复核
 

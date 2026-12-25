@@ -9,7 +9,7 @@
 | Sink 能力 → legacy 转换 | `vpp_matrix_update` 用 `hdr_support_process` 设定每层模式，再走 `video_process`。实际默认 `hdr_mode=0`，SDR sink 上 HDR10 和 HLG 都是 bypass。mode 1 强制匹配，两者转 SDR。mode 2 按 EDID 选，SDR sink 两者转 SDR，双支持 sink 两者透传。只有 PQ 支持且没有 `force_pure_hlg` 的 sink，mode 0/2 下 HLG 走 HLG→PQ。 |
 | 转换 → 寄存器族 | `hdr_process`、`hlg_process`、`hlg_hdr_process` 均在 2a 走 legacy。`set_hdr2_v0.c:hdr_func` 另有精确 2a 入口保护。`fresh_tx_hdr_pkt` 从 legacy `hdr_tx_pkt_cb` 到 HDMI TX DRM InfoFrame 回调，记录的是信令，转换效果仍需对照像素和接收端。 |
 
-实读归档的 293L HDR10/HLG 在 SDR sink 的两组首播中，VD1 信号分别是 `0x35091009` / `0x35091209`，`cur_hdr_support=0`，`hdr_mode=0` 且两种 process mode 均为 0。用户看到偏灰，符合当时指定的 bypass 路径，无法用于判断 tone mapping 是否正确。293L 单独的 HLG mode 2 黑屏记录出现 G12 helper。293H 的另一 boot 在 mode 2 中读到 `5,0` / `5,0`，HLG 有画面但偏灰，日志前缀溢出，观察到 legacy 写入的范围仅限该前缀。293H 的 HDR10、当前源码镜像颜色、HDR sink 透传和停播恢复仍待验。[293L 格式与原始记录](../HDR-FORMAT-VALIDATION-20261128.md) [293H 分支与采集限制](../BUILD293H-HDR-HELPER-TRIAL-20261128.md)
+实读归档的 293L HDR10/HLG 在 SDR sink 的两组首播中，VD1 信号分别是 `0x35091009` / `0x35091209`，`cur_hdr_support=0`，`hdr_mode=0` 且两种 process mode 均为 0。用户看到偏灰，符合当时指定的 bypass 路径，无法用于判断 tone mapping 是否正确。293L 单独的 HLG mode 2 黑屏记录出现 G12 helper。293H 的另一 boot 在 mode 2 中读到 `5,0` / `5,0`，HLG 有画面但偏灰，日志前缀溢出，观察到 legacy 写入的范围仅限该前缀。293H 的 HDR10、当前源码镜像颜色、HDR sink 透传和停播恢复仍待验。[293L 格式与原始记录](../HDR-FORMAT-VALIDATION-20261128.md) [293H 分支与采集限制](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD293H-HDR-HELPER-TRIAL-20261128.md)
 
 主机提取实际 `hdr_support_process`，使用 2a HDMI 条件编译并核对 96 组 `mode × EDID × force_pure_hlg × VD path`。已有检查验证 49 处 legacy 分派、14 个 HDR2 入口加 histogram init 的副作用前 guard，以及 55 个整合前后谓词在 CPU ID 0–255 的等价性。有效源码 SHA-256 记录如下。
 

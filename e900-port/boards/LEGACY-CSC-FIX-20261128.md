@@ -2,7 +2,7 @@
 
 ## 变更与依据
 
-默认Build293首播正常、Stop/replay黑屏；仅禁止Stop HDR家族写入后重播正常；五指令293L实验在未禁flush时首播与默认Stop/replay均正常。证据、原始记录与限制见[legacy实测](BUILD293-LEGACY-CSC-TRIAL-20261128.md)。
+默认Build293首播正常、Stop/replay黑屏；仅禁止Stop HDR家族写入后重播正常；五指令293L实验在未禁flush时首播与默认Stop/replay均正常。证据、原始记录与限制见[legacy实测](https://github.com/QingLeiLi/CoreELEC/blob/712f491d4ae5989260ba9b40b751713fc93a9002/e900-port/boards/BUILD293-LEGACY-CSC-TRIAL-20261128.md)。
 
 新增默认decoder补丁`patches/linux/0044-gxlx2-legacy-sdr-csc-routing.patch`。内容与已通过293L的源等价候选0045完全一致，额外在源码谓词上限定`is_meson_gxlx2_cpu()`，避免二进制实验的无条件分支影响其它SoC。
 
