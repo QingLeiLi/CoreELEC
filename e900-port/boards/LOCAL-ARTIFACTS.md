@@ -35,3 +35,7 @@
 build297 的七个配套运行文件和三组已归档恢复材料已核对。`archive-delivery.py` 从既有交付快照读取它们，旧试验镜像和重复中间件已删除。剩余唯一的原厂 BL 对照、关机唤醒试验与回退数据放在本地私有归档。
 
 本地 Sniffer 抓包副本与 `~/Downloads/iptv.pcapng` 逐字节一致，旧 IPTV 静态导出可用[导出工具](../tools/iptv-kodi-bridge/README.md)重建。飞牛部署使用 Compose 配置和自己的数据目录。旧私有设备镜像可用保留的 `private-extensions/radio-preset.tar.gz` 和对应构建重新生成。
+
+## 早期本地移植目录
+
+`coreelec-port` 是正式迁入 `github-CoreELEC/e900-port` 前的本地工作区，包含旧 Docker／云构建配置、USB 探针、早期显示实验记录和上游参考树。早期结果确认了从外置 USB 启动 Linux 4.9、GXLX2 CPU 识别及媒体路径进展。早期阶段的离屏 Kodi 和解码器状态只覆盖当时验证范围。历次记录见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)，现行补丁、构建与实机基准统一从[项目入口](../README.md)查阅。旧目录已移除；需要上游临时树时，按[本地参考树重建](CACHE-RECOVERY.md#在本机重建参考树)操作。

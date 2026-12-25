@@ -16,3 +16,21 @@
 主机检查覆盖真实文件往返、符号链接/执行权限、兼容性拒绝、目标印记拒绝、现有目录保护和容量门限；尚未完成云端真实工具链恢复验证。保底快照不包含未完成主机包的编译目录，失败包可能重编，已安装且印记匹配的主机工具可复用。
 
 参考：https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+
+## 在本机重建参考树
+
+旧的同级移植目录已删除。从 `github-CoreELEC` 根目录运行以下命令，从本仓库已有 Git 对象解出 `pins.json` 固定的上游树。参考树放在临时目录，退出后清理。缓存测试会自行准备本次测试的工作树，无需编译镜像。
+
+```sh
+(
+  set -eu
+  set -o pipefail
+  ref_dir=$(mktemp -d)
+  trap 'rm -rf -- "$ref_dir"' EXIT
+  pin=$(python3 -c 'import json; print(json.load(open("e900-port/pins.json"))["coreelec"])')
+  git archive "$pin" | tar -xf - -C "$ref_dir"
+  E900_CE_REFERENCE="$ref_dir" python3 e900-port/tests/check-build-cache.py
+)
+```
+
+浅克隆若缺少该提交，先获取 `pins.json` 固定的上游提交。需要已应用适配补丁的测试按 Actions 使用 `build.sh prepare` 后的工作树，详见[构建工作流](../../.github/workflows/e900-coreelec.yml)。
