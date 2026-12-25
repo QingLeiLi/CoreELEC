@@ -29,24 +29,13 @@
 
 ## 基础组件与打包工具
 
-基础包：`firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img`（974598692字节），对应之前烧录并启动Android4.4.2的候选。先复用其DDR/USB U-Boot/bootloader组件；现机bootloader最终仍需从eMMC备份比对，不能仅凭刷过此包声称当前二进制必然相同。
+基础包：`E900V21C-交付归档/20261202-c8586ba37d/04-已用工具和底包/E900V22E-YYFROM.img`（974598692字节），对应之前烧录并启动Android4.4.2的候选。先复用其DDR/USB U-Boot/bootloader组件；现机bootloader最终仍需从eMMC备份比对，不能仅凭刷过此包声称当前二进制必然相同。
 
 macOS工具：`/Users/lql/Downloads/open-xiaoai/packages/flash-tool/macos/aml_image_v2_packer`，实际可运行，版本2.6.6。未将工具二进制和厂商固件提交Git。真实包内容识别以解包和既有摘要为准，不沿用早期报告中错误的“没有独立DDR条目”结论：本包确有USB/DDR（49152字节）。
 
 组件摘要及往返证据：[android-roundtrip.json](evidence/aml-burn-20261129/android-roundtrip.json)。重打包后的容器大小/整体摘要可以因工具版本、对齐或元数据不同而变化；10个实际内容文件逐一相同，才是本轮验证判据。尚未烧录重打包容器。
 
-复现命令（从仓库根目录；输出必须是尚不存在的新目录）：
-
-```sh
-python3 e900-port/scripts/prepare-aml-workspace.py \
-  --base ../firmware-candidates/e900v22e-e900v22d-inspection/E900V22E-YYFROM.img \
-  --packer /Users/lql/Downloads/open-xiaoai/packages/flash-tool/macos/aml_image_v2_packer \
-  --payloads ../trial-build295/payload \
-  --board-dtb ../trial-build295/e900-dtb295-50m-hs \
-  --output ../aml-burn-work/prepared-hs-20261129
-```
-
-staged CE基准是当前已测build295内核/initrd/SYSTEM及实际运行的50MHz非UHS DT；这只是待整合输入，不能把它直接塞进原Android boot/system分区就认为可启动。新source image成功后，应换成配套新构建的输入并重新记录摘要，不混内核与模块。
+旧 build295 的准备目录和测试镜像已清理。重新提取 Android 基底或制作当前 AML，请按[现行打包文档](../firmware/aml/README.md)操作。
 
 ## 已确定的布局差异
 
