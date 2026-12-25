@@ -22,6 +22,8 @@ import datetime
 import zlib
 
 PORT = Path(__file__).resolve().parents[1]
+LOCAL = PORT/'local'
+AML_WORK = PORT/'aml-burn-work'
 BOOT_LABEL, DATA_LABEL = 'CE_E900BOOT', 'CE_E900DATA'
 UBOOT_SHA = '70599849681cd299913482d60398ffcc8165aba71504d6c293080def95b56d66'
 WOL_PREFIX_SHA = '74e8dc2787922709180aa6867562a382f8379a4efaed4461e7936d1fad70f708'
@@ -31,7 +33,7 @@ POWEROFF_WOL_COMPONENT_SHA = '8534dbebc2f40bd6c71a74fddbced2d5b1688145ddfff13cb2
 LEGACY_EXT4 = ('none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,'
                'flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize')
 CONTRACT = PORT/'firmware/aml/E900V21C-GXLX2.json'
-PRIVATE_EXTENSIONS = PORT.parent/'private-extensions'
+PRIVATE_EXTENSIONS = PORT/'private-extensions'
 BOOT_VIDEO_MODE = '1080p50hz'
 BOOT_SPLASH = PORT.parent/'distributions/CoreELEC/splash/Amlogic-ng/boot-logo-1080.bmp.gz'
 
@@ -66,7 +68,7 @@ def select_private_radio(explicit=None, directory=PRIVATE_EXTENSIONS):
 def local_debugfs(explicit, private_radio):
     if explicit is not None or private_radio is None:
         return explicit
-    native = PORT.parent.parent/'tools/aml-native/debugfs'
+    native = LOCAL/'tools/aml-native/debugfs'
     return native if native.is_file() else None
 
 
@@ -167,10 +169,9 @@ def require_mpt_kernel(path):
 
 def verify_poweroff_prefix(base, candidate):
     """gxlimg uses fresh AES keys/IVs: pin code, not ciphertext randomness."""
-    project = PORT.parent.parent
-    tool = project/'tools/aml-native/gxlimg'
+    tool = LOCAL/'tools/aml-native/gxlimg'
     if not tool.is_file():
-        tool = project/'tools/gxlimg/gxlimg'
+        tool = LOCAL/'tools/gxlimg/gxlimg'
     if not tool.is_file():
         raise ValueError('Need local gxlimg to verify freshly encrypted BL')
     with tempfile.TemporaryDirectory(prefix='e900-check-poweroff-bl-') as directory:
@@ -371,10 +372,9 @@ def build(args):
     if private_radio:
         report['key_policy'] = 'private Wi-Fi and Bluetooth settings in data; do not distribute'
     burner = module('aml_burner', 'prepare-aml-burner.py')
-    project = PORT.parent.parent
-    gxlimg = project/'tools/aml-native/gxlimg'
+    gxlimg = LOCAL/'tools/aml-native/gxlimg'
     if not gxlimg.is_file():
-        gxlimg = project/'tools/gxlimg/gxlimg'
+        gxlimg = LOCAL/'tools/gxlimg/gxlimg'
     report['usb_loader_derivation'] = burner.prepare(components, gxlimg, args.dtc)
     report['init_script_sha256'] = init_sha
     report['layout_contract_sha256'] = inputs.digest(args.layout)
@@ -447,7 +447,7 @@ def integrate_latest(private_radio=None, debugfs=None):
     """
     private_radio = select_private_radio(private_radio)
     project = PORT.parent.parent
-    python = project/'tools/aml-python/bin/python'
+    python = LOCAL/'tools/aml-python/bin/python'
     if importlib.util.find_spec('keystone') is None:
         if not python.is_file():
             old = Path('/tmp/e900-factory-bl-venv')
@@ -457,7 +457,7 @@ def integrate_latest(private_radio=None, debugfs=None):
         # Re-exec with the same arguments in the local AML environment.
         os.execv(str(python), [str(python), str(Path(__file__).resolve()), *sys.argv[1:]])
     candidates = []
-    for path in (project/'cloud-artifacts').glob('*/unpacked/export/decoder/build-metadata.json'):
+    for path in (LOCAL/'cloud-artifacts').glob('*/unpacked/export/decoder/build-metadata.json'):
         state = json.loads(path.read_text())
         meta = state.get('usb_image', {})
         if (state.get('last_action') != 'image' or state.get('last_action_exit_code') != 0 or
@@ -473,18 +473,18 @@ def integrate_latest(private_radio=None, debugfs=None):
         if image.is_file():
             candidates.append((int(run_id), path, meta, image))
     if not candidates:
-        raise ValueError('No complete local decoder/image artifact in cloud-artifacts/<run>/unpacked')
+        raise ValueError('No complete local decoder/image artifact in e900-port/local/cloud-artifacts/<run>/unpacked')
     run_id, metadata_path, meta, image = max(candidates, key=lambda row: row[0])
     print('Integrating downloaded Actions run', run_id, meta['port_source_commit'], flush=True)
-    native = project/'tools/aml-native'
+    native = LOCAL/'tools/aml-native'
     native.mkdir(parents=True, exist_ok=True)
-    archived = project/'E900V21C-交付归档/20261202-c8586ba37d/04-已用工具和底包'
+    archived = LOCAL/'E900V21C-交付归档/20261202-c8586ba37d/04-已用工具和底包'
     origins = dict(dtc=Path('/private/tmp/e900-managed-dtc/dtc'),
-                   mformat=project/'aml-burn-work/tools/mtools-source/src/mformat',
-                   mcopy=project/'aml-burn-work/tools/mtools-source/src/mcopy',
+                   mformat=AML_WORK/'tools/mtools-source/src/mformat',
+                   mcopy=AML_WORK/'tools/mtools-source/src/mcopy',
                    mke2fs=archived/'Mac-platform-tools-37.0.2/mke2fs',
-                   packer=project/'aml-burn-work/tools/aml_image_v2_packer',
-                   gxlimg=project/'tools/gxlimg/gxlimg')
+                   packer=AML_WORK/'tools/aml_image_v2_packer',
+                   gxlimg=LOCAL/'tools/gxlimg/gxlimg')
     tools = {}
     for name, origin in origins.items():
         dest = native/name
@@ -498,7 +498,7 @@ def integrate_latest(private_radio=None, debugfs=None):
     if not config.exists():
         shutil.copyfile(archived/'Mac-platform-tools-37.0.2/mke2fs.conf', config)
     os.environ['MKE2FS_CONFIG'] = str(config)
-    work_root = project/'aml-burn-work'
+    work_root = AML_WORK
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     work = work_root/('integration-'+str(run_id)+'-'+stamp)
     work.mkdir(mode=0o700 if private_radio else 0o755)
@@ -584,7 +584,7 @@ if __name__ == '__main__':
         sys.exit(0)
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog='The latest-artifact mode automatically reads private-extensions/radio-preset.tar.gz when present.',
+        epilog='The latest-artifact mode automatically reads e900-port/private-extensions/radio-preset.tar.gz when present.',
     )
     for name in ('inputs', 'base-components', 'uboot-payload', 'dtc', 'mformat', 'mcopy', 'mke2fs', 'packer', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)

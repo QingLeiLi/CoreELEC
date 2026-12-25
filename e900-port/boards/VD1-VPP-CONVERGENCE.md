@@ -23,6 +23,6 @@
 
 ## 历史证据
 
-最近实机原始材料按 run `50529545185` 保存在仓库旁的 `cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
+最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
 
 旧云端构建和本地实验采集的保存范围见 [本地构建产物保留说明](LOCAL-ARTIFACTS.md)。

@@ -1,6 +1,6 @@
 # 本地构建产物保留说明
 
-`cloud-artifacts/<run>/` 存放 GitHub Actions 下载件、解包后的 USB 镜像与构建元数据。过去也在这些目录内放过部署临时文件和实机采集。新的原始实验采集完成结论后可清理。需要重跑旧构建时按记录的提交和选项重建，GitHub 的原始 artifact 有保留时限。
+`e900-port/local/cloud-artifacts/<run>/` 存放 GitHub Actions 下载件、解包后的 USB 镜像与构建元数据。过去也在这些目录内放过部署临时文件和实机采集。新的原始实验采集完成结论后可清理。需要重跑旧构建时按记录的提交和选项重建，GitHub 的原始 artifact 有保留时限。
 
 ## 2026-12-25 清理基准
 
@@ -21,7 +21,7 @@
 
 ## AML 工作目录精简
 
-`aml-burn-work` 长期保留 `android-base/` 和 `tools/`。原厂整盘备份、成功 Android 底包原镜像和独立输出的线刷包在工作目录之外。已有 `inputs-*` 缓存可以从配套构建重提取，`candidate-*`、`integration-*` 和组件测试目录均为工作副本。2026-12-25 已从 run `49114068739` 重新提取 4 个输入并对齐所有摘要，5 份整合目录中的 AML 镜像也与独立输出逐字节一致。
+`e900-port/aml-burn-work` 长期保留 `android-base/` 和 `tools/`。原厂整盘备份、成功 Android 底包原镜像和独立输出的线刷包在工作目录之外。已有 `inputs-*` 缓存可以从配套构建重提取，`candidate-*`、`integration-*` 和组件测试目录均为工作副本。2026-12-25 已从 run `49114068739` 重新提取 4 个输入并对齐所有摘要，5 份整合目录中的 AML 镜像也与独立输出逐字节一致。
 
 历史 AML 测试结论保留在[打包说明](../firmware/aml/README.md)与[线刷验收说明](../firmware/aml/线刷测试说明.md)。安卓容器往返读回已验证。早期线刷日志出现过 env 分区初始化错误，后续修正 env 布局与烧录结束后的覆盖行为，并保留 USB 加载器原 LZ4C 封装。离线校验与完整 Windows 线刷验收是不同阶段。
 
@@ -33,7 +33,7 @@
 
 build297 的七个配套运行文件和三组已归档恢复材料已核对。`archive-delivery.py` 从既有交付快照读取它们，旧试验镜像和重复中间件已删除。剩余唯一的原厂 BL 对照、关机唤醒试验与回退数据放在本地私有归档。
 
-本地 Sniffer 抓包副本与 `~/Downloads/iptv.pcapng` 逐字节一致，旧 IPTV 静态导出可用[导出工具](../tools/iptv-kodi-bridge/README.md)重建。飞牛部署使用 Compose 配置和自己的数据目录。旧私有设备镜像可用保留的 `private-extensions/radio-preset.tar.gz` 和对应构建重新生成。
+本地 Sniffer 抓包副本与 `~/Downloads/iptv.pcapng` 逐字节一致，旧 IPTV 静态导出可用[导出工具](../tools/iptv-kodi-bridge/README.md)重建。飞牛部署使用 Compose 配置和自己的数据目录。旧私有设备镜像可用保留的 `e900-port/private-extensions/radio-preset.tar.gz` 和对应构建重新生成。
 
 ## 早期本地移植目录
 

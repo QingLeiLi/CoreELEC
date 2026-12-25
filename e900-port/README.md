@@ -30,3 +30,9 @@ bash scripts/docker.sh export decoder
 ```
 
 旧测试轮次和已退役的单轮文档可从 [Git 历史索引](boards/VD1-VPP-CONVERGENCE-HISTORY.md) 取回。
+
+## 工作区布局
+
+E900 适配源码、文档、测试和配置统一维护在本目录。`aml-burn-work/` 放 AML 打包入口和本机工作数据；`local/` 放已下载的 Actions 产物、工具及交付快照；`private-extensions/` 放设备私有预设。Git 追踪源码、文档和 AML 资源清单，忽略本机工具、生成镜像及私有数据。
+
+`.github/workflows/e900-coreelec.yml` 由 GitHub 从仓库根发现，根 `AGENTS.md` 提供仓库级操作约定。红外键表和映射从 `config/` 由 E900 构建注入镜像。原厂设备备份和独立的家庭媒体项目仍在原工作区。

@@ -6,15 +6,15 @@
 
 ## 目录与输入
 
-下面以本机工作区 `IPTV/CoreELEC-E900V21C` 为外层。所有示例都从此目录运行。
+以下命令从 `github-CoreELEC` 仓库根目录运行。E900 源码和本机材料都从 `e900-port/` 进入。
 
 | 位置 | 来源和作用 |
 |---|---|
-| `github-CoreELEC/` | 当前维护仓库。CoreELEC、Linux 和媒体模块基线见 [pins.json](../../pins.json)，修改从仓库补丁和 DTS 进入。 |
-| `cloud-artifacts/<run>/unpacked/export/decoder/` | [GitHub Actions](../../CLOUD.md) 的 `profile=decoder`、`target=image` 产物。同一 run 保留 `build-metadata.json`、`target/` 中的 `.img.gz` 和伴随元数据。 |
-| `aml-burn-work/android-base/` | 本机成功线刷并启动的 `E900V22E-YYFROM.img` 解包结果。原 `.img` 及 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz` 存在交付归档的 `04-已用工具和底包/`。 |
-| `aml-burn-work/tools/`、`tools/aml-native/`、`tools/aml-python/` | 打包器和 FAT 工具来源、本机工具副本、Python 环境。见[工具与重建](WORKSPACE-TOOLS.md)。 |
-| `github-CoreELEC/private-extensions/` | 可选本机 Wi-Fi 和蓝牙预设及其私有成品。整个目录受 Git 忽略。 |
+| 仓库根目录 | 当前维护仓库。CoreELEC、Linux 和媒体模块基线见 [pins.json](../../pins.json)，修改从仓库补丁和 DTS 进入。 |
+| `e900-port/local/cloud-artifacts/<run>/unpacked/export/decoder/` | [GitHub Actions](../../CLOUD.md) 的 `profile=decoder`、`target=image` 产物。同一 run 保留 `build-metadata.json`、`target/` 中的 `.img.gz` 和伴随元数据。 |
+| `e900-port/aml-burn-work/android-base/` | 本机成功线刷并启动的 `E900V22E-YYFROM.img` 解包结果。原 `.img` 及 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz` 存在 `e900-port/local/E900V21C-交付归档/` 的 `04-已用工具和底包/`。 |
+| `e900-port/aml-burn-work/tools/`、`e900-port/local/tools/aml-native/`、`e900-port/local/tools/aml-python/` | 打包器和 FAT 工具来源、本机工具副本、Python 环境。见[工具与重建](WORKSPACE-TOOLS.md)。 |
+| `e900-port/private-extensions/` | 可选本机 Wi-Fi 和蓝牙预设及其私有成品。整个目录受 Git 忽略。 |
 | 外层 `IPTV/backup/` | 原厂旧盒整盘、`boot0` 和 `boot1` 单独备份，只用于恢复或原厂比对。当前生成流程使用过渡底包和固定型号清单，可以离线打包。 |
 
 ## 从云端构建出一份候选
@@ -23,23 +23,23 @@
 
    ```sh
    run=50529545185
-   artifact_zip="cloud-artifacts/$run/e900-decoder-image-$run.zip"
-   unpack_dir="cloud-artifacts/$run/unpacked"
+   artifact_zip="e900-port/local/cloud-artifacts/$run/e900-decoder-image-$run.zip"
+   unpack_dir="e900-port/local/cloud-artifacts/$run/unpacked"
    mkdir "$unpack_dir" && unzip -q "$artifact_zip" -d "$unpack_dir"
    test -f "$unpack_dir/export/decoder/build-metadata.json"
    ```
 
-   `run` 和文件名按所选构建修改。已有完整 `unpacked/` 可直接复用。若已有残缺目录，先移到其他位置再解包。只把镜像放在 `cloud-artifacts/<run>/` 不会被自动入口发现。
+   `run` 和文件名按所选构建修改。已有完整 `unpacked/` 可直接复用。若已有残缺目录，先移到其他位置再解包。只把镜像放在 `e900-port/local/cloud-artifacts/<run>/` 不会被自动入口发现。
 
 2. 从外层运行打包。建议使用已准备好的 Python 环境和至少 10 GiB 可用空间；程序的最低检查是 3 GiB，两者分别是操作余量和程序门槛。
 
    ```sh
-   tools/aml-python/bin/python github-CoreELEC/e900-port/scripts/build-aml-image.py
+   e900-port/local/tools/aml-python/bin/python e900-port/scripts/build-aml-image.py
    ```
 
    无参数模式选择本机 run 编号最大的完整可读产物。要求 `last_action=image`、`last_action_exit_code=0`、`usb_image_prepared=true`，还会核对元数据中的 run 和镜像内容。终端先打印选中的 run 和构建提交。不要用尚未解包的新任务覆盖对实际选中 run 的判断。
 
-3. 查看打包输出目录。通用成品由脚本复制到 `~/Downloads/E900V21C-CoreELEC-AML-<run>-<时间>/`。检测到私有预设时输出到 `github-CoreELEC/private-extensions/aml-output/…-PRIVATE/`。每份成品保留 `先读说明.md`、`build-manifest.json`、`delivery-manifest.json`、AML 镜像、配套 Windows 工具与安卓恢复底包。
+3. 查看打包输出目录。通用成品由脚本复制到 `~/Downloads/E900V21C-CoreELEC-AML-<run>-<时间>/`。检测到私有预设时输出到 `e900-port/private-extensions/aml-output/…-PRIVATE/`。每份成品保留 `先读说明.md`、`build-manifest.json`、`delivery-manifest.json`、AML 镜像、配套 Windows 工具与安卓恢复底包。
 
    ```sh
    cd "$OUTPUT_DIR"
@@ -61,7 +61,7 @@ flowchart LR
     G --> H[测试包与摘要清单]
 ```
 
-- `aml-burn-work/inputs-<run>/` 缓存从 USB 镜像 FAT 分区提取的 `e900-Image`、`e900-uInitrd`、`dtb.img` 与 `SYSTEM`。`inputs.json` 绑定四文件、run、提交和 USB 哈希，重复打包时复用同一组。缓存对不上时可先移开整个对应目录，再从原 run 重提取。
+- `e900-port/aml-burn-work/inputs-<run>/` 缓存从 USB 镜像 FAT 分区提取的 `e900-Image`、`e900-uInitrd`、`dtb.img` 与 `SYSTEM`。`inputs.json` 绑定四文件、run、提交和 USB 哈希，重复打包时复用同一组。缓存对不上时可先移开整个对应目录，再从原 run 重提取。
 - `integration-<run>-<时间>/` 是每次的工作目录。`aml/components/` 是封装输入，`aml/readback/` 是封装读回。`aml/tools.log` 查外部工具报错，`aml/manifest.json` 记录工具和原始输入摘要。成品在末尾复制出去。尚未完成的目录不能充当验证成功的交付包。
 - 两种打包入口都复制固定底包中的 DDR、USB U-Boot、持久启动容器、烧录 DTB、平台配置、logo 与 recovery 源组件，再按本项目规则派生。Android 的原 boot、system 和 `keys.conf` 不写入新 AML。输出里的独立安卓恢复压缩包保留原包内容和说明，按恢复材料管理。
 
@@ -86,7 +86,7 @@ flowchart LR
 
 ## 私有预设
 
-默认查找 `github-CoreELEC/private-extensions/radio-preset.tar.gz`。存在时自动注入私有 Wi-Fi 和蓝牙配置；也可用 `--private-radio PATH` 显式指定。构建通用包时，确保默认位置没有预设并且未传入 `--private-radio`。脚本对公开 GitHub Actions 仓库拒绝私有打包。私有 AML、其工作目录与预设可能包含设备凭据，按私有数据保管。通用包中另附的安卓恢复原包可能包含原 license，同型号交付时也要检查分发范围。
+默认查找 `e900-port/private-extensions/radio-preset.tar.gz`。存在时自动注入私有 Wi-Fi 和蓝牙配置；也可用 `--private-radio PATH` 显式指定。构建通用包时，确保默认位置没有预设并且未传入 `--private-radio`。脚本对公开 GitHub Actions 仓库拒绝私有打包。私有 AML、其工作目录与预设可能包含设备凭据，按私有数据保管。通用包中另附的安卓恢复原包可能包含原 license，同型号交付时也要检查分发范围。
 
 ## 验证和使用边界
 

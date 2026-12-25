@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   # A file in the development projects/ tree is insufficient: verify the
   # pinned build checkout and real final-image copy both carry/select it.
   keymap=(target/'usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
-  assert keymap==(PORT.parent/'projects/Amlogic-ce/devices/Amlogic-ng/filesystem/usr/lib/udev/rc_keymaps/e900v21c.toml').read_text()
+  assert keymap==(PORT/'config/e900v21c.toml').read_text()
   assert '0xb3d2 = "KEY_DOWN"' in keymap and '0xb3ce = "KEY_OK"' in keymap
   rule_bytes=(target/'etc/rc_maps.cfg').read_bytes()
   assert b'\r' not in rule_bytes, 'rc_maps must use LF: CR-only fragments can become invalid records'

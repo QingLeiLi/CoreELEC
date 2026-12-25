@@ -1,3 +1,10 @@
 reference/
 output/
 __pycache__/
+
+# E900 local resources, build outputs and device credentials
+/local/
+/private-extensions/
+/aml-burn-work/*
+!/aml-burn-work/README.md
+!/aml-burn-work/资源校验.sha256

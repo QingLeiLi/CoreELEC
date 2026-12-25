@@ -32,7 +32,8 @@ def main():
                         help='New archive directory; must not already exist')
     args = parser.parse_args()
     repo = pathlib.Path(__file__).resolve().parents[2]
-    workspace = repo.parent
+    port = repo/'e900-port'
+    local = port/'local'
     if git(repo, 'status', '--porcelain', '--untracked-files=no'):
         raise SystemExit('Commit tracked edits before capturing a source baseline')
     tracked = git(repo, 'ls-files', '-z').split('\0')
@@ -41,8 +42,9 @@ def main():
     if untracked:
         raise SystemExit('Commit new e900-port files before archiving')
     output = args.output.resolve()
-    if output.exists() or output == repo or repo in output.parents:
-        raise SystemExit('Use a new output directory outside the git repository')
+    archive_root = local/'E900V21C-交付归档'
+    if output.exists() or output == repo or (repo in output.parents and archive_root not in output.parents):
+        raise SystemExit('Use a new output directory outside the repository or under e900-port/local/E900V21C-交付归档')
     output.parent.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(output.parent).free < 3 * 1024 ** 3:
         raise SystemExit('At least 3 GiB free space required')
@@ -113,10 +115,10 @@ def main():
         if source.is_file():
             copy(source, '04-已用工具和底包/Mac-platform-tools-37.0.2/'+str(source.relative_to(platform)),
                  'ADB platform tool', 'tool')
-    for source in (workspace/'aml-burn-work/tools/aml_image_v2_packer', workspace/'tools/gxlimg/gxlimg'):
+    for source in (port/'aml-burn-work/tools/aml_image_v2_packer', local/'tools/gxlimg/gxlimg'):
         copy(source, '04-已用工具和底包/'+source.name, 'local packaging tool; host/platform specific', 'tool')
 
-    build297_archive = workspace/'E900V21C-交付归档/20261202-c8586ba37d'
+    build297_archive = archive_root/'20261202-c8586ba37d'
     for name in ('e900-Image297', 'e900-uInitrd297', 'SYSTEM297', 'e900-dtb297',
                  'e900-dtb297-suspend10000', 'boot297.script', 'provenance.json'):
         copy(build297_archive/'05-运行基准'/name, '05-运行基准/'+name, 'build297 running reference; NOT a release installer')

@@ -10,7 +10,7 @@ Git 中的 [`bl-reference/`](bl-reference/) 保留两个互相独立的 BL 参�
 |---|---|
 | `bl-reference/factory/` | 2026-05-04 旧盒原厂 eMMC 用户区备份中提取的启动容器与组件，供原厂对照。完整备份位于本机 `IPTV/backup/1055E4A92BD1（旧）/emmc_image/`。 |
 | `bl-reference/borrowed/` | 成功启动的 `E900V22E-YYFROM` 过渡 Android 固件，源归档为 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz`。其中 `bootloader.PARTITION` 与当前本地 AML 打包使用的底包组件一致。 |
-| `private-extensions/bootloader-reference/` | 本机设备分区采样、完整提取过程记录和 `sprdbt_tty.original.ko` 无线对照附件。这里仍由 Git 忽略，与设备预设同属本机资料。 |
+| `e900-port/private-extensions/bootloader-reference/` | 本机设备分区采样、完整提取过程记录和 `sprdbt_tty.original.ko` 无线对照附件。这里仍由 Git 忽略，与设备预设同属本机资料。 |
 
 两个参考集用于比对来源和行为。实际 AML 打包仍按配套底包和构建产物选择组件；对照样本不能替代对应设备的完整恢复备份。
 
