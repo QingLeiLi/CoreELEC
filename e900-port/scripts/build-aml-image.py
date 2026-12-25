@@ -540,7 +540,8 @@ def integrate_latest(private_radio=None, debugfs=None):
     built = json.loads((args.output/'manifest.json').read_text())
     destination = project.parents[1]
     if private_radio:
-        destination = project/'private-device-presets'
+        PRIVATE_EXTENSIONS.mkdir(mode=0o700, exist_ok=True)
+        destination = PRIVATE_EXTENSIONS/'aml-output'
         destination.mkdir(mode=0o700, exist_ok=True)
     label = 'E900V21C-CoreELEC-AML-'+str(run_id)+'-'+stamp
     output = destination / (label+'-PRIVATE' if private_radio else label)

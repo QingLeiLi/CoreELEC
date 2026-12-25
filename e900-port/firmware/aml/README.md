@@ -55,7 +55,7 @@ Kodi 的播放刷新率来自同次系统构建，新版默认在播放开始与
 
 在仓库根目录的 `private-extensions/` 放置 `radio-preset.tar.gz`。运行上面的 AML 打包命令时，脚本会自动把 Wi-Fi 和蓝牙配对预设写入 `data.PARTITION`。文件缺席时生成通用包。需要指定其他文件时可传 `--private-radio PATH`。
 
-目录已由 Git 忽略。私有镜像输出在项目的 `private-device-presets/`，含设备凭据，仅供自己使用。此入口使用已下载的 Actions 构建产物。
+整个 `private-extensions/` 由 Git 忽略。`radio-preset.tar.gz` 是打包输入，`aml-output/` 保存本机生成的私有线刷包，`local-backup/` 保存现有备份和旧工具。打包器只自动读取根目录的 `radio-preset.tar.gz`，生成包和备份留在本机。此入口使用已下载的 Actions 构建产物。
 
 ## 当前版本
 
