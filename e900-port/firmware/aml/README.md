@@ -1,136 +1,97 @@
-# E900V21C完整AML生成（开发/发布维护者）
+# E900V21C AML 线刷包维护手册
 
-新用户交付目标仍是对应源码＋已验证AML＋简短线刷说明；这里是生成固件的方法，用户不必重走Android/ADB/Armbian探索过程。
+适用板为创维 E900V21C、P291、S905L3-B／GXLX2、1 GiB 内存，eMMC 用户区固定容量为 7,818,182,656 字节。核对板号、内存和容量后再选包。同型号外壳可能有其他主板。布局和摘要以[型号清单](E900V21C-GXLX2.json)为准。
 
-## 本机固定整合入口（2026-12-04）
+本手册覆盖从已下载的 CoreELEC 构建生成晶晨 AML `.img`。打包在电脑上离线进行。盒子现状、主机验证和现场验收分别见[当前状态](../../boards/VD1-VPP-CONVERGENCE.md)和[线刷测试说明](线刷测试说明.md)。目前生成的 AML 仍是测试候选。USB 实机运行、本机 eMMC 内部启动、AML 离线读回与 Windows 完整线刷是四项独立验收。
 
-已有 `build-aml-image.py` 现支持直接无参数运行，不另建一套打包器、不增加 Actions 选项：
+## 目录与输入
 
-```sh
-python3 e900-port/scripts/build-aml-image.py
+下面以本机工作区 `IPTV/CoreELEC-E900V21C` 为外层。所有示例都从此目录运行。
+
+| 位置 | 来源和作用 |
+|---|---|
+| `github-CoreELEC/` | 当前维护仓库。CoreELEC、Linux 和媒体模块基线见 [pins.json](../../pins.json)，修改从仓库补丁和 DTS 进入。 |
+| `cloud-artifacts/<run>/unpacked/export/decoder/` | [GitHub Actions](../../CLOUD.md) 的 `profile=decoder`、`target=image` 产物。同一 run 保留 `build-metadata.json`、`target/` 中的 `.img.gz` 和伴随元数据。 |
+| `aml-burn-work/android-base/` | 本机成功线刷并启动的 `E900V22E-YYFROM.img` 解包结果。原 `.img` 及 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz` 存在交付归档的 `04-已用工具和底包/`。 |
+| `aml-burn-work/tools/`、`tools/aml-native/`、`tools/aml-python/` | 打包器和 FAT 工具来源、本机工具副本、Python 环境。见[工具与重建](WORKSPACE-TOOLS.md)。 |
+| `github-CoreELEC/private-extensions/` | 可选本机 Wi-Fi 和蓝牙预设及其私有成品。整个目录受 Git 忽略。 |
+| 外层 `IPTV/backup/` | 原厂旧盒整盘、`boot0` 和 `boot1` 单独备份，只用于恢复或原厂比对。当前生成流程使用过渡底包和固定型号清单，可以离线打包。 |
+
+## 从云端构建出一份候选
+
+1. 下载同一 run 的 `e900-decoder-image-<run>` 压缩件，核对 Actions 的源码提交。在新目录解包，保留 ZIP 内部结构。
+
+   ```sh
+   run=50529545185
+   artifact_zip="cloud-artifacts/$run/e900-decoder-image-$run.zip"
+   unpack_dir="cloud-artifacts/$run/unpacked"
+   mkdir "$unpack_dir" && unzip -q "$artifact_zip" -d "$unpack_dir"
+   test -f "$unpack_dir/export/decoder/build-metadata.json"
+   ```
+
+   `run` 和文件名按所选构建修改。已有完整 `unpacked/` 可直接复用。若已有残缺目录，先移到其他位置再解包。只把镜像放在 `cloud-artifacts/<run>/` 不会被自动入口发现。
+
+2. 从外层运行打包。建议使用已准备好的 Python 环境和至少 10 GiB 可用空间；程序的最低检查是 3 GiB，两者分别是操作余量和程序门槛。
+
+   ```sh
+   tools/aml-python/bin/python github-CoreELEC/e900-port/scripts/build-aml-image.py
+   ```
+
+   无参数模式选择本机 run 编号最大的完整可读产物。要求 `last_action=image`、`last_action_exit_code=0`、`usb_image_prepared=true`，还会核对元数据中的 run 和镜像内容。终端先打印选中的 run 和构建提交。不要用尚未解包的新任务覆盖对实际选中 run 的判断。
+
+3. 查看打包输出目录。通用成品由脚本复制到 `~/Downloads/E900V21C-CoreELEC-AML-<run>-<时间>/`。检测到私有预设时输出到 `github-CoreELEC/private-extensions/aml-output/…-PRIVATE/`。每份成品保留 `先读说明.md`、`build-manifest.json`、`delivery-manifest.json`、AML 镜像、配套 Windows 工具与安卓恢复底包。
+
+   ```sh
+   cd "$OUTPUT_DIR"
+   shasum -a 256 -c SHA256SUMS
+   ```
+
+`source.commit` 是系统构建提交，`packager_commit` 是本地打包时的 `HEAD`。随包 `CoreELEC-source-*.tar.gz` 归档的是打包器的 `HEAD`。两者不同时，正式交付需额外提供系统构建提交对应的源码。打包前提交打包器改动，避免本地未提交内容与随包源码不一致。
+
+## 工作目录与生成流程
+
+```mermaid
+flowchart LR
+    A[Actions USB TEST 与元数据] --> B[提取同次 Image uInitrd DTB SYSTEM]
+    B --> D[生成 raw boot FAT ext4]
+    C[固定 Android 底包与型号清单] --> E[烧录器组件和持久启动组件]
+    E --> F[AML 容器]
+    D --> F
+    F --> G[本机容器校验和逐组件读回]
+    G --> H[测试包与摘要清单]
 ```
 
-它选择项目旁 `cloud-artifacts/<run>/unpacked/export/decoder` 中最新完整成功 image，复用现有 inputs 提取、固定 Android 基底、BL30/301 源码补丁、FIP 封装和 AML builder。当前固定策略为**实验关机 WOL BL + 同次系统构建**，内核关机 WOL 参数仍默认 off；不将候选当实机通过。普通原 BL 和旧 v4 WOL 的历史有参调用仍保留，没有新增选择开关。
+- `aml-burn-work/inputs-<run>/` 缓存从 USB 镜像 FAT 分区提取的 `e900-Image`、`e900-uInitrd`、`dtb.img` 与 `SYSTEM`。`inputs.json` 绑定四文件、run、提交和 USB 哈希，重复打包时复用同一组。缓存对不上时可先移开整个对应目录，再从原 run 重提取。
+- `integration-<run>-<时间>/` 是每次的工作目录。`aml/components/` 是封装输入，`aml/readback/` 是封装读回。`aml/tools.log` 查外部工具报错，`aml/manifest.json` 记录工具和原始输入摘要。成品在末尾复制出去。尚未完成的目录不能充当验证成功的交付包。
+- 两种打包入口都复制固定底包中的 DDR、USB U-Boot、持久启动容器、烧录 DTB、平台配置、logo 与 recovery 源组件，再按本项目规则派生。Android 的原 boot、system 和 `keys.conf` 不写入新 AML。输出里的独立安卓恢复压缩包保留原包内容和说明，按恢复材料管理。
 
-首次使用本机已用工具和 keystone/capstone 环境，复制到项目 `tools/aml-native`、`tools/aml-python`，随后无需临时目录。固定基底为 `aml-burn-work/android-base`，不读取盒子、不克隆私有ENV；BL33从该底包重新提取。构建产物必须已下载解包，脚本不联网拉取或自动刷写。输出到 Downloads 的独立时间戳目录，包含 AML、对应源码快照、manifest、SHA256、已有Windows工具与恢复底包。[线刷测试说明模板](线刷测试说明.md)。
+## 两条引导路径和分区原理
 
-最新系统已在本机 eMMC 软启动：run47279070941 / 6d778b770a，V3/8-bit DDR/50MHz；下面旧685/4-bit等内容是历史，不能覆盖本段的最新策略。完整新 AML 的 Windows 烧录及关机 WOL 实测仍待完成。
+**Windows 烧录阶段**由晶晨 ROM 接收 `DDR.USB` 和临时 `UBOOT.USB`。随后临时烧录器使用 `meson1.dtb` 的烧录分区描述来写入组件。打包器从固定底包提取 P291 的烧录 DTB，补充 `env` 分区声明，并保持临时 USB 加载器的 LZ4C 封装。烧录完成时使用该包的环境设置。此路径与写入 eMMC 后正常开机使用的持久 BL33 分开。[派生入口](../../scripts/prepare-aml-burner.py)记录每次输出的摘要。
 
-### 重建本地 Android 基底
+**正常开机阶段**由持久引导组件进入 U-Boot。新环境按 SD、USB、内部 eMMC 的次序试启动。内部路径从 `boot` 分区按偏移加载内核、initramfs 和板级 DTB，再调用 `booti`。内部路径失败时恢复原 bootargs，随后交回原 `storeboot`。Linux 的 initramfs 接着通过卷标找到系统和数据。
 
-`aml-burn-work/android-base/` 来自此前成功线刷并启动 Android 4.4.2 的 `E900V22E-YYFROM.img`。旧盒 `1055E4A92BD1（旧）` 的 eMMC 整盘备份用于原厂对照和本机恢复，日常 AML 打包使用前者。
+| 组件 | 格式及用途 |
+|---|---|
+| `boot.PARTITION` | 32 MiB raw。按 4 KiB 对齐放入 Image、uInitrd、Linux 板级 DTB，分别装载到 `0x11000000`、`0x15000000`、`0x18000000`。偏移由实际输入生成并记录。 |
+| `bootfiles.PARTITION` | 512 MiB FAT，标记 `CE_E900BOOT`，包含 SYSTEM、引导文件副本和 `post-sysroot.sh`。 |
+| `data.PARTITION` | 约 4.31 GiB ext4，标记 `CE_E900DATA`。使用 BSP 4.9 兼容特性，生成空白用户区。有私有预设时只注入它规定的配置。 |
+| `env.PARTITION` | 8 MiB，其中 64 KiB 是带 CRC32 的 U-Boot 环境记录，其余填 `0xff`。从固定 BL33 的通用默认项派生，过滤串号、MAC 等设备类字段。 |
+| `bootloader.PARTITION` | 持久 BL。无参数模式加入关机 WOL 候选，保留配套基底；内核开关默认关闭。BL 材料来源见 [启动固件说明](../BL-REFERENCE.md)。 |
+| `logo.PARTITION` | 保留原资源布局，用仓库开机图替换 `bootup`、`bootup_1080`、`bootup_720`，环境与 Linux 启动参数都设为 1080p50。播放时刷新率由同次 Kodi 构建管理。 |
 
-原镜像来自 `android_tv_e900v22e_e900v22d_s905l3b.tar.xz`。在本地项目外层进入 `aml-burn-work` 的上一级，把 `BASE_IMG` 设为已保留的 `E900V22E-YYFROM.img` 路径。以下命令解包到新目录并核对型号清单中 10 个组件的摘要，整个过程只处理本地文件。
+`bootfiles` 和 `data` 用 Android sparse 容器封装，零块用 FILL(0) 表示，不能把 sparse 组件当 raw 直写。内核用受控 MPT 模式识别 17 个分区，内部命令行启用 `e900_emmc_mpt=rw`。烧录 DTB 与 Linux 运行板级 DTB 各有用途；运行 DTB 从 USB 版的 eMMC-disabled 基准派生。如果输入具备原厂 V3 合约，派生保留 `50 MHz / 8-bit DDR`；旧基准走兼容派生。实际取值看本次 `dtb_derivation`。[现用 DTS](../../boards/gxlx2_p291_1g_e900v21c.dts)是维护入口。
 
-```bash
-base_dir=aml-burn-work/android-base.rebuilt
-mkdir "$base_dir" &&
-  aml-burn-work/tools/aml_image_v2_packer -d "$BASE_IMG" "$base_dir" &&
-  python3 - "$base_dir" <<'PYTHON'
-import hashlib
-import json
-from pathlib import Path
-import sys
+内部启动依赖 raw `boot` 和 FAT 副本同步，`post-sysroot.sh` 在内部模式禁用上游通用 OTA。`install-internal-emmc.py` 是独立开发工具，默认只读，见[内部安装与回退](../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
 
-base = Path(sys.argv[1])
-contract = Path('github-CoreELEC/e900-port/firmware/aml/E900V21C-GXLX2.json')
-for name, expected in json.loads(contract.read_text())['base_components'].items():
-    with (base / name).open('rb') as component:
-        actual = hashlib.file_digest(component, 'sha256').hexdigest()
-    if actual != expected['sha256']:
-        raise SystemExit(f'底包组件摘要不匹配：{name}')
-print('底包组件校验通过')
-PYTHON
-```
+## 私有预设
 
-校验通过且 `aml-burn-work/android-base` 缺失时，把 `android-base.rebuilt` 改名为 `android-base`。现有基底可继续使用。`tools/` 和至少一份原镜像需保留。旧 `prepared-*`、Android 往返验证镜像和读回副本可从工作目录归档，旧 `inputs-*` 可从同一 run 的 USB 镜像与元数据重新提取。已交付镜像、原厂备份及线刷验证证据要单独保存。
+默认查找 `github-CoreELEC/private-extensions/radio-preset.tar.gz`。存在时自动注入私有 Wi-Fi 和蓝牙配置；也可用 `--private-radio PATH` 显式指定。构建通用包时，确保默认位置没有预设并且未传入 `--private-radio`。脚本对公开 GitHub Actions 仓库拒绝私有打包。私有 AML、其工作目录与预设可能包含设备凭据，按私有数据保管。通用包中另附的安卓恢复原包可能包含原 license，同型号交付时也要检查分发范围。
 
-### 开机图与刷新率
+## 验证和使用边界
 
-打包时使用仓库的 CoreELEC 开机图，替换原 `logo.PARTITION` 的 `bootup`、`bootup_1080` 和 `bootup_720`，保留原资源布局和升级提示图，并重算容器 CRC。生成的 U-Boot 环境和内部 CoreELEC 启动参数都设为 1080p50。打包清单记录图源摘要，线刷包解包后会逐组件读回校验。
+1. **主机校验**确认输入哈希、分区合约、FAT 文件读回、sparse 往返、ext4 签名与卷标，以及最终 AML 组件哈希。UUID、FAT 序号与时间可变，重复生成包未必字节相同。验收以本次清单为准。
+2. **烧录验收**按 [Windows 线刷测试说明](线刷测试说明.md)，保留测试日志。出现 DDR、设备识别或 env 分区错误时先定位阶段。不要靠强制擦除或导入来源不明的 key 文件试错。
+3. **实机验收**检查一次无外置介质冷启动、MPT 几何、系统与数据挂载、SD／USB 救援，以及播放、网络、遥控；关机 WOL 独立验证。发布前补过渡底包救援和另一台同板机器验收。
 
-Kodi 的播放刷新率来自同次系统构建，新版默认在播放开始与停止时自动匹配。当前盒子的手动改动已通过内部启动验证，用更新打包器生成的完整 AML 仍要做 Windows 线刷验证。
-
-BL 样本的来源、固件阶段与校验入口见[启动固件材料](../BL-REFERENCE.md)。
-
-## 可选私有预设
-
-在仓库根目录的 `private-extensions/` 放置 `radio-preset.tar.gz`。运行上面的 AML 打包命令时，脚本会自动把 Wi-Fi 和蓝牙配对预设写入 `data.PARTITION`。文件缺席时生成通用包。需要指定其他文件时可传 `--private-radio PATH`。
-
-整个 `private-extensions/` 由 Git 忽略。`radio-preset.tar.gz` 是打包输入，`aml-output/` 保存本机生成的私有线刷包，`local-backup/` 保存现有备份和旧工具。打包器只自动读取根目录的 `radio-preset.tar.gz`，生成包和备份留在本机。此入口使用已下载的 Actions 构建产物。
-
-## 当前版本
-
-内核来源68570169b9e64f224c8eddcce1330458ca454edd / Actions46845869682，包含受控MPT补丁0059。之后新增的打包脚本无需重新编译内核。首个完整候选已离线生成并逐组件解包比对；受控MPT只读实机枚举/挂载也已通过；内部启动和Windows线刷未验，不能放入正式交付。
-
-`E900V21C-GXLX2.json`是收敛后的硬件/容量/分区和固定底包摘要，正常生成不依赖私有eMMC备份或研究证据目录。仅适用GXLX2/P291/1GB/此8GB容量；其他主板/容量不是同一发布目标。
-
-## 输入和工具
-
-- 成功decoder+image的USB-TEST.img.gz及其.json（同一run）；不能用仅decoder的零散模块。
-- 固定已验证E900V22E Android底包的解包目录；组件摘要在型号JSON里。仅复用DDR/USB加载器、BL、厂商DT容器、logo、recovery和platform。Android boot/system、keys.conf、MAC及授权文件不入新包。
-- 本机原生dtc、mtools的mformat/mcopy、mke2fs、aml_image_v2_packer；另需gxlimg和liblz4提取固定BL33默认环境。mcopy/mformat需保持程序名，不能将调用名都解析为mtools。
-- Python3；约3GiB可用临时空间。所有脚本仅操作普通镜像文件，不接收块设备。
-
-## 命令
-
-以下变量指向本机文件，OUTPUT必须为新目录。SOURCE_COMMIT是产生成功USB产物的完整提交号；旧metadata未记port_source_commit时由Actions记录提供，新metadata自动绑定。
-
-```sh
-python3 e900-port/scripts/extract-aml-inputs.py \
-  --image "$USB_IMAGE" --metadata "$USB_IMAGE.json" \
-  --source-commit "$SOURCE_COMMIT" --mcopy "$MCOPY" --output "$INPUT_DIR"
-
-python3 e900-port/scripts/extract-aml-uboot.py \
-  --bootloader "$BASE/bootloader.PARTITION" --gxlimg "$GXLIMG" \
-  --output "$BL33"  # 必要时加 --lz4-library 完整路径
-
-python3 e900-port/scripts/build-aml-image.py \
-  --inputs "$INPUT_DIR/inputs.json" --base-components "$BASE" \
-  --uboot-payload "$BL33" --dtc "$DTC" --mformat "$MFORMAT" \
-  --mcopy "$MCOPY" --mke2fs "$MKE2FS" --packer "$PACKER" --output "$OUTPUT"
-```
-
-历史有参构建默认采用固定底包原BL；既有`--wol-candidate`仅接受已审阅的v4或本次关机WOL精确摘要/733184字节前缀，随后校验完整2096640字节BL。无参数入口固定选择关机WOL候选，不需手动传选项。不得替换任意社区BL；最终发布仍须独立验收。
-
-## 内部格式和启动路径
-
-- boot：32MiB raw，顺序4KiB对齐放Image/uInitrd/板级DT，U-Boot按命名分区和字节偏移读入0x11000000/0x15000000/0x18000000后booti。
-- bootfiles：512MiB FAT，标签CE_E900BOOT，含SYSTEM、内核/ramdisk/DT副本及post-sysroot.sh。
-- data：干净ext4标签CE_E900DATA，显式老内核兼容features、root:root，不克隆现有/storage或凭据。FAT/data使用Android sparse封装。零块显式编码为FILL(0)，不使用DONT_CARE，因此不依赖目标已擦空；实际Windows烧录支持仍须验收。
-- env：固定BL33默认项＋SD→USB→内部raw启动；64KiB CRC32环境记录，其余env分区填FF。失败读/booti返回时还原原bootargs，再走已有storeboot。
-- 内部DT为4位/50MHz、不启DDR/HS200，配0059及显式e900_emmc_mpt=rw。USB只读验证使用ro参数；旧内核不能使用此MPT模式。
-- 内部安装通过源级post-sysroot钩子关闭上游通用OTA，防止只更新FAT副本而遗漏raw boot槽。配套安全更新器尚未实现，不能宣称通用OTA已支持。
-
-生成物含components、readback、manifest.json、tools.log、公开启动环境、AML候选及NOT-READY-FOR-FLASH.txt。UUID/时间随机，逐次生成不是字节相同；每次manifest记录真实摘要和脚本/工具来源。构造完成不删除NOT_READY，不自动访问设备或刷机。
-
-## 发布门槛
-
-1. 新内核受控MPT RO枚举、所有分区范围/RO属性；失败不走原维护写路径。
-2. 明确写入范围和回退，经授权后内部系统/root读写、无USB独立启动及软/冷启动。
-3. Windows无MAC key导入、实际sparse烧写与烧后MPT几何核对，SD/USB救援。
-4. 播放/网络/遥控等回归；最终源码、AML摘要和简短线刷说明一起归档。更新方式如未实现须明确限制。
-
-当前实证：[候选及文件系统验证](../../boards/evidence/aml-candidate-20261202/README.md)。没有通过这些门槛的候选不得替代已验证正式AML。
-
-## 三分区开发安装器（默认只读）
-
-`install-internal-emmc.py`是分阶段内部验证工具，不是新用户必经步骤，不会修改BL/ENV或自动重启。把当前candidate的manifest和boot/bootfiles/data三个组件、型号JSON及该脚本放在现有USB /storage后：
-
-```sh
-python3 install-internal-emmc.py --candidate /storage/e900-aml-candidate-v3 \
-  --contract /storage/e900-aml-candidate-v3/E900V21C-GXLX2.json \
-  --report /storage/e900-aml-candidate-v3/preflight-new.json
-```
-
-默认只做源摘要/sparse/型号/容量/17分区/设备号/USB回退核对，不打开任何写设备。只接受普通输入文件、固定三设备节点；所有用户区分区必须未挂载，恢复系统的/flash和/storage必须在USB。实际RO模式预检已通过，有线IPv4存在。
-
-实际写入还必须已有明确授权、单独启动685的MPT RW模式，并同时提供`--apply --ack ERASE-ANDROID-BOOT-BOOTFILES-DATA`和新的USB报告路径。缺任一条件拒绝写入；当前尚未执行。全部三目标以exclusive方式取得并核对容量之后才有第一次写；每分区完整写入（含零块）、fsync、清块缓存、逐字节读回，再进入下一分区。写前意图和各分区完成状态持久保存USB；任何错误停止，可能存在部分写入，不承诺自动回滚。
-
-主机测试仅操作临时普通文件，覆盖默认只读、缺ack/日志/RW、源摘要错误、坏sparse、短I/O、第二设备打不开时零写、读回错即停止、预填非零目标正确清零。不能替代真实RW保护/驱动ioctl/刷写和内部启动验收。[实际写入范围与回退](../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
-
-## 2026-12-02持久引导实机进度
-
-本机真实三分区写/读回及内部根系统首启已完成。随后最小ENV补丁仅改当前start_emmc_autoscript、其他环境值不变，USB引导文件缺席时软启动也通过；U盘保留的最终桥接入口再次软启成功。参见[ENV实证](../../boards/evidence/emmc-env-phase2-20261202/README.md)。
-
-v4候选已将尾空格修正重生成并完成容器往返；完整烧录包的公共默认ENV与本机私有最小ENV不是同一份记录，因此v4仍需实际线刷/无外置介质冷启/功能验收，不直接升级为正式已验证固件。
+工具还原、底包重解和命令级故障排查见[工具与重建](WORKSPACE-TOOLS.md)。
