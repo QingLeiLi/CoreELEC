@@ -2,9 +2,7 @@
 
 ## 实际完成
 
-固定上游版本 `4e03739c4c4676f80aa925e4d4cf945f3a6f02fc`（1.4.2）。源码保存在：
-
-`/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/IPTV-Sniffer-Web-upstream/IPTV-Sniffer-Web-4e03739c4c4676f80aa925e4d4cf945f3a6f02fc`
+固定上游版本 `4e03739c4c4676f80aa925e4d4cf945f3a6f02fc`（1.4.2）。旧本地上游源码副本已清理。需要复核时按 `sniffer-web-pin.json` 的固定提交和摘要准备源码。
 
 没有修改其源码。`sniffer-web-pin.json`固定下载归档SHA256及Python源码哈希。上游根目录未发现LICENSE，本项目只提供自行编写的调用脚本与来源/哈希，不把第三方源码再许可或打包分发；后续对外发布衍生补丁前需要核实上游许可。
 

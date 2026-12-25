@@ -1,18 +1,23 @@
-# E900V21C 历史记录索引
+# 历史实验的验证结论与已否定方向
 
-[当前状态与证据](VD1-VPP-CONVERGENCE.md)和[待办](TODO.md)作为执行入口。2026-12-25 整理前的逐轮日志、原始链接、结论变更和已移除的早期实验文档保存在 Git 提交 `a0e1f7459d88b49fb66bc201a0a4a4b7d8e30283`。
+本页保留仍可指导决策的结论。适用范围以表列场景为限。后续版本的验收和未定的问题看 [当前状态](VD1-VPP-CONVERGENCE.md) 与 [TODO](TODO.md)。旧实验镜像、临时脚本、日志和快照不再随本地历史归档保留。当前测试所需的夹具和现行诊断工具随主仓库维护。
 
-```sh
-git show a0e1f7459d:e900-port/boards/VD1-VPP-CONVERGENCE.md
-git show a0e1f7459d:e900-port/boards/VD1-VPP-CONVERGENCE-HISTORY.md
-git show a0e1f7459d:e900-port/boards/TODO.md
-git ls-tree -r --name-only a0e1f7459d e900-port/boards
-```
+## 已验证的结果
 
-查单份旧文件可用 `git show a0e1f7459d:<仓库内路径>`。旧 Actions 固件和大体积实机证据已清理，当前保留范围见 [产物保留说明](LOCAL-ARTIFACTS.md)。CI 用到的抓包、回环图像、寄存器快照和样例仍随当前树保留。
+| 范围 | 结果 |
+|---|---|
+| 原厂恢复与启动 | `E900V22E-YYFROM.img` 曾成功线刷并启动 Android 4.4.2。CoreELEC 已实机验证 USB 启动及本机纯 eMMC 启动，也做过 SD 救援。完整发布 AML 的 Windows 线刷和第二台同型号验收仍列待办。见 [恢复材料与交付](../device-guides/E900V21C-GXLX2/README.md)。 |
+| DI 多场与播放 | 直织可输出运动彩条。GXLX2 mode 2 的实机对照恢复了多场彩条和 CCTV-1 高清播放。已验证范围以当时的 1080i50 样片和 CCTV-1 组播为限。见 [DI 对照结论](DI-FACTORY-WHITEBOX-20261213.md)。 |
+| HDMI 插拔与接管 | 普通热插拔收到 HPD 边沿，恢复 1080p50、Kodi 进程未重启且电视出图。另有一次无屏启动后的黑屏，保持模式只重启 Kodi 后恢复。1080p50 接管中记录过 BL33 8 位与 Linux 12 位不匹配导致重新配置。晚接自动恢复与色深对齐仍分别验收。见 [热插拔](soc-gxlx2/A5-04-KODI-HOTPLUG.md) 与 [引导链](BOOT-CHAIN-20261203.md)。 |
+| IPTV 起播 | 北京 4K 存在 16 MiB 接收缓冲、零 UDP 队列溢出的现场对照，FFmpeg 探测仍约 2.83–3.15 秒。单独对齐关键帧可缩短后续候播约 0.9–1.0 秒。CCTV-2 另一次卡顿确有 RTP 序号和时间戳缺口。新版真实 PVR 切台与音画回归仍待验。见 [当前 IPTV 状态](VD1-VPP-CONVERGENCE.md)。 |
+| 遥控与节目单 | 原厂红外键表已从旧盒备份提取并用于实际映射。联通蓝牙遥控器有配对和按键成功记录，自然重连及其他键仍单独跟进。节目单后台更新已现场见到成功替换、失败保留旧缓存和随后重试。见 [红外](soc-gxlx2/A10-05-IR-WAKE.md)、[蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) 和 [首启](soc-gxlx2/A11-02-FIRST-BOOT.md)。 |
 
-## 复现边界
+## 已否定的方向
 
-- **可离线重跑。** 保留了夹具和执行脚本的检查仍可运行。例如 `python3 e900-port/tests/check-playback-session.py` 可重跑播放会话、Stop/replay 和样本窗口判定。
-- **可重做实验。** 有源码提交、启动参数、测试片和观察顺序的试验，可以重建基线并复测。例如 [DI 多场对照](DI-FACTORY-WHITEBOX-20261213.md) 保留直织、多场、输出模式和观察顺序；电视表现需要实机验证。
-- **只能追溯。** 缺原临时二进制或完整改动记录的轮次不能复原旧运行。USB 二分探针部分轮次只剩槽位和探针参数；build293 虽保留准备和部署脚本，但旧本地镜像已删除，脚本需先恢复输入；有会话截图和寄存器记录时，可复核历史判断。
+| 当时的判断或尝试 | 对照结果与边界 |
+|---|---|
+| Canvas、GE2D 或 Kodi 截图有画可证明 HDMI 有画 | 截图和电视信号覆盖不同级。Canvas/GE2D 可回读显示源，Kodi 截图主要覆盖 GUI。它们不能代替 VDIN 或电视观察。见 [观察点说明](DISPLAY-CHAIN-ANALYSIS.md)。 |
+| DI 只增加 `post_hold_line` 就能恢复多场，或单独启用 mode 1 即可 | hold 17 未恢复多场彩条。mode 1 有运动向量相关活动，但多场输出仍全黑。后续 mode 2 对照才在上述样本出图。见 [DI 对照结论](DI-FACTORY-WHITEBOX-20261213.md)。 |
+| IPTV 停播闪屏完全由 50／60 Hz 切换引起 | 固定 1080p60、未出现 HDMI 模式变化时仍可短闪。紫色闪块在这一轮未复现，其原因仍无定论。见 [DI 与停播对照](DI-FACTORY-WHITEBOX-20261213.md)。 |
+| 北京 4K 起播等待可以完全靠增大 UDP 缓冲消除 | 零溢出时仍有秒级探测等待。缓冲可处理队列溢出，探测和候播需要分开计量。见 [当前 IPTV 状态](VD1-VPP-CONVERGENCE.md)。 |
+| 曾经收到无线 Magic 包后开机即可证明 WoWLAN | 一轮实际读到唤醒原因 7，对应兜底定时器。WoWLAN、浅睡、深睡和带电关机的验收分别记录。见 [电源管理](soc-gxlx2/A10-06-PM-WAKE.md)。 |
