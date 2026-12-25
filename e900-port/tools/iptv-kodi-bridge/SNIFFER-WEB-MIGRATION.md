@@ -36,21 +36,11 @@ python3 sniffer_web_offline.py \
 
 最后两个参数可省略。destination必须为新目录，旧实例不覆盖；失败清除本次stage。先校验固定源码，再导入原生归档、生成原生data状态和静态M3U；保持catchup_enabled/auto_refresh/use_epg/use_logo关闭，避免未经核验就发起刷新。EPG文件只是保留旧工具已解析的206条/两个频道XMLTV，不宣称上游已抓全EPG。
 
-本机已生成：
+## 旧离线实例与当前部署
 
-`/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/sniffer-web-instance-20261205/`
+旧离线实例 `sniffer-web-instance-20261205/` 已清理。需要重现时，用原始 `~/Downloads/iptv.pcapng` 和上面的离线命令导入。离线产物包含频道库、M3U 和部分 XMLTV。抓包及完整发现结果含身份或会话资料，按本机私有数据保存。
 
-- `data/channels.json`、`operator_channels.json`：原版store生成；可供该固定版本使用。
-- `data/stb-captures/`：历史导入副本已移除，已核对与 `~/Downloads/iptv.pcapng` 逐字节一致。需要在 UI 重新导入时用原文件。
-- `data/e900-discovery-private.json`：完整离线发现结果，含身份/认证资料；不公开、不直接当作正确认证profile。
-- `data/settings.json`：保持活动回看与自动刷新关闭，未冒填DES或UIOS密钥。
-- `output/channels.m3u`：原版ExportService导出的181频道直接组播列表。
-- `output/epg.xml`：保留先前已验证的部分XMLTV。
-- `migration-report.json`：脱敏计数、兼容性缺口与未验边界。
-
-源代码/配置已经准备好，**完整Web后台尚未安装启动**。需要启动时在Linux/NAS按上游requirements或Dockerfile安装运行依赖，并挂载本实例data/output；host网络和IPTV网口的实际接入还需另验。镜像抓包网口不保证能主动请求上游，不能仅凭离线导入宣布回看可播放。
-
-固定订阅`/playlist.m3u`走上游/live代理，还需要订阅选择和rtp2httpd链路；未运行这些服务时不要把它当现成可用Kodi链接。当前可直接用output两个本地文件，或原有轻量文件服务；这只是静态交付，不继续扩写独立管理后台。
+当前服务由飞牛上的 Compose 管理，`data` 和 `output` 使用其部署目录下的绑定挂载。Kodi 使用飞牛服务提供的订阅。这里的离线测试结果不代表回看或搜索已经通过实机验收。
 
 ## 本机回看接口的具体缺口与下一适配边界
 
