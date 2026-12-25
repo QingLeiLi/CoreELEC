@@ -29,3 +29,9 @@
 ## 安卓候选固件
 
 早期候选固件目录已清理。V21D ATV9 与 CM211 系列包仅用于对照，包完整性和同系列 DTB 无法证明本板 DDR 初始化或烧录兼容。相关分析仍在本地 `research/`。成功线刷并启动的 `E900V22E-YYFROM.img` 及其 `.tar.xz` 与交付归档副本逐字节一致，恢复文件入口已更新到[材料索引](../device-guides/E900V21C-GXLX2/06-材料索引.md)。
+
+## build297、IPTV 与私有预设
+
+build297 的七个配套运行文件和三组已归档恢复材料已核对。`archive-delivery.py` 从既有交付快照读取它们，旧试验镜像和重复中间件已删除。剩余唯一的原厂 BL 对照、关机唤醒试验与回退数据放在本地私有归档。
+
+本地 Sniffer 抓包副本与 `~/Downloads/iptv.pcapng` 逐字节一致，旧 IPTV 静态导出可用[导出工具](../tools/iptv-kodi-bridge/README.md)重建。飞牛部署使用 Compose 配置和自己的数据目录。旧私有设备镜像可用保留的 `private-extensions/radio-preset.tar.gz` 和对应构建重新生成。

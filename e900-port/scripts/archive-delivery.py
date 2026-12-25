@@ -116,12 +116,12 @@ def main():
     for source in (workspace/'aml-burn-work/tools/aml_image_v2_packer', workspace/'tools/gxlimg/gxlimg'):
         copy(source, '04-已用工具和底包/'+source.name, 'local packaging tool; host/platform specific', 'tool')
 
-    trial = workspace/'trial-build297'
+    build297_archive = workspace/'E900V21C-交付归档/20261202-c8586ba37d'
     for name in ('e900-Image297', 'e900-uInitrd297', 'SYSTEM297', 'e900-dtb297',
                  'e900-dtb297-suspend10000', 'boot297.script', 'provenance.json'):
-        copy(trial/name, '05-运行基准/'+name, 'build297 running reference; NOT a release installer')
+        copy(build297_archive/'05-运行基准'/name, '05-运行基准/'+name, 'build297 running reference; NOT a release installer')
     for folder in ('wol-live-write-20261201', 'wol-offline-v4-packed', 'android-audit-20261201'):
-        base = trial/folder
+        base = build297_archive/'06-私有恢复与BL研究'/folder
         if not base.is_dir():
             manifest['missing'].append(dict(original=str(base), role='private recovery directory'))
         for source in sorted(base.rglob('*')):

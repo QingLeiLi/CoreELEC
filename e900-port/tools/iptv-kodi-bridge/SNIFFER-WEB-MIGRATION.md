@@ -41,7 +41,7 @@ python3 sniffer_web_offline.py \
 `/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/sniffer-web-instance-20261205/`
 
 - `data/channels.json`、`operator_channels.json`：原版store生成；可供该固定版本使用。
-- `data/stb-captures/`：原版私有导入归档及协议资料，供UI重新分析，不需再抓包。
+- `data/stb-captures/`：历史导入副本已移除，已核对与 `~/Downloads/iptv.pcapng` 逐字节一致。需要在 UI 重新导入时用原文件。
 - `data/e900-discovery-private.json`：完整离线发现结果，含身份/认证资料；不公开、不直接当作正确认证profile。
 - `data/settings.json`：保持活动回看与自动刷新关闭，未冒填DES或UIOS密钥。
 - `output/channels.m3u`：原版ExportService导出的181频道直接组播列表。
