@@ -24,7 +24,7 @@ python3 -m venv .venv
 
 导出完全离线，不使用捕获Token发请求、不进行认证重放或订购。第一次安装需联网；之后输入新抓包重复运行即可更新产物。成功才替换单个输出文件；无频道表报错并保留此前产物，多个文件不是跨文件原子事务。
 
-本机已安装的可复用环境：`/Users/lql/Downloads/IPTV/CoreELEC-E900V21C/iptv-kodi-bridge-venv/bin/python`。旧导出目录已清理，本机原始抓包为 `~/Downloads/iptv.pcapng`。需要静态列表时，用上方命令重新导出到新目录。
+本机原始抓包为 `~/Downloads/iptv.pcapng`。需要静态列表时，按上方步骤创建 `.venv` 并导出到新目录。
 
 ## 产物
 
