@@ -119,6 +119,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0094-amlvideo-headless-recycle.patch",
                                          "linux/0095-gpu-cooling-handle-registration-errors.patch",
                                          "gpu-aml/0001-mali-check-cooling-registration.patch",
+                                         "gpu-aml/0002-mali-bind-mpgpu-sysfs-to-probe.patch",
                                          "wireless/0001-wcnlog-dynamic-major.patch",
                                          "wireless/0002-gxlx2-hci-bounded-wait.patch",
                                          "wireless/0003-gxlx2-wcn-wake-error-state.patch",

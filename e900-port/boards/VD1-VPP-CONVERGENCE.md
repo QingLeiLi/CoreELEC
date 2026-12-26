@@ -146,6 +146,8 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 温控失败路径独立修复进入 decoder 的 Linux 0095 和 gpu-aml 0001。主机通过冷却设备注册成功、错误指针、NULL、ID 分配失败和单项注册失败的对照，ARM 和开机验证待做。绑定后的温控句柄、全局回调、`dev.type` 与 `mpgpu` 仍需按生命周期分别收敛。 [温控注册失败处理](soc-gxlx2/A11-01-KODI-GPU.md#温控注册失败处理)
 
+gpu-aml 0002 将 `mpgpu` sysfs 限定到 DT 设备的成功绑定期间，主机验证了 class 和属性注册失败回收。另从 USB `50646967931` 与 `51962361373` 实际模块确认 runtime PM 启用调用及回调已编入，不能按 IKCONFIG 缺少 `CONFIG_PM_RUNTIME` 来排除。继续核 runtime 引用、时钟、DT 资源和温控回调的清理顺序。 [SYSFS 与 PM 复核](soc-gxlx2/A11-01-KODI-GPU.md#模块级-sysfs-与成品电源管理复核)
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

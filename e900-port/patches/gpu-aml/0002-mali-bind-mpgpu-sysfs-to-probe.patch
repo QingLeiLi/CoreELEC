@@ -1,0 +1,89 @@
+diff --git a/utgard/platform/meson_bu/mpgpu.c b/utgard/platform/meson_bu/mpgpu.c
+index b9ebf5e..798831c 100644
+--- a/utgard/platform/meson_bu/mpgpu.c
++++ b/utgard/platform/meson_bu/mpgpu.c
+@@ -358,6 +358,8 @@ static struct class_attribute mali_class_attrs[] = {
+ 	__ATTR(l2_max_reads,	0644, l2_max_reads_read,l2_max_reads_write),
+ };
+ 
++static bool mpgpu_class_registered;
++
+ static struct class mpgpu_class = {
+ 	.name = "mpgpu",
+ };
+@@ -375,13 +377,16 @@ int mpgpu_class_init(void)
+ 		printk(KERN_ERR "%s: class_register failed\n", __func__);
+ 		return ret;
+ 	}
+-	for (i = 0; i< attr_num; i++) {
++	for (i = 0; i < attr_num; i++) {
+ 		ret = class_create_file(&mpgpu_class, &mali_class_attrs[i]);
+ 		if (ret) {
+-			printk(KERN_ERR "%d ST: class item failed to register\n", i);
++			printk(KERN_ERR "mpgpu: class item %d failed to register: %d\n", i, ret);
++			class_unregister(&mpgpu_class);
++			return ret;
+ 		}
+ 	}
+-	return ret;
++	mpgpu_class_registered = true;
++	return 0;
+ #else
+ 	return 0;
+ #endif
+@@ -390,7 +395,10 @@ int mpgpu_class_init(void)
+ void  mpgpu_class_exit(void)
+ {
+ #if MESON_CPU_TYPE >= MESON_CPU_TYPE_MESON8
+-	class_unregister(&mpgpu_class);
++	if (mpgpu_class_registered) {
++		class_unregister(&mpgpu_class);
++		mpgpu_class_registered = false;
++	}
+ #endif
+ }
+ 
+diff --git a/utgard/r7p0/linux/mali_kernel_linux.c b/utgard/r7p0/linux/mali_kernel_linux.c
+index c5b9f67..8b0bc00 100644
+--- a/utgard/r7p0/linux/mali_kernel_linux.c
++++ b/utgard/r7p0/linux/mali_kernel_linux.c
+@@ -466,7 +466,9 @@ int mali_module_init(void)
+ 
+ 	MALI_PRINT(("Mali device driver loaded\n"));
+ 
++#ifndef CONFIG_MALI_DT
+ 	mpgpu_class_init();
++#endif
+ 
+ 	return 0; /* Success */
+ }
+@@ -497,7 +499,9 @@ void mali_module_exit(void)
+ #if defined(CONFIG_MALI400_INTERNAL_PROFILING)
+ 	_mali_internal_profiling_term();
+ #endif
++#ifndef CONFIG_MALI_DT
+ 	mpgpu_class_exit();
++#endif
+ 
+ 	MALI_PRINT(("Mali device driver unloaded\n"));
+ }
+@@ -607,6 +611,9 @@ static int mali_probe(struct platform_device *pdev)
+ 
+ 				if (err == 0) {
+ 					mali_post_init();
++#ifdef CONFIG_MALI_DT
++					mpgpu_class_init();
++#endif
+ 					MALI_DEBUG_PRINT(2, ("mali_probe(): Successfully initialized driver for platform device %s\n", pdev->name));
+ 
+ 					return 0;
+@@ -658,6 +665,9 @@ static int mali_remove(struct platform_device *pdev)
+ #endif
+ 
+ 	MALI_DEBUG_PRINT(2, ("mali_remove() called for platform device %s\n", pdev->name));
++#ifdef CONFIG_MALI_DT
++	mpgpu_class_exit();
++#endif
+ 	mali_sysfs_unregister();
+ 	mali_miscdevice_unregister();
+ 	mali_terminate_subsystems();
