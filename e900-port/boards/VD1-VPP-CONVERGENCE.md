@@ -112,6 +112,12 @@ astra 判本次恢复有效，末次解码读数 2307。重开同时重置了播
 
 保持有线管理并确认静音后，539.948 秒只重启一次 `wpa_supplicant`，PID 3587→4324。随后发现 26 个 BSS，ConnMan 列出 20 个网络，52 秒采样内未自动关联。本轮仅向原保存网络发一次 Connect，612.353 秒读回 `ready`，622.376 秒取得 167 个频道。639.55 秒只读确认 Kodi 已自动播放静音 CCTV-2 高清，H.264 计数 768，接收 socket 累计溢出 605 次，解码三项错误累计 91。未发频道 Open，电视画面未确认。复核确认旧镜像的无线列表、关联及频道目录可手动恢复，扫描卡点与自动关联仍待定位。新版默认缓冲、北京 4K 和 OSD 检查等待完整镜像。
 
+### 旧 USB 节目单与校时验证
+
+在同一 USB `50646967931`、boot `c7241306`、Kodi PID 3828，只读抽查节目单，期间 CCTV-2 保持静音播放。ConnMan 同 boot 日志记录 55.056 秒发生 NTP 时钟校正。无线连接恢复后，01:51 Kodi 载入 2238 条节目，后台刷新失败时保留旧导视，01:54 加载并发布 2607 条。验证缓存含 34611 条节目、其中 112 条覆盖采样时刻，Kodi 的 EPG 库当时有 1907 条。三沙、云南、内蒙古、厦门和四川卫视通过 API 各返回 56–114 条节目。同版保留配置读回中文、Asia/Shanghai、Beijing (12h) 和原生 IPTV 自动播放选项 1。
+
+CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应标识和显示名是 `CCTV2`。缓存有覆盖当前时刻的央视财经节目，Kodi 对该频道返回 0 条。相同采样条件下，频道标识匹配的五个频道均能返回节目。这一轮验证了校时并恢复网络后有缓存的背景发布和入库，CCTV-2 的频道映射仍需在节目源侧核对。未检验无缓存、故意损坏／超时、即时校时重载或干净首启。蓝牙控制器可读且 Powered=yes，自然重连待验。原始记录在本地 IPTV 验收目录的 `todo-epg-readonly.jsonl`、`todo-epg-cache-audit-v3.jsonl` 和 `todo-epg-map.jsonl`。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
