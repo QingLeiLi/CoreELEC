@@ -15,6 +15,7 @@
 
 - [ ] **点播错误处理。** 分别核对 codec_get_vdec_info 和 codec_get_vbuf_state 失败、内核 VDECINFO 未填值报成功、解码超时使用墙钟、日志配置普通字段并发读写。长卡顿继续追同步日志和线程调度。 [历次分析](VD1-VPP-CONVERGENCE-HISTORY.md)
 - [ ] **电源管理。** 有线 WOL 区分休眠和带电关机，核对静默窗、唤醒原因和物理画面；WoWLAN、自动唤醒、旧电视恢复分别验证。 [PM 原因](soc-gxlx2/A10-06-PM-WAKE.md) · [WoWLAN](WOWLAN-ADAPTATION-20261203.md)
+- [ ] **开机 Wi-Fi 偶发空列表。** U 盘构建 50646967931 已保存失败启动的服务日志及正常启动的完整扫描链。再次复现时先保留有线 SSH，记录 supplicant 的 State/Scanning/BSS、ConnMan 服务数和有界扫描的内核请求、驱动完成或超时、netlink 返回，再重启 supplicant 恢复。复用本轮一次性采集，脚本及日志在本地 `e900-port/local/cloud-artifacts/50646967931/first-scan/`。当前镜像具备跟踪点，无需重新构建。
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)
