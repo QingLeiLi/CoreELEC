@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert all(r[0] != 'spawn' and not any('password:' in x for x in r) for r in rules)
   assert [r for r in rules if r[:2]==['meson-ir','rc-empty']]==[['meson-ir','rc-empty','e900v21c.toml']]
   routing=[line.strip() for line in (target/'usr/lib/sysctl.d/90-e900-linkdown-routes.conf').read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')]
+  pvr_buffer=(target/'usr/lib/sysctl.d/90-e900-pvr-rtp-buffer.conf').read_text().splitlines()
+  pvr_enable=(target/'usr/lib/tmpfiles.d/e900-pvr-rtp-buffer.conf').read_text().splitlines()
+  assert 'net.core.rmem_max = 8388608' in pvr_buffer
+  assert 'f /run/e900-pvr-rtp-buffer 0644 root root -' in pvr_enable
   assert routing==['net.ipv4.conf.eth0.ignore_routes_with_linkdown = 1',
                   'net.ipv4.conf.wlan0.ignore_routes_with_linkdown = 1',
                   'net.ipv4.conf.eth0.arp_ignore = 1',

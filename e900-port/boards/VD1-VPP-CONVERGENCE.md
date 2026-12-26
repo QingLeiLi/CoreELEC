@@ -94,6 +94,16 @@ Kodi 0009 在 decoder 构建中把同一保存值应用到所有同名分辨率�
 
 同一镜像的 UDP socket 诊断查询返回 ENOENT，且无 `udp_diag` 模块。现有 `/proc/net/udp` 采样可关联 Kodi socket inode、队列占用和丢包，无法读回容量。下轮先取得用户目视确认的 CCTV-2 正常参考。准备了独立于 RPC 的 `iptv-flow-only.py`，记录 socket、UDP 与解码读数各自的 boottime；仅做过语法检查，待获准复测时从开台前启动，覆盖用户反馈及短尾。真实 PVR 会话的缓冲容量可复用 FFmpeg 6.0.1 的 `getsockopt(SO_RCVBUF)` 日志，先验证该条可见；8 MiB 动态上限和开关命中只代表配置请求。有效 4K 参考要求实收 16 MiB、队列峰值低于 8 MiB、同会话无队列溢出、解码计数推进及电视画面完整，然后才验其余切台变量。归档在本地 `e900-port/local/cloud-artifacts/50646967931/todo-acceptance-20261226-iptv/`。 [FFmpeg 缓冲读回](https://github.com/FFmpeg/FFmpeg/blob/n6.0.1/libavformat/udp.c#L893)
 
+### CCTV-2 缓冲恢复
+
+用户确认可重开同台并目视验收。USB `50646967931`、boot `9839d477`、Kodi PID 4709、1080p50、静音 35。重开前原 RTP socket inode 62117 的累计丢包已到 7445。3986.985 秒仅发一次 Stop，确认旧接收 socket 关闭后，临时设 `rmem_max=8388608` 并启用 `e900-pvr-rtp-buffer`。3988.071 秒仅发一次 CCTV-2 Open。短时系统调用跟踪看到 `setsockopt(SO_RCVBUF)` 请求 8388608 字节、`getsockopt` 返回 16777216 字节。重开后 FD 34 和 38 分别读回为 RTP inode 66614 和 RTCP inode 64333，同一对 socket 持续到采样结束。FD 40 已被重用，其早期读数未用于关联。
+
+3988.301 秒已退出跟踪、移除临时开关，并读回全局上限 212992。现有播放 socket 保留分配时的缓冲配置。随后 167 个独立于 RPC 的样本覆盖 49.85 秒，两个 socket 均无新增丢包，系统 `RcvbufErrors` 不增长。RTP 队列最高采样值 2900800 字节（约 2.77 MiB），H.264 解码计数推进至 2299，丢帧、帧错误、硬件错误均为 0。用户目视确认正常。收尾仍为同 boot、CCTV-2 静音播放。原始记录在本地 IPTV 验收目录的 `cctv2-buffer-recovery.jsonl`，含系统调用读回和采样。
+
+astra 判本次恢复有效，末次解码读数 2307。重开同时重置了播放和解码状态，两轮网络压力窗口未匹配，半屏原因仍待对照。现有镜像下一次换台会新建 socket，临时配置已经清理。
+
+按用户要求将本轮配置纳入 E900 decoder 镜像。系统启动时设置 `net.core.rmem_max=8388608`，由 tmpfiles 建立现有缓冲开关。Kodi 0005 继续只在 PVR RTP 输入请求 8 MiB。新镜像待复验 CCTV-2 和北京 4K 的新开、切台、实际 `SO_RCVBUF`、队列峰值与丢包、内存及电视音画。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
