@@ -104,6 +104,14 @@ astra 判本次恢复有效，末次解码读数 2307。重开同时重置了播
 
 按用户要求将本轮配置纳入 E900 decoder 镜像。系统启动时设置 `net.core.rmem_max=8388608`，由 tmpfiles 建立现有缓冲开关。Kodi 0005 继续只在 PVR RTP 输入请求 8 MiB。新镜像待复验 CCTV-2 和北京 4K 的新开、切台、实际 `SO_RCVBUF`、队列峰值与丢包、内存及电视音画。
 
+### 2026-12-27 续验前置核对
+
+用户构建的 `995c40e910` 对应 GitHub Actions `51962361373`，01:49 核对仍在编译，尚无镜像产物。盒子有线可达，boot `c7241306-2667-4dcb-a261-983b1e6cbbd8`，仍从旧 USB `/dev/sda1` 与 `/dev/sda2` 运行。HDMI 1080p50、HPD 和 ready 为 1。该 boot 未装缓冲启动配置，`rmem_max=212992` 且缓冲开关关闭，因此不能用作新镜像验收。 [构建](https://github.com/QingLeiLi/CoreELEC/actions/runs/51962361373)
+
+旧镜像开机后 Kodi 空闲，IPTV Simple 已启用但无可用频道，播放列表下载约每 30 秒失败一次。播放列表位于家中 Wi-Fi 网段，管理有线处在另一个网段。ConnMan 无线列表在同 boot 由 19 条降为 0 条，拟连接原保存网络的操作在状态复验处停止，未发送 Connect。444.429→474.557 秒观察到无线已开启，supplicant 持续 `Scanning=true`、`BSSs=0`。一次 ConnMan 扫描 24 秒未返回，449.452 秒开始的独立 ftrace 窗口没有选定的请求、驱动完成或结果事件，采集实例已清理。扫描在取证前已挂起，原始阻塞阶段未观测到。原始 `resume-*.jsonl` 保存在本地 IPTV 验收目录。
+
+保持有线管理并确认静音后，539.948 秒只重启一次 `wpa_supplicant`，PID 3587→4324。随后发现 26 个 BSS，ConnMan 列出 20 个网络，52 秒采样内未自动关联。本轮仅向原保存网络发一次 Connect，612.353 秒读回 `ready`，622.376 秒取得 167 个频道。639.55 秒只读确认 Kodi 已自动播放静音 CCTV-2 高清，H.264 计数 768，接收 socket 累计溢出 605 次，解码三项错误累计 91。未发频道 Open，电视画面未确认。复核确认旧镜像的无线列表、关联及频道目录可手动恢复，扫描卡点与自动关联仍待定位。新版默认缓冲、北京 4K 和 OSD 检查等待完整镜像。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
