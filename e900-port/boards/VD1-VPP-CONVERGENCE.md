@@ -132,6 +132,12 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 从 USB `50646967931` 的 SYSTEM 核对，`VideoFullScreen.xml` 的居中控件直接显示 `Player.CacheLevel`。按用户要求，E900 皮肤 1.1.5 对该控件追加 IPTV 直播排除条件。点播提示、手动播放菜单和实际缓冲策略沿用原行为。源码与主机检查完成后，电视目视结果仍待验。
 
+### USB 系统分区扩容
+
+构建 `51962361373`（`995c40e910`）已下载并校验。旧 USB 在线替换期间，正在运行的 loop0 仍占用已删除的旧 SYSTEM，空间不足。腾出空间后新版十个启动文件读回通过，但 `/flash` 重挂只读返回 busy，安装未重启。最后确认旧启动文件已恢复并校验通过，仍是旧 boot，`/flash` 最后读回为 rw。用户要求停止在线更新，设备当前离线。原始安装记录在本地 `e900-port/local/cloud-artifacts/51962361373/`。
+
+`8fba51c379` 把 E900 decoder 的新 USB 镜像系统分区从 512 MiB 调至 2 GiB。镜像打包的新增检查读取实际 FAT 分区长度，记录 `system_partition_bytes`，容量不是 2 GiB 时停止打包。旧 U 盘未改分区。待取得新构建后核对产物和首启，确认 `/flash` 只读及两分区余量，再按 TODO 验证真实 PVR 缓冲、北京 4K 往返 CCTV-2、暂停 OSD 校准与皮肤 1.1.5。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

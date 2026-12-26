@@ -44,7 +44,7 @@ def current_image(repo):
     return image, system, name
 
 
-def fat_offset(path):
+def fat_partition(path):
     with path.open("rb") as stream:
         sector = stream.read(512)
     if len(sector) != 512 or sector[510:] != b"\x55\xaa":
@@ -55,7 +55,11 @@ def fat_offset(path):
         raise ValueError("First partition must be FAT")
     if (start + count) * 512 > path.stat().st_size:
         raise ValueError("FAT partition extends beyond the image")
-    return start * 512
+    return start * 512, count * 512
+
+
+def fat_offset(path):
+    return fat_partition(path)[0]
 
 
 def check_script(path, source):
@@ -175,7 +179,9 @@ def prepare(repo):
         raw = temporary / "test.img"
         with gzip.open(source_image, "rb") as src, raw.open("wb") as dst:
             shutil.copyfileobj(src, dst)
-        offset = fat_offset(raw)
+        offset, system_partition_bytes = fat_partition(raw)
+        if system_partition_bytes != 2 * 1024**3:
+            raise ValueError(f"E900 USB system partition must be 2 GiB, got {system_partition_bytes} bytes")
         script = temporary / "autoscript"
         subprocess.run([tools["mkimage"], "-A", "arm", "-O", "linux", "-T", "script",
                         "-C", "none", "-n", "E900 USB test", "-d", str(script_source), str(script)], check=True)
@@ -230,6 +236,7 @@ def prepare(repo):
                     run_attempt=os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
                     build_filename=build_name, source_image=str(source_image.relative_to(repo)),
                     image=str(output.relative_to(repo)), sha256=digest, board=validated,
+                    system_partition_bytes=system_partition_bytes,
                     profile_state_sha256=sha256(repo / ".e900-profile.json"),
                     boot_script_sha256=sha256(script_source), fat_readback=readback,
                     boot_method="booti / raw ARM64 Image / original CE initramfs",

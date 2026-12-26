@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
     assert squash_tool and shutil.which('unsquashfs'),'Install squashfs-tools'
     subprocess.run([squash_tool,str(squash),str(system),'-noappend','-processors','1','-all-root','-quiet'],check=True)
     raw = target / "fixture.img"
-    start, sectors = 2048, 65536
+    start, sectors = 2048, 2 * 1024**3 // 512
     header = bytearray(512)
     header[450] = 0x0c
     struct.pack_into("<II", header, 454, start, sectors)
@@ -76,11 +76,11 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
         stream.write(header)
         stream.truncate((start + sectors) * 512)
     partition = str(raw) + "@@" + str(start * 512)
-    subprocess.run([str(mtools / "mformat"), "-i", partition, "-T", str(sectors), "-v", "COREELEC", "::"], check=True)
+    subprocess.run([str(mtools / "mformat"), "-i", partition, "-F", "-T", str(sectors), "-v", "COREELEC", "::"], check=True)
     for source, name in [(kernel, "kernel.img"), (system, "SYSTEM")]:
         subprocess.run([str(mtools / "mcopy"), "-i", partition, str(source), "::/" + name], check=True)
     compressed = target / "CoreELEC-test-Generic.img.gz"
-    with raw.open("rb") as source, gzip.open(compressed, "wb") as destination:
+    with raw.open("rb") as source, gzip.open(compressed, "wb", compresslevel=1) as destination:
         shutil.copyfileobj(source, destination)
     # Incremental caches retain old timestamped releases. Even a newer stale
     # file must not be selected or deleted in place of this build's image.
@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
     metadata = usb.prepare(repo)
     assert metadata['source_image'] == 'target/' + compressed.name
     assert metadata['build_filename'] == 'CoreELEC-test'
+    assert metadata['system_partition_bytes'] == 2 * 1024**3
     assert stale.read_bytes() == b"stale cached image; must never be opened"
     assert set(metadata["fat_readback"]) == {"dtb.img", "e900-Image", "e900-uInitrd", "aml_autoscript", "s905_autoscript", "cfgload", "kernel.img", "SYSTEM"}
     assert metadata['media_modules']==sorted(names)

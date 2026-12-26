@@ -79,6 +79,7 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     struct.pack_into("<II", sector, 454, 1, 1)
     image.write_bytes(sector + bytes(512))
     assert usb.fat_offset(image) == 512
+    assert usb.fat_partition(image) == (512, 512)
     struct.pack_into("<I", sector, 458, 2)
     image.write_bytes(sector + bytes(512))
     rejects(usb.fat_offset, image)
