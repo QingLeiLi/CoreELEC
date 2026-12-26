@@ -22,3 +22,20 @@
 decoder 镜像通过 `libmali.service` 的 drop-in 调用新选择器。`skyworth,e900v21c` 直接选择 M450，保留原包中 G12B、G12A／SC2、Gxl 的回退优先级。无匹配、目标库缺失或目标位置为目录时，服务返回失败并给出原因，已有链接不被换成悬空链接。没有更改其它 profile、驱动模块或库文件。
 
 主机从实际镜像 overlay 取脚本和服务配置，用 NUL 分隔的设备树 compatible 输入执行，覆盖 E900 去掉 Gxl 别名、其它 SoC 回退、未知机型及目标缺失。完整 SYSTEM 首启和 Utgard probe 错误回收仍待验。
+
+## 2026-12-27 Utgard probe 资源审查
+
+按 decoder 所用 gpu-aml 固定提交 `be29f1f274e3798d3ab2d7c489e47f8de20e8cf3` 核对 r7p0 的 `meson_bu` 路径，时钟和 DT 解析取 4.9.269 所走的分支。主机以 GNU99 执行原函数，正常对照与故障组只改变 `clk_prepare_enable()` 的桩返回值。两组均调用一次时钟启用，返回 0 和注入 `-EIO` 时，`mali_clock_init_clk_tree()` 均返回 0。该试验确认错误在时钟函数内部已经丢失，外层只检查它的返回值仍无法捕获。原始测试输入和输出保存在本地 `e900-port/local/whitebox/a11-01-mali-probe/`。 [Kbuild](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/Kbuild.amlogic) · [时钟实现](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/meson_bu/mali_clock.c#L402)
+
+上轮注入的 scaling `-ENOMEM` 和 GPU 数据 `-EINVAL` 只验证调用方行为。原 scaling 函数仅对空入参返回负值，实际调用固定传静态平台对象，GPPLL 注册失败分支也只记录日志。原 GPU 数据函数填充回调后固定返回 0。上轮桩中的 runtime PM 调用也取决于 `CONFIG_PM_RUNTIME`，项目内核配置为 `CONFIG_PM=y`，不能借该桩推定目标二进制启用了对应分支。 [scaling 与回调](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/meson_bu/scaling.c#L276) · [平台初始化](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/meson_bu/meson_main2.c#L66)
+
+| 资源或状态 | 固定源码中的释放与缺口 |
+| --- | --- |
+| DT 表与时钟句柄 | 表和时钟句柄由 devres 管理。驱动核心在绑定失败及解绑时释放 devres 并清 drvdata，文件静态的时钟和 scaling 指针不在此范围。DT 解析另以 `of_iomap()` 取两处未托管映射，以 `of_find_node_by_phandle()` 取频表节点引用，平台失败和解绑路径未配对释放。 |
+| 时钟启用引用 | 4.9 分支使用 `gpu_mux`，成功的 `clk_prepare_enable()` 需要独立于句柄配对。add_data 失败绕过平台清理，后段 probe 失败与解绑使用的平台清理也只终止 scaling。系统电源回调另有开关时钟，冻结恢复也会调用时钟初始化。修复清理需要核对当时的启用状态，避免重复减引用。 |
+| 驱动绑定 | 时钟查找把底层错误转成 `-EFAULT`，probe 又把平台错误转成 `-EFAULT`。固定内核驱动核心以原始 `-EPROBE_DEFER` 决定延迟重试。add_data 成功后挂接的 `dev.type` 也没有对应恢复操作。 |
+| sysfs 与 scaling work | 设备 sysfs 和 misc 节点已有 probe 后段失败及解绑清理路径。`mpgpu` class 独立于绑定，在驱动注册后发布，模块退出时晚于驱动解绑才注销，回调仍依赖平台状态。scaling work 刷新不能替代先停止外部提交者。thermal 注册在正常 probe 末段，注销合同和回调寿命另待核。 |
+
+[DT 资源取得](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/meson_bu/mali_clock.c#L492) · [probe 与 remove](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/linux/mali_kernel_linux.c#L520) · [mpgpu class](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/platform/meson_bu/mpgpu.c#L366) · [固定内核绑定失败回收](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/dd.c#L415)
+
+驱动变更前先完成实际启用配置、PM 状态和 thermal／class 回调寿命核对。后续第一个验证矩阵以成功 probe 为参考，分别只注入 DT 资源失败、`gpu_mux` 延迟就绪、时钟启用失败、add_data 失败及后段设备注册失败。预期原始错误及 defer 语义保留，只有已取得资源被释放，失败后撤去注入可重新 probe，不留引用或工作项；任一步出现未配对释放、重复释放或异步回调跨越清理即停止。全程先做主机对照，不在盒子上注入或解绑 GPU。本轮仅完成部分资源审查和主机原函数复核，ARM 和实机未验，没有证据将该缺陷关联到播放黑屏。
