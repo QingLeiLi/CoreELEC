@@ -25,6 +25,11 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 - 对 DI、VD1/VPP、OSD 和寄存器观测，保留正常对照后再走 [诊断基础](DEBUG-FOUNDATION.md)、[链路分析](DISPLAY-CHAIN-ANALYSIS.md) 和 [VDIN 回采](VDIN-CAPTURE.md)。
 - Jellyfin 历史问题保留在 TODO。状态 ioctl 及视频缓冲返回值、内核 VDECINFO 初始化、墙钟超时和日志配置并发问题分别验证。现有长卡顿证据支持继续查共享同步日志和线程调度。
 
+## U 盘构建 50646967931 实测
+
+- 重启后 Wi‑Fi 已启用，ConnMan 未列出无线网络，Jellyfin 经有线访问超时。单独重启 `wpa_supplicant` 后，驱动扫描到 23 个网络，盒子自动连回原 Wi‑Fi，Jellyfin 返回 HTTP 200。再次重启能否自动恢复仍待验。
+- JellyCon 首页选取测试片并确认默认媒体来源。Kodi 在确认后约 4 秒内进度已推进到 2.2 秒。日志确认可 seek HTTP 点播启用了 Omega 时长限制，音频和视频队列均在约 7 秒达到限制，字节占比约 0%／2%。暂停 12 秒期间 Kodi CPU 约为单核的 28%–43%，进度停在 14.934 秒，恢复后继续推进。未确认与历史问题为同片，画面流畅度和长暂停待验。采样见本地 `e900-port/local/cloud-artifacts/50646967931/jellyfin-play-pause-20261226.txt`。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
