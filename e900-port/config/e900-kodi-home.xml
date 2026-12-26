@@ -5,7 +5,7 @@
   <controls>
     <control type="label">
       <left>526</left><top>150</top><width>570</width><height>65</height>
-      <font>font37</font><label>Jellyfin 影片</label>
+      <font>font37</font><label>Jellyfin 影视</label>
     </control>
     <control type="button" id="10">
       <left>126</left><top>250</top><width>350</width><height>490</height>
@@ -31,7 +31,7 @@
       <onright>30</onright>
       <onup>30</onup>
       <visible>System.AddonIsEnabled(plugin.video.jellycon)</visible>
-      <content limit="12" browse="never" target="videos">plugin://plugin.video.jellycon/?mode=GET_CONTENT&amp;media_type=movies&amp;sort=none&amp;url=%2FUsers%2F%7Buserid%7D%2FItems%3FIncludeItemTypes%3DMovie%2CEpisode%26CollapseBoxSetItems%3DFalse%26GroupItemsIntoCollections%3DFalse%26Recursive%3DTrue%26IsMissing%3DFalse%26Fields%3D%7Bfield_filters%7D%26ImageTypeLimit%3D1%26SortBy%3DDateCreated%26SortOrder%3DDescending%26Filters%3DIsNotFolder%26Limit%3D12%26format%3Djson</content>
+      <content limit="12" browse="never" target="videos">plugin://plugin.video.jellycon/?mode=GET_CONTENT&amp;media_type=mixed&amp;sort=none&amp;url=%2FUsers%2F%7Buserid%7D%2FItems%3FIncludeItemTypes%3DMovie%2CSeries%26CollapseBoxSetItems%3DFalse%26GroupItemsIntoCollections%3DFalse%26Recursive%3DTrue%26IsMissing%3DFalse%26Fields%3D%7Bfield_filters%7D%26ImageTypeLimit%3D1%26SortBy%3DDateCreated%26SortOrder%3DDescending%26Limit%3D12%26format%3Djson</content>
       <itemlayout width="310" height="490">
         <control type="image">
           <width>290</width><height>490</height>
@@ -65,7 +65,7 @@
     </control>
     <control type="button" id="30">
       <left>1098</left><top>151</top><width>218</width><height>65</height>
-      <font>font27</font><label>全部影片</label><align>center</align><aligny>center</aligny>
+      <font>font27</font><label>全部影视</label><align>center</align><aligny>center</aligny>
       <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
       <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
       <onleft>10</onleft><onright>40</onright>

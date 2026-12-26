@@ -118,6 +118,14 @@ astra 判本次恢复有效，末次解码读数 2307。重开同时重置了播
 
 CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应标识和显示名是 `CCTV2`。缓存有覆盖当前时刻的央视财经节目，Kodi 对该频道返回 0 条。相同采样条件下，频道标识匹配的五个频道均能返回节目。这一轮验证了校时并恢复网络后有缓存的背景发布和入库，CCTV-2 的频道映射仍需在节目源侧核对。未检验无缓存、故意损坏／超时、即时校时重载或干净首启。蓝牙控制器可读且 Powered=yes，自然重连待验。原始记录在本地 IPTV 验收目录的 `todo-epg-readonly.jsonl`、`todo-epg-cache-audit-v3.jsonl` 和 `todo-epg-map.jsonl`。
 
+### 极简桌面按剧集聚合
+
+旧首页向 Jellyfin 请求 `Movie,Episode` 并过滤文件夹，导致同一部剧的多集成为独立卡片。1.1.3 将首页改为 `Movie,Series`，通过 JellyCon 的 mixed 目录类型保留剧集文件夹，沿用 12 项上限与 Kodi 的默认目录导航。 [Kodi 动态列表](https://kodi.wiki/view/Dynamic_List_Content)
+
+旧 USB `50646967931`、boot `c7241306` 的 Kodi 以只读目录 API 调用新查询，得到 3 部剧和 3 个进入季列表的入口。抽查一部剧列出 6 季，打开第一季列出 24 个播放入口。现有查询没有电影样本，三部剧均未返回海报，皮肤在此情况下使用默认封面。查询前后均为同一路直播。已通过主机镜像打包相关检查。实机首页布局、点击播放、返回、遥控焦点与模式记忆待目视验证，运行中的 `51962361373` 对应更早提交 `995c40e910`。原始记录在本地 IPTV 验收目录的 `todo-grouped-jellycon-home-mixed.jsonl` 和 `todo-grouped-jellycon-art.jsonl`。
+
+经用户确认，在同 boot 临时替换 `/storage` 中皮肤的首页 XML 并重载，原文件备份为 `/storage/e900-todo-acceptance-50646967931/rollback/Includes_E900Home.xml`。Kodi PID 3828，主界面原为完整模式，切至极简模式后 `Container(20).NumItems` 实读 3，播放器仍报告直播会话。该临时替换覆盖首页内容，后续镜像才包含皮肤 1.1.3 版本标记。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

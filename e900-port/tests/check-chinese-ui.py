@@ -138,8 +138,13 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     options = parse_qs(plugin.query)
     items = urlsplit(options['url'][0])
     assert options['mode'] == ['GET_CONTENT'] and items.path == '/Users/{userid}/Items'
-    assert parse_qs(items.query)['IncludeItemTypes'] == ['Movie,Episode']
-    assert parse_qs(items.query)['Limit'] == [content.get('limit')]
+    assert options['media_type'] == ['mixed']
+    query = parse_qs(items.query)
+    assert query['IncludeItemTypes'] == ['Movie,Series']
+    assert query['Recursive'] == ['True']
+    assert 'IsNotFolder' not in ','.join(query.get('Filters', []))
+    assert query['Limit'] == [content.get('limit')]
+    assert content.get('target') == 'videos'
     artwork = layouts.findall("variable[@name='E900HomeArtwork']/value")
     assert [value.text for value in artwork] == [
         '$INFO[ListItem.Art(poster)]', '$INFO[ListItem.Art(tvshow.poster)]',
