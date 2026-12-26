@@ -42,6 +42,16 @@ HDMI HPD=1、ready=1、1080p50，Kodi 首次 GUI EGL swap 约 32.34 秒。上一
 
 本轮以历史出现闪帧的 1080p25 HEVC 同一片源从头播放为前提，保持当前固件、1080p50、网络及默认诊断配置，先静音。按播放时钟分别观察前 10 秒及第 30–40 秒，过 40 秒后做暂停、恢复和跳转。采样记录同 boot 内的 Kodi 队列判满日志、位置、解码计数和每线程 CPU，电视画面由用户确认。有效正控要求识别到同一可 seek 的影片且位置和解码计数推进。暂停需看到位置停住、记录线程 CPU，再确认恢复位置推进与跳转目标生效。空包重试及重复送硬解的原因仍需对应观测，CPU 单项不能判定。片源不符、会话身份变化、采集失效或用户报告黑屏时停止本轮控制，保存证据。正常完成后记录最终状态和静音清理结果，IPTV 回归按 TODO 第二项衔接。
 
+### TODO 第一项现场中断
+
+用户确认可以切离直播并在电视前观察。同 boot 中，根据 Jellyfin 历史时间、300 秒片长和 1080p25 HEVC 规格选取候选 `31913360fc1fc998`。历史有多个同规格片段，候选与旧闪帧会话的精确身份未确认。
+
+729.989 秒确认静音、音量 35，729.994 秒 Kodi 接受停止直播，730.261 秒前内核已释放 H.264 解码器。首个包装在 1 秒检查未确认 idle 时退出，未发送 `Player.Open`。重新核对到 idle 后，于 747.032 秒只发送一次 JellyCon `Player.Open` 并获 `OK`。日志记录 JellyCon Python invoker 启动、`DialogBusy.xml` 打开，此后 RPC 未给出有效播放器状态，未见硬解实例或 `E900 VOD queue`。813.642 秒原 Kodi PID 3842 收到 SIGSEGV，systemd 自动重启，盒子 boot ID 不变。崩溃线程是 Kodi GUI 主线程，栈顶为 `CGUIInfoManager::GetMultiInfoBool`，调用途经图片控件可见性更新和 `CGUIDialogBusy::WaitOnEvent`，下层是等待插件解析。现有证据定位到起播前的 GUI 崩溃现场，具体条件与触发因素待独立审计。
+
+用户看到短暂黑屏、Kodi 菜单恢复、右上角导入进度由约 96% 跳回 10% 以下，随后看到 CCTV-2 播放。886.056 秒同 boot 遥测确认 H.264 1920×1080 直播解码已恢复，音量 35、静音状态在进程重启后为 false，逐包日志关闭。HDMI 读回仍为 HPD=1、ready=1、1080p50。保留恢复现场，未重播、未切台。本轮 Jellyfin 无有效影片参考，0008 命中、首播画面、暂停、恢复、跳转和后续 IPTV 回归均未通过验收。CCTV-2 已恢复的观察只记录为现场状态。
+
+证据在本地 `e900-port/local/cloud-artifacts/50646967931/todo-acceptance-20261226-jellyfin/`，含首次包装日志、打开与采样 JSONL、systemd 退出日志、崩溃主线程及恢复读回。盒子上的原始报告 `/storage/.kodi/temp/kodi_crashlog_20261226213649.log` 已复制到该目录并核对 37,688,310 字节。留待复核 GUI 栈与导入时间线，审计后再决定第一项如何恢复执行。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
