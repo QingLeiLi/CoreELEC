@@ -68,13 +68,16 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
     subprocess.run([squash_tool,str(squash),str(system),'-noappend','-processors','1','-all-root','-quiet'],check=True)
     raw = target / "fixture.img"
     start, sectors = 2048, 2 * 1024**3 // 512
+    storage_sectors = 65536
     header = bytearray(512)
     header[450] = 0x0c
     struct.pack_into("<II", header, 454, start, sectors)
+    header[466] = 0x83
+    struct.pack_into("<II", header, 470, start + sectors, storage_sectors)
     header[510:] = b"\x55\xaa"
     with raw.open("wb") as stream:
         stream.write(header)
-        stream.truncate((start + sectors) * 512)
+        stream.truncate((start + sectors + storage_sectors) * 512)
     partition = str(raw) + "@@" + str(start * 512)
     subprocess.run([str(mtools / "mformat"), "-i", partition, "-F", "-T", str(sectors), "-v", "COREELEC", "::"], check=True)
     for source, name in [(kernel, "kernel.img"), (system, "SYSTEM")]:
@@ -92,6 +95,8 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
     assert metadata['source_image'] == 'target/' + compressed.name
     assert metadata['build_filename'] == 'CoreELEC-test'
     assert metadata['system_partition_bytes'] == 2 * 1024**3
+    assert metadata['storage_partition_offset_bytes'] == (start + sectors) * 512
+    assert metadata['storage_partition_bytes'] == storage_sectors * 512
     assert stale.read_bytes() == b"stale cached image; must never be opened"
     assert set(metadata["fat_readback"]) == {"dtb.img", "e900-Image", "e900-uInitrd", "aml_autoscript", "s905_autoscript", "cfgload", "kernel.img", "SYSTEM"}
     assert metadata['media_modules']==sorted(names)

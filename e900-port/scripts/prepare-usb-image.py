@@ -62,6 +62,20 @@ def fat_offset(path):
     return fat_partition(path)[0]
 
 
+def usb_partition_layout(path):
+    offset, system_size = fat_partition(path)
+    if system_size != 2 * 1024**3:
+        raise ValueError(f"E900 USB system partition must be 2 GiB, got {system_size} bytes")
+    with path.open("rb") as stream:
+        mbr = stream.read(512)
+    start, count = struct.unpack_from("<II", mbr, 470)
+    storage_offset, storage_size = start * 512, count * 512
+    if (mbr[466] != 0x83 or not storage_size or storage_offset < offset + system_size
+            or storage_offset + storage_size > path.stat().st_size):
+        raise ValueError("Invalid or overlapping E900 USB storage partition")
+    return offset, system_size, storage_offset, storage_size
+
+
 def check_script(path, source):
     data = path.read_bytes()
     if len(data) < 72:
@@ -179,9 +193,7 @@ def prepare(repo):
         raw = temporary / "test.img"
         with gzip.open(source_image, "rb") as src, raw.open("wb") as dst:
             shutil.copyfileobj(src, dst)
-        offset, system_partition_bytes = fat_partition(raw)
-        if system_partition_bytes != 2 * 1024**3:
-            raise ValueError(f"E900 USB system partition must be 2 GiB, got {system_partition_bytes} bytes")
+        offset, system_partition_bytes, storage_offset, storage_bytes = usb_partition_layout(raw)
         script = temporary / "autoscript"
         subprocess.run([tools["mkimage"], "-A", "arm", "-O", "linux", "-T", "script",
                         "-C", "none", "-n", "E900 USB test", "-d", str(script_source), str(script)], check=True)
@@ -237,6 +249,7 @@ def prepare(repo):
                     build_filename=build_name, source_image=str(source_image.relative_to(repo)),
                     image=str(output.relative_to(repo)), sha256=digest, board=validated,
                     system_partition_bytes=system_partition_bytes,
+                    storage_partition_offset_bytes=storage_offset, storage_partition_bytes=storage_bytes,
                     profile_state_sha256=sha256(repo / ".e900-profile.json"),
                     boot_script_sha256=sha256(script_source), fat_readback=readback,
                     boot_method="booti / raw ARM64 Image / original CE initramfs",

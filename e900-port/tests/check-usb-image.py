@@ -80,6 +80,7 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     image.write_bytes(sector + bytes(512))
     assert usb.fat_offset(image) == 512
     assert usb.fat_partition(image) == (512, 512)
+    rejects(usb.usb_partition_layout, image)
     struct.pack_into("<I", sector, 458, 2)
     image.write_bytes(sector + bytes(512))
     rejects(usb.fat_offset, image)
@@ -87,6 +88,22 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     image.write_bytes(sector + bytes(512))
     rejects(usb.fat_offset, image)
     print("PASS: partition bounds reject truncated images and non-FAT boot partitions")
+
+    sector[450] = 0x0c
+    sector[466] = 0x83
+    start, sectors, storage_sectors = 8192, 2 * 1024**3 // 512, 65536
+    struct.pack_into("<II", sector, 454, start, sectors)
+    struct.pack_into("<II", sector, 470, start + sectors, storage_sectors)
+    with image.open("wb") as stream:
+        stream.write(sector)
+        stream.truncate((start + sectors + storage_sectors) * 512)
+    assert usb.usb_partition_layout(image) == (
+        start * 512, sectors * 512, (start + sectors) * 512, storage_sectors * 512)
+    with image.open("r+b") as stream:
+        stream.seek(470)
+        stream.write(struct.pack("<I", start + sectors - 1))
+    rejects(usb.usb_partition_layout, image)
+    print("PASS: E900 USB requires 2 GiB system and nonoverlapping storage partitions")
 
     source = b"echo test\n"
     payload = struct.pack(">II", len(source), 0) + source
