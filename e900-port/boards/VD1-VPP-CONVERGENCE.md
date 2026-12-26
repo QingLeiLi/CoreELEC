@@ -144,6 +144,8 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
 
+温控失败路径独立修复进入 decoder 的 Linux 0095 和 gpu-aml 0001。主机通过冷却设备注册成功、错误指针、NULL、ID 分配失败和单项注册失败的对照，ARM 和开机验证待做。绑定后的温控句柄、全局回调、`dev.type` 与 `mpgpu` 仍需按生命周期分别收敛。 [温控注册失败处理](soc-gxlx2/A11-01-KODI-GPU.md#温控注册失败处理)
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

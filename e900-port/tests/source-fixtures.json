@@ -1134,5 +1134,21 @@
     "git_blob_sha1": "f58d4e6e9c3ffeccc6202d7d2ae295f7349cb787",
     "sha256": "d94e37ae2b1d3dea3097652246b8738401e6abfbf7d39edce192b16a1f45be22",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/thermal/gpu_cooling.c",
+    "git_blob_sha1": "04f31157d0dd6263cbf1ca5b5eee5aea995b85db",
+    "sha256": "a9305dfaa71a74bb0accd78088fe8b0660eef556422a6785a575c4b2660af329",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/thermal/gpucore_cooling.c",
+    "git_blob_sha1": "5cbffa4c7d268b426034c8f5eb77a709aa7a1d6d",
+    "sha256": "bd21e2949b825d2b4ee9a32416618e773c987e8be0a017a26b96a1df82033cd9",
+    "verified": true
   }
 ]

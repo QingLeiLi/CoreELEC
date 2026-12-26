@@ -20,6 +20,7 @@ IPTVSIMPLE_DIR = "packages/mediacenter/kodi-binary-addons/pvr.iptvsimple/patches
 KODI_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/kodi"
 FFMPEG_DIR = "packages/multimedia/ffmpeg/patches/libreelec"
 MEDIA_DIR = "projects/Amlogic-ce/packages/linux-drivers/amlogic/media_modules-aml/patches"
+GPU_DIR = "projects/Amlogic-ce/devices/Amlogic-ng/patches/gpu-aml"
 PROFILES = {
     "baseline": [],
     "identify": ["linux/0001-gxlx2-identity.patch",
@@ -116,6 +117,8 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0092-vd-retry-delayed-sram-poweroff.patch",
                                          "linux/0093-gxlx2-keep-boot-hdmi-link.patch",
                                          "linux/0094-amlvideo-headless-recycle.patch",
+                                         "linux/0095-gpu-cooling-handle-registration-errors.patch",
+                                         "gpu-aml/0001-mali-check-cooling-registration.patch",
                                          "wireless/0001-wcnlog-dynamic-major.patch",
                                          "wireless/0002-gxlx2-hci-bounded-wait.patch",
                                          "wireless/0003-gxlx2-wcn-wake-error-state.patch",
@@ -236,6 +239,8 @@ def invalidated_packages(previous, state):
         packages.update(["linux", "media_modules-aml"])
     if any(name.startswith("media/") for name in changed):
         packages.add("media_modules-aml")
+    if any(name.startswith("gpu-aml/") for name in changed):
+        packages.add("gpu-aml")
     if any(name.startswith("wireless/") for name in changed):
         packages.add("uwe5631-aml")
     if any(name.startswith("bluez/") for name in changed):
@@ -689,7 +694,7 @@ def install(repo, profile):
     entries = []
     for relative in selected:
         source = PORT / "patches" / relative
-        dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR,
+        dest_dir = {"linux": LINUX_DIR, "media": MEDIA_DIR, "gpu-aml": GPU_DIR,
                     "wireless": WIRELESS_DIR, "settings": SETTINGS_DIR, "bluez": BLUEZ_DIR,
                     "connman": CONNMAN_DIR, "ffmpeg": FFMPEG_DIR, "kodi": KODI_DIR,
                     "pvr.iptvsimple": IPTVSIMPLE_DIR}[relative.split("/", 1)[0]]

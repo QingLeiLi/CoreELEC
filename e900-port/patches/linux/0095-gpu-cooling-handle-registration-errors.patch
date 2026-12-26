@@ -1,0 +1,36 @@
+diff --git a/drivers/amlogic/thermal/gpu_cooling.c b/drivers/amlogic/thermal/gpu_cooling.c
+index 04f3115..c728564 100644
+--- a/drivers/amlogic/thermal/gpu_cooling.c
++++ b/drivers/amlogic/thermal/gpu_cooling.c
+@@ -299,10 +299,11 @@ int gpufreq_cooling_register(struct gpufreq_cooling_device *gpufreq_dev)
+ 	cool_dev = thermal_of_cooling_device_register(gpufreq_dev->np,
+ 						dev_name, gpufreq_dev,
+ 						&gpufreq_cooling_ops);
+-	if (!cool_dev) {
++	if (IS_ERR_OR_NULL(cool_dev)) {
++		ret = cool_dev ? PTR_ERR(cool_dev) : -EINVAL;
+ 		release_idr(&gpufreq_idr, gpufreq_dev->id);
+ 		kfree(gpufreq_dev);
+-		return -EINVAL;
++		return ret;
+ 	}
+ 	gpufreq_dev->cool_dev = cool_dev;
+ 
+diff --git a/drivers/amlogic/thermal/gpucore_cooling.c b/drivers/amlogic/thermal/gpucore_cooling.c
+index 5cbffa4..b291cec 100644
+--- a/drivers/amlogic/thermal/gpucore_cooling.c
++++ b/drivers/amlogic/thermal/gpucore_cooling.c
+@@ -291,10 +291,11 @@ int gpucore_cooling_register(struct gpucore_cooling_device *gpucore_dev)
+ 	gpucore_dev->gpucore_state = 0;
+ 	cool_dev = thermal_of_cooling_device_register(gpucore_dev->np,
+ 			dev_name, gpucore_dev, &gpucore_cooling_ops);
+-	if (!cool_dev) {
++	if (IS_ERR_OR_NULL(cool_dev)) {
++		ret = cool_dev ? PTR_ERR(cool_dev) : -EINVAL;
+ 		release_idr(&gpucore_idr, gpucore_dev->id);
+ 		kfree(gpucore_dev);
+-		return -EINVAL;
++		return ret;
+ 	}
+ 	gpucore_dev->cool_dev = cool_dev;
+ 	return 0;
