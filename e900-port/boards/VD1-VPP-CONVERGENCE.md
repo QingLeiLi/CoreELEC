@@ -2,6 +2,10 @@
 
 整理日期 2026-12-25。最近可核对的实机证据来自 12 月 20–21 日的 USB 构建 `50529545185`。源码、镜像和实机结果分开标记。下一轮顺序见 [TODO](TODO.md)。
 
+## 2026-12-26 USB 构建更新
+
+GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已部署到本机 USB。导入前核对了远端产物 SHA-256 和 FAT 文件摘要，并在 Kodi 二进制中查到 `E900 VOD queue` 与 `/run/e900-video-packet-log`。U 盘上的十个启动文件已逐个读回校验，回退保存在盒子的 `/storage/e900-deploy-50646967931/rollback/`。软重启后 boot ID 为 `74d03347-9b51-4fb2-9c15-6b1eeeba2563`，运行 `21.3-Omega_devel_20261220170604`，`/flash` 为 `/dev/sda1` 只读，`/storage` 为 `/dev/sda2`，Kodi active、HDMI 1080p50 且 HPD／ready 均为 1。Kodi 第一次 GUI EGL 提交发生在 Linux boottime 19.851 秒；逐包日志开关默认关闭。当前首轮 30 次空闲采样合计约 7–19% 单核，播放与暂停需要实际打开影片后验收。
+
 ## 当前状态与下一项
 
 | 项目 | 已验证 | 当前源码与待验 |
