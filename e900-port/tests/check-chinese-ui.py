@@ -77,6 +77,10 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
                       '<texture flipy="true">frame/osdfade.png</texture></control>'
                       '</control></controls></window>')
     (stock / 'xml/DialogSeekBar.xml').write_text(stock_seek_bar)
+    stock_fullscreen = ('<window><controls><control type="group" id="1">'
+                        '<visible>Player.Caching + Integer.IsGreater(Player.CacheLevel,0)</visible>'
+                        '</control></controls></window>')
+    (stock / 'xml/VideoFullScreen.xml').write_text(stock_fullscreen)
     (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
                                     '<extension point="xbmc.addon.metadata" /></addon>')
     defaults = root / 'usr/share/kodi/config/guisettings.xml'
@@ -108,6 +112,10 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert ET.parse(skin / 'addon.xml').getroot().get('id') == language.SIMPLE_SKIN
     assert (stock / 'xml/Home.xml').read_text() == stock_home
     assert (stock / 'xml/DialogSeekBar.xml').read_text() == stock_seek_bar
+    assert (stock / 'xml/VideoFullScreen.xml').read_text() == stock_fullscreen
+    fullscreen = ET.parse(skin / 'xml/VideoFullScreen.xml')
+    assert fullscreen.findtext('controls/control/visible') == (
+        'Player.Caching + Integer.IsGreater(Player.CacheLevel,0) + !VideoPlayer.Content(LiveTV)')
     seek_group = ET.parse(skin / 'xml/DialogSeekBar.xml').find('./controls/control')
     assert [seek_group.findtext(tag) for tag in ('bottom', 'height')] == ['0', '190']
     fade = seek_group.find("control[@type='image']")

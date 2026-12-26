@@ -17,7 +17,7 @@ SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 SIMPLE_SKIN = 'skin.e900.simple'
-SIMPLE_SKIN_VERSION = '1.1.4'
+SIMPLE_SKIN_VERSION = '1.1.5'
 SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
@@ -248,12 +248,22 @@ def install_simple_skin(addons, home):
     fade.find('left').text = '0'
     fade.find('width').text = '100%'
     fade.find('height').text = '100%'
+    fullscreen_video = ET.parse(stock / 'xml/VideoFullScreen.xml')
+    buffering = fullscreen_video.findall(
+        "./controls/control[@type='group']/visible"
+        "[.='Player.Caching + Integer.IsGreater(Player.CacheLevel,0)']"
+    )
+    if len(buffering) != 1:
+        raise ValueError('Missing unique Kodi Estuary fullscreen buffering indicator')
+    buffering[0].text += ' + !VideoPlayer.Content(LiveTV)'
     destination = addons / SIMPLE_SKIN
     shutil.copytree(stock, destination, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('screenshot-*.jpg'))
     tree.write(destination / 'addon.xml', encoding='utf-8', xml_declaration=True)
     fonts.write(destination / 'xml/Font.xml', encoding='utf-8', xml_declaration=True)
     seek_bar.write(destination / 'xml/DialogSeekBar.xml', encoding='utf-8', xml_declaration=True)
+    fullscreen_video.write(destination / 'xml/VideoFullScreen.xml', encoding='utf-8',
+                           xml_declaration=True)
     includes.write(destination / 'xml/Includes.xml', encoding='utf-8', xml_declaration=True)
     ET.ElementTree(layouts).write(destination / 'xml/Includes_E900Home.xml',
                                   encoding='utf-8', xml_declaration=True)
