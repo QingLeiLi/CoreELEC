@@ -17,7 +17,7 @@ SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 SIMPLE_SKIN = 'skin.e900.simple'
-SIMPLE_SKIN_VERSION = '1.1.1'
+SIMPLE_SKIN_VERSION = '1.1.2'
 SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,
@@ -238,11 +238,22 @@ def install_simple_skin(addons, home):
     # Kodi can load Default when switching skins on an existing profile.
     # Use the same Unicode faces for the Chinese labels in either fontset.
     default[:] = deepcopy(list(arial))
+    seek_bar = ET.parse(stock / 'xml/DialogSeekBar.xml')
+    fades = seek_bar.findall("./controls/control[@type='group']/control[@type='image'][texture='frame/osdfade.png']")
+    if len(fades) != 1:
+        raise ValueError('Missing unique Kodi Estuary seek bar background')
+    # The window is scaled to the active calibration rectangle. Keep the fade
+    # inside its bottom-aligned parent so it ends at the same calibrated edges.
+    fade = fades[0]
+    fade.find('left').text = '0'
+    fade.find('width').text = '100%'
+    fade.find('height').text = '100%'
     destination = addons / SIMPLE_SKIN
     shutil.copytree(stock, destination, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('screenshot-*.jpg'))
     tree.write(destination / 'addon.xml', encoding='utf-8', xml_declaration=True)
     fonts.write(destination / 'xml/Font.xml', encoding='utf-8', xml_declaration=True)
+    seek_bar.write(destination / 'xml/DialogSeekBar.xml', encoding='utf-8', xml_declaration=True)
     includes.write(destination / 'xml/Includes.xml', encoding='utf-8', xml_declaration=True)
     ET.ElementTree(layouts).write(destination / 'xml/Includes_E900Home.xml',
                                   encoding='utf-8', xml_declaration=True)

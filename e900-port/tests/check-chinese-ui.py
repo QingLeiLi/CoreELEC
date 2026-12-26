@@ -72,6 +72,11 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     (stock / 'xml/Includes.xml').write_text('<includes />')
     (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial">'
                                        '<font><filename>arial.ttf</filename></font></fontset></fonts>')
+    stock_seek_bar = ('<window><controls><control type="group"><bottom>0</bottom><height>190</height>'
+                      '<control type="image"><left>-40</left><width>120%</width><height>200</height>'
+                      '<texture flipy="true">frame/osdfade.png</texture></control>'
+                      '</control></controls></window>')
+    (stock / 'xml/DialogSeekBar.xml').write_text(stock_seek_bar)
     (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
                                     '<extension point="xbmc.addon.metadata" /></addon>')
     defaults = root / 'usr/share/kodi/config/guisettings.xml'
@@ -102,6 +107,12 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     skin = stock.with_name(language.SIMPLE_SKIN)
     assert ET.parse(skin / 'addon.xml').getroot().get('id') == language.SIMPLE_SKIN
     assert (stock / 'xml/Home.xml').read_text() == stock_home
+    assert (stock / 'xml/DialogSeekBar.xml').read_text() == stock_seek_bar
+    seek_group = ET.parse(skin / 'xml/DialogSeekBar.xml').find('./controls/control')
+    assert [seek_group.findtext(tag) for tag in ('bottom', 'height')] == ['0', '190']
+    fade = seek_group.find("control[@type='image']")
+    assert [fade.findtext(tag) for tag in ('left', 'width', 'height')] == ['0', '100%', '100%']
+    assert fade.find('texture').get('flipy') == 'true'
     assert ET.parse(skin / 'xml/Font.xml').findtext("fontset[@id='Default']/font/filename") == 'arial.ttf'
     selector = ET.parse(skin / 'xml/Home.xml')
     assert [(n.text, n.get('condition')) for n in selector.findall('include')] == [

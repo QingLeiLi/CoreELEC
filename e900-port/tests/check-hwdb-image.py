@@ -140,6 +140,10 @@ with tempfile.TemporaryDirectory(prefix='e900-hwdb-test-') as temporary:
                                        '<content><item /></content></control></controls></window>')
     (stock / 'xml/Includes.xml').write_text('<includes />')
     (stock / 'xml/Font.xml').write_text('<fonts><fontset id="Default" /><fontset id="Arial" /></fonts>')
+    (stock / 'xml/DialogSeekBar.xml').write_text(
+        '<window><controls><control type="group"><control type="image">'
+        '<left>-40</left><width>120%</width><height>200</height><texture>frame/osdfade.png</texture>'
+        '</control></control></controls></window>')
     (stock / 'addon.xml').write_text('<addon id="skin.estuary"><extension point="xbmc.gui.skin" />'
                                     '<extension point="xbmc.addon.metadata" /></addon>')
     defaults = image / 'usr/share/kodi/config/guisettings.xml'
