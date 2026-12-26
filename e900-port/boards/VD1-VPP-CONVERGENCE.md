@@ -27,7 +27,7 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 
 ## U 盘构建 50646967931 实测
 
-- 重启后 Wi‑Fi 已启用，ConnMan 未列出无线网络，Jellyfin 经有线访问超时。单独重启 `wpa_supplicant` 后，驱动扫描到 23 个网络，盒子自动连回原 Wi‑Fi，Jellyfin 返回 HTTP 200。再次重启能否自动恢复仍待验。
+- 重启后 Wi‑Fi 已启用，ConnMan 未列出无线网络，Jellyfin 经有线访问超时。单独重启 `wpa_supplicant` 后，驱动扫描到 23 个网络，盒子自动连回原 Wi‑Fi，Jellyfin 返回 HTTP 200。同次启动中，ConnMan 在 8.96 秒发现 wlan0，supplicant 在 10.91 秒初始化完成，之后首次关联出现在只重启 supplicant 后约 25 秒。异常时一次 ConnMan 扫描 25 秒未返回，未保留重启前的 D-Bus Scanning/BSS 或内核扫描完成事件。与 12-02 复现路径一致，首次断点仍待按同一轮 D-Bus Scan/ScanDone → nl80211 请求/结果 → 驱动完成/超时核对。当前镜像已确认具备相关内核跟踪点。保持有线管理，在下次可中断播放时采集开机首扫。脱敏日志 `e900-port/local/cloud-artifacts/50646967931/wifi-boot-scan-20261226.txt`。
 - JellyCon 首页选取测试片并确认默认媒体来源。Kodi 在确认后约 4 秒内进度已推进到 2.2 秒。日志确认可 seek HTTP 点播启用了 Omega 时长限制，音频和视频队列均在约 7 秒达到限制，字节占比约 0%／2%。暂停 12 秒期间 Kodi CPU 约为单核的 28%–43%，进度停在 14.934 秒，恢复后继续推进。未确认与历史问题为同片，画面流畅度和长暂停待验。采样见本地 `e900-port/local/cloud-artifacts/50646967931/jellyfin-play-pause-20261226.txt`。
 
 ## 历史证据
