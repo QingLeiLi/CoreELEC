@@ -46,11 +46,19 @@ HDMI HPD=1、ready=1、1080p50，Kodi 首次 GUI EGL swap 约 32.34 秒。上一
 
 用户确认可以切离直播并在电视前观察。同 boot 中，根据 Jellyfin 历史时间、300 秒片长和 1080p25 HEVC 规格选取候选 `31913360fc1fc998`。历史有多个同规格片段，候选与旧闪帧会话的精确身份未确认。
 
-729.989 秒确认静音、音量 35，729.994 秒 Kodi 接受停止直播，730.261 秒前内核已释放 H.264 解码器。首个包装在 1 秒检查未确认 idle 时退出，未发送 `Player.Open`。重新核对到 idle 后，于 747.032 秒只发送一次 JellyCon `Player.Open` 并获 `OK`。日志记录 JellyCon Python invoker 启动、`DialogBusy.xml` 打开，此后 RPC 未给出有效播放器状态，未见硬解实例或 `E900 VOD queue`。813.642 秒原 Kodi PID 3842 收到 SIGSEGV，systemd 自动重启，盒子 boot ID 不变。崩溃线程是 Kodi GUI 主线程，栈顶为 `CGUIInfoManager::GetMultiInfoBool`，调用途经图片控件可见性更新和 `CGUIDialogBusy::WaitOnEvent`，下层是等待插件解析。现有证据定位到起播前的 GUI 崩溃现场，具体条件与触发因素待独立审计。
+729.989 秒确认静音、音量 35，729.994 秒 Kodi 接受停止直播，730.261 秒前内核已释放 H.264 解码器。首个包装在 1 秒检查未确认 idle 时退出，未发送 `Player.Open`。重新核对到 idle 后，于 747.032 秒只发送一次 JellyCon `Player.Open` 并获 `OK`。日志记录 JellyCon Python invoker 启动、`DialogBusy.xml` 打开，此后 RPC 未给出有效播放器状态，未见硬解实例或 `E900 VOD queue`。core 时间字段为北京时间 21:35:42。813.642 秒是 Kodi 包装器报告 PID 3842 因 SIGSEGV 退出的时间，随后 systemd 自动重启 Kodi，盒子 boot ID 不变。崩溃线程是 Kodi GUI 主线程，栈顶为 `CGUIInfoManager::GetMultiInfoBool`，调用途经图片控件可见性更新和 `CGUIDialogBusy::WaitOnEvent`，下层是等待插件解析。详见[崩溃排查](#jellycon-起播前的-kodi-崩溃排查)。
 
 用户看到短暂黑屏、Kodi 菜单恢复、右上角导入进度由约 96% 跳回 10% 以下，随后看到 CCTV-2 播放。886.056 秒同 boot 遥测确认 H.264 1920×1080 直播解码已恢复，音量 35、静音状态在进程重启后为 false，逐包日志关闭。HDMI 读回仍为 HPD=1、ready=1、1080p50。保留恢复现场，未重播、未切台。本轮 Jellyfin 无有效影片参考，0008 命中、首播画面、暂停、恢复、跳转和后续 IPTV 回归均未通过验收。CCTV-2 已恢复的观察只记录为现场状态。
 
 证据在本地 `e900-port/local/cloud-artifacts/50646967931/todo-acceptance-20261226-jellyfin/`，含首次包装日志、打开与采样 JSONL、systemd 退出日志、崩溃主线程及恢复读回。盒子上的原始报告 `/storage/.kodi/temp/kodi_crashlog_20261226213649.log` 已复制到该目录并核对 37,688,310 字节。留待复核 GUI 栈与导入时间线，审计后再决定第一项如何恢复执行。
+
+### JellyCon 起播前的 Kodi 崩溃排查
+
+同一份 ARM32 `kodi.bin` 从 USB 构建 `50646967931` 的 `SYSTEM` 提取。故障指令 `0x00ac7a2c` 是 `ldr r7, [r1]`，对应 `GetMultiInfoBool` 第一次读取 `info.m_info`。调用点 `0x00ac8234` 前按 `m_multiInfo` 表基址与条件 ID 计算元素地址，每项 64 字节。固定源码和指令均显示 `GetBool` 只检查 ID 是否在保留区间，便用该下标取 `std::vector<CGUIInfo>` 元素，未对照实际元素数量。当前可定位到 GUI 条件表元素读取故障。缺少现场 `r1`、条件 ID、表基址与大小，尚不能分辨无效 ID、表重新分配期间的读写竞争或已有状态损坏。源码中 `AddMultiInfo` 可向同一张表追加，`GetBool` 与 `AddMultiInfo` 两处均无覆盖这次表访问的锁。Python 的 `getInfoLabel` 可直接翻译表达式，安装的 JellyCon 有此类调用，但崩溃报告未记录哪一线程此时执行了追加。JSON-RPC 的 `GetInfoLabels` 通过应用消息派发，未查到采样调用已进入故障前的界面求值。 [Kodi 固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/GUIInfoManager.cpp#L10918) · [条件表定义](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/GUIInfoManager.h#L216) · [Python 入口](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/interfaces/legacy/ModuleXbmc.cpp#L292)
+
+当时的皮肤为 `skin.e900.simple` 1.1.1。盒子上的 `DialogBusy.xml` 和 `DialogExtendedProgressBar.xml` 与该镜像所带 Estuary 对应文件逐字节相同。21:35:30.783 导入进度对话框初始化，21:35:42.612 JellyCon 解释器线程开始，21:35:42.649 PVR 导入进度线程结束，21:35:42.833 忙碌对话框初始化，为原 Kodi 的最后一条日志。`core.%E.%t.%p` 中的 `%t` 把故障限定在同一秒，先前采样看到的一分钟 RPC 无响应包含 core 写入和退出等待时间。调用栈只定位到忙碌对话框驱动的渲染循环，无法确定出错的图片控件属于哪个对话框。PVR 线程结束与崩溃相邻，尚无因果证据。 [PVR 进度线程](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/pvr/guilib/PVRGUIProgressHandler.cpp#L55)
+
+可区分候选的证据是崩溃瞬间的 `r0`、`r1`、`r8`、`si_addr` 与条件表的 `begin/end`，再配合同代有界记录的追加线程、条件 ID 和表地址变化。若 ID 超过表长且读取前表地址稳定，优先追 ID 的来源。若 ID 合法而元素地址落在刚被替换的表上，并能关联到重分配，才支持并发失效。准备这组观测后再由审计确认复测条件，先建立导入空闲时同一片源的正常参考。本次仅做离线分析和只读核对，保留当前播放，观测证据在本地 `todo-acceptance-20261226-jellyfin/offline-audit/`。
 
 ## 历史证据
 
