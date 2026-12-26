@@ -18,3 +18,9 @@
 - **OSD 矩阵/EOTF/OETF**。2a 的 setter 先填 `hdr_osd_reg`。板上 OSD 按 GXL 设备数据分发，`osd_get_hw_reset_flag` 读取软件矩阵 bit0、EOTF bit31、OETF bits31:29，或消费一次关闭边沿。仍需备份有效且 OSD RDMA 已启用。普通 OSD 表提交备份项，单独的 reset RDMA 句柄处理 `VIU_SW_RESET` 和色彩恢复。默认 `rdma_hdr_delay=0` 时复制 current 到 shadow，再按 shadow 控制位排入各表和控制字，设置触发线后调用 `rdma_config(..., 1 << 6)`。显式延迟模式可在提交后推进 shadow/display 副本。reset RDMA 回调为空，普通 OSD IRQ 也不能替代 reset 表完成。可对照的控制寄存器是 `1a90/1ad4/1adc`，本轮无同批队列、完成或新鲜像素数据。
 
 下一步在 A5-02 追 reset RDMA 普通表与独立句柄的发布、取消和完成。反向 EOTF 单独登记，修复时需明确空参数是保留现有曲线还是选择默认曲线，并对照显式 HLG 命令和关闭路径。现有 DVLL/RGB 候选仍在证据目录，ARM 和实机待验证。0067 的独立验收顺序照旧。
+
+## 2026-12-27 现行 decoder 复核
+
+反向 EOTF 的空参数缺陷已由 Linux 0074 处理。按固定源码应用当前 decoder 的 `amcsc.c` 补丁链，启用时仅在非空参数携带 `INVLUT_HLG` 时替换缓存中段并消费命令字。NULL 重放现有三段曲线，首次启用用静态初值，显式 HLG 之后再传 NULL 则重放 HLG 中段。关闭只写控制位，不消费待用的 HLG 命令或替换缓存。这与通用 `reload_lut` 传 NULL 的用法一致，无需追加补丁。 [Linux 0074](../../patches/linux/0074-vpp-allow-partial-lut-reloads.patch)
+
+主机测试从有效源码提取实际分支和四个数组，用寄存器记录桩校验首次 NULL 启用、带命令关闭、显式 HLG 启用、NULL 关闭以及再次 NULL／零命令启用。三段共 65 个条目逐项对照，检查 HLG 命令消费与 latch/enable 写入。实际 RDMA 提交和色彩输出仍属实机验收。 [可复跑主机检查](../evidence/a4-07-cache-restore-20261209/check-inverse-eotf.py)

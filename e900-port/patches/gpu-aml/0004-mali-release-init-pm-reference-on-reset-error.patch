@@ -1,0 +1,12 @@
+diff --git a/utgard/r7p0/common/mali_kernel_core.c b/utgard/r7p0/common/mali_kernel_core.c
+index e4d3558..a38f528 100644
+--- a/utgard/r7p0/common/mali_kernel_core.c
++++ b/utgard/r7p0/common/mali_kernel_core.c
+@@ -837,6 +837,7 @@ _mali_osk_errcode_t mali_initialize_subsystems(void)
+ 	/* Ensure HW is in a good state before starting to access cores. */
+ 	err = mali_init_hw_reset();
+ 	if (err != _MALI_OSK_ERR_OK) {
++		mali_pm_init_end();
+ 		mali_terminate_subsystems();
+ 		return err;
+ 	}

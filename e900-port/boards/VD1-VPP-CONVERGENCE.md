@@ -150,6 +150,10 @@ gpu-aml 0002 将 `mpgpu` sysfs 限定到 DT 设备的成功绑定期间，主机
 
 gpu-aml 0003 已保留早期 DT 和时钟 probe 错误及重试语义。主机对照覆盖资源分配失败、`-EPROBE_DEFER`、`-EIO` 和成功重试，早期失败未新增寄存器映射或启用 PM。后段仍需核对 PM 域引用、内部失败清理和温控回调撤销。 [早期 probe](soc-gxlx2/A11-01-KODI-GPU.md#早期-probe-错误传播)
 
+gpu-aml 0004 修复广播单元初始化失败时遗漏的 PM 引用释放，主机对照覆盖正常和 18 个失败阶段。成品 DT 两个 GPU cooling 节点均启用，完整解绑还需撤销厂商温控缓存和全局回调，待具备运行验证条件后单独处理。HEVC DMC 候选已按 media 0001–0009 重跑，补测证实移除 bit8 也会收紧无超时的 idle 等待条件。先补正常 reset/drain 的 bit4 idle 同轮证据，候选暂不进默认构建。后续离线继续 reverse EOTF 合同。 [Mali 清理](soc-gxlx2/A11-01-KODI-GPU.md#后段资源清理复核) · [HEVC DMC 复核](soc-gxlx2/A7-01-HEVC-DMC.md#2026-12-27-当前补丁链复核)
+
+反向 EOTF 已有 Linux 0074，现行补丁链主机测试确认 NULL 重放现有曲线，显式 HLG 更新缓存并消费命令，关闭不改缓存。该白盒项已完成，色彩与实际提交待上机，未引入重复补丁。 [反向 EOTF 复核](soc-gxlx2/A4-07-CACHE-RESTORE-REVIEW.md#2026-12-27-现行-decoder-复核)
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

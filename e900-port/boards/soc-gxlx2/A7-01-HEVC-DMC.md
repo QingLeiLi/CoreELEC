@@ -22,3 +22,9 @@
 实机验收需区分持续播放、自然 EOF、活跃 Stop/replay，帧输入与流式输入分开取证。先在同 boot 建立正常菜单与 RDMA 参考，再关联实际函数、mask、DMC 位读回、RDMA 计数及用户画面。只观察复位后的 DMC 值会漏掉中间清位，或把本来关闭的位被置回误写成成功。
 
 下一 A7-02 审原生 HEVC 的 G12 能力入口，包括 clock-back、MMU 页表、SAO 与双写，再决定候选构建批次。0067 实机验收仍独立。
+
+## 2026-12-27 当前补丁链复核
+
+以固定外置模块源码和当前 media 0001–0009 重跑原函数对照，49,152 组通过，含 192 组 GXLX2 reset/drain 保持 bit8 的比较。补充了顺序读值对照。首个 `DMC_CHAN_STS` 样本仅 bit8 为 1，下一样本补 bit4，旧 reset/drain 在第一读即退出，候选在第二读退出。该差异来自同一 mask 同时用于写请求准入和等 idle，原测试用全 1 状态掩盖了差异。非 GXLX2 的寄存器轨迹仍与基准相同。 [原函数测试](../evidence/a7-01-hevc-dmc-20261210/check-candidate.py)
+
+候选继续留在归档。旧 293H 故障态及 build296 黑屏快照中的 `CHAN_STS=0xfffff` 只说明当时 bit4 为 1，缺少有效 HEVC reset/drain 同一轮从忙到 idle 的状态。现有等待无本地超时，不能用快照证明把 poll 条件收紧到 bit4 会正常返回。后续先在已知正常会话用受限观测记录本来发生的 reset/drain，标出首次通过时的状态和所用寄存器。取得原 mask 退出时 bit4 已置位，或后续有效样本证明 bit4 可达，才安排候选实机对照。若只看到 bit8 或记录失效，停止该轮并保留现有行为。该门槛不影响现有 0004 及其它 USB 验收项。 [旧 293H 读回](../HEVC-DMC-BIT8-20261128.md) · [build296 读回](../evidence/build296/extended-regression/coldblacka24076f3/dmc-readonly.json)

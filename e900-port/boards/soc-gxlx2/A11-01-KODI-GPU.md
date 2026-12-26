@@ -65,3 +65,16 @@ gpu-aml 0003 在 E900 的 4.9 路径保留 DT 解析、`gpu_mux` 查找和启用
 主机用补丁后的四段原函数执行同一平台对象上的故障对照。依次注入设备树缺失、平台数据复制失败、频表分配失败、时钟延迟就绪及启用失败，分别验证 `-ENODEV`、`-ENOMEM`、`-ENOMEM`、`-EPROBE_DEFER`、`-EIO`。失败时没有新增 I/O 映射、PM 启用或 scaling work，延迟后重试成功，频表节点的取得/释放配对，包含 805Y 跳过路径。顶层 probe 清单例及驱动核心接受 defer 已核源码，主机未执行完整驱动绑定。补丁链可应用至固定 gpu-aml，decoder 增量只新增 gpu-aml 重建。ARM 和板上首启待验，证据在本地 `e900-port/local/whitebox/a11-01-mali-probe/clock-probe-audit.{py,c,log}`。
 
 运行时引用分为核心初始化的同步 get/put 和 PM 域首个用户至末个用户的异步 get/put。初始化失败多条路径会在子系统内部执行清理，外层 remove 的单次屏障无法覆盖这些路径。清理验收需同时证明运行时回调无法跨越内部 PM 锁和对象释放，并覆盖部分初始化和正常解绑。 [初始化与销毁](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_kernel_core.c#L828) · [PM 域引用](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_pm_domain.c#L125)
+
+## 后段资源清理复核
+
+广播单元复位前，`mali_pm_init_begin()` 已取得初始化用 runtime PM 引用。若广播单元对象创建失败，原 reset 失败路径直接销毁子系统，遗漏同一函数其它路径使用的 `mali_pm_init_end()`。gpu-aml 0004 补齐正常配对，复用 PMU 关停和引用释放顺序。主机运行实际 `mali_initialize_subsystems()`，基准注入复位失败得到 begin=1、end=0，补丁后实际函数以正常初始化及 18 个阶段的独立失败为对照，均配对并保留错误。PM 回调、硬件及分配器用桩替代，ARM 和设备未验。 [原初始化路径](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_kernel_core.c#L835) · [释放辅助函数](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_pm.c#L294)
+
+| 阶段 | 源码结论与剩余验证 |
+| --- | --- |
+| 部分初始化失败 | runtime PM 策略及 `dev.type` 已在平台阶段发布，广播单元失败以及后续注册失败经过内部析构后才返回到平台清理。固定内核的 `pm_runtime_reinit()` 不配对 runtime enable。初始化临时引用的失败边界已测，运行时回调与内部析构的先后仍需单独验证。 |
+| 正常解绑 | 0002 先摘除并排空 mpgpu sysfs，Mali 后续撤销应用入口、停止利用率与控制计时、销毁 executor/PMU，最后才终止平台 scaling。平台未对时钟启用、DT 映射、设备类型和 runtime enable 做退出配对。待验证停止新事件、排空 work/PM 回调、撤销注册及释放时钟/映射的顺序。 |
+| 休眠与恢复 | 实际模块的 runtime PM 走驱动回调和 PMU 域状态。系统 suspend/resume 则经 type 回调显式关闭和启用 `gpu_mux`。需比较活跃与已休眠的起点，不能从静态调用次数推定可在每个退出路径直接减一个时钟引用。 |
+| 温控回调 | 两份 USB DTB 都有 GPU 频率/核心冷却节点，`min_state` 为 500 和 1。注册成功会把对象留在厂商温控的 `cooling_dev` 与 `gf_cdev_s` 缓存中，频率回调另有独立全局指针。通用 cooling 注销从 thermal core 摘除并解绑各区，不能清这些厂商缓存。直接加入两个注销调用无法完成生命周期修复。需先明确缓存和回调的同步撤销，再释放对象及 GPU 资源。 |
+
+剩余清理联动多个回调源，暂不改 decoder 默认解绑和休眠策略。可验证的下一组合是正常绑定参照、后段注册失败、活跃解绑和 runtime idle 解绑，逐组核对 PM use/disable 计数、时钟 prepare/enable、回调退出和重试。温控需同步核对内核 sensor 缓存、GPU cooling 句柄与频率回调，覆盖解绑后再次注册。当前设备离线，原始主机证据在本地同一目录。A11-01 的源码缺陷及硬件验证缺口已分列，后续离线审查转 A7-01。

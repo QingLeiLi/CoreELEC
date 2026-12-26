@@ -64,6 +64,8 @@ struct vdec_s { int format, frame_based; void *dev; struct vdec_input_s input; }
 struct event { unsigned kind, addr, value; };
 static struct event events[64];
 static unsigned req, count, cpu, tm2b;
+static bool staged_status;
+static unsigned status_reads, first_status, later_status;
 static int get_cpu_major_id(void) { return cpu; }
 static int get_cpu_type(void) { return cpu; }
 static bool is_meson_rev_b(void) { return tm2b; }
@@ -77,6 +79,8 @@ static void vdec_stop_armrisc(unsigned target) { note(7, target, 0); }
 static void vdec_dmc_pipeline_reset(void) { note(8, 0, 0); }
 static unsigned codec_dmcbus_read(int reg) {
     unsigned value = reg == DMC_REQ_CTRL ? req : 0xffffffffu;
+    if (staged_status && (reg == DMC_CHAN_STS || reg == TM2_REVB_DMC_CHAN_STS))
+        value = status_reads++ == 0 ? first_status : later_status;
     note(1, reg, value);
     return value;
 }
@@ -132,6 +136,27 @@ int main(void) {
                         }
     printf("%u scenarios passed; %u GXLX2 reset/drain comparisons preserve bit8\n",
         cases, affected);
+
+    /* A bit8-only idle sample satisfied the old wait before HEVC bit4 changed. */
+    cpu = AM_MESON_CPU_MAJOR_ID_GXLX2;
+    staged_status = true;
+    first_status = 1u << 8;
+    later_status = first_status | (1u << 4);
+    for (unsigned op = 2; op < 4; op++)
+        for (tm2b = 0; tm2b < 2; tm2b++) {
+            struct vdec_s v = {0, 1, NULL, {VDEC_INPUT_TARGET_HEVC}};
+            req = 0xffff;
+            count = status_reads = 0;
+            original[op](&v);
+            assert(status_reads == 1);
+
+            req = 0xffff;
+            count = status_reads = 0;
+            candidate[op](&v);
+            assert(status_reads == 2);
+            assert((req & (1u << 8)) != 0);
+        }
+    puts("GXLX2 reset/drain waits for HEVC idle after a bit8-only sample");
 }
 '''
 
