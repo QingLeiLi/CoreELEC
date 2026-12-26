@@ -1,0 +1,20 @@
+From: E900V21C port contributors
+Subject: [PATCH] settings: apply calibration to each matching resolution entry
+
+Amlogic can expose one HDMI mode as both the desktop resolution and a
+playback resolution. Kodi saves one calibration per mode description, so
+restore it to every resolution entry with that description.
+
+diff --git a/xbmc/settings/DisplaySettings.cpp b/xbmc/settings/DisplaySettings.cpp
+--- a/xbmc/settings/DisplaySettings.cpp
++++ b/xbmc/settings/DisplaySettings.cpp
+@@ -643,7 +643,8 @@ void CDisplaySettings::ApplyCalibrations()
+           m_resolutions[res].fPixelRatio = 0.5f;
+         if (m_resolutions[res].fPixelRatio > 2.0f)
+           m_resolutions[res].fPixelRatio = 2.0f;
+-        break;
++        // The Amlogic desktop and playback entries can share this mode name.
++        // Keep restoring the saved geometry to the other aliases.
+       }
+     }
+   }
