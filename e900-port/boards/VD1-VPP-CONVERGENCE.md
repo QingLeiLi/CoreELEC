@@ -36,6 +36,12 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 
 HDMI HPD=1、ready=1、1080p50，Kodi 首次 GUI EGL swap 约 32.34 秒。上一轮约 19.85 秒，两轮启动条件不同，不能据此定性为性能回归。蓝牙 HCI 为 UP/RUNNING、收发错误均为 0，采集时无已连接设备，遥控器自然重连未验。软重启不覆盖 BL 冷启动或 HDMI 拔插。下次复现空列表时，在重启 supplicant 前先保存 D-Bus 与内核扫描状态；本轮是完整正常对照。原始记录位于本地 `e900-port/local/cloud-artifacts/50646967931/first-scan/capture.txt`。
 
+### TODO 第一项验收准备
+
+只读核对仍为 USB 构建 `50646967931`，boot `9839d477-d78c-4df3-ab43-47d159d15038`，`/flash` 为 `/dev/sda1` 只读，Kodi 正在播 1080p25 H.264 直播，音量 35、未静音，逐包日志关闭。采样未改变播放、音量或配置。Jellyfin 本轮尚未开始，等待用户确认可以切离直播并观察电视。只读采样脚本及开场记录在本地 `e900-port/local/cloud-artifacts/50646967931/todo-acceptance-20261226-jellyfin/`。
+
+本轮以历史出现闪帧的 1080p25 HEVC 同一片源从头播放为前提，保持当前固件、1080p50、网络及默认诊断配置，先静音。按播放时钟分别观察前 10 秒及第 30–40 秒，过 40 秒后做暂停、恢复和跳转。采样记录同 boot 内的 Kodi 队列判满日志、位置、解码计数和每线程 CPU，电视画面由用户确认。有效正控要求识别到同一可 seek 的影片且位置和解码计数推进。暂停需看到位置停住、记录线程 CPU，再确认恢复位置推进与跳转目标生效。空包重试及重复送硬解的原因仍需对应观测，CPU 单项不能判定。片源不符、会话身份变化、采集失效或用户报告黑屏时停止本轮控制，保存证据。正常完成后记录最终状态和静音清理结果，IPTV 回归按 TODO 第二项衔接。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
