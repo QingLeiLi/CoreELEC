@@ -1,0 +1,158 @@
+diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/mali_clock.c
+index 881099f..32ad319 100644
+--- a/utgard/platform/meson_bu/mali_clock.c
++++ b/utgard/platform/meson_bu/mali_clock.c
+@@ -401,12 +401,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ #else
+ int mali_clock_init_clk_tree(struct platform_device* pdev)
+ {
+-	//mali_dvfs_threshold_table *dvfs_tbl = &pmali_plat->dvfs_table[pmali_plat->def_clock];
+-	struct clk *clk_mali = pmali_plat->clk_mali;
+-
+-	clk_prepare_enable(clk_mali);
+-
+-	return 0;
++	return clk_prepare_enable(pmali_plat->clk_mali);
+ }
+ 
+ int mali_clock_init(mali_plat_info_t *pdev)
+@@ -538,12 +533,6 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ 	mpdata->scale_info.minclk = mpdata->cfg_min_clock;
+ 	_dev_info(&pdev->dev, "min clk  is %d\n", mpdata->scale_info.minclk);
+ 
+-	mpdata->reg_base_hiubus = of_iomap(gpu_dn, 3);
+-	_dev_info(&pdev->dev, "hiu io source  0x%p\n", mpdata->reg_base_hiubus);
+-
+-	mpdata->reg_base_aobus = of_iomap(gpu_dn, 2);
+-	_dev_info(&pdev->dev, "hiu io source  0x%p\n", mpdata->reg_base_aobus);
+-
+ 	ret = of_property_read_u32(gpu_dn,"sc_mpp",
+ 			&mpdata->sc_mpp);
+ 	if (ret) {
+@@ -552,6 +541,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ 	}
+ 	_dev_info(&pdev->dev, "num of pp used most of time %d\n", mpdata->sc_mpp);
+ 
++	mpdata->dvfs_table_size = 0;
+ 	of_get_property(gpu_dn, "tbl", &length);
+ 
+ 	length = length /sizeof(u32);
+@@ -588,6 +578,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ 		}
+ 		if (is_meson_gxl_package_805Y()) {
+ 			if (dvfs_tbl->clk_freq >= GXBBM_MAX_GPU_FREQ) {
++				of_node_put(gpu_clk_dn);
+ 				continue;
+ 			}
+ 		}
+@@ -621,6 +612,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ 		if (ret) {
+ 			dev_notice(&pdev->dev, "read threshold failed\n");
+ 		}
++		of_node_put(gpu_clk_dn);
+ 		dvfs_tbl->freq_index = i;
+ 		clk_item->clock = dvfs_tbl->clk_freq / 1000000;
+ 		clk_item->vol = dvfs_tbl->voltage;
+@@ -699,7 +691,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+ #endif
+ 	if (IS_ERR(mpdata->clk_mali)) {
+ 		dev_err(&pdev->dev, "failed to get clock pointer\n");
+-		return -EFAULT;
++		return PTR_ERR(mpdata->clk_mali);
+ 	}
+ 
+ 	pmali_plat = mpdata;
+diff --git a/utgard/platform/meson_bu/meson_main2.c b/utgard/platform/meson_bu/meson_main2.c
+index 30e64b7..3ee229f 100644
+--- a/utgard/platform/meson_bu/meson_main2.c
++++ b/utgard/platform/meson_bu/meson_main2.c
+@@ -65,26 +65,29 @@ static struct mali_gpu_device_data mali_gpu_data = {
+ 
+ int mali_platform_device_init(struct platform_device *device)
+ {
+-	int err = -1;
++	int err;
+ 
+-	err = mali_meson_init_start(device);
+-	if (0 != err) printk("mali init failed\n");
+ 	err = mali_meson_get_gpu_data(&mali_gpu_data);
+-	if (0 != err) printk("mali get gpu data failed\n");
++	if (err)
++		return err;
+ 
+ 	err = platform_device_add_data(device, &mali_gpu_data, sizeof(mali_gpu_data));
++	if (err)
++		return err;
++
++	err = mali_meson_init_start(device);
++	if (err)
++		return err;
+ 
+-	if (0 == err) {
+-		device->dev.type = &mali_pm_device; /* We should probably use the pm_domain instead of type on newer kernels */
++	device->dev.type = &mali_pm_device; /* We should probably use the pm_domain instead of type on newer kernels */
+ #ifdef CONFIG_PM_RUNTIME
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37))
+-		pm_runtime_set_autosuspend_delay(&device->dev, 1000);
+-		pm_runtime_use_autosuspend(&device->dev);
++	pm_runtime_set_autosuspend_delay(&device->dev, 1000);
++	pm_runtime_use_autosuspend(&device->dev);
+ #endif
+-		pm_runtime_enable(&device->dev);
++	pm_runtime_enable(&device->dev);
+ #endif
+-		mali_meson_init_finish(device);
+-	}
++	mali_meson_init_finish(device);
+ 
+ 	mali_gp_reset_fail = 0;
+ 	mali_core_timeout  = 0;
+diff --git a/utgard/platform/meson_bu/platform_gx.c b/utgard/platform/meson_bu/platform_gx.c
+index f5a8f58..b78a628 100644
+--- a/utgard/platform/meson_bu/platform_gx.c
++++ b/utgard/platform/meson_bu/platform_gx.c
+@@ -19,6 +19,7 @@
+ #include <linux/version.h>
+ #include <linux/pm.h>
+ #include <linux/of.h>
++#include <linux/of_address.h>
+ #include <linux/module.h>            /* kernel module definitions */
+ #include <linux/ioport.h>            /* request_mem_region */
+ #include <linux/slab.h>
+@@ -192,9 +193,21 @@ static u32 mali_get_online_pp(void)
+ void mali_gpu_utilization_callback(struct mali_gpu_utilization_data *data);
+ int mali_meson_init_start(struct platform_device* ptr_plt_dev)
+ {
++    int err;
++
++    err = mali_dt_info(ptr_plt_dev, &mali_plat_data);
++    if (err)
++        return err;
++
++    err = mali_clock_init_clk_tree(ptr_plt_dev);
++    if (err)
++        return err;
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 4, 16)
++    mali_plat_data.reg_base_hiubus = of_iomap(ptr_plt_dev->dev.of_node, 3);
++    mali_plat_data.reg_base_aobus = of_iomap(ptr_plt_dev->dev.of_node, 2);
++#endif
+     dev_set_drvdata(&ptr_plt_dev->dev, &mali_plat_data);
+-    mali_dt_info(ptr_plt_dev, &mali_plat_data);
+-    mali_clock_init_clk_tree(ptr_plt_dev);
+     return 0;
+ }
+ 
+diff --git a/utgard/r7p0/linux/mali_kernel_linux.c b/utgard/r7p0/linux/mali_kernel_linux.c
+index 8b0bc00..d97ff3b 100644
+--- a/utgard/r7p0/linux/mali_kernel_linux.c
++++ b/utgard/r7p0/linux/mali_kernel_linux.c
+@@ -541,7 +541,7 @@ static int mali_probe(struct platform_device *pdev)
+ 	if (err != 0) {
+ 		MALI_PRINT_ERROR(("mali_probe(): Failed to initialize platform device."));
+ 		mali_platform_device = NULL;
+-		return -EFAULT;
++		return err;
+ 	}
+ #endif
+ 

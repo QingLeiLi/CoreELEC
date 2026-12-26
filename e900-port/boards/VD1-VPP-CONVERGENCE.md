@@ -148,6 +148,8 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 gpu-aml 0002 将 `mpgpu` sysfs 限定到 DT 设备的成功绑定期间，主机验证了 class 和属性注册失败回收。另从 USB `50646967931` 与 `51962361373` 实际模块确认 runtime PM 启用调用及回调已编入，不能按 IKCONFIG 缺少 `CONFIG_PM_RUNTIME` 来排除。继续核 runtime 引用、时钟、DT 资源和温控回调的清理顺序。 [SYSFS 与 PM 复核](soc-gxlx2/A11-01-KODI-GPU.md#模块级-sysfs-与成品电源管理复核)
 
+gpu-aml 0003 已保留早期 DT 和时钟 probe 错误及重试语义。主机对照覆盖资源分配失败、`-EPROBE_DEFER`、`-EIO` 和成功重试，早期失败未新增寄存器映射或启用 PM。后段仍需核对 PM 域引用、内部失败清理和温控回调撤销。 [早期 probe](soc-gxlx2/A11-01-KODI-GPU.md#早期-probe-错误传播)
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

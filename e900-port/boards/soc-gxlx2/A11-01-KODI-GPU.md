@@ -57,3 +57,11 @@ gpu-aml 0002 将 DT 路径的 `mpgpu` class 移到 probe 成功端，remove 开�
 USB `50646967931` 与 `51962361373` 的 DTB 一致，`/mali@d00c0000` 无 `power-domains` 属性，时钟名为 `gpu_mux` 和 `gp0_pll`。两版 IKCONFIG 均有 `CONFIG_PM=y`、`CONFIG_SUSPEND=y`，无 `CONFIG_PM_RUNTIME`，但实际 SYSTEM 中的 AArch64 `mali.ko` 均导入 `pm_runtime_enable`、`pm_runtime_set_autosuspend_delay` 和 `__pm_runtime_use_autosuspend`，定义运行时 suspend/resume 和系统休眠回调，无 `__pm_runtime_disable` 导入，也无 Mali devfreq 或 GPPLL 仲裁符号。应以模块编译结果判断分支。两版内核都关闭 hibernation，不能把模块保留的 restore 回调当作已运行路径。
 
 固定 platform bus 在 probe 前尝试挂接电源域，缺少 DT 电源域时仍可继续绑定。runtime PM 回调选择会从 `dev.type` 的空 runtime 槽回落到驱动回调。驱动核心的失败和解绑收尾执行 `pm_runtime_reinit()`，该函数不负责平衡 Mali 的 `pm_runtime_enable()`。在修改 PM 清理之前，需核清驱动内部自身持有的 runtime 引用，以及在静止或已挂起状态停止 work、关闭 runtime PM 和销毁内部子系统的顺序。成品配置、DTB、ELF 符号原始读回和 class 主机测试保存在本地 `e900-port/local/whitebox/a11-01-mali-probe/`。 [平台绑定](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/platform.c#L578) · [runtime 回调](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/power/runtime.c#L19) · [runtime 重置](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/power/runtime.c#L1425)
+
+## 早期 probe 错误传播
+
+gpu-aml 0003 在 E900 的 4.9 路径保留 DT 解析、`gpu_mux` 查找和启用的错误，最外层 probe 释放单例占用并原样返回 errno。平台数据复制移到时钟启用前，两处 I/O 映射、PM 发布和 scaling work 初始化在时钟成功后执行。DT 每次解析重新计数，频表节点引用在正常消费和 805Y 跳过高频两处释放。该版本修复早期失败，已成功绑定后的映射、时钟、`dev.type`、runtime PM 和温控回调仍需有序撤销。
+
+主机用补丁后的四段原函数执行同一平台对象上的故障对照。依次注入设备树缺失、平台数据复制失败、频表分配失败、时钟延迟就绪及启用失败，分别验证 `-ENODEV`、`-ENOMEM`、`-ENOMEM`、`-EPROBE_DEFER`、`-EIO`。失败时没有新增 I/O 映射、PM 启用或 scaling work，延迟后重试成功，频表节点的取得/释放配对，包含 805Y 跳过路径。顶层 probe 清单例及驱动核心接受 defer 已核源码，主机未执行完整驱动绑定。补丁链可应用至固定 gpu-aml，decoder 增量只新增 gpu-aml 重建。ARM 和板上首启待验，证据在本地 `e900-port/local/whitebox/a11-01-mali-probe/clock-probe-audit.{py,c,log}`。
+
+运行时引用分为核心初始化的同步 get/put 和 PM 域首个用户至末个用户的异步 get/put。初始化失败多条路径会在子系统内部执行清理，外层 remove 的单次屏障无法覆盖这些路径。清理验收需同时证明运行时回调无法跨越内部 PM 锁和对象释放，并覆盖部分初始化和正常解绑。 [初始化与销毁](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_kernel_core.c#L828) · [PM 域引用](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_pm_domain.c#L125)
