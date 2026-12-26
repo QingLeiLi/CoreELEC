@@ -126,6 +126,8 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 经用户确认，在同 boot 临时替换 `/storage` 中皮肤的首页 XML 并重载，原文件备份为 `/storage/e900-todo-acceptance-50646967931/rollback/Includes_E900Home.xml`。Kodi PID 3828，主界面原为完整模式，切至极简模式后 `Container(20).NumItems` 实读 3，播放器仍报告直播会话。该临时替换覆盖首页内容，后续镜像才包含皮肤 1.1.3 版本标记。
 
+用户确认剧集入口能正常打开。随后读回全屏 HEVC 点播，25.535→27.230 秒、硬解帧计数 647→691，三项错误均为 0。用户同时报告「看电视」和 Jellyfin 卡片会一起高亮。皮肤 1.1.4 给两处非焦点项使用同一底色，并让列表高亮层只在 `Control.HasFocus(20)` 时显示。在 USB 上备份了第二次修改前的首页 XML 并重载，待用户确认左右移动时的高亮。现机 JellyCon 的 `forceAutoResume=true`、`jump_back_amount=15` 已读回。直接播放单集时，插件按已存进度续播并回退 15 秒，零进度走从头播放。多版本影片的媒体来源弹窗是独立流程。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。

@@ -145,6 +145,13 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert 'IsNotFolder' not in ','.join(query.get('Filters', []))
     assert query['Limit'] == [content.get('limit')]
     assert content.get('target') == 'videos'
+    tiles = home.find("controls/control[@id='20']")
+    focus_background = next(control for control in tiles.findall('focusedlayout/control')
+                            if control.find("texture[@colordiffuse='FF177169']") is not None)
+    assert focus_background.findtext('visible') == 'Control.HasFocus(20)'
+    assert (tiles.find('itemlayout/control/texture').get('colordiffuse') ==
+            tiles.find('focusedlayout/control/texture').get('colordiffuse') ==
+            home.find("controls/control[@id='10']/texturenofocus").get('colordiffuse'))
     artwork = layouts.findall("variable[@name='E900HomeArtwork']/value")
     assert [value.text for value in artwork] == [
         '$INFO[ListItem.Art(poster)]', '$INFO[ListItem.Art(tvshow.poster)]',

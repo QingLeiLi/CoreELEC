@@ -17,7 +17,7 @@ SHA256 = '3afd256581ffb40c6439c8f55f00db747459d97b0e664f97b84aab6a81821a9a'
 SOURCE = f'https://mirrors.kodi.tv/addons/omega/{ADDON}/{ARCHIVE}'
 NAMES = {'addon.xml', 'icon.png', 'resources/langinfo.xml', 'resources/strings.po'}
 SIMPLE_SKIN = 'skin.e900.simple'
-SIMPLE_SKIN_VERSION = '1.1.3'
+SIMPLE_SKIN_VERSION = '1.1.4'
 SIMPLE_HOME = 'usr/share/e900/e900-kodi-home.xml'
 REGIONAL_DEFAULTS = {
     'locale.language': ADDON,

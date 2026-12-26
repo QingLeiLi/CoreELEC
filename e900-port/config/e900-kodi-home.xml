@@ -12,7 +12,7 @@
       <font>font45</font><align>center</align><aligny>top</aligny><textoffsety>312</textoffsety>
       <label>看电视</label>
       <texturefocus colordiffuse="FF177169">colors/white.png</texturefocus>
-      <texturenofocus colordiffuse="FF24455A">colors/white.png</texturenofocus>
+      <texturenofocus colordiffuse="FF253241">colors/white.png</texturenofocus>
       <onright condition="Integer.IsGreater(Container(20).NumItems,0)">20</onright>
       <onright condition="!Integer.IsGreater(Container(20).NumItems,0)">30</onright>
       <onup>40</onup>
@@ -50,7 +50,12 @@
       <focusedlayout width="310" height="490">
         <control type="image">
           <width>290</width><height>490</height>
+          <texture colordiffuse="FF253241">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <width>290</width><height>490</height>
           <texture colordiffuse="FF177169">colors/white.png</texture>
+          <visible>Control.HasFocus(20)</visible>
         </control>
         <control type="image">
           <left>6</left><top>6</top><width>278</width><height>411</height>
