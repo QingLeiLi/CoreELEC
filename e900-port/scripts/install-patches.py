@@ -552,9 +552,10 @@ def uwe_module_install_fix(repo):
 IMAGE_SCRIPT_SHA256 = "2bbd3ecc28388562360b20eaa86527a91f601eb731d1de59689c688b179d22ee"
 PREVIOUS_HWDB_IMAGE_HOOK = ('# E900: precompile final vendor hardware rules before SquashFS assembly.\n'
                    'python3 "${ROOT}/scripts/e900-prebuild-hwdb.py" "${INSTALL}"\n\n')
-HWDB_IMAGE_HOOK = ('# E900: register the offline language addon before SquashFS assembly.\n'
+LANGUAGE_HWDB_IMAGE_HOOK = ('# E900: register the offline language addon before SquashFS assembly.\n'
                   'python3 "${ROOT}/scripts/e900-language-image.py" "${INSTALL}"\n'
                   + PREVIOUS_HWDB_IMAGE_HOOK)
+HWDB_IMAGE_HOOK = LANGUAGE_HWDB_IMAGE_HOOK + '# E900 USB image system partition size in MiB.\nSYSTEM_SIZE=2048\n\n'
 
 
 def image_build_fix(repo, enabled, previous):
@@ -566,6 +567,7 @@ def image_build_fix(repo, enabled, previous):
     if previous and digest != previous["sha256"]:
         raise RuntimeError("Locally edited image assembly script")
     base = original.replace(HWDB_IMAGE_HOOK, "", 1)
+    base = base.replace(LANGUAGE_HWDB_IMAGE_HOOK, "", 1)
     base = base.replace(PREVIOUS_HWDB_IMAGE_HOOK, "", 1)
     if hashlib.sha256(base.encode()).hexdigest() != IMAGE_SCRIPT_SHA256:
         raise RuntimeError("Unknown CoreELEC image assembly script")
