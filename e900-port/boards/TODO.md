@@ -26,7 +26,7 @@
 
 ## 其他有效待办
 
-- [ ] **点播错误处理。** 分别核对 codec_get_vdec_info 和 codec_get_vbuf_state 失败、内核 VDECINFO 未填值报成功、解码超时使用墙钟、日志配置普通字段并发读写。长卡顿继续追同步日志和线程调度。 [历次分析](VD1-VPP-CONVERGENCE-HISTORY.md)
+- [ ] **点播错误处理。** Kodi 0010 已检查 `codec_get_vdec_info` 和 `codec_get_vbuf_state` 的失败返回，待 ARM 和实机。继续核内核 VDECINFO 未填值报成功、解码超时使用墙钟、日志配置普通字段并发读写。长卡顿继续追同步日志和线程调度。 [状态查询](VD1-VPP-CONVERGENCE.md#kodi-解码状态查询)
 - [ ] **电源管理。** 有线 WOL 区分休眠和带电关机，核对静默窗、唤醒原因和物理画面；WoWLAN、自动唤醒、旧电视恢复分别验证。 [PM 原因](soc-gxlx2/A10-06-PM-WAKE.md) · [WoWLAN](WOWLAN-ADAPTATION-20261203.md)
 - [ ] **开机 Wi-Fi 偶发空列表。** USB `52045982509` 抓到第三次普通扫描后进入计划扫描，驱动继续上报无线帧但未见计划扫描结果或停止通知。临时关闭卸载后四轮普通扫描通过。无线 0010 已把 E900 普通扫描回退纳入源码，待新镜像核对能力、首次向导网络列表、多轮刷新和关联。 [实机对照](VD1-VPP-CONVERGENCE.md#新-usb-的-iptv-验收前置)
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)

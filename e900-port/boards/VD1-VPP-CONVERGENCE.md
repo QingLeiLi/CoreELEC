@@ -206,6 +206,12 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 将用户报告绿闪后采集的 boot `eeef3148` 与刷写前设备读回对齐，确认当时运行 eMMC 旧版 `20261211070055`，并非新 USB。画面已恢复的 15 秒内，H.264 解码计数 289583→290314，UDP 接收溢出维持 165，解码三项错误维持 11，HDMI 1080p50。Kodi 尾部唯一匹配的 HDMI 事件早于此次采样约 95 分钟。这段采样只作为恢复态参考，未覆盖绿闪或半屏发生时刻。原始读回为旧 IPTV 验收目录的 `green-flash-1798360793.jsonl`。
 
+同 boot 的 `kodi.old.log` 确认 4504 进程已成功初始化 Mali EGL 1.4 并选中 AML windowing，随后 `eglCreateWindowSurface` 失败，报 `EGL_BAD_ALLOC`。下次启动使用同一 EGL 版本并成功创建 1920×1080@50 的 GUI。420–465 秒内核片段有帧缓冲释放日志，未见对应的 Mali/CMA 分配失败或 OOM，不能将 EGL 返回值直接归因为内存不足。首个 Kodi 的退出耗时仍缺按阶段记录。保留这一对失败/成功参考，下轮需对齐 HDMI 稳定、fbdev 状态、原 Kodi 关闭阶段及恢复进程 surface 创建，避免仅缩短检测等待。原始记录为 `52045982509/hdmi-gui-failure-*.jsonl` 与 `hdmi-egl-resources-*.jsonl`。
+
+### Kodi 解码状态查询
+
+固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
