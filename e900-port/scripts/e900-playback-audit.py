@@ -21,8 +21,11 @@ EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry'}
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
 GEOMETRY_REGS = {0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a68, 0x1a69, 0x1a6a,
-                 0x1d01, 0x1d02, 0x1d08, 0x1d0d, 0x1d13, 0x1d18, 0x1d19,
-                 0x1da5, 0x1da6}
+                 0x1d01, 0x1d02,  # PPS input length and height
+                 0x1d05, 0x1d06, 0x1d07, 0x1d08, 0x1d0d, 0x1d0e,  # Vertical PPS
+                 0x1d10, 0x1d11, 0x1d12, 0x1d13, 0x1d15, 0x1d16, 0x1d18,  # Horizontal PPS
+                 0x1d19, 0x1d1a, 0x1d1b, 0x1d1c, 0x1d1d, 0x1d21,  # Scaler and blend windows
+                 0x1da4, 0x1da5, 0x1da6}
 
 
 def read(name):

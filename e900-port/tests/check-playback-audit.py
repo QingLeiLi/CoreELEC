@@ -144,6 +144,12 @@ assert change['window_indices'][0] > carry[1]['index']
 assert change['geometry_writes'] == []
 assert change['normal_rdma_batches'] == [{'prepare': carry[0], 'geometry_words': [carry[1]],
                                            'terminal': carry[-1]}]
+# A phase or blend-window update matters even when no packed size is written.
+for reg in (0x1d0e, 0x1d11, 0x1d1c, 0x1d21):
+    carry[1]['reg'] = reg
+    change, = M['geometry'](dict(capture, pages=pages(carry), records=carry,
+                                state=dict(capture['state'], count=len(carry))))['transitions']
+    assert change['normal_rdma_batches'][0]['geometry_words'] == [carry[1]]
 assert M['geometry'](dict(doc(1, []), schema=1))['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
 for invalid in (dict(capture, after={'boot_id': 'different'}),
                 dict(capture, state=dict(capture['state'], overflow=1)),
