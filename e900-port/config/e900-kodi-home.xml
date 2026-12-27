@@ -68,6 +68,24 @@
         </control>
       </focusedlayout>
     </control>
+    <control type="group">
+      <left>526</left><top>250</top>
+      <control type="label" id="60">
+        <width>1240</width><height>72</height>
+        <font>font27</font><label>正在加载 Jellyfin 影视…</label>
+        <visible>System.AddonIsEnabled(plugin.video.jellycon) + !Integer.IsGreater(Container(20).NumItems,0) + Container(20).IsUpdating</visible>
+      </control>
+      <control type="label" id="61">
+        <width>1240</width><height>72</height>
+        <font>font27</font><label>暂无电影或剧集，可从「全部影视」查看</label>
+        <visible>System.AddonIsEnabled(plugin.video.jellycon) + !Integer.IsGreater(Container(20).NumItems,0) + !Container(20).IsUpdating</visible>
+      </control>
+      <control type="label" id="62">
+        <width>1240</width><height>72</height>
+        <font>font27</font><label>请通过「全部影视」安装或启用 JellyCon</label>
+        <visible>!System.AddonIsEnabled(plugin.video.jellycon)</visible>
+      </control>
+    </control>
     <control type="button" id="30">
       <left>1098</left><top>151</top><width>218</width><height>65</height>
       <font>font27</font><label>全部影视</label><align>center</align><aligny>center</aligny>

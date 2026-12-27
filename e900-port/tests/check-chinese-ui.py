@@ -154,6 +154,24 @@ with tempfile.TemporaryDirectory(prefix='e900-chinese-') as tmp:
     assert query['Limit'] == [content.get('limit')]
     assert content.get('target') == 'videos'
     tiles = home.find("controls/control[@id='20']")
+    enabled = tiles.findtext('visible')
+    empty = '!Integer.IsGreater(Container(20).NumItems,0)'
+    updating = 'Container(20).IsUpdating'
+    status_group = home.find("controls/control[@type='group'][control]")
+    assert [status_group.findtext(k) for k in ('left', 'top')] == [
+        tiles.findtext(k) for k in ('left', 'top')]
+    status = {int(node.get('id')): node for node in status_group.findall('control')}
+    assert all(node.get('type') == 'label' and node.find('animation') is None
+               for node in status.values())
+    assert status[60].findtext('label') == '正在加载 Jellyfin 影视…'
+    assert status[61].findtext('label').startswith('暂无电影或剧集')
+    assert status[62].findtext('label') == '请通过「全部影视」安装或启用 JellyCon'
+    assert [status[i].findtext('visible') for i in (60, 61, 62)] == [
+        f'{enabled} + {empty} + {updating}',
+        f'{enabled} + {empty} + !{updating}',
+        f'!{enabled}',
+    ]
+    assert home.findtext("controls/control[@id='30']/onclick[@condition='!System.AddonIsEnabled(plugin.video.jellycon)']") == 'ActivateWindow(AddonBrowser)'
     focus_background = next(control for control in tiles.findall('focusedlayout/control')
                             if control.find("texture[@colordiffuse='FF177169']") is not None)
     assert focus_background.findtext('visible') == 'Control.HasFocus(20)'
