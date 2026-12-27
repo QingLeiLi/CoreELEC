@@ -302,6 +302,12 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 按手机媒体记录的当地时间 23:34:32 及设备墙钟粗对齐，在 boot `2cd0b637` 对应约 4374 秒。23:34:24–23:34:40 的设备日志可见 DI 调度耗时提示，筛选窗口未见 HPD、Kodi 重启或模式切换记录。手机和设备没有帧级对时，DI 日志不作根因。留待按既定顺序完成半屏、缓存对照后，在同一现场同时取 Kodi 合成、视频及 OSD 的提交时序和 HDMI 状态，与用户录像对齐。原始文件 SHA-256 为 `4258dada0f6d6cb288586099a9a4dc8b4b383cc4984094c81def4b5748e01020`，设备对时读回为 `52045982509/todo-osd-film-align-*.jsonl`。
 
+### 下一版 decoder 的合并预检
+
+盒子的已知管理地址 TCP 22 返回网络不可达，未进行实机操作。用本地已存在的固定 CoreELEC 提交 `fc61125e8900` 建立独立 checkout，decoder overlay 连续安装两次得到同一清单。核对 129 个补丁、376 个镜像文件及 4 项启动计时文件的落盘摘要。相对 USB `52045982509` 的构建清单，增量逻辑会重建 ffmpeg、kodi、linux、media_modules-aml、uwe5631-aml。缓存逻辑测试、VD1 调用、播放会话及时间线、HDMI 晚接主机检查通过。
+
+按 Amlogic-ng 实际包路径及补丁顺序，已将 FFmpeg 两个 E900 补丁完整应用到固定 6.0.1 的相应文件；Kodi 0010–0012 的全部修改及 media 0010 的两个驱动文件也通过源文件链检查。其余 Kodi/media 补丁只检查了本机已取得的文件，完整源码编译、云端预检和 USB 上机保留为待验。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
