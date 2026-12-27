@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explicit bounded first/Stop/replay recording. Never plays or stops media."""
 import argparse
+from bisect import bisect_left, bisect_right
 import collections
 import fcntl
 import hashlib
@@ -404,20 +405,25 @@ def geometry(doc):
 
     calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
+    mif_sources = [r for r in calls if r['reg'] == 21 and r['value'] and r['aux']]
+    frame_indices = [r['index'] for r in frames]
     batches = collections.defaultdict(list)
     for r in rows:
         if r['source'] == 2 and (r['kind'] in (3, 5, 6)
                                  or (r['kind'] == 4 and r['reg'] in GEOMETRY_REGS)):
             batches[r['handle'], r['batch']].append(r)
 
+    boundaries = [(old, new) for events in (frames, mif_sources)
+                  for old, new in zip(events, events[1:])
+                  if (old['value'], old['aux']) != (new['value'], new['aux'])]
     transitions = []
-    for i, (old, new) in enumerate(zip(frames, frames[1:])):
-        if (old['value'], old['aux']) == (new['value'], new['aux']):
-            continue
+    for old, new in sorted(boundaries, key=lambda pair: pair[1]['index']):
         # Include adjacent toggles so delayed scaler setup and commits can be
         # inspected around the boundary, even if several rows share a jiffy.
-        start = frames[i-3]['index'] if i >= 3 else 0
-        end = frames[i+4]['index'] + 1 if i+4 < len(frames) else len(rows)
+        first = bisect_right(frame_indices, old['index']) - 4
+        last = bisect_left(frame_indices, new['index']) + 3
+        start = frame_indices[first] if first >= 0 else 0
+        end = frame_indices[last] + 1 if last < len(frames) else len(rows)
         window = rows[start:end]
         writes = [r for r in window if r['source'] in (2, 4) and r['kind'] == 4
                   and r['reg'] in GEOMETRY_REGS]
@@ -446,12 +452,13 @@ def geometry(doc):
         })
     if transitions:
         outcome = 'DIMENSION_TRANSITIONS_RECORDED'
-    elif frames:
+    elif frames or mif_sources:
         outcome = 'NO_DIMENSION_TRANSITION_RECORDED'
     else:
         outcome = 'NO_FRAME_GEOMETRY_RECORDED'
     return {'schema': 1, 'boot_id': boot, 'generation': scan['generation'],
             'classification': outcome, 'frame_geometry_count': len(frames),
+            'mif_source_geometry_count': len(mif_sources),
             'arm_clock_anchor': anchor, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
                             'Toggle/DCU dimensions describe their frame arguments; MIF source dimensions describe the software-selected input.',

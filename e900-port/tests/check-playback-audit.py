@@ -153,6 +153,16 @@ for reg in (0x1d0e, 0x1d11, 0x1d1c, 0x1d21):
     change, = M['geometry'](dict(capture, pages=pages(carry), records=carry,
                                 state=dict(capture['state'], count=len(carry))))['transitions']
     assert change['normal_rdma_batches'][0]['geometry_words'] == [carry[1]]
+nominal = rows[0]
+old_mif = dict(selected, value=1920, aux=1080)
+unchanged_frames = [dict(r, index=i, stamp=300+i) for i, r in enumerate(
+    (nominal, old_mif, nominal, selected, nominal))]
+report = M['geometry'](dict(capture, pages=pages(unchanged_frames), records=unchanged_frames,
+                            state=dict(capture['state'], count=len(unchanged_frames))))
+assert report['frame_geometry_count'] == 3 and report['mif_source_geometry_count'] == 2
+change, = report['transitions']
+assert change['before']['event'] == change['after']['event'] == 'mif_source_geometry'
+assert [change['before']['width'], change['after']['width']] == [1920, 4096]
 assert M['geometry'](dict(doc(1, []), schema=1))['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
 export = dict(doc(1, []), schema=1, phase='first', arm_boottime_ns=[90000000, 90500000])
 clock_anchor = M['geometry'](export)['arm_clock_anchor']
