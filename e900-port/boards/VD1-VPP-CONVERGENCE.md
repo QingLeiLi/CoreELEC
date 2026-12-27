@@ -140,6 +140,8 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 主机分区检查已覆盖接受 2 GiB 布局、拒绝旧容量和拒绝第二分区重叠。打包还会检查 Linux 数据分区存在且未超出镜像，并记录其起点和初始容量。首次启动后 `/storage` 的实际扩容和可用空间仍以实机读回为准。
 
+复验旧产物 `51962361373` 的实际分区表及 ext4 超级块。FAT 为 512 MiB，后续 `STORAGE` 初始分区和文件系统均为 32 MiB，当前打包保护明确拒绝该 FAT 容量。固定镜像构建脚本先创建第二分区，再写入带 `.please_resize_me` 的 ext4，首次启动由 `fs-resize` 扩展第二分区。因此新 2 GiB 镜像中的初始容量和首启后的实际可用容量分别验收。核对 `bc46211aba` 和 `58c578e9a1` 的 GitHub Actions 手动运行时均无结果，2 GiB 实际产物仍待构建。原始读回在本地 `51962361373/offline-layout-acceptance.json`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
