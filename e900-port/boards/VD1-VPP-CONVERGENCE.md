@@ -124,6 +124,12 @@ CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应
 
 同次抽查 167 个频道。CCTV-2 仍为 0 条，频道表写 `CCTV-2高清`，XMLTV 对应 `CCTV2`。三沙、云南、内蒙古、厦门、四川卫视标识匹配，各有 43–98 条节目。原始记录存于本地 IPTV 验收目录的 `reopened-*.jsonl`。未更改设备配置或播放。
 
+### CCTV-2 音视频短停与异常日志
+
+用户确认画面平时完整，报告声音和画面同时卡约两秒。取消本轮北京 4K 切换，保留原频道。旧 USB `50646967931` 同 boot `0ba6e2b4`、Kodi PID 3828，事后 20 秒内解码计数 323210→324198，UDP 接收溢出、对应 socket 丢包及解码错误均未增长。Kodi 截取的日志尾部未找到对应事件，采样未覆盖用户报告的卡顿本身。较先前同 boot 采样，RTP socket 的累计丢包由 5485 增至 27297，发生时点未对齐，不能用于归因这两秒。
+
+decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单调时间汇总 Kodi UDP socket 新增丢包和采样队列峰值、解码丢帧/帧错误/硬件错误、两秒无进展及恢复，以及 Kodi 已输出的 RTP 缺包、TS 连续性、缓冲、输出停滞和解码重置。Kodi 报缓冲并附带音视频队列值时同时保存两值。异常每五秒最多一条 journal 汇总，不记录播放 URL。无进展是软件计数信号，未代表电视画面或独立的音频硬件证据。主机验证增量、切代、限频、日志轮转和镜像接入。旧镜像只做内存试跑，首次发现日志写入超过 32 KiB/s，预算调为 128 KiB 后重复 20 秒无新增事件或截断告警。新镜像服务启动和卡顿同窗取证待验。原始采样在本地 IPTV 验收目录的 `cctv2-current-stall-*.jsonl` 和 `cctv2-events-trial-*.jsonl`。
+
 ### 极简桌面按剧集聚合
 
 旧首页向 Jellyfin 请求 `Movie,Episode` 并过滤文件夹，导致同一部剧的多集成为独立卡片。1.1.3 将首页改为 `Movie,Series`，通过 JellyCon 的 mixed 目录类型保留剧集文件夹，沿用 12 项上限与 Kodi 的默认目录导航。 [Kodi 动态列表](https://kodi.wiki/view/Dynamic_List_Content)

@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Record bounded IPTV anomaly summaries using existing read-only counters."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+PROC = Path("/proc")
+DECODER = Path("/sys/class/vdec/vdec_status")
+KODI_LOG = Path("/storage/.kodi/temp/kodi.log")
+LOG_EVENTS = (
+    ("rtp_gap", re.compile(r"RTP: missed (\d+) packets", re.I)),
+    ("ts_continuity", re.compile(r"Continuity check failed", re.I)),
+    ("player_rebuffer", re.compile(r"Stream stalled|rebuffering", re.I)),
+    ("player_output_stall", re.compile(r"Output stalled", re.I)),
+    ("decoder_reset", re.compile(r"CAMLCodec::Reset", re.I)),
+)
+AV_QUEUE = re.compile(r"Audio:\s*(\d+)\s*-\s*Video:\s*(\d+)")
+DECODER_FIELDS = ("frame count", "drop count", "fra err count", "hw err count")
+LOG_READ_LIMIT = 128 * 1024
+REPORT_INTERVAL = 5
+
+
+def kodi_sockets(process):
+    inodes = set()
+    for fd in (process / "fd").iterdir():
+        try:
+            target = fd.readlink().as_posix()
+        except FileNotFoundError:
+            continue
+        if target.startswith("socket:["):
+            inodes.add(target[8:-1])
+    sockets = {}
+    for table in ("udp", "udp6"):
+        try:
+            rows = (PROC / "net" / table).read_text().splitlines()[1:]
+        except FileNotFoundError:
+            continue
+        for row in rows:
+            fields = row.split()
+            if len(fields) < 13 or fields[9] not in inodes:
+                continue
+            sockets[fields[9]] = {
+                "port": int(fields[1].rsplit(":", 1)[1], 16),
+                "queue_bytes": int(fields[4].split(":")[1], 16),
+                "drops": int(fields[12]),
+            }
+    return sockets
+
+
+def decoder_counters(text):
+    instances = {}
+    for block in re.split(r"(?m)^\s*device name\s*:\s*", text)[1:]:
+        device, _, counters = block.partition("\n")
+        fields = dict(re.findall(r"(?m)^[ \t]*([^:\n]+?)\s*:\s*(\d+)\b", counters))
+        if all(key in fields for key in DECODER_FIELDS):
+            instances[device.strip()] = {key: int(fields[key]) for key in DECODER_FIELDS}
+    return instances
+
+
+class LogCursor:
+    def __init__(self):
+        self.identity = None
+        self.offset = 0
+        self.partial = b""
+
+    def read(self):
+        with KODI_LOG.open("rb") as source:
+            stat = os.fstat(source.fileno())
+            identity = (stat.st_dev, stat.st_ino)
+            if self.identity != identity or stat.st_size < self.offset:
+                previous = self.identity
+                self.identity = identity
+                self.offset = stat.st_size if previous is None else 0
+                self.partial = b""
+            skipped = max(0, stat.st_size - self.offset - LOG_READ_LIMIT)
+            if skipped:
+                self.offset += skipped
+                self.partial = b""
+            source.seek(self.offset)
+            chunk = source.read(LOG_READ_LIMIT)
+            self.offset = source.tell()
+        lines = (self.partial + chunk).split(b"\n")
+        self.partial = lines.pop()[-1024:]
+        counts, av_queue = {}, None
+        for line in lines:
+            message = line.decode(errors="replace")
+            for label, pattern in LOG_EVENTS:
+                match = pattern.search(message)
+                if match:
+                    counts[label] = counts.get(label, 0) + (int(match[1]) if match.groups() else 1)
+                    queue = AV_QUEUE.search(message) if label == "player_rebuffer" else None
+                    if queue:
+                        av_queue = dict(audio=int(queue[1]), video=int(queue[2]))
+                    break
+        if skipped:
+            counts["kodi_log_bytes_skipped"] = skipped
+        return counts, av_queue
+
+
+class Events:
+    def __init__(self):
+        self.sockets = {}
+        self.decoders = {}
+        self.frame_progress = {}
+        self.stalled = set()
+        self.pending = {}
+        self.queue_peaks = {}
+        self.window_start = None
+
+    def sample(self, now, sockets, decoders, logs, av_queue=None):
+        if self.window_start is None:
+            self.window_start = now
+        for inode, values in sockets.items():
+            previous = self.sockets.get(inode)
+            if previous is not None and values["drops"] > previous["drops"]:
+                entry = self.pending.setdefault("udp_drops", {}).setdefault(
+                    inode, {"port": values["port"], "count": 0})
+                entry["count"] += values["drops"] - previous["drops"]
+            self.queue_peaks[inode] = max(self.queue_peaks.get(inode, 0), values["queue_bytes"])
+
+        for name, values in decoders.items():
+            previous = self.decoders.get(name)
+            if previous is None or any(values[key] < previous[key] for key in DECODER_FIELDS):
+                self.frame_progress[name] = now
+                self.stalled.discard(name)
+                continue
+            for key in DECODER_FIELDS[1:]:
+                delta = values[key] - previous[key]
+                if delta:
+                    fields = self.pending.setdefault("decoder_errors", {}).setdefault(name, {})
+                    fields[key] = fields.get(key, 0) + delta
+            if values["frame count"] != previous["frame count"]:
+                self.frame_progress[name] = now
+                if name in self.stalled:
+                    self.stalled.remove(name)
+                    self.pending.setdefault("decoder_resumed", {})[name] = now
+            elif sockets.keys() & self.sockets.keys() and name not in self.stalled:
+                gap = now - self.frame_progress[name]
+                if gap >= 2:
+                    self.stalled.add(name)
+                    self.pending.setdefault("decoder_no_progress_seconds", {})[name] = round(gap, 3)
+
+        if not sockets:
+            self.frame_progress = dict.fromkeys(decoders, now)
+            self.stalled.clear()
+        self.stalled.intersection_update(decoders)
+        self.frame_progress = {name: self.frame_progress[name] for name in decoders}
+        self.sockets, self.decoders = sockets, decoders
+        for label, count in logs.items():
+            counters = self.pending.setdefault("kodi_events", {})
+            counters[label] = counters.get(label, 0) + count
+        if av_queue is not None:
+            self.pending["last_rebuffer_queue"] = av_queue
+
+        if now - self.window_start < REPORT_INTERVAL:
+            return None
+        report = None
+        if self.pending:
+            report = dict(from_boottime=round(self.window_start, 3), to_boottime=round(now, 3),
+                          queue_peak_bytes=self.queue_peaks, **self.pending)
+        self.window_start = now
+        self.pending, self.queue_peaks = {}, {}
+        return report
+
+
+def main():
+    cursor = LogCursor()
+    events = Events()
+    boot = (PROC / "sys/kernel/random/boot_id").read_text().strip()
+    identity = None
+    while True:
+        try:
+            pid, = subprocess.check_output(["pidof", "kodi.bin"], text=True,
+                                           stderr=subprocess.DEVNULL).split()
+            process = PROC / pid
+            current = (pid, (process / "stat").read_text().rsplit(")", 1)[1].split()[19])
+            if identity != current:
+                identity = current
+                events, cursor = Events(), LogCursor()
+            sockets = kodi_sockets(process)
+            if sockets or events.sockets or events.pending:
+                logs, av_queue = cursor.read()
+                decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else {}
+                now = time.clock_gettime(time.CLOCK_BOOTTIME)
+                report = events.sample(now, sockets, decoders, logs, av_queue)
+                if report:
+                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid, **report)), flush=True)
+            else:
+                events.window_start = None
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            identity = None
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()
