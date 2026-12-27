@@ -1,0 +1,59 @@
+Subject: [E900] report unavailable decoder status and initialize ioctl output
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -878,7 +878,7 @@
+ 		vdec->status == VDEC_STATUS_ACTIVE)))
+ 		return vdec->dec_status(vdec, vstatus);
+ 
+-	return 0;
++	return -ENODEV;
+ }
+ EXPORT_SYMBOL(vdec_status);
+ 
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -2607,7 +2607,7 @@
+ 			memset(&vstatus, 0, sizeof(vstatus));
+ 
+ 			mutex_lock(&priv->mutex);
+-			if (vdec_status(priv->vdec, &vstatus) == -1) {
++			if (vdec_status(priv->vdec, &vstatus) < 0) {
+ 				mutex_unlock(&priv->mutex);
+ 				return -ENODEV;
+ 			}
+@@ -3255,10 +3255,11 @@
+ 			struct am_io_param para;
+ 			struct am_io_param *p = &para;
+ 
++			memset(&para, 0, sizeof(para));
+ 			memset(&vstatus, 0, sizeof(vstatus));
+ 
+ 			mutex_lock(&priv->mutex);
+-			if (vdec_status(priv->vdec, &vstatus) == -1) {
++			if (vdec_status(priv->vdec, &vstatus) < 0) {
+ 				mutex_unlock(&priv->mutex);
+ 				return -ENODEV;
+ 			}
+@@ -3282,19 +3283,17 @@
+ 		if ((this->type & PORT_TYPE_VIDEO) == 0)
+ 			return -EINVAL;
+ 		{
+-			struct vdec_info vinfo;
+ 			struct am_io_info para;
+ 
+-			memset(&para, 0x0, sizeof(struct am_io_info));
++			memset(&para, 0, sizeof(para));
+ 
+ 			mutex_lock(&priv->mutex);
+-			if (vdec_status(priv->vdec, &vinfo) == -1) {
++			if (vdec_status(priv->vdec, &para.vinfo) < 0) {
+ 				mutex_unlock(&priv->mutex);
+ 				return -ENODEV;
+ 			}
+ 			mutex_unlock(&priv->mutex);
+ 
+-			memcpy(&para.vinfo, &vinfo, sizeof(struct vdec_info));
+ 			if (copy_to_user((void *)arg, &para, sizeof(para)))
+ 				r = -EFAULT;
+ 			return r;
