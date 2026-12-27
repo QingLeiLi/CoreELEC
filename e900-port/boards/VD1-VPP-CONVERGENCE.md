@@ -258,6 +258,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
 
+补测固定 Kodi `acc0fc66bc` 上 0010–0012 的实际 `GetBufferLevel`、`AddData` 投喂前分支和完整 `GetPicture`。主机注入查询失败却填了有效值时，未预缓冲不尝试出帧，预缓冲后暂停投喂且可取走已排队帧；`EAGAIN` 继续等待，超时才刷新，失败的比例查询保留旧值，恢复后正常更新。关闭和 drain 返回也已覆盖。主机未执行真正的投喂、ioctl 或硬解，ARM 和实机待验。本地原始测试保存在 `e900-port/local/whitebox/kodi-status-flow/`。
+
 设备离线后沿 TODO 核对固定 Kodi 的计时路径。无帧刷新阈值、关闭 DV 的等待和 poll 耗时都用墙钟。主机从实际代码提取无帧判断，注入墙钟前跳和后跳，确认原版可提前刷新或延迟刷新。Kodi 0011 改用 `steady_clock`，两组对照按真实间隔判断，且已核对能接在 0010 之后应用。ARM 与设备验证仍待做。实机半屏、闪屏以及长卡顿尚无与校时对齐的证据。
 
 固定 media 源码经过 0001–0009 后，`vdec_status()` 在实例缺失、未连接或无状态回调时返回 0 且未填结果；VDECINFO 会把未初始化的本地状态复制到 ioctl 输出。media 0010 将不可用状态报告为 `-ENODEV`，三个状态 ioctl 处理负返回值，VDECINFO 回调直接填已清零的输出；旧 VDECSTAT 也清零完整输出。主机提取并执行实际 helper 和 VDECINFO 分支，覆盖连接、活动、未连接、无回调、无实例、部分字段、回调错误、复制失败及非视频端口。修复通过主机对照，ARM 和实机待验。其与现机画面异常的关系未证。
