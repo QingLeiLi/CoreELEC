@@ -1,0 +1,48 @@
+diff --git a/WIFI/cfg80211.c b/WIFI/cfg80211.c
+index c8550e1..cc4d1d0 100644
+--- a/WIFI/cfg80211.c
++++ b/WIFI/cfg80211.c
+@@ -23,6 +23,8 @@
+  * GNU General Public License for more details.
+  */
+ 
++#include <linux/of.h>
++
+ #include "sprdwl.h"
+ #include "cfg80211.h"
+ #include "cmdevt.h"
+@@ -3893,6 +3895,7 @@ static void sprdwl_vht_cap_update(struct ieee80211_sta_vht_cap *vht_cap,
+ 
+ void sprdwl_setup_wiphy(struct wiphy *wiphy, struct sprdwl_priv *priv)
+ {
++	bool scan_offload = !of_machine_is_compatible("skyworth,e900v21c");
+ 	struct wiphy_sec2_t *sec2 = NULL;
+ 	struct ieee80211_sta_vht_cap *vht_info = NULL;
+ 	struct ieee80211_sta_ht_cap *ht_info = NULL;
+@@ -4095,7 +4098,8 @@ void sprdwl_setup_wiphy(struct wiphy *wiphy, struct sprdwl_priv *priv)
+ 		wiphy->flags |= WIPHY_FLAG_SUPPORTS_FW_ROAM;
+ 	}
+ #endif
+-	if (priv->fw_capa & SPRDWL_CAPA_SCHED_SCAN) {
++	/* E900 firmware returns scan frames but can omit scheduled scan results. */
++	if (scan_offload && (priv->fw_capa & SPRDWL_CAPA_SCHED_SCAN)) {
+ 		wl_info("\tScheduled scan supported\n");
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
+ 		wiphy->flags |= WIPHY_FLAG_SUPPORTS_SCHED_SCAN;
+@@ -4123,11 +4127,13 @@ void sprdwl_setup_wiphy(struct wiphy *wiphy, struct sprdwl_priv *priv)
+ 	wiphy->flags |= WIPHY_FLAG_HAS_CHANNEL_SWITCH;
+ #endif
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
+-	wiphy->max_sched_scan_reqs = 1;
++	if (scan_offload)
++		wiphy->max_sched_scan_reqs = 1;
+ #endif
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+-	wiphy_ext_feature_set(wiphy,
+-		NL80211_EXT_FEATURE_SCHED_SCAN_RELATIVE_RSSI);
++	if (scan_offload)
++		wiphy_ext_feature_set(wiphy,
++			NL80211_EXT_FEATURE_SCHED_SCAN_RELATIVE_RSSI);
+ #endif
+ 	if(priv->extend_feature & SPRDWL_EXTEND_FEATURE_SAE)
+ 		wiphy->features |= NL80211_FEATURE_SAE;

@@ -131,6 +131,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "wireless/0007-p291-wowlan-opt-in.patch",
                                          "wireless/0008-gxlx2-disconnect-filter-lifetime.patch",
                                          "wireless/0009-aml-sdio-driver-lifetime.patch",
+                                         "wireless/0010-e900-use-host-wifi-scan.patch",
                                          "connman/0001-e900-close-ap-before-station-scan.patch",
                                          "settings/0001-bluetooth-localized-prompts.patch",
                                          "settings/0002-wizard-offline-chinese.patch",
