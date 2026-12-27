@@ -149,6 +149,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "kodi/0009-e900-apply-calibration-to-all-mode-aliases.patch",
                                          "kodi/0010-amlogic-check-decoder-status-queries.patch",
                                          "kodi/0011-amlogic-use-steady-decoder-timing.patch",
+                                         "kodi/0012-synchronize-log-settings.patch",
                                          "pvr.iptvsimple/0001-reject-incomplete-compressed-content.patch",
                                          "pvr.iptvsimple/0002-refresh-xmltv-in-background.patch",
                                          "pvr.iptvsimple/0003-reload-guide-cache-after-clock-adjustment.patch"]

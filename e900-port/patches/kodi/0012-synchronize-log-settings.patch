@@ -1,0 +1,119 @@
+Subject: [E900] publish Kodi logging configuration safely across threads
+
+--- a/xbmc/utils/log.h
++++ b/xbmc/utils/log.h
+@@ -30,6 +30,7 @@
+ #include "utils/IPlatformLog.h"
+ #include "utils/logtypes.h"
+ 
++#include <atomic>
+ #include <string>
+ #include <vector>
+ 
+@@ -75,7 +76,7 @@
+   void Deinitialize();
+ 
+   void SetLogLevel(int level);
+-  int GetLogLevel() { return m_logLevel; }
++  int GetLogLevel() { return m_logLevel.load(std::memory_order_relaxed); }
+   bool IsLogLevelLogged(int loglevel);
+ 
+   bool CanLogComponent(uint32_t component) const;
+@@ -158,8 +159,8 @@
+ 
+   std::shared_ptr<spdlog::sinks::sink> m_fileSink;
+ 
+-  int m_logLevel;
++  std::atomic<int> m_logLevel;
+ 
+-  bool m_componentLogEnabled = false;
+-  uint32_t m_componentLogLevels = 0;
++  std::atomic<bool> m_componentLogEnabled{false};
++  std::atomic<uint32_t> m_componentLogLevels{0};
+ };
+--- a/xbmc/utils/log.cpp
++++ b/xbmc/utils/log.cpp
+@@ -53,7 +53,7 @@
+   spdlog::flush_on(spdlog::level::debug);
+ 
+   // set the log level
+-  SetLogLevel(m_logLevel);
++  SetLogLevel(GetLogLevel());
+ }
+ 
+ CLog::~CLog()
+@@ -64,8 +64,9 @@
+ void CLog::OnSettingsLoaded()
+ {
+   const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+-  m_componentLogEnabled = settings->GetBool(CSettings::SETTING_DEBUG_EXTRALOGGING);
++  const bool enabled = settings->GetBool(CSettings::SETTING_DEBUG_EXTRALOGGING);
+   SetComponentLogLevel(settings->GetList(CSettings::SETTING_DEBUG_SETEXTRALOGLEVEL));
++  m_componentLogEnabled.store(enabled, std::memory_order_relaxed);
+ }
+ 
+ void CLog::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
+@@ -75,7 +76,8 @@
+ 
+   const std::string& settingId = setting->GetId();
+   if (settingId == CSettings::SETTING_DEBUG_EXTRALOGGING)
+-    m_componentLogEnabled = std::static_pointer_cast<const CSettingBool>(setting)->GetValue();
++    m_componentLogEnabled.store(std::static_pointer_cast<const CSettingBool>(setting)->GetValue(),
++                                std::memory_order_relaxed);
+   else if (settingId == CSettings::SETTING_DEBUG_SETEXTRALOGLEVEL)
+     SetComponentLogLevel(
+         CSettingUtils::GetList(std::static_pointer_cast<const CSettingList>(setting)));
+@@ -162,7 +164,7 @@
+   if (level < LOG_LEVEL_NONE || level > LOG_LEVEL_MAX)
+     return;
+ 
+-  m_logLevel = level;
++  m_logLevel.store(level, std::memory_order_relaxed);
+ 
+   auto spdLevel = spdlog::level::info;
+   if (level <= LOG_LEVEL_NONE)
+@@ -180,9 +182,10 @@
+ 
+ bool CLog::IsLogLevelLogged(int loglevel)
+ {
+-  if (m_logLevel >= LOG_LEVEL_DEBUG)
++  const int level = GetLogLevel();
++  if (level >= LOG_LEVEL_DEBUG)
+     return true;
+-  if (m_logLevel <= LOG_LEVEL_NONE)
++  if (level <= LOG_LEVEL_NONE)
+     return false;
+ 
+   return (loglevel & LOGMASK) >= LOGINFO;
+@@ -190,10 +193,11 @@
+ 
+ bool CLog::CanLogComponent(uint32_t component) const
+ {
+-  if (!m_componentLogEnabled || component == 0)
++  if (!m_componentLogEnabled.load(std::memory_order_relaxed) || component == 0)
+     return false;
+ 
+-  return ((m_componentLogLevels & component) == component);
++  const uint32_t levels = m_componentLogLevels.load(std::memory_order_relaxed);
++  return (levels & component) == component;
+ }
+ 
+ void CLog::SettingOptionsLoggingComponentsFiller(const SettingConstPtr& setting,
+@@ -285,14 +289,15 @@
+ 
+ void CLog::SetComponentLogLevel(const std::vector<CVariant>& components)
+ {
+-  m_componentLogLevels = 0;
++  uint32_t levels = 0;
+   for (const auto& component : components)
+   {
+     if (!component.isInteger())
+       continue;
+ 
+-    m_componentLogLevels |= static_cast<uint32_t>(component.asInteger());
++    levels |= static_cast<uint32_t>(component.asInteger());
+   }
++  m_componentLogLevels.store(levels, std::memory_order_relaxed);
+ }
+ 
+ void CLog::FormatLineBreaks(std::string& message)
