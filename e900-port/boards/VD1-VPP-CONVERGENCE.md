@@ -208,6 +208,10 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 同 boot 的 `kodi.old.log` 确认 4504 进程已成功初始化 Mali EGL 1.4 并选中 AML windowing，随后 `eglCreateWindowSurface` 失败，报 `EGL_BAD_ALLOC`。下次启动使用同一 EGL 版本并成功创建 1920×1080@50 的 GUI。420–465 秒内核片段有帧缓冲释放日志，未见对应的 Mali/CMA 分配失败或 OOM，不能将 EGL 返回值直接归因为内存不足。首个 Kodi 的退出耗时仍缺按阶段记录。保留这一对失败/成功参考，下轮需对齐 HDMI 稳定、fbdev 状态、原 Kodi 关闭阶段及恢复进程 surface 创建，避免仅缩短检测等待。原始记录为 `52045982509/hdmi-gui-failure-*.jsonl` 与 `hdmi-egl-resources-*.jsonl`。
 
+现机补读同 boot 的内核 journal，成功进程 4572 在 journal monotonic 468.271 秒提交首次 GUI EGL swap，距第二次 HPD 上升约 39.43 秒。可见画面时点仍待电视侧对齐。启动报告里的 100.103 秒对应该 boot 原进程的首次提交。原始读回为 `52045982509/hdmi-recovery-swap-*.jsonl`。
+
+同轮的 Kodi 日志发生了两次轮转，最初进程的退出阶段已被覆盖。decoder 镜像新增 Kodi `ExecStopPost` 取证，在下次启动前从当前日志末尾读取最多 128 KiB，只把退出和 EGL 建窗相关的固定消息、服务调用 ID、退出结果及 hook 的 boottime 写入该 boot 的 journal。仅在 HDMI 监控请求结束原进程、或首个替代进程退出失败时采集。Kodi 日志行自带墙钟时间和线程号，hook 的 boottime 单独解释。主机验证了常规退出不采集、原调用证据、替代调用失败、过期日志和有界过滤。待新 USB 验证 hook、原进程退出阶段和失败调用。下轮先取得连接电视后的正常 GUI 对照，再做一次同电视的无屏启动与晚接，核对调用 ID、HPD/EDID、退出阶段及成功调用的 GUI swap，等用户确认可见画面后判定恢复。如果没有复现延迟或 EGL 错误，保留对照并停止该轮。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)

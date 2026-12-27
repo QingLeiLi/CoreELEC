@@ -4,6 +4,7 @@
 import errno
 import os
 from pathlib import Path
+import re
 import select
 import socket
 import subprocess
@@ -15,8 +16,18 @@ DISPLAY_MODE = Path("/sys/class/display/mode")
 USER_MODES = Path("/storage/.kodi/userdata/disp_cap")
 KODI_START = Path("/run/e900-hdmi-kodi-start")
 RECOVERY_REQUEST = KODI_START.with_suffix(".recovery")
+KODI_LOG = Path("/storage/.kodi/temp/kodi.log")
 NETLINK_KOBJECT_UEVENT = 15
 SETTLE_WINDOW = 30
+RECOVERY_LOG_TAIL = 128 * 1024
+RECOVERY_STAGE = re.compile(
+    rb"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ T:\d+\s+\w+ <general>: "
+    rb"(?:Stopping the application\.\.\.|Stopping player|Stopping all|"
+    rb"Destroying (?:the application|window system)\.{0,3}|"
+    rb"Unloading skin\.{0,3}|Application stopped\.{0,3}|"
+    rb"CApplication::CreateGUI - using the aml windowing system|"
+    rb"failed to create window surface \(EGL_[A-Z_]+\))$"
+)
 
 
 def read(path):
@@ -49,11 +60,43 @@ def record_start(invocation):
     recovering = read(RECOVERY_REQUEST)
     if recovering and recovering != invocation:
         RECOVERY_REQUEST.unlink(missing_ok=True)
-        if state == "waiting":
-            state = "recovery"
+        state = "recovery"
     temporary = KODI_START.with_suffix(".tmp")
     temporary.write_text(f"{invocation} {state}\n")
     temporary.replace(KODI_START)
+
+
+def record_stop(invocation, result):
+    fields = read(KODI_START).split()
+    if len(fields) != 2 or fields[0] != invocation:
+        return
+    if read(RECOVERY_REQUEST) == invocation:
+        phase = "headless-stop"
+    elif fields[1] == "recovery" and result != "success":
+        phase = "replacement-failure"
+    else:
+        return
+
+    # ExecStopPost runs before the next Kodi process can rotate this log.
+    print(f"e900 HDMI: {phase} invocation={invocation} result={result} "
+          f"boottime={time.clock_gettime(time.CLOCK_BOOTTIME):.3f}", flush=True)
+    try:
+        with KODI_LOG.open("rb") as log:
+            stat = os.fstat(log.fileno())
+            if stat.st_mtime_ns < KODI_START.stat().st_mtime_ns:
+                print("e900 HDMI: recovery Kodi log predates invocation", flush=True)
+                return
+            log.seek(max(0, stat.st_size - RECOVERY_LOG_TAIL))
+            tail = log.read(RECOVERY_LOG_TAIL)
+    except OSError as error:
+        print(f"e900 HDMI: recovery Kodi log unavailable (errno={error.errno})", flush=True)
+        return
+
+    stages = [line for line in tail.splitlines() if RECOVERY_STAGE.fullmatch(line)]
+    if not stages:
+        print("e900 HDMI: no shutdown or EGL milestones in Kodi log tail", flush=True)
+    for line in stages[-24:]:
+        print("e900 HDMI: " + line.decode("ascii"), flush=True)
 
 
 def waiting_invocation():
@@ -143,6 +186,9 @@ def monitor(receive, clock=time.monotonic):
 def main():
     if sys.argv[1:] == ["record-kodi-start"]:
         record_start(os.environ["INVOCATION_ID"])
+        return
+    if sys.argv[1:] == ["record-kodi-stop"]:
+        record_stop(os.environ["INVOCATION_ID"], os.environ.get("SERVICE_RESULT", "unknown"))
         return
     with socket.socket(socket.AF_NETLINK, socket.SOCK_DGRAM, NETLINK_KOBJECT_UEVENT) as sock:
         sock.bind((0, 1))

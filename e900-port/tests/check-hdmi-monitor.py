@@ -2,6 +2,7 @@
 """Exercise the installed HDMI monitor with kernel events and a virtual clock."""
 import importlib.util
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 from unittest.mock import patch
@@ -26,6 +27,7 @@ assert b"ExecStart=/usr/bin/python3 /usr/lib/e900-boot/e900-hdmi-monitor.py" in 
 assert b"PartOf=kodi.service" in overlay[unit]
 assert b"Wants=kodi-aml-hdmimonitor.service" in overlay[kodi_unit]
 assert b"e900-hdmi-monitor.py record-kodi-start" in overlay[kodi_unit]
+assert b"e900-hdmi-monitor.py record-kodi-stop" in overlay[kodi_unit]
 assert not {script, unit, kodi_unit} & installer.image_overlay_files("hdmi").keys()
 
 EMPTY = ("0", "0", "null", "", "ng")
@@ -144,5 +146,43 @@ with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temp:
         if label == "recovery renegotiation":
             assert monitor.KODI_START.read_text().strip() == "recovery recovery"
             assert not monitor.RECOVERY_REQUEST.exists()
+
+    monitor.KODI_LOG = root / "kodi.log"
+    old_stage = "2026-12-27 22:29:12.888 T:4504     info <general>: Stopping player"
+    surface_error = ("2026-12-27 22:29:12.888 T:4504    error <general>: "
+                     "failed to create window surface (EGL_BAD_ALLOC)")
+    with (patch.object(monitor.time, "CLOCK_BOOTTIME", 7, create=True),
+          patch.object(monitor.time, "clock_gettime", return_value=432.1),
+          patch("builtins.print") as output):
+        monitor.record_start("old")
+        monitor.KODI_LOG.write_text(old_stage + "\nprivate playback URL\n")
+        monitor.record_stop("old", "success")
+        output.assert_not_called()
+
+        monitor.RECOVERY_REQUEST.write_text("old\n")
+        monitor.record_stop("unrelated", "exit-code")
+        output.assert_not_called()
+        monitor.record_stop("old", "success")
+        assert output.call_count == 2
+        assert "headless-stop invocation=old result=success boottime=432.100" in output.call_args_list[0].args[0]
+        assert output.call_args_list[1].args[0] == "e900 HDMI: " + old_stage
+
+        # A ready connector at first replacement start still permits failure evidence.
+        (monitor.CONNECTOR / "hpd_state").write_text("1")
+        monitor.record_start("replacement")
+        assert monitor.KODI_START.read_text().strip() == "replacement recovery"
+        assert not monitor.RECOVERY_REQUEST.exists()
+        output.reset_mock()
+        os.utime(monitor.KODI_LOG, (1, 1))
+        monitor.record_stop("replacement", "exit-code")
+        assert "predates invocation" in output.call_args.args[0]
+        output.reset_mock()
+        monitor.KODI_LOG.write_text("x" * monitor.RECOVERY_LOG_TAIL + "\n" + surface_error + "\n")
+        monitor.record_stop("replacement", "success")
+        output.assert_not_called()
+        monitor.record_stop("replacement", "exit-code")
+        assert output.call_count == 2
+        assert "replacement-failure" in output.call_args_list[0].args[0]
+        assert output.call_args_list[1].args[0] == "e900 HDMI: " + surface_error
 
 print("PASS: kernel HPD event filtering, idle blocking, bounded EDID recovery and Kodi lifecycle")
