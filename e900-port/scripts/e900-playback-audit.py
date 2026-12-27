@@ -20,6 +20,9 @@ EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           13: 'pps_entry', 14: 'pps_exit', 15: 'pps_unsupported', 16: 'dcu_skipped', 17: 'pps_skipped',
           18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry'}
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
+GEOMETRY_REGS = {0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a68, 0x1a69, 0x1a6a,
+                 0x1d01, 0x1d02, 0x1d08, 0x1d0d, 0x1d13, 0x1d18, 0x1d19,
+                 0x1da5, 0x1da6}
 
 
 def read(name):
@@ -372,13 +375,78 @@ def compare(run):
                            'Outside fixed register allowlist or unhooked paths are not covered.']}
 
 
+def geometry(doc):
+    scan = state(' '.join(f'{k}={v}' for k, v in doc['state'].items()))
+    boot = doc['boot_id']
+    if (doc['schema'] != 1 or not boot or doc.get('after', {}).get('boot_id', boot) != boot
+            or scan['status'] != 2 or scan['overflow']):
+        raise ValueError('Geometry requires a single boot and a complete frozen export')
+    rows = decode(doc['pages'], scan)
+    if rows != doc['records']:
+        raise ValueError('Altered derived records')
+
+    calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
+    frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
+    batches = collections.defaultdict(list)
+    for r in rows:
+        if r['source'] == 2 and r['kind'] in (3, 5, 6):
+            batches[r['handle'], r['batch']].append(r)
+
+    transitions = []
+    for i, (old, new) in enumerate(zip(frames, frames[1:])):
+        if (old['value'], old['aux']) == (new['value'], new['aux']):
+            continue
+        # Include adjacent toggles so delayed scaler setup and commits can be
+        # inspected around the boundary, even if several rows share a jiffy.
+        start = frames[i-3]['index'] if i >= 3 else 0
+        end = frames[i+4]['index'] + 1 if i+4 < len(frames) else len(rows)
+        window = rows[start:end]
+        writes = [r for r in window if r['source'] in (2, 4) and r['kind'] == 4
+                  and r['reg'] in GEOMETRY_REGS]
+        seen = dict.fromkeys((r['handle'], r['batch']) for r in writes if r['source'] == 2)
+        transitions.append({
+            'before': event_detail(old), 'after': event_detail(new),
+            'window_indices': [start, end-1],
+            'video_events': [event_detail(r) for r in window if r['source'] == 1 and r['kind'] == 2
+                             and r['reg'] in (1, 3, 11, 12, 13, 14, 15, 16, 17, 19, 20)],
+            'geometry_writes': writes,
+            'normal_rdma_batches': [
+                {'prepare': batches[key][0],
+                 'terminal': batches[key][1] if len(batches[key]) == 2 else None}
+                for key in seen],
+            'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
+                               and r['reg'] in GEOMETRY_REGS],
+        })
+    if transitions:
+        outcome = 'DIMENSION_TRANSITIONS_RECORDED'
+    elif frames:
+        outcome = 'NO_DIMENSION_TRANSITION_RECORDED'
+    else:
+        outcome = 'NO_FRAME_GEOMETRY_RECORDED'
+    return {'schema': 1, 'boot_id': boot, 'generation': scan['generation'],
+            'classification': outcome, 'frame_geometry_count': len(frames),
+            'transitions': transitions,
+            'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
+                            'Window proximity does not associate RDMA batches with a specific frame.',
+                            'Prepared writes, IRQ/cancel, and safe readbacks do not establish the displayed picture.',
+                            'Missing entries are gaps in recorded evidence.']}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('arm', 'freeze', 'compare'))
-    parser.add_argument('--run', type=Path, required=True)
+    parser.add_argument('command', choices=('arm', 'freeze', 'compare', 'geometry'))
+    parser.add_argument('--run', type=Path)
+    parser.add_argument('--capture', type=Path, help='Geometry only: frozen JSON export')
     parser.add_argument('--phase', choices=PHASES)
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
+    if args.command == 'geometry':
+        if not args.capture or args.run or args.phase or args.hdmi_status:
+            parser.error('geometry requires --capture only')
+        print(json.dumps(geometry(json.loads(args.capture.read_text())), indent=2))
+        return
+    if not args.run or args.capture:
+        parser.error('arm, freeze and compare require --run')
     if args.command == 'compare':
         print(json.dumps(compare(args.run), indent=2)); return
     if not args.phase: parser.error('--phase required')

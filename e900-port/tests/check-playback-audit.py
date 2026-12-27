@@ -101,3 +101,46 @@ b[0]['value']=3;b[0]['aux']=999
 assert not any(f['code_or_register']=='0x5' for f in M['localization'](a,b)['findings'])
 assert M['blend_state'](b[0])['new_vframe_count']==999
 print('PASS: on/off software-state path differences reported; frame-count-only variation retained without a false state fault')
+
+# Frame indexes can restart at the same value across providers. A later IRQ
+# needs its writer handle as well as its batch ID to resolve the right word.
+rows = [row(0, 1, 19, 1920, 2), row(1, 1, 0, 1, 3),
+        row(2, 1, 0, 1, 3), row(3, 1, 0x1da5, 0xf000870),
+        row(4, 1, 19, 3840, 2), row(5, 1, 20, 3840, 2),
+        row(6, 1, 0x1da5, 0x7800438, 7), row(7, 1, 0, 1, 6)]
+rows[0].update(source=1, session=8, handle=0, aux=1080)
+for r in rows[4:6]:
+    r.update(source=1, session=9, handle=0, aux=2160)
+for i in (1, 2, 3, 7):
+    rows[i].update(source=2, handle=2 if i == 2 else 1, batch=7, aux=int(i in (1, 2)))
+rows[6].update(source=5)
+for i in range(8, 12):
+    rows.append(dict(rows[4], index=i, stamp=100+i))
+rows.append(dict(row(12, 1, 0, 1, 5), source=2, handle=2, batch=7))
+capture = dict(schema=1, boot_id='boot', after={'boot_id': 'boot'}, pages=pages(rows),
+               state=dict(generation=1, status=2, count=len(rows), capacity=8192, overflow=0, phase=1),
+               records=rows)
+report = M['geometry'](capture)
+assert report['classification'] == 'DIMENSION_TRANSITIONS_RECORDED'
+change, = report['transitions']
+assert [(f['session'], f['frame_index'], f['width'], f['height'])
+        for f in (change['before'], change['after'])] == [(8, 0, 1920, 1080), (9, 0, 3840, 2160)]
+assert [r['event'] for r in change['video_events']][:3] == ['frame_geometry', 'frame_geometry', 'dcu_geometry']
+assert change['geometry_writes'] == [rows[3]] and change['safe_readbacks'] == [rows[6]]
+assert change['normal_rdma_batches'] == [{'prepare': rows[1], 'terminal': rows[7]}]
+rows[-1].update(handle=1)
+rows[7].update(handle=2)
+capture['pages'] = pages(rows)
+change, = M['geometry'](capture)['transitions']
+assert change['normal_rdma_batches'][0]['terminal']['index'] > change['window_indices'][1]
+assert M['geometry'](dict(doc(1, []), schema=1))['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
+for invalid in (dict(capture, after={'boot_id': 'different'}),
+                dict(capture, state=dict(capture['state'], overflow=1)),
+                dict(capture, records=rows[:-1])):
+    try:
+        M['geometry'](invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Invalid geometry evidence accepted')
+print('PASS: half-screen report keeps provider identity, selected writes, delayed IRQs, cancels and readbacks distinct')
