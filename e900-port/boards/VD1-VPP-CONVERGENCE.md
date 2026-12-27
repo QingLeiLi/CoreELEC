@@ -168,6 +168,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 同 boot `9ce3d01b`、Kodi PID 3842，首启配置读回为中文、Asia/Shanghai 和 `skin.e900.simple`，时间格式设置读回 `regional`，实显待验。PVR 缓冲上限 8388608，开关存在。PVR 数据库有 0 个频道，节目表缓存尚未生成，读取现有配置确认节目源 TCP 超时。路由走 eth0，无线未关联，Kodi 空闲且无活动硬解。已请用户保持有线管理并恢复原 IPTV 所用 Wi-Fi。恢复后先核频道列表和可靠画面参考，再测实际接收缓冲；本轮未切台或改变设备配置。原始记录为 `52045982509/firstboot-*.jsonl`。
 
+同 boot 的首次向导连接页未列 Wi-Fi。只读确认 `wlan0` 存在、Wi-Fi 已开启，supplicant 在发起扫描前已为 `Scanning=true`、BSS 和 ConnMan 无线服务均为 0。802→814 秒的一次 ConnMan 扫描未返回，终止等待的客户端后状态相同。保持有线且确认无活动硬解，837.76 秒后只重启一次 `wpa_supplicant`，PID 3646→4525。842.16 秒扫描结束，D-Bus 返回 23 个 BSS，ConnMan 列出 17 个网络。用户需在向导选原 IPTV 网络完成首次关联。原始记录为 `52045982509/wifi-*.jsonl`，复现的首扫卡点仍未捕获。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
