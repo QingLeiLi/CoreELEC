@@ -164,6 +164,10 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 用户随后确认开机，原有线地址返回新 SSH 主机密钥。将新指纹仅固定到本次验收会话后只读核对，boot `9ce3d01b`，运行版本 `21.3-Omega_devel_20261227034421`。USB `/dev/sda1` 为只读 `/flash`，分区 2 GiB，文件系统剩余约 1.78 GiB。`/dev/sda2` 为 `/storage`，已扩大至 56623104 扇区，文件系统剩余约 26.39 GiB，首启扩容标记已清除。Kodi active、HDMI 1080p50，`rmem_max=8388608` 且 PVR 缓冲开关存在。真实 RTP socket 容量及播放待验。先前黑屏持续时间及阶段无现场读回。原始记录为本地 `52045982509/postboot-new-key.jsonl`。
 
+### 新 USB 的 IPTV 验收前置
+
+同 boot `9ce3d01b`、Kodi PID 3842，首启配置读回为中文、Asia/Shanghai 和 `skin.e900.simple`，时间格式设置读回 `regional`，实显待验。PVR 缓冲上限 8388608，开关存在。PVR 数据库有 0 个频道，节目表缓存尚未生成，读取现有配置确认节目源 TCP 超时。路由走 eth0，无线未关联，Kodi 空闲且无活动硬解。已请用户保持有线管理并恢复原 IPTV 所用 Wi-Fi。恢复后先核频道列表和可靠画面参考，再测实际接收缓冲；本轮未切台或改变设备配置。原始记录为 `52045982509/firstboot-*.jsonl`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
