@@ -10,7 +10,7 @@ M = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/e900-playbac
 def row(index, phase, reg, value, kind=4):
     return dict(zip(M['FIELDS'], [index, phase, 100+index, 4, kind, phase, phase, 1, 1, reg, value, index]))
 def doc(phase, values):
-    rows = [row(0, phase, 0, phase, 1)]
+    rows = [dict(row(0, phase, 0, phase, 1), source=1)]
     rows += [row(i+1, phase, reg, value) for i, (reg, value) in enumerate(values)]
     state = dict(generation=phase, status=2, count=len(rows), capacity=8192, overflow=0, phase=phase)
     text = '\n'.join(' '.join(str(r[k]) if i<2 else format(r[k], 'x') for i,k in enumerate(M['FIELDS'])) for r in rows)
@@ -151,9 +151,16 @@ for reg in (0x1d0e, 0x1d11, 0x1d1c, 0x1d21):
                                 state=dict(capture['state'], count=len(carry))))['transitions']
     assert change['normal_rdma_batches'][0]['geometry_words'] == [carry[1]]
 assert M['geometry'](dict(doc(1, []), schema=1))['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
+export = dict(doc(1, []), schema=1, phase='first', arm_boottime_ns=[90000000, 90500000])
+clock_anchor = M['geometry'](export)['arm_clock_anchor']
+assert clock_anchor['boottime_ns'] == [90000000, 90500000]
+assert clock_anchor['marker'] == export['records'][0]
+assert M['geometry'](capture)['arm_clock_anchor'] is None
 for invalid in (dict(capture, after={'boot_id': 'different'}),
                 dict(capture, state=dict(capture['state'], overflow=1)),
-                dict(capture, records=rows[:-1])):
+                dict(capture, records=rows[:-1]),
+                dict(export, arm_boottime_ns=[90500000, 90000000]),
+                dict(export, phase='replay')):
     try:
         M['geometry'](invalid)
     except ValueError:

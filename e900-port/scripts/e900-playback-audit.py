@@ -152,11 +152,14 @@ def arm(run, phase):
         if initial['status'] == 1:
             raise RuntimeError('Another playback generation is active')
         write('phase', PHASES[phase])
+        before_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         write('scan', 1)
+        after_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         armed = state(read('scan'))
         if armed['generation'] != (initial['generation']+1) & 0xffffffff or armed['status'] != 1:
             raise RuntimeError('Generation changed during arm; no foreign cleanup')
-        json.dump({'boot_id': boot, 'generation': armed['generation'], 'phase': phase}, stream)
+        json.dump({'boot_id': boot, 'generation': armed['generation'], 'phase': phase,
+                   'arm_boottime_ns': [before_ns, after_ns]}, stream)
     new_json(run/(phase+'.before.json'), snapshot())
     print(json.dumps({'phase': phase, 'generation': armed['generation'], 'action': 'armed; perform only the separately authorized media action, then freeze promptly'}))
 
@@ -184,6 +187,8 @@ def freeze(run, phase, hdmi=False):
     after = snapshot()
     report = {'schema': 1, 'boot_id': owner['boot_id'], 'phase': phase,
               'state': before, 'pages': pages, 'records': rows, 'after': after}
+    if 'arm_boottime_ns' in owner:
+        report['arm_boottime_ns'] = owner['arm_boottime_ns']
     if hdmi:
         report['hdmi'] = hdmi_snapshot(after) if phase != 'stop' else {'status': 'skipped_real_stop'}
     new_json(run/(phase+'.json'), report)
@@ -387,6 +392,15 @@ def geometry(doc):
     rows = decode(doc['pages'], scan)
     if rows != doc['records']:
         raise ValueError('Altered derived records')
+    anchor = None
+    if 'arm_boottime_ns' in doc:
+        before_ns, after_ns = doc['arm_boottime_ns']
+        if (type(before_ns) is not int or type(after_ns) is not int or not 0 <= before_ns <= after_ns
+                or not rows or rows[0]['source'] != 1 or rows[0]['kind'] != 1
+                or rows[0]['phase'] != PHASES.get(doc.get('phase'))
+                or rows[0]['value'] != rows[0]['phase']):
+            raise ValueError('Invalid arm clock anchor')
+        anchor = {'boottime_ns': [before_ns, after_ns], 'marker': rows[0]}
 
     calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
@@ -438,7 +452,7 @@ def geometry(doc):
         outcome = 'NO_FRAME_GEOMETRY_RECORDED'
     return {'schema': 1, 'boot_id': boot, 'generation': scan['generation'],
             'classification': outcome, 'frame_geometry_count': len(frames),
-            'transitions': transitions,
+            'arm_clock_anchor': anchor, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
                             'Window proximity does not associate RDMA batches with a specific frame.',
                             'Prepared writes, IRQ/cancel, and safe readbacks do not establish the displayed picture.',
