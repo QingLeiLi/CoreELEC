@@ -127,12 +127,23 @@ assert [(f['session'], f['frame_index'], f['width'], f['height'])
         for f in (change['before'], change['after'])] == [(8, 0, 1920, 1080), (9, 0, 3840, 2160)]
 assert [r['event'] for r in change['video_events']][:3] == ['frame_geometry', 'frame_geometry', 'dcu_geometry']
 assert change['geometry_writes'] == [rows[3]] and change['safe_readbacks'] == [rows[6]]
-assert change['normal_rdma_batches'] == [{'prepare': rows[1], 'terminal': rows[7]}]
+assert change['normal_rdma_batches'] == [{'prepare': rows[1], 'geometry_words': [rows[3]], 'terminal': rows[7]}]
 rows[-1].update(handle=1)
 rows[7].update(handle=2)
 capture['pages'] = pages(rows)
 change, = M['geometry'](capture)['transitions']
 assert change['normal_rdma_batches'][0]['terminal']['index'] > change['window_indices'][1]
+
+# The geometry was queued before several old frames. Its completion can
+# still fall at the dimension boundary and must pull in those older words.
+prefix = [rows[1], rows[3], *([rows[0]] * 5), rows[4], rows[-1]]
+carry = [dict(r, index=i, stamp=200+i) for i, r in enumerate(prefix)]
+change, = M['geometry'](dict(capture, pages=pages(carry), records=carry,
+                            state=dict(capture['state'], count=len(carry))))['transitions']
+assert change['window_indices'][0] > carry[1]['index']
+assert change['geometry_writes'] == []
+assert change['normal_rdma_batches'] == [{'prepare': carry[0], 'geometry_words': [carry[1]],
+                                           'terminal': carry[-1]}]
 assert M['geometry'](dict(doc(1, []), schema=1))['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
 for invalid in (dict(capture, after={'boot_id': 'different'}),
                 dict(capture, state=dict(capture['state'], overflow=1)),

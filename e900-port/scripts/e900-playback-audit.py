@@ -389,7 +389,8 @@ def geometry(doc):
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
     batches = collections.defaultdict(list)
     for r in rows:
-        if r['source'] == 2 and r['kind'] in (3, 5, 6):
+        if r['source'] == 2 and (r['kind'] in (3, 5, 6)
+                                 or (r['kind'] == 4 and r['reg'] in GEOMETRY_REGS)):
             batches[r['handle'], r['batch']].append(r)
 
     transitions = []
@@ -404,16 +405,25 @@ def geometry(doc):
         writes = [r for r in window if r['source'] in (2, 4) and r['kind'] == 4
                   and r['reg'] in GEOMETRY_REGS]
         seen = dict.fromkeys((r['handle'], r['batch']) for r in writes if r['source'] == 2)
+        # A terminal inside the window can belong to geometry queued before
+        # the first neighboring toggle. Keep the earlier words with that batch.
+        seen.update(dict.fromkeys((r['handle'], r['batch']) for r in window
+                                  if r['source'] == 2 and r['kind'] in (5, 6)))
+        geometry_batches = []
+        for key in seen:
+            events = batches[key]
+            words = [r for r in events if r['kind'] == 4]
+            if words:
+                geometry_batches.append({'prepare': events[0], 'geometry_words': words,
+                                         'terminal': events[-1] if events[-1]['kind'] in (5, 6) else None})
+        geometry_batches.sort(key=lambda b: b['prepare']['index'])
         transitions.append({
             'before': event_detail(old), 'after': event_detail(new),
             'window_indices': [start, end-1],
             'video_events': [event_detail(r) for r in window if r['source'] == 1 and r['kind'] == 2
                              and r['reg'] in (1, 3, 11, 12, 13, 14, 15, 16, 17, 19, 20)],
             'geometry_writes': writes,
-            'normal_rdma_batches': [
-                {'prepare': batches[key][0],
-                 'terminal': batches[key][1] if len(batches[key]) == 2 else None}
-                for key in seen],
+            'normal_rdma_batches': geometry_batches,
             'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
                                and r['reg'] in GEOMETRY_REGS],
         })
