@@ -12,7 +12,20 @@ Subject: [DIAGNOSTIC] correlate VD1 DCU and PPS call boundaries with fixed HDR m
  		};
  		unsigned int i;
  		u32 hdr_ctrl = READ_VCBUS_REG(0x3800);
-@@ -4890,9 +4891,23 @@
+@@ -4245,6 +4246,12 @@
+ 	setting->src_h =
+ 		(dispbuf->type & VIDTYPE_COMPRESS) ?
+ 		dispbuf->compHeight : dispbuf->height;
++	/* Record the source selected for this MIF setup, including vf_ext. */
++	if (setting->id == 0 && !(dispbuf->flag & VFRAME_FLAG_FAKE_FRAME) &&
++	    e900_playback_active())
++		e900_playback_note(E900_PB_LIFE, E900_PB_STATE,
++			e900_hdr_recovery_video_session(), 0, dispbuf->index,
++			E900_PB_MIF_SOURCE_GEOMETRY, setting->src_w, setting->src_h);
+ 
+ 	setting->start_x_lines = layer->start_x_lines;
+ 	setting->end_x_lines = layer->end_x_lines;
+@@ -4890,9 +4897,23 @@
  	struct vframe_s *vf)
  {
  	if (layer_id == 0)

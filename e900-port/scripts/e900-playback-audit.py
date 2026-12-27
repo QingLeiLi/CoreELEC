@@ -18,7 +18,7 @@ EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
           9: 'hdr_submitted', 10: 'hdr_disabled', 11: 'dcu_entry', 12: 'dcu_exit',
           13: 'pps_entry', 14: 'pps_exit', 15: 'pps_unsupported', 16: 'dcu_skipped', 17: 'pps_skipped',
-          18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry'}
+          18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry', 21: 'mif_source_geometry'}
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
 GEOMETRY_REGS = {0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a68, 0x1a69, 0x1a6a,
                  0x1d01, 0x1d02,  # PPS input length and height
@@ -242,7 +242,7 @@ def event_detail(row):
     result = dict(row, event=EVENTS.get(row['reg'], 'unknown'))
     if row['reg'] in RETURN_REASONS:
         result['return_reason'] = RETURN_REASONS[row['reg']].get(row['value'], 'unknown')
-    if row['reg'] in (19, 20):
+    if row['reg'] in (19, 20, 21):
         result.update(frame_index=row['handle'], width=row['value'], height=row['aux'])
     return result
 
@@ -438,7 +438,7 @@ def geometry(doc):
             'before': event_detail(old), 'after': event_detail(new),
             'window_indices': [start, end-1],
             'video_events': [event_detail(r) for r in window if r['source'] == 1 and r['kind'] == 2
-                             and r['reg'] in (1, 3, 11, 12, 13, 14, 15, 16, 17, 19, 20)],
+                             and r['reg'] in (1, 3, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21)],
             'geometry_writes': writes,
             'normal_rdma_batches': geometry_batches,
             'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
@@ -454,6 +454,8 @@ def geometry(doc):
             'classification': outcome, 'frame_geometry_count': len(frames),
             'arm_clock_anchor': anchor, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
+                            'Toggle/DCU dimensions describe their frame arguments; MIF source dimensions describe the software-selected input.',
+                            'The session value is a lifecycle epoch. A new epoch can still carry an old frame.',
                             'Window proximity does not associate RDMA batches with a specific frame.',
                             'Prepared writes, IRQ/cancel, and safe readbacks do not establish the displayed picture.',
                             'Missing entries are gaps in recorded evidence.']}

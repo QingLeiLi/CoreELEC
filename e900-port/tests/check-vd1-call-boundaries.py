@@ -37,19 +37,32 @@ with tempfile.TemporaryDirectory(prefix='e900-calls-') as folder:
             end += 1
         return src[start:end]
 
-    event_names = {'E900_PB_LIFE', 'E900_PB_STATE', 'E900_PB_DCU_GEOMETRY'}
+    mif_start = src.index('s32 config_vd_position(')
+    mif_source_setup = src[mif_start:src.index('\n\tsetting->start_x_lines', mif_start)]
+    event_names = {'E900_PB_LIFE', 'E900_PB_STATE', 'E900_PB_DCU_GEOMETRY',
+                   'E900_PB_MIF_SOURCE_GEOMETRY'}
     event_defines = [line for line in (root / DEBUG_HEADER).read_text().splitlines()
                      if line.startswith('#define ') and line.split()[1] in event_names]
     assert len(event_defines) == len(event_names)
     c = r'''
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 typedef unsigned char u8;
-struct video_layer_s { int unused; };
+typedef int s32;
 struct vpp_frame_par_s { int unused; };
-struct vframe_s { unsigned flag, index, width, height; };
+struct vframe_s { unsigned flag, index, width, height, type, compWidth, compHeight; };
+struct video_layer_s {
+    int layer_id, vd_mif_reg, vd_afbc_reg;
+    bool switch_vf;
+    struct vframe_s *dispbuf, *vf_ext;
+    struct vpp_frame_par_s *cur_frame_par;
+};
+struct mif_pos_s { int id, reverse; int *p_vd_mif_reg, *p_vd_afbc_reg; unsigned src_w, src_h; };
+static struct { int reverse; } glayer_info[2];
 struct scaler_setting_s { bool support; };
 #define VFRAME_FLAG_FAKE_FRAME 0x1000
+#define VIDTYPE_COMPRESS 0x2000
 ''' + '\n'.join(event_defines) + r'''
 
 static unsigned events[16], n, dcu1, dcu2, pps1, pps2;
@@ -66,7 +79,7 @@ static void e900_playback_note(unsigned source, unsigned kind, unsigned session,
     assert(source == E900_PB_LIFE && kind == E900_PB_STATE && session == 1 && batch == 0);
     assert(n < sizeof(events) / sizeof(events[0]));
     events[n++] = code;
-    if (code == E900_PB_DCU_GEOMETRY) {
+    if (code == E900_PB_DCU_GEOMETRY || code == E900_PB_MIF_SOURCE_GEOMETRY) {
         frame_index = handle;
         frame_width = value;
         frame_height = aux;
@@ -79,7 +92,9 @@ DCU(vd1_set_dcu, dcu1)
 DCU(vd2_set_dcu, dcu2)
 static void vd1_scaler_setting(struct scaler_setting_s *s) { (void)s; pps1++; }
 static void vd2_scaler_setting(struct scaler_setting_s *s) { (void)s; pps2++; }
-''' + function('vd_set_dcu') + '\n' + function('vd_scaler_setting') + r'''
+''' + function('vd_set_dcu') + '\n' + function('vd_scaler_setting') + '\n' + mif_source_setup + r'''
+    return 0;
+}
 
 int main(void)
 {
@@ -119,6 +134,30 @@ int main(void)
     assert(pps2 == 1 && n == 0);
     vd_scaler_setting(0, 0);
     assert(pps1 == 2);
+
+    {
+        struct vpp_frame_par_s par = {0};
+        struct vframe_s nominal = {0, 3, 1920, 1080};
+        struct vframe_s ext = {0, 4, 3840, 2160, VIDTYPE_COMPRESS, 4096, 2304};
+        struct video_layer_s layer = {.dispbuf = &nominal, .vf_ext = &ext, .cur_frame_par = &par};
+        struct mif_pos_s pos = {0};
+
+        n = 0;
+        assert(config_vd_position(&layer, &pos) == 0);
+        assert(n == 1 && events[0] == E900_PB_MIF_SOURCE_GEOMETRY);
+        assert(frame_index == 3 && frame_width == 1920 && frame_height == 1080);
+        layer.switch_vf = true;
+        assert(config_vd_position(&layer, &pos) == 0);
+        assert(n == 2 && frame_index == 4 && frame_width == 4096 && frame_height == 2304);
+        ext.flag = VFRAME_FLAG_FAKE_FRAME;
+        assert(config_vd_position(&layer, &pos) == 0 && n == 2);
+        ext.flag = 0;
+        layer.layer_id = 1;
+        assert(config_vd_position(&layer, &pos) == 0 && n == 2);
+        layer.layer_id = 0;
+        recording = false;
+        assert(config_vd_position(&layer, &pos) == 0 && n == 2);
+    }
     return 0;
 }
 '''
@@ -127,4 +166,4 @@ int main(void)
                     '-o', str(root / 'test')], check=True)
     subprocess.run([str(root / 'test')], check=True)
 
-print('PASS: real DCU/PPS dispatch and VD1 frame geometry, including null, fake and disabled recording')
+print('PASS: real DCU/PPS dispatch and VD1 MIF source geometry, including alternate compressed frames and recorder guards')

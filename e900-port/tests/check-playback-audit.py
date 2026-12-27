@@ -136,12 +136,15 @@ assert change['normal_rdma_batches'][0]['terminal']['index'] > change['window_in
 
 # The geometry was queued before several old frames. Its completion can
 # still fall at the dimension boundary and must pull in those older words.
-prefix = [rows[1], rows[3], *([rows[0]] * 5), rows[4], rows[-1]]
+selected = dict(rows[5], reg=21, handle=1, value=4096, aux=2304)
+prefix = [rows[1], rows[3], *([rows[0]] * 5), rows[4], selected, rows[-1]]
 carry = [dict(r, index=i, stamp=200+i) for i, r in enumerate(prefix)]
 change, = M['geometry'](dict(capture, pages=pages(carry), records=carry,
                             state=dict(capture['state'], count=len(carry))))['transitions']
 assert change['window_indices'][0] > carry[1]['index']
 assert change['geometry_writes'] == []
+assert change['video_events'][-1]['event'] == 'mif_source_geometry'
+assert change['video_events'][-1]['width'] == 4096
 assert change['normal_rdma_batches'] == [{'prepare': carry[0], 'geometry_words': [carry[1]],
                                            'terminal': carry[-1]}]
 # A phase or blend-window update matters even when no packed size is written.

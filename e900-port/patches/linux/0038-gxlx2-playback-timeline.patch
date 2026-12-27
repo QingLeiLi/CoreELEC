@@ -704,7 +704,7 @@ Subject: [DIAGNOSTIC] bounded first-play Stop replay timeline
  		sr_support &= ~SUPER_CORE1_SUPPORT;
 --- a/include/linux/amlogic/media/registers/e900_debug.h
 +++ b/include/linux/amlogic/media/registers/e900_debug.h
-@@ -67,4 +67,59 @@
+@@ -67,4 +67,60 @@
  static inline void e900_hdr_recovery_cancel(void) { }
  #endif
  u32 e900_hdr_recovery_video_session(void);
@@ -733,6 +733,7 @@ Subject: [DIAGNOSTIC] bounded first-play Stop replay timeline
 +#define E900_PB_HDR_DISABLED 10
 +#define E900_PB_FRAME_GEOMETRY 19
 +#define E900_PB_DCU_GEOMETRY 20
++#define E900_PB_MIF_SOURCE_GEOMETRY 21
 +static inline bool e900_playback_selected(u32 reg)
 +{
 +	return (reg >= 0x1a00 && reg <= 0x1aff) ||
