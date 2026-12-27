@@ -137,6 +137,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "settings/0002-wizard-offline-chinese.patch",
                                          "bluez/0001-opt-in-att-mtu23.patch",
                                          "ffmpeg/0001-rtp-demuxer-honor-url-buffer-size.patch",
+                                         "ffmpeg/0002-e900-log-udp-receive-buffer.patch",
                                          "kodi/0002-e900-rtp-video-start-trial.patch",
                                          "kodi/0003-pvr-channel-lookup-readiness.patch",
                                          "kodi/0004-e900-pvr-close-outgoing-video-trial.patch",

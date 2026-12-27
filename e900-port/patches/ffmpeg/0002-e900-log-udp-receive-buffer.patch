@@ -1,0 +1,37 @@
+Subject: [E900] log the actual large receive buffer with its Linux socket inode
+
+RTP input goes through several UDP opens. Keep the inode so probe and active
+sockets can be distinguished using /proc without tracing the player.
+
+--- a/libavformat/udp.c
++++ b/libavformat/udp.c
+@@ -47,6 +47,10 @@
+ #include "url.h"
+ #include "ip.h"
+ 
++#ifdef __linux__
++#include <sys/stat.h>
++#endif
++
+ #ifdef __APPLE__
+ #include "TargetConditionals.h"
+ #endif
+@@ -903,6 +907,18 @@
+         } else {
+             av_log(h, AV_LOG_DEBUG, "end receive buffer size reported is %d\n", tmp);
+             if(tmp < s->buffer_size)
+                 av_log(h, AV_LOG_WARNING, "attempted to set receive buffer to size %d but it only ended up set as %d\n", s->buffer_size, tmp);
++#ifdef __linux__
++            /* Scope this per-open diagnostic to the large buffers used for E900 IPTV. */
++            if (s->buffer_size >= 8 * 1024 * 1024) {
++                struct stat socket_stat;
++                unsigned long long inode =
++                    fstat(udp_fd, &socket_stat) == 0 ? (unsigned long long)socket_stat.st_ino : 0;
++
++                /* Kodi can filter informational FFmpeg messages. */
++                av_log(h, AV_LOG_WARNING, "E900 UDP receive buffer inode=%llu port=%d requested=%d actual=%d\n",
++                       inode, s->local_port, s->buffer_size, tmp);
++            }
++#endif
+         }
+ 

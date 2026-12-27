@@ -1,26 +1,45 @@
 #!/usr/bin/env python3
 """Record bounded IPTV anomaly summaries using existing read-only counters."""
+from collections import deque
 import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import time
 
 PROC = Path("/proc")
 DECODER = Path("/sys/class/vdec/vdec_status")
 KODI_LOG = Path("/storage/.kodi/temp/kodi.log")
+DISPLAY_MODE = Path("/sys/class/display/mode")
+HDMI = Path("/sys/class/amhdmitx/amhdmitx0")
 LOG_EVENTS = (
     ("rtp_gap", re.compile(r"RTP: missed (\d+) packets", re.I)),
     ("ts_continuity", re.compile(r"Continuity check failed", re.I)),
     ("player_rebuffer", re.compile(r"Stream stalled|rebuffering", re.I)),
     ("player_output_stall", re.compile(r"Output stalled", re.I)),
+    ("renderer_config_failed", re.compile(r"OutputPicture - failed to configure renderer")),
     ("decoder_reset", re.compile(r"CAMLCodec::Reset", re.I)),
+    ("decoder_frame_timeout", re.compile(r"CAMLCodec::GetPicture: time elapsed since last frame")),
 )
 AV_QUEUE = re.compile(r"Audio:\s*(\d+)\s*-\s*Video:\s*(\d+)")
+UDP_BUFFER = re.compile(r"E900 UDP receive buffer inode=(\d+) port=(\d+) requested=(\d+) actual=(\d+)")
 DECODER_FIELDS = ("frame count", "drop count", "fra err count", "hw err count")
 LOG_READ_LIMIT = 128 * 1024
 REPORT_INTERVAL = 5
+REPORT_CONTEXT = 12
+
+
+def display_state():
+    result = {}
+    for key, path in (("mode", DISPLAY_MODE), ("hpd", HDMI / "hpd_state"),
+                      ("ready", HDMI / "ready")):
+        try:
+            result[key] = path.read_text().strip()
+        except OSError:
+            result[key] = None
+    return result
 
 
 def kodi_sockets(process):
@@ -56,7 +75,9 @@ def decoder_counters(text):
         device, _, counters = block.partition("\n")
         fields = dict(re.findall(r"(?m)^[ \t]*([^:\n]+?)\s*:\s*(\d+)\b", counters))
         if all(key in fields for key in DECODER_FIELDS):
-            instances[device.strip()] = {key: int(fields[key]) for key in DECODER_FIELDS}
+            instances[device.strip()] = {
+                key: int(fields[key]) for key in (*DECODER_FIELDS, "frame width", "frame height")
+                if key in fields}
     return instances
 
 
@@ -84,9 +105,12 @@ class LogCursor:
             self.offset = source.tell()
         lines = (self.partial + chunk).split(b"\n")
         self.partial = lines.pop()[-1024:]
-        counts, av_queue = {}, None
+        counts, av_queue, buffers = {}, None, {}
         for line in lines:
             message = line.decode(errors="replace")
+            buffer = UDP_BUFFER.search(message)
+            if buffer and buffer[1] != "0":
+                buffers[buffer[1]] = dict(port=int(buffer[2]), requested=int(buffer[3]), actual=int(buffer[4]))
             for label, pattern in LOG_EVENTS:
                 match = pattern.search(message)
                 if match:
@@ -97,7 +121,7 @@ class LogCursor:
                     break
         if skipped:
             counts["kodi_log_bytes_skipped"] = skipped
-        return counts, av_queue
+        return counts, av_queue, buffers
 
 
 class Events:
@@ -109,15 +133,37 @@ class Events:
         self.pending = {}
         self.queue_peaks = {}
         self.window_start = None
+        self.display = None
+        self.history = deque(maxlen=REPORT_CONTEXT)
+        self.buffers = {}
+        self.unmatched_buffers = {}
+        self.window_buffers = {}
 
-    def sample(self, now, sockets, decoders, logs, av_queue=None):
+    def sample(self, now, sockets, decoders, logs, av_queue=None, display=None, buffers=None):
+        stamp = round(now, 3)
+        candidates = {**self.buffers, **self.unmatched_buffers, **(buffers or {})}
+        self.buffers = {inode: info for inode, info in candidates.items()
+                        if inode in sockets and info["port"] == sockets[inode]["port"]}
+        # A socket can open between reading /proc and reading Kodi's log.
+        self.unmatched_buffers = {inode: info for inode, info in (buffers or {}).items()
+                                  if inode not in sockets}
+        self.window_buffers.update(self.buffers)
+        self.history.append(dict(boottime=stamp, sockets=sockets, decoders=decoders,
+                                 display=display, kodi_events=logs, receive_buffer=self.buffers))
         if self.window_start is None:
             self.window_start = now
+        if self.display is not None and display is not None and display != self.display:
+            self.pending.setdefault("display_changes", []).append(
+                dict(boottime=stamp, before=self.display, after=display))
+        self.display = display
         for inode, values in sockets.items():
             previous = self.sockets.get(inode)
-            if previous is not None and values["drops"] > previous["drops"]:
+            if previous is None and values["drops"]:
+                self.pending.setdefault("drops_already_present", {})[inode] = {
+                    "port": values["port"], "count": values["drops"], "first_observed": stamp}
+            elif previous is not None and values["drops"] > previous["drops"]:
                 entry = self.pending.setdefault("udp_drops", {}).setdefault(
-                    inode, {"port": values["port"], "count": 0})
+                    inode, {"port": values["port"], "count": 0, "first_observed": stamp})
                 entry["count"] += values["drops"] - previous["drops"]
             self.queue_peaks[inode] = max(self.queue_peaks.get(inode, 0), values["queue_bytes"])
 
@@ -160,9 +206,10 @@ class Events:
         report = None
         if self.pending:
             report = dict(from_boottime=round(self.window_start, 3), to_boottime=round(now, 3),
-                          queue_peak_bytes=self.queue_peaks, **self.pending)
+                          queue_peak_bytes=self.queue_peaks,
+                          receive_buffer=self.window_buffers, **self.pending)
         self.window_start = now
-        self.pending, self.queue_peaks = {}, {}
+        self.pending, self.queue_peaks, self.window_buffers = {}, {}, {}
         return report
 
 
@@ -171,6 +218,12 @@ def main():
     events = Events()
     boot = (PROC / "sys/kernel/random/boot_id").read_text().strip()
     identity = None
+    visual_markers = deque(maxlen=1)
+
+    def mark_visual_event(_signum, _frame):
+        visual_markers.append(time.clock_gettime(time.CLOCK_BOOTTIME))
+
+    signal.signal(signal.SIGUSR1, mark_visual_event)
     while True:
         try:
             pid, = subprocess.check_output(["pidof", "kodi.bin"], text=True,
@@ -181,15 +234,22 @@ def main():
                 identity = current
                 events, cursor = Events(), LogCursor()
             sockets = kodi_sockets(process)
-            if sockets or events.sockets or events.pending:
-                logs, av_queue = cursor.read()
+            if sockets or events.sockets or events.pending or visual_markers:
+                logs, av_queue, buffers = cursor.read()
                 decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else {}
                 now = time.clock_gettime(time.CLOCK_BOOTTIME)
-                report = events.sample(now, sockets, decoders, logs, av_queue)
+                report = events.sample(now, sockets, decoders, logs, av_queue, display_state(), buffers)
                 if report:
-                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid, **report)), flush=True)
+                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
+                          process_start_ticks=current[1], **report)), flush=True)
+                if visual_markers:
+                    marker = visual_markers.popleft()
+                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
+                          process_start_ticks=current[1], visual_report_boottime=round(marker, 3),
+                          context=list(events.history))), flush=True)
             else:
                 events.window_start = None
+                events.history.clear()
         except (OSError, ValueError, subprocess.CalledProcessError):
             identity = None
         time.sleep(1)
