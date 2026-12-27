@@ -17,7 +17,8 @@ SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write', 5
 EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
           9: 'hdr_submitted', 10: 'hdr_disabled', 11: 'dcu_entry', 12: 'dcu_exit',
-          13: 'pps_entry', 14: 'pps_exit', 15: 'pps_unsupported', 16: 'dcu_skipped', 17: 'pps_skipped', 18: 'csc_return'}
+          13: 'pps_entry', 14: 'pps_exit', 15: 'pps_unsupported', 16: 'dcu_skipped', 17: 'pps_skipped',
+          18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry'}
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
 
 
@@ -230,6 +231,8 @@ def event_detail(row):
     result = dict(row, event=EVENTS.get(row['reg'], 'unknown'))
     if row['reg'] in RETURN_REASONS:
         result['return_reason'] = RETURN_REASONS[row['reg']].get(row['value'], 'unknown')
+    if row['reg'] in (19, 20):
+        result.update(frame_index=row['handle'], width=row['value'], height=row['aux'])
     return result
 
 

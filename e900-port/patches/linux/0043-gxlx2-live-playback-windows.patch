@@ -174,7 +174,7 @@ Subject: [DIAGNOSTIC] live append-only playback windows without verbose ring log
  		VSYNC_RD_MPEG_REG(mif->vd_if0_gen_reg),
 --- a/drivers/amlogic/media/video_sink/video.c
 +++ b/drivers/amlogic/media/video_sink/video.c
-@@ -2278,10 +2278,24 @@
+@@ -2278,10 +2278,29 @@
  	}
  
  	cur_dispbuf = vf;
@@ -198,6 +198,11 @@ Subject: [DIAGNOSTIC] live append-only playback windows without verbose ring log
 +				session, 0, 0,
 +				E900_PB_FIRST_FRAME, vf->index, vf->pts);
 +		}
++		/* Include the old frames already running when a trace starts. */
++		if (e900_playback_active())
++			e900_playback_note(E900_PB_LIFE, E900_PB_STATE,
++				session, 0, vf->index, E900_PB_FRAME_GEOMETRY,
++				vf->width, vf->height);
 +	}
 +	/* e900-session-first.end */
  

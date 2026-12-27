@@ -268,22 +268,57 @@ typedef unsigned u32;
 #define E900_PB_LIFE 1
 #define E900_PB_STATE 2
 #define E900_PB_FIRST_FRAME 3
+#define E900_PB_FRAME_GEOMETRY 19
 static unsigned e900_hdr_session=1,notes,last;
-struct vframe_s {unsigned flag,index,pts;};
-static void e900_playback_note(unsigned s,unsigned k,unsigned session,unsigned b,unsigned h,unsigned r,unsigned v,unsigned a){assert(s==1&&k==2&&r==3);(void)b;(void)h;(void)v;(void)a;notes++;last=session;}
+static unsigned geometry, active, frame_index, width, height;
+struct vframe_s {unsigned flag,index,pts,width,height;};
+static unsigned e900_playback_active(void) { return active; }
+static void e900_playback_note(unsigned source,unsigned kind,unsigned session,
+                               unsigned batch,unsigned handle,unsigned event,unsigned value,unsigned aux)
+{
+    assert(source==1 && kind==2 && batch==0);
+    if (event==E900_PB_FIRST_FRAME) {
+        notes++;
+        last=session;
+        return;
+    }
+    assert(event==E900_PB_FRAME_GEOMETRY);
+    geometry++;
+    frame_index=handle;
+    width=value;
+    height=aux;
+}
 static void toggle(struct vframe_s *vf){
 '''+block+r'''
 }
-int main(void){struct vframe_s vf={0x10,1,100}; /* real SYNCFRAME, not fake */
- toggle(&vf);toggle(&vf);assert(notes==1&&last==1);
- e900_hdr_session=2;vf.flag=VFRAME_FLAG_FAKE_FRAME;toggle(&vf);assert(notes==1);
- vf.flag=0x10;toggle(&vf);assert(notes==2&&last==2);return 0;}
+int main(void)
+{
+    struct vframe_s vf={0x10,1,100,1920,1080};
+    toggle(&vf);toggle(&vf);
+    assert(notes==1 && last==1 && geometry==0);
+    active=1;
+    toggle(&vf);toggle(&vf);
+    assert(geometry==2 && frame_index==1 && width==1920 && height==1080);
+    vf.index=2;vf.width=3840;vf.height=2160;
+    toggle(&vf);toggle(&vf);
+    assert(geometry==4 && frame_index==2 && width==3840 && height==2160);
+    e900_hdr_session=2;vf.flag=VFRAME_FLAG_FAKE_FRAME;
+    toggle(&vf);
+    assert(notes==1 && geometry==4);
+    vf.flag=0x10;
+    toggle(&vf);
+    assert(notes==2 && last==2 && geometry==5);
+    active=0;toggle(&vf);
+    active=1;toggle(&vf);
+    assert(geometry==6);
+    return 0;
+}
 '''
 with tempfile.TemporaryDirectory() as directory:
     c=Path(directory)/'test.c';c.write_text(source);exe=Path(directory)/'test'
     subprocess.run(['cc','-std=gnu99','-Wall','-Wextra','-Werror',str(c),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)
-print('PASS: actual session-first toggle note repeats on replay sessions, excludes fake frames and preserves upstream first_picture policy')
+print('PASS: frame geometry across 1080p to 4K toggles, fake-frame filtering and recorder-off behavior')
 
 # Leftover experimental or verbose state must be rejected before media RPC.
 def policy(module,name):

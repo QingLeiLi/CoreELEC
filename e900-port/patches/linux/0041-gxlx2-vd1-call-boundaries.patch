@@ -12,12 +12,18 @@ Subject: [DIAGNOSTIC] correlate VD1 DCU and PPS call boundaries with fixed HDR m
  		};
  		unsigned int i;
  		u32 hdr_ctrl = READ_VCBUS_REG(0x3800);
-@@ -4890,9 +4891,17 @@
+@@ -4890,9 +4891,23 @@
  	struct vframe_s *vf)
  {
  	if (layer_id == 0)
 +		e900_playback_note(1, 2, e900_hdr_recovery_video_session(),
 +			0, 0, 11, 0, 0);
++
++	if (layer_id == 0 && vf && !(vf->flag & VFRAME_FLAG_FAKE_FRAME) &&
++	    e900_playback_active())
++		e900_playback_note(E900_PB_LIFE, E900_PB_STATE,
++			e900_hdr_recovery_video_session(), 0, vf->index,
++			E900_PB_DCU_GEOMETRY, vf->width, vf->height);
 +
 +	if (layer_id == 0)
  		vd1_set_dcu(layer, frame_par, vf);
@@ -30,7 +36,7 @@ Subject: [DIAGNOSTIC] correlate VD1 DCU and PPS call boundaries with fixed HDR m
  }
  
  void vd_mif_setting(
-@@ -4909,13 +4918,24 @@
+@@ -4909,13 +4924,24 @@
  	u8 layer_id,
  	struct scaler_setting_s *setting)
  {
