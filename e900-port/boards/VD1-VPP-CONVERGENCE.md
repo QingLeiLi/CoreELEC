@@ -314,6 +314,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 按 Amlogic-ng 实际包路径及补丁顺序，已将 FFmpeg 两个 E900 补丁完整应用到固定 6.0.1 的相应文件；Kodi 0010–0012 的全部修改及 media 0010 的两个驱动文件也通过源文件链检查。其余 Kodi/media 补丁只检查了本机已取得的文件，完整源码编译、云端预检和 USB 上机保留为待验。
 
+首次读取 UDP 缓冲日志的回归已加入 `e900-coreelec.yml` 主机预检，并按工作流顺序在本机跑通播放时间线、审计、连续会话、IPTV 观察器及 VD1 调用边界。重新应用 decoder overlay 后，镜像预置路径的 `e900-iptv-events.py` 与源码和构建清单的 SHA-256 一致。当前本地最新镜像仍为 `52045982509`，设备管理端口探测超时，ARM 与实机验收待新版。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
