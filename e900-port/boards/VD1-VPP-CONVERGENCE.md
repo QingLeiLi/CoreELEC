@@ -180,6 +180,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 加采 D-Bus 布尔值和计划扫描函数，复现于同 boot、supplicant PID 4827。前两轮普通扫描均 `ScanDone=true` 后 `Scanning=false`。第三轮也收到了 `ScanDone=true`，随后约 4 毫秒发布的 `Scanning` 已是 true。独立的重叠 trace 在同一时点（内核 3001.454 秒）捕获 `nl80211_start_sched_scan → sprdwl_sched_scan_start`。至该实例收尾未见 `sprdwl_sched_scan_done`、`cfg80211_sched_scan_results` 或停止通知；窗口内驱动上报扫描帧与内核写入 BSS 各 149 次，supplicant 保留 27 条结果并持续 scanning。两实例均无丢失并清理。纠正上一轮的候选解释：普通扫描已正确收尾，状态立即再次变成 true 与转入计划扫描相吻合。尚需确认计划扫描为何没有结果/停止通知，以及最终列表清空的时点。下一步优先对照只禁用 supplicant 扫描卸载、保持普通扫描和其它配置不变。证据为 `52045982509/wifi-dbus-transition-*.jsonl` 与 `wifi-scheduled-observer-*.jsonl`。 [计划扫描状态设置](https://w1.fi/releases/wpa_supplicant-2.10.tar.gz)
 
+同 boot 对照只临时禁用 wlan0 的扫描卸载。有线、固件及播放状态保持，先确认空闲和故障态；仅重启一次 supplicant 至 PID 5057，通过受限本地控制套接字读回 `disable_scan_offload` 从 0→1。3184→3253 秒普通扫描完整执行四次，均收到 `ScanDone=true` 且随后转为 `Scanning=false`。上一轮在第三轮之后进入计划扫描，本轮计划扫描入口零命中，最终保留 25 个 BSS，无 trace 丢失。临时 systemd 覆盖及 trace 实例已清除，当前进程内选项 1 保留供用户联网，重启服务会恢复原默认。对照支持绕开计划扫描可以恢复列表，尚不解释固件为何缺少完成通知。本轮未关联 Wi-Fi 或开始播放。原始记录为 `52045982509/wifi-offload-compare-*.jsonl`。
+
 ### 绿闪的历史参考
 
 将用户报告绿闪后采集的 boot `eeef3148` 与刷写前设备读回对齐，确认当时运行 eMMC 旧版 `20261211070055`，并非新 USB。画面已恢复的 15 秒内，H.264 解码计数 289583→290314，UDP 接收溢出维持 165，解码三项错误维持 11，HDMI 1080p50。Kodi 尾部唯一匹配的 HDMI 事件早于此次采样约 95 分钟。这段采样只作为恢复态参考，未覆盖绿闪或半屏发生时刻。原始读回为旧 IPTV 验收目录的 `green-flash-1798360793.jsonl`。
