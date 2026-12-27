@@ -87,14 +87,25 @@ class LogCursor:
         self.offset = 0
         self.partial = b""
 
-    def read(self):
+    def read(self, process):
         with KODI_LOG.open("rb") as source:
             stat = os.fstat(source.fileno())
             identity = (stat.st_dev, stat.st_ino)
+            initial = self.identity is None
             if self.identity != identity or stat.st_size < self.offset:
-                previous = self.identity
+                # The first socket can be open and logged before the first
+                # poll. Recover its buffer line only from a log Kodi owns.
+                for fd in (process / "fd").iterdir():
+                    try:
+                        opened = fd.stat()
+                    except FileNotFoundError:
+                        continue
+                    if (opened.st_dev, opened.st_ino) == identity:
+                        break
+                else:
+                    return {}, None, {}
                 self.identity = identity
-                self.offset = stat.st_size if previous is None else 0
+                self.offset = 0
                 self.partial = b""
             skipped = max(0, stat.st_size - self.offset - LOG_READ_LIMIT)
             if skipped:
@@ -111,6 +122,8 @@ class LogCursor:
             buffer = UDP_BUFFER.search(message)
             if buffer and buffer[1] != "0":
                 buffers[buffer[1]] = dict(port=int(buffer[2]), requested=int(buffer[3]), actual=int(buffer[4]))
+            if initial:
+                continue
             for label, pattern in LOG_EVENTS:
                 match = pattern.search(message)
                 if match:
@@ -235,7 +248,7 @@ def main():
                 events, cursor = Events(), LogCursor()
             sockets = kodi_sockets(process)
             if sockets or events.sockets or events.pending or visual_markers:
-                logs, av_queue, buffers = cursor.read()
+                logs, av_queue, buffers = cursor.read(process)
                 decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else {}
                 now = time.clock_gettime(time.CLOCK_BOOTTIME)
                 report = events.sample(now, sockets, decoders, logs, av_queue, display_state(), buffers)

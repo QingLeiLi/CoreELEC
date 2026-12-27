@@ -224,6 +224,8 @@ HDMI 恢复后的 boot `2cd0b637`，同一 USB `52045982509` 的 Kodi 进程 457
 
 下一次 decoder 构建一起带上缓存和闪屏取证。FFmpeg 0002 在大缓冲 UDP 接收 socket 打开时复用已有 `getsockopt(SO_RCVBUF)`，记请求值、实收值、本地端口与 Linux inode，用 inode 和端口关联 Kodi 的队列峰值、首次看到的累计丢包和后续增量。首见已丢包单独记，时间戳表示采样时点。这样无需给播放器挂 ptrace。当前缓冲配置沿用 16 MiB 实收目标。
 
+缓存取证白盒复核发现，观察器首次看到 socket 才打开 Kodi 日志，原先从文件末尾开始，已写入的首次缓冲读回会被略过。主机复现后改为先核对当前 Kodi 进程持有日志文件，再从有界尾部恢复缓冲记录，并继续按 socket inode 和端口匹配；启动前缀里的旧 RTP 等异常不计入新窗口。主机覆盖首条 16 MiB 读回、首见已有丢包、日志追加与轮转。新版的实际日志关联及无 ptrace 切台仍待实机。
+
 IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程的 UDP、解码尺寸/计数、renderer 配置失败和无帧超时提示、HDMI mode/HPD/ready。用户报告稳播闪动时执行 `systemctl kill --kill-who=main --signal=SIGUSR1 e900-iptv-events.service`，把这段历史和收到标记的 boottime 写入 journal，另与内核已有 HPD 和视频事件对齐。用户报告时刻可能晚于实际闪动；秒级观察只能给出上下文，单帧显示仍需已有短窗 RDMA 记录及目视确认。缓冲补丁已在原版 FFmpeg 6.0.1 检查应用，观察器主机对照覆盖 inode 匹配、首见丢包、增量、HDMI 状态变化和 12 个样本上限。Kodi 的日志留存和设备取证待新 USB 验证。
 
 已用本地验收汇总脚本 `52045982509/check-iptv-cut.py` 复跑旧实测和新 USB 稳态记录。旧版 `getsockopt` 的 16 MiB 读回能关联两个 socket inode，新版稳态的 20160 字节只标为采样队列峰值，未取得容量的 socket 保留未知。缺采集结束标记或缺明确开台应答的样例均拒绝。等待中央 4K 目视确认，未执行切台。
