@@ -176,6 +176,12 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 同 boot 再做两段隔离 ftrace 被动观察。第一段 2630.87→2667.24 秒未命中所选普通扫描请求、完成或超时函数，内核缓存仍得到新结果。第二段加入驱动实际的 `sprdwl_report_scan_result` 和 `cfg80211_inform_bss_data`，2700.17→2724.42 秒两处各命中 78 次，内核缓存读数为 23→0→26→0→23；supplicant 始终 scanning、BSS 0。普通与计划扫描完成、驱动超时及 netlink 结果发送函数均未命中。两段 trace 无丢失并已清理实例，未发起扫描、重启服务或切台。证实故障窗仍有无线结果帧送进内核，所观察的完成链没有推进。采集开始前已在故障态，尚不知挂起的原请求是否曾完成或为何未退出。下一轮先从正常参考开始，观察首次重新变空的边沿，关联扫描请求、驱动完成/超时和用户态回调。原始记录为 `52045982509/wifi-passive-{trace,report}-*.jsonl`。
 
+下一轮在同 boot 先启用隔离 ftrace 和 D-Bus 消息头采集，再单独重启未关联的 supplicant，PID 4525→4715，保留网线并确认无活动硬解。三轮均有 ConnMan 的 Scan 调用、nl80211 请求、固件完成、`cfg80211_scan_done(aborted=false)`、nl80211 结果发送和 supplicant 的 ScanDone 消息。内核请求到完成依次约 3.43 秒，前两轮结束后 D-Bus 恢复 inactive，BSS 达 26、29。第三轮内核于 2835.44 秒发出结果且同序出现 ScanDone，但到 2862.25 秒 D-Bus 仍为 scanning，保留 28 个 BSS，期间未见第四个所选内核扫描请求。该轮已抓住「收到完成后仍显示扫描中」的边沿，尚未看到 BSS 再降到零。下一步核对 ScanDone 的布尔结果、supplicant 的 Scanning 属性通知及二者的发布顺序。D-Bus 仅记录消息头，未读消息正文，ftrace 无丢失并已清理。证据在 `52045982509/wifi-recovery-trace-*.jsonl`。
+
+### 绿闪的历史参考
+
+将用户报告绿闪后采集的 boot `eeef3148` 与刷写前设备读回对齐，确认当时运行 eMMC 旧版 `20261211070055`，并非新 USB。画面已恢复的 15 秒内，H.264 解码计数 289583→290314，UDP 接收溢出维持 165，解码三项错误维持 11，HDMI 1080p50。Kodi 尾部唯一匹配的 HDMI 事件早于此次采样约 95 分钟。这段采样只作为恢复态参考，未覆盖绿闪或半屏发生时刻。原始读回为旧 IPTV 验收目录的 `green-flash-1798360793.jsonl`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
