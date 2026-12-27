@@ -172,6 +172,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 用户再次报告向导没有 Wi-Fi 列表。同 boot 到 1816.76 秒，无线仍开启且未关联，D-Bus 回到 `State=scanning`、`Scanning=true`、BSS 0，ConnMan 无线服务也回到 0。此前的 17 个网络只是短暂恢复。首扫驱动为普通扫描设置 10 秒超时，supplicant 的普通 nl80211 扫描另有 10/30 秒兜底，ConnMan 等待 supplicant 的 ScanDone 后更新列表。现有轮次无卡住那次扫描的请求和完成轨迹，不能确定卡在固件完成、netlink 通知还是 supplicant 状态。保留本次故障，不重复重启服务。读回在 `52045982509/wifi-list-*.jsonl`。 [驱动扫描](https://github.com/CoreELEC/uwe5631-aml/blob/c9621e32c743ed37bdb54a60f8aa8b329b4bb56f/WIFI/cfg80211.c#L1610)
 
+持续 TODO 验收启动后，原 boot `9ce3d01b` 的 2565.80 秒仍复现空列表。取样前后 supplicant 都是 `Scanning=true`、BSS 0，ConnMan 无线服务 0。同窗只读执行 `iw dev wlan0 scan dump` 成功返回内核缓存 25 个 BSS，最近一条距取样约 2.7 秒。说明内核当时仍保存新鲜的无线观测，但缓存不证明挂起扫描已完成、已发 netlink 通知或被 supplicant 消费。本轮没有发起扫描或重启。下一轮需同窗核对驱动完成或超时、nl80211 结果和 supplicant ScanDone；原始记录见 `52045982509/wifi-stuck-layers-*.jsonl`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
