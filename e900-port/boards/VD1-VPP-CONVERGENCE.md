@@ -160,6 +160,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 镜像暂存于盒子 `/tmp`，卸载 U 盘分区并确认无挂载后写入，仅打开经过身份检查的 `/dev/sda`。同步后完整读回 2185232384 字节，SHA-256 为 `b95165b2d3b8b6436dde200cd847a4e14ce0e80743a98ee2812d298c49406208`，与原镜像一致，任务退出码 0。盒子随后接受重启。首启版本、USB 挂载与 `/storage` 扩容仍待重连读回。该构建早于 `041deb3682` 的 IPTV 异常汇总服务。原始材料在本地 `e900-port/local/cloud-artifacts/52045982509/`。
 
+重启后用户反馈黑屏。对原有线和无线管理地址的 15 轮重连未取得远端状态，尚不能确认已进入 Linux 或从 USB 启动。保留现场，本轮未再重启或拔盘。离线读镜像 FAT BPB 和根目录，旧 512 MiB 产物为 FAT16，新 2 GiB 产物为 FAT32，二者均使用 MBR 类型 0x0c。新版根目录包含预期引导文件，构建的 FAT 文件读回亦通过。FAT 类型变化只记为一项可对照差异，尚无电视启动阶段或 U-Boot 证据归因。原始对照见本地 `52045982509/fat-boot-comparison.json`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
