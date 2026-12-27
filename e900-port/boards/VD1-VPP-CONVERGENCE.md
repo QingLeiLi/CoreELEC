@@ -118,6 +118,12 @@ astra 判本次恢复有效，末次解码读数 2307。重开同时重置了播
 
 CCTV-2 的频道表 `tvg-id` 和 `tvg-name` 都是 `CCTV-2高清`，XMLTV 对应标识和显示名是 `CCTV2`。缓存有覆盖当前时刻的央视财经节目，Kodi 对该频道返回 0 条。相同采样条件下，频道标识匹配的五个频道均能返回节目。这一轮验证了校时并恢复网络后有缓存的背景发布和入库，CCTV-2 的频道映射仍需在节目源侧核对。未检验无缓存、故意损坏／超时、即时校时重载或干净首启。蓝牙控制器可读且 Powered=yes，自然重连待验。原始记录在本地 IPTV 验收目录的 `todo-epg-readonly.jsonl`、`todo-epg-cache-audit-v3.jsonl` 和 `todo-epg-map.jsonl`。
 
+### IPTV 恢复在线后的旧版只读基线
+
+设备仍运行 USB `50646967931`，新 boot `0ba6e2b4`、Kodi PID 3828、`/flash` 已正常为只读，`rmem_max=212992`。在同一 boot 的 12 秒内，H.264 解码计数从 49298 到 49889，Kodi RTP socket 队列峰值 38080 字节，累计丢包 5485 和三项解码错误各 189 均未增加。随后 Kodi API 确认为 CCTV-2 高清，HDMI 1080p50。该窗口可用作旧版短时遥测参考，电视画面未确认，也未切台或测新配置。
+
+同次抽查 167 个频道。CCTV-2 仍为 0 条，频道表写 `CCTV-2高清`，XMLTV 对应 `CCTV2`。三沙、云南、内蒙古、厦门、四川卫视标识匹配，各有 43–98 条节目。原始记录存于本地 IPTV 验收目录的 `reopened-*.jsonl`。未更改设备配置或播放。
+
 ### 极简桌面按剧集聚合
 
 旧首页向 Jellyfin 请求 `Movie,Episode` 并过滤文件夹，导致同一部剧的多集成为独立卡片。1.1.3 将首页改为 `Movie,Series`，通过 JellyCon 的 mixed 目录类型保留剧集文件夹，沿用 12 项上限与 Kodi 的默认目录导航。 [Kodi 动态列表](https://kodi.wiki/view/Dynamic_List_Content)
