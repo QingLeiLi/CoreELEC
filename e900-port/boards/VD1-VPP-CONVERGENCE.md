@@ -154,6 +154,12 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 复验旧产物 `51962361373` 的实际分区表及 ext4 超级块。FAT 为 512 MiB，后续 `STORAGE` 初始分区和文件系统均为 32 MiB，当前打包保护明确拒绝该 FAT 容量。固定镜像构建脚本先创建第二分区，再写入带 `.please_resize_me` 的 ext4，首次启动由 `fs-resize` 扩展第二分区。因此新 2 GiB 镜像中的初始容量和首启后的实际可用容量分别验收。核对 `bc46211aba` 和 `58c578e9a1` 的 GitHub Actions 手动运行时均无结果，2 GiB 实际产物仍待构建。原始读回在本地 `51962361373/offline-layout-acceptance.json`。
 
+### 刷写 USB 构建 52045982509
+
+用户确认当前由 eMMC 启动并授权覆盖 U 盘及重启。实际读回 `/flash=/dev/bootfiles`、`/storage=/dev/data`、boot `eeef3148`。唯一可移动盘 `/dev/sda` 为 OnlyDisk，60825600 个扇区。下载 `52045982509` 的 decoder/image 产物（`b3cb345edc`，版本 `20261227034421`），校验 GitHub ZIP SHA-256、压缩镜像 SHA-256 和实际分区表。FAT 为 2 GiB，第二分区初始 32 MiB。旧 `51962361373` 的 512 MiB 镜像未用于本轮。
+
+镜像暂存于盒子 `/tmp`，卸载 U 盘分区并确认无挂载后写入，仅打开经过身份检查的 `/dev/sda`。同步后完整读回 2185232384 字节，SHA-256 为 `b95165b2d3b8b6436dde200cd847a4e14ce0e80743a98ee2812d298c49406208`，与原镜像一致，任务退出码 0。盒子随后接受重启。首启版本、USB 挂载与 `/storage` 扩容仍待重连读回。该构建早于 `041deb3682` 的 IPTV 异常汇总服务。原始材料在本地 `e900-port/local/cloud-artifacts/52045982509/`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
