@@ -162,6 +162,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 重启后用户反馈黑屏。对原有线和无线管理地址的 15 轮重连未取得远端状态，尚不能确认已进入 Linux 或从 USB 启动。保留现场，本轮未再重启或拔盘。离线读镜像 FAT BPB 和根目录，旧 512 MiB 产物为 FAT16，新 2 GiB 产物为 FAT32，二者均使用 MBR 类型 0x0c。新版根目录包含预期引导文件，构建的 FAT 文件读回亦通过。FAT 类型变化只记为一项可对照差异，尚无电视启动阶段或 U-Boot 证据归因。原始对照见本地 `52045982509/fat-boot-comparison.json`。
 
+用户随后确认开机，原有线地址返回新 SSH 主机密钥。将新指纹仅固定到本次验收会话后只读核对，boot `9ce3d01b`，运行版本 `21.3-Omega_devel_20261227034421`。USB `/dev/sda1` 为只读 `/flash`，分区 2 GiB，文件系统剩余约 1.78 GiB。`/dev/sda2` 为 `/storage`，已扩大至 56623104 扇区，文件系统剩余约 26.39 GiB，首启扩容标记已清除。Kodi active、HDMI 1080p50，`rmem_max=8388608` 且 PVR 缓冲开关存在。真实 RTP socket 容量及播放待验。先前黑屏持续时间及阶段无现场读回。原始记录为本地 `52045982509/postboot-new-key.jsonl`。
+
 ### 离线白盒审查 A11-01
 
 沿 gpu-aml 固定源码审查 Mali Utgard probe。主机原函数确认 `gpu_mux` 启用失败会被时钟函数返回为成功，源码另确定 DT 映射、节点引用及后续失败清理存在缺口。旧 scaling 和 GPU 数据故障注入只证明调用方行为。修复前还需核对 PM、thermal 与模块级 sysfs 回调寿命。本轮未改驱动，设备离线，USB 验证顺序见 TODO。 [A11-01](soc-gxlx2/A11-01-KODI-GPU.md#2026-12-27-utgard-probe-资源审查)
