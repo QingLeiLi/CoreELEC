@@ -330,6 +330,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 该远端作业的主机预检、目标编译、DI 链接检查、E900 DTB 校验、USB 镜像制作与读回均成功。GitHub 公开下载接口返回 401，本地主机无已登录的 GitHub CLI，未独立下载镜像校验。以远端 `447ebe3622` 的源码和当前源码先后安装 decoder overlay，两者使用同一固定 CoreELEC checkout。构建清单确认当前 0038、0041 及 IPTV 观察器摘要一致；从该成功构建的源码基线增量更新将重编 Kodi、内核、media_modules-aml 和 uwe5631-aml。当前源码的五项播放取证主机预检重新通过。 [远端作业](https://github.com/QingLeiLi/CoreELEC/actions/runs/52131287351/job/161198533023)
 
+用户报告盒子重新上线、云端构建已完成。当前管理主机在 `192.168.31.0/24`，到此前 IPTV 专口地址 `192.168.1.5` 经默认网关，SSH 超时；历史家庭 LAN 有线 `192.168.31.11`、无线 `192.168.31.102` 同样超时。当前 boot、USB 版本及播放状态未能读回。GitHub 对各分支公开列出的最新成功构建仍为 `52131287351`。已请求当前盒子 IPv4，另有新构建时以其编号重新核对。连通后先只读核对 boot、`/flash`、Kodi、静音及 HDMI，再建立 CCTV-2 目视正常参考。
+
 ## 历史证据
 
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
