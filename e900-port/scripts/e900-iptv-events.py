@@ -154,11 +154,15 @@ class Events:
 
     def sample(self, now, sockets, decoders, logs, av_queue=None, display=None, buffers=None):
         stamp = round(now, 3)
-        candidates = {**self.buffers, **self.unmatched_buffers, **(buffers or {})}
+        # A log line can precede the first /proc observation. Keep it for one
+        # reporting interval, or discard it once that inode is observed.
+        pending_buffers = {inode: (seen, info) for inode, (seen, info) in self.unmatched_buffers.items()
+                           if now - seen < REPORT_INTERVAL}
+        pending_buffers.update({inode: (now, info) for inode, info in (buffers or {}).items()})
+        candidates = {**self.buffers, **{inode: info for inode, (_, info) in pending_buffers.items()}}
         self.buffers = {inode: info for inode, info in candidates.items()
                         if inode in sockets and info["port"] == sockets[inode]["port"]}
-        # A socket can open between reading /proc and reading Kodi's log.
-        self.unmatched_buffers = {inode: info for inode, info in (buffers or {}).items()
+        self.unmatched_buffers = {inode: item for inode, item in pending_buffers.items()
                                   if inode not in sockets}
         self.window_buffers.update(self.buffers)
         self.history.append(dict(boottime=stamp, sockets=sockets, decoders=decoders,

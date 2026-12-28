@@ -45,6 +45,27 @@ with tempfile.TemporaryDirectory() as directory:
     assert cursor.read(process) == ({'rtp_gap': 3}, None, {})
 print('PASS: first socket buffer recovered from owned log; historical anomalies and unowned rotation excluded')
 
+# Opening a socket during /proc enumeration can leave more than one sample
+# between the log read and the first observation of the matching inode.
+buffer_info = dict(port=6500, requested=8388608, actual=16777216)
+events = observer['Events']()
+events.sample(1, {}, {}, {}, buffers={'1234': buffer_info})
+events.sample(2, {}, {}, {})
+sockets = {'1234': dict(port=6500, queue_bytes=32768, drops=5)}
+events.sample(3, sockets, {}, {})
+assert events.buffers == {'1234': buffer_info}
+assert events.pending['drops_already_present']['1234']['count'] == 5
+assert 'udp_drops' not in events.pending
+
+events = observer['Events']()
+events.sample(1, {}, {}, {}, buffers={'1234': buffer_info, '5678': buffer_info})
+events.sample(2, {'1234': dict(sockets['1234'], port=6600)}, {}, {})
+events.sample(3, sockets, {}, {})
+assert events.buffers == {}
+events.sample(1 + observer['REPORT_INTERVAL'], {'5678': sockets['1234']}, {}, {})
+assert events.unmatched_buffers == {} and events.buffers == {}
+print('PASS: delayed buffer matching expires and rejects a mismatched endpoint')
+
 with tempfile.TemporaryDirectory() as directory:
     proc = Path(directory)
     boot = proc / 'sys/kernel/random/boot_id'
