@@ -88,12 +88,22 @@ def simulate(monitor, initial, transitions, events, user_modes="", blocked_until
         calls.append((clock, args[1:]))
         return subprocess.CompletedProcess(args, 0)
 
-    with patch.object(monitor.subprocess, "run", systemctl):
+    with (patch.object(monitor.subprocess, "run", systemctl),
+          patch.object(monitor.time, "CLOCK_BOOTTIME", 7, create=True),
+          patch.object(monitor.time, "clock_gettime", side_effect=lambda _: clock),
+          patch("builtins.print") as output):
         try:
             monitor.monitor(receive, lambda: clock)
         except StopIteration:
             pass
     assert all(args == ["--no-block", "try-restart", "kodi.service"] for _, args in calls)
+    if calls:
+        request, = [call.args[0] for call in output.call_args_list if "requesting Kodi recovery" in call.args[0]]
+        assert f"invocation={'second' if initial == VALID else 'first'}" in request
+        assert f"boottime={calls[0][0]:.3f}" in request
+    if monitor.KODI_START.read_text().splitlines()[0] == "recovery recovery":
+        replacement, = [call.args[0] for call in output.call_args_list if "replacement-start" in call.args[0]]
+        assert "invocation=recovery previous_invocation=first usable_mode=unavailable boottime=5.000" in replacement
     return initial_state, [t for t, _ in calls], timeouts
 
 
@@ -170,6 +180,9 @@ with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temp:
         # A ready connector at first replacement start still permits failure evidence.
         (monitor.CONNECTOR / "hpd_state").write_text("1")
         monitor.record_start("replacement")
+        assert output.call_args.args[0] == ("e900 HDMI: replacement-start invocation=replacement "
+                                             "previous_invocation=old usable_mode=1080p50hz "
+                                             "boottime=432.100")
         assert monitor.KODI_START.read_text().splitlines()[0] == "replacement recovery"
         assert not monitor.RECOVERY_REQUEST.exists()
         output.reset_mock()

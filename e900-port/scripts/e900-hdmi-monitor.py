@@ -56,9 +56,10 @@ def snapshot():
 
 
 def record_start(invocation):
-    state = "ready" if snapshot() else "waiting"
-    recovering = read(RECOVERY_REQUEST)
-    if recovering and recovering != invocation:
+    connector = snapshot()
+    state = "ready" if connector else "waiting"
+    previous_invocation = read(RECOVERY_REQUEST)
+    if previous_invocation and previous_invocation != invocation:
         RECOVERY_REQUEST.unlink(missing_ok=True)
         state = "recovery"
     try:
@@ -71,6 +72,11 @@ def record_start(invocation):
     temporary = KODI_START.with_suffix(".tmp")
     temporary.write_text(f"{invocation} {state}\n{previous_log}\n")
     temporary.replace(KODI_START)
+    if state == "recovery":
+        mode = connector[0] if connector else "unavailable"
+        print(f"e900 HDMI: replacement-start invocation={invocation} "
+              f"previous_invocation={previous_invocation} usable_mode={mode} "
+              f"boottime={time.clock_gettime(time.CLOCK_BOOTTIME):.3f}", flush=True)
 
 
 def record_stop(invocation, result):
@@ -154,7 +160,8 @@ def request_recovery(invocation):
     if status.returncode or waiting_invocation() != invocation:
         return False
     RECOVERY_REQUEST.write_text(invocation + "\n")
-    print("e900 HDMI: stable display after headless startup, requesting Kodi recovery", flush=True)
+    print(f"e900 HDMI: stable display after headless startup, requesting Kodi recovery "
+          f"invocation={invocation} boottime={time.clock_gettime(time.CLOCK_BOOTTIME):.3f}", flush=True)
     status = subprocess.run(["systemctl", "--no-block", "try-restart", "kodi.service"])
     if status.returncode:
         RECOVERY_REQUEST.unlink(missing_ok=True)
