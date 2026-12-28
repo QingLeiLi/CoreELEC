@@ -28,3 +28,7 @@
 `media/0006` 将 CCF 调频错误返回给调用者，并阻止四个 CCF setter 在失败时覆盖最后一次成功的 MHz。一次调频涉及两个时钟时，只有两段都成功才确认该输入。失败使两个输入缓存失效，下一次收到相同参数时可重试，保留成功时的返回值和既有 CPU 分派。GXLX2 仍只调 HEVC 前端。
 
 用固定媒体源码应用补丁，提取实际 CCF setter 和上层分发，在主机注入缺失 mux、调频拒绝、双时钟第二段失败，检查返回值、缓存和重试。此补丁处理调频，首次 gate enable 引用记账与 lookup defer 仍需独立核查调用者和回滚。ARM 构建与实机回归待验，4K HLG 帧归还故障仍按原证据推进。
+
+## DI 可选时钟的生命周期复核
+
+取现行 DI probe、suspend、resume、remove 的实际代际判断和 0066 的能力函数做主机对照。E900 默认 legacy 下，四处均跳过该可选时钟，核对的 `52045982509` DTB 中该节点也无 `clocks` 和 `clock-names`。显式关闭 legacy 的 GXLX2 则会走四处。TXL 会走 probe 和 resume 的 enable，却跳过 suspend 和 remove 的 disable；TXLX 只在 remove disable，仍会在多次 suspend／resume 时累计有效时钟引用。该差异需要有有效 CCF 时钟才能引发计数不平衡。原 `di_get_vpu_clkb` 还会将有效的 `vpu_mux` 引用留在局部变量里。主机门槛对照及 0005 缺钟、成功、defer 对照均通过，记录在 `e900-port/local/whitebox/di-probe/check-clock-lifetime.py`。修复须兼顾其它板型既有的挂起时钟策略和引用所有权，当前先保留时钟写法。没有证据将该分支关联到 E900 默认黑屏。

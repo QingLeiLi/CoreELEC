@@ -394,6 +394,8 @@ DI 0099 补上 `buffer-size` 缺失或为零的拒绝路径。用固定主机源
 
 固定内核 `50c8e815` 的 `RDMA_RD_BITS` 会把注册失败的 `-1` 交给以句柄索引实例表的 RDMA 读取函数，且有效句柄返回的是仍在原位的位字段。`mc_pre_mv_irq` 等调用方按低位对齐字段消费，与直接读取合同一致。Linux 0100 拒绝无效 RDMA 句柄并将有效 RDMA 读值右对齐。主机使用实际函数和固定 `register.h` 的直接读取定义，复现原先 bit 24 返回 `1 << 24`，并验证修复后两路均返回 1，负句柄只走直接读取。DI pre RDMA 默认关闭，尚无证据将该可选路径关联到半屏或黑屏。 [固定内核 RDMA 读取](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/media/common/rdma/rdma_mgr.c#L642)
 
+DI 时钟对照确认，E900 默认 legacy 跳过可选 `vpu_clkb` 的 probe／挂起／恢复／解绑操作，已核 USB DTB 的 DI 节点未声明时钟。TXL/TXLX 则命中不对称的启停条件，存在有效时钟时会在恢复累计引用。基于固定源码及实际 DTB 的白盒范围见 A9-01，当前维持各板型时钟策略，等待对应板型的运行边界证据。 [DI 时钟生命周期](soc-gxlx2/A9-01-MEDIA-CLOCKS.md#di-可选时钟的生命周期复核)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
