@@ -29,15 +29,19 @@ index 881099f..32ad319 100644
  	ret = of_property_read_u32(gpu_dn,"sc_mpp",
  			&mpdata->sc_mpp);
  	if (ret) {
-@@ -552,6 +541,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+@@ -552,6 +541,10 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
  	}
  	_dev_info(&pdev->dev, "num of pp used most of time %d\n", mpdata->sc_mpp);
  
 +	mpdata->dvfs_table_size = 0;
- 	of_get_property(gpu_dn, "tbl", &length);
+-	of_get_property(gpu_dn, "tbl", &length);
++	if (!of_get_property(gpu_dn, "tbl", &length) || length <= 0 || length % sizeof(u32)) {
++		dev_err(&pdev->dev, "missing or malformed GPU DVFS table\n");
++		return -EINVAL;
++	}
  
  	length = length /sizeof(u32);
-@@ -588,6 +578,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+@@ -588,6 +581,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
  		}
  		if (is_meson_gxl_package_805Y()) {
  			if (dvfs_tbl->clk_freq >= GXBBM_MAX_GPU_FREQ) {
@@ -45,7 +49,7 @@ index 881099f..32ad319 100644
  				continue;
  			}
  		}
-@@ -621,6 +612,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+@@ -621,6 +615,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
  		if (ret) {
  			dev_notice(&pdev->dev, "read threshold failed\n");
  		}
@@ -53,7 +57,7 @@ index 881099f..32ad319 100644
  		dvfs_tbl->freq_index = i;
  		clk_item->clock = dvfs_tbl->clk_freq / 1000000;
  		clk_item->vol = dvfs_tbl->voltage;
-@@ -699,7 +691,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
+@@ -699,7 +694,7 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
  #endif
  	if (IS_ERR(mpdata->clk_mali)) {
  		dev_err(&pdev->dev, "failed to get clock pointer\n");
