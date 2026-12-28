@@ -33,3 +33,5 @@
 0099 拒绝缺失或为零的 `buffer-size`，防止稍后的可用缓冲数计算以零为除数。主机执行当前 probe，验证缺字段和零值均经已有路径回收资源，使用 `52045982509` DTB 的 `0x2fd000` 则通过，保持后续申请顺序。
 
 IRQ 请求审查用固定源码的实际注册段注入错误。pre 请求失败后仍执行后续初始化；若启用了 post 写回，成功的 post 请求还会覆盖 pre 的 errno。`52045982509` 的实际 DTB 未声明 `post-wr-support`，因此本板默认涉及前一种路径。probe 当前在请求 IRQ 前已注册接收端，且两个 handler 进入时就读 DI 寄存器。调整请求位置前须复核 handler 可运行的最早时刻和活动门槛，再用失败注入验证没有发布 provider／启动线程、已请求中断被释放及正常分支仍有中断。当前保持原请求与 ACK 顺序，不能用该缺陷解释未采样的黑屏。
+
+以固定内核 IRQ 实现补齐边界：共享处理器在请求成功后即可调用，`free_irq` 同步在途 handler，启用 `CONFIG_DEBUG_SHIRQ` 时移除后还可调用一次用于检查。早请求的离线候选在原请求位置才打开进入既有 handler 的门槛，释放前先关门槛，pre 或可选 post 失败均在接收端及线程发布前退出。主机执行候选实际包装函数和请求／释放逻辑，覆盖映射失败、probe defer、两个 request 失败、Canvas 失败回收、注册及释放中的模拟回调、正常 pre IRQ 分发。源码检查确认原 handler 和 ACK 代码不变。候选与对照程序保存在 `e900-port/local/whitebox/di-probe/`，待验证实际共享 IRQ 到达顺序和关机卸载后才决定是否纳入 decoder。 [固定内核 IRQ 请求和释放](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/kernel/irq/manage.c#L1537-L1554)
