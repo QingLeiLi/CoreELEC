@@ -98,6 +98,26 @@ def load(path):
     return report, files
 
 
+def validate_cached(path, image, metadata):
+    report, _ = load(path)
+    source = report['source']
+    board = metadata.get('board', {})
+    if (metadata.get('schema') != 2 or
+            source['run'] != str(metadata.get('run_id')) or
+            source['commit'] != metadata.get('port_source_commit') or
+            source['build_filename'] != metadata.get('build_filename') or
+            source['usb_image_sha256'] != metadata.get('sha256') or
+            board.get('board') != 'gxlx2_p291_1g_e900v21c' or
+            board.get('sha256') != report['files']['board.dtb']['sha256']):
+        raise ValueError('Cached inputs differ from selected build')
+    fat_readback = metadata.get('fat_readback', {})
+    for role, fat_name in ROLES.items():
+        if report['files'][role]['sha256'] != fat_readback.get(fat_name):
+            raise ValueError('Cached payload differs from USB build: '+role)
+    if not image.is_file() or image.is_symlink() or digest(image) != metadata['sha256']:
+        raise ValueError('Selected USB image differs from build digest')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--provenance', required=True, help='Recorded run/commit/files provenance JSON')

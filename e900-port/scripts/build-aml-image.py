@@ -523,16 +523,13 @@ def integrate_latest(private_radio=None, debugfs=None):
     work.mkdir(mode=0o700 if private_radio else 0o755)
     base = work_root/'android-base'
     input_dir = work_root/('inputs-'+str(run_id))
-    if not input_dir.exists():
+    if input_dir.exists():
+        inputs.validate_cached(input_dir/'inputs.json', image, meta)
+    else:
         metadata = work/'usb-metadata.json'
         metadata.write_text(json.dumps(meta, indent=2)+'\n')
         extractor = module('aml_extract', 'extract-aml-inputs.py')
         extractor.extract(image, metadata, tools['mcopy'], input_dir)
-    source, unused_files = inputs.load(input_dir/'inputs.json')
-    if (source['source']['run'] != str(run_id) or
-            source['source']['commit'] != source_commit or
-            source['source']['usb_image_sha256'] != meta['sha256']):
-        raise ValueError('Cached inputs differ from selected build')
     original = work/'original-bl'
     original.mkdir()
     subprocess.run([str(tools['gxlimg']), '--extract', str(base/'bootloader.PARTITION'), str(original)], check=True)

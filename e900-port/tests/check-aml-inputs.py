@@ -66,5 +66,22 @@ with tempfile.TemporaryDirectory(prefix='e900-aml-inputs-') as temporary:
     manifest.write_text(json.dumps(report))
     rejected(lambda: workspace.prepare('unused', 'unused', root, root/'out', None, manifest))
     assert not (root/'out').exists()
+    image = root/'usb.img.gz'
+    image.write_bytes(b'synthetic USB artifact')
+    usb['sha256'] = inputs.digest(image)
+    metadata.write_text(json.dumps(usb))
+    cached = root/'cached.json'
+    report = inputs.create(cached, provenance, metadata, files)
+    inputs.validate_cached(cached, image, usb)
+    image.write_bytes(b'wrong artifact under the original filename')
+    rejected(lambda: inputs.validate_cached(cached, image, usb))
+    image.write_bytes(b'synthetic USB artifact')
+    files['SYSTEM'].write_bytes(b'wrong but self-consistent cached payload')
+    report['files']['SYSTEM'].update(bytes=files['SYSTEM'].stat().st_size,
+                                     sha256=inputs.digest(files['SYSTEM']))
+    cached.write_text(json.dumps(report))
+    inputs.load(cached)
+    rejected(lambda: inputs.validate_cached(cached, image, usb))
 print('PASS: matching AML inputs, run/digest/DTB/role guards and legacy override exclusion')
+print('PASS: AML cache reuse rejects a changed USB image or self-consistent mismatched FAT payload')
 print('PENDING: internal eMMC integration, final AML and physical flash validation')
