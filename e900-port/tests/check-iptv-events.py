@@ -66,6 +66,23 @@ events.sample(1 + observer['REPORT_INTERVAL'], {'5678': sockets['1234']}, {}, {}
 assert events.unmatched_buffers == {} and events.buffers == {}
 print('PASS: delayed buffer matching expires and rejects a mismatched endpoint')
 
+# A pressure sample can precede the FFmpeg capacity line and have zero drops.
+events = observer['Events']()
+half = buffer_info['actual'] // 2
+socket = dict(sockets['1234'], drops=0)
+events.sample(1, {'1234': dict(socket, queue_bytes=half)}, {}, {})
+events.sample(2, {'1234': socket}, {}, {}, buffers={'1234': buffer_info})
+report = events.sample(6, {}, {}, {})
+assert report['udp_queue_at_least_half_capacity'] == ['1234']
+assert report['queue_peak_bytes']['1234'] == half
+assert report['receive_buffer']['1234']['actual'] == 2 * half
+assert 'udp_drops' not in report and 'drops_already_present' not in report
+for peak, capacity in ((half - 1, {'1234': buffer_info}), (half, {})):
+    events = observer['Events']()
+    events.sample(1, {'1234': dict(socket, queue_bytes=peak)}, {}, {}, buffers=capacity)
+    assert events.sample(6, {'1234': socket}, {}, {}) is None
+print('PASS: measured UDP queue pressure is reported even with zero drops')
+
 with tempfile.TemporaryDirectory() as directory:
     proc = Path(directory)
     boot = proc / 'sys/kernel/random/boot_id'

@@ -219,6 +219,12 @@ class Events:
 
         if now - self.window_start < REPORT_INTERVAL:
             return None
+        # Keep a measured 50% headroom violation even if no UDP drops or
+        # playback errors occurred. A requested buffer size is not capacity.
+        pressure = [inode for inode, info in self.window_buffers.items()
+                    if 0 < info['actual'] <= 2 * self.queue_peaks[inode]]
+        if pressure:
+            self.pending['udp_queue_at_least_half_capacity'] = pressure
         report = None
         if self.pending:
             report = dict(from_boottime=round(self.window_start, 3), to_boottime=round(now, 3),
