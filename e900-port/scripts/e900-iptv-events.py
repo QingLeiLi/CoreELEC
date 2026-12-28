@@ -255,8 +255,16 @@ def main():
             sockets = kodi_sockets(process)
             logs, av_queue, buffers, decoders = None, None, None, None
             if sockets or events.sockets or visual_markers:
-                logs, av_queue, buffers = cursor.read(process)
-                decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else None
+                # A rotating log or unavailable decoder must not suppress HDMI
+                # evidence or consume the prior samples for this Kodi process.
+                try:
+                    logs, av_queue, buffers = cursor.read(process)
+                except OSError:
+                    pass
+                try:
+                    decoders = decoder_counters(DECODER.read_text())
+                except OSError:
+                    pass
             now = time.clock_gettime(time.CLOCK_BOOTTIME)
             report = events.sample(now, sockets, decoders, logs, av_queue, display_state(), buffers)
             if report:

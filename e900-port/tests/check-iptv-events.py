@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as directory:
                                             CalledProcessError=RuntimeError))
     output = StringIO()
     with patch.dict(main.__globals__, mocks), patch.object(observer['LogCursor'], 'read',
-            return_value=({}, None, {})) as read_log, redirect_stdout(output):
+            side_effect=FileNotFoundError('log rotating')) as read_log, redirect_stdout(output):
         try:
             main()
         except StopIteration:
@@ -111,5 +111,5 @@ with tempfile.TemporaryDirectory() as directory:
     assert [sample['boottime'] for sample in event['context']] == list(range(4, 16))
     assert all(sample['sockets'] == {} for sample in event['context'])
     assert [sample['boottime'] for sample in event['context'] if sample['display']['ready'] == '0'] == [9]
-    assert all(sample['decoders'] is None and sample['kodi_events'] is None for sample in event['context'][:-1])
-print('PASS: idle menu flash marker preserves preceding HDMI samples without polling the idle Kodi log')
+    assert all(sample['decoders'] is None and sample['kodi_events'] is None for sample in event['context'])
+print('PASS: idle menu flash marker preserves preceding HDMI samples across log rotation')
