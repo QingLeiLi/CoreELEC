@@ -392,6 +392,8 @@ Linux 0098 进一步复现并修复 Canvas 耗尽后的 probe 退出路径。主
 
 DI 0099 补上 `buffer-size` 缺失或为零的拒绝路径。用固定主机源码对照，原路径在两种情况下均会走到预期用于计算缓冲数的零值，修复后提前清理并返回错误。实际 USB DTB 的正常值 `0x2fd000`、Canvas 耗尽及 probe 早期回归均通过。IRQ 的失败注入另确认 pre 申请失败后仍执行后续初始化，默认 E900 的 post 写回不启用。IRQ 修复需先核 handler 活动门槛及清理顺序，未改变当前 ISR。 [DI probe 校验与中断回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
 
+固定内核 `50c8e815` 的 `RDMA_RD_BITS` 会把注册失败的 `-1` 交给以句柄索引实例表的 RDMA 读取函数，且有效句柄返回的是仍在原位的位字段。`mc_pre_mv_irq` 等调用方按低位对齐字段消费，与直接读取合同一致。Linux 0100 拒绝无效 RDMA 句柄并将有效 RDMA 读值右对齐。主机使用实际函数和固定 `register.h` 的直接读取定义，复现原先 bit 24 返回 `1 << 24`，并验证修复后两路均返回 1，负句柄只走直接读取。DI pre RDMA 默认关闭，尚无证据将该可选路径关联到半屏或黑屏。 [固定内核 RDMA 读取](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/media/common/rdma/rdma_mgr.c#L642)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

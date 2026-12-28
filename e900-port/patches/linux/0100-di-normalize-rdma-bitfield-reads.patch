@@ -1,0 +1,21 @@
+Subject: [E900] Match the DI RDMA bitfield read to the direct read
+
+The direct path returns a right-aligned field. Match this when a DI
+consumer reads the RDMA state, and use the direct path if channel
+registration failed.
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -9587,9 +9587,9 @@
+ unsigned int RDMA_RD_BITS(unsigned int adr, unsigned int start,
+ 			  unsigned int len)
+ {
+-	if (de_devp->rdma_handle && di_pre_rdma_enable)
+-		return rdma_read_reg(de_devp->rdma_handle, adr) &
+-		       (((1 << len) - 1) << start);
++	if (de_devp->rdma_handle > 0 && di_pre_rdma_enable)
++		return (rdma_read_reg(de_devp->rdma_handle, adr) >> start) &
++		       ((1UL << len) - 1UL);
+ 	else
+ 		return Rd_reg_bits(adr, start, len);
+ }
