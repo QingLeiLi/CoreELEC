@@ -1,0 +1,19 @@
+Subject: [E900] handle short XMLTV start dates when deriving first aired
+
+An XMLTV start date can omit the day. If the programme also contains a
+full original air date, taking a suffix at offset eight can throw before
+the entry is published. Append the time suffix only when present.
+
+--- a/src/iptvsimple/data/EpgEntry.cpp
++++ b/src/iptvsimple/data/EpgEntry.cpp
+@@ -245,7 +245,9 @@ bool EpgEntry::UpdateFrom(const xml_node& programmeNode, const std::string& id,
+     static const std::regex dateRegex("^[1-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]");
+     if (std::regex_match(dateString, dateRegex))
+     {
+-      long long tmpDate = ParseDateTime(dateString.substr(0, DATESTRING_LENGTH) + strStart.substr(DATESTRING_LENGTH));
++      const std::string startSuffix = strStart.size() > DATESTRING_LENGTH
++                                          ? strStart.substr(DATESTRING_LENGTH) : std::string{};
++      const long long tmpDate = ParseDateTime(dateString + startSuffix);
+       // Protect against negative time_t which can crash on some platforms such as localtime_s on Windows
+       if (tmpDate < 0)
+       {
