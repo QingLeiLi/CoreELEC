@@ -29,3 +29,7 @@
 继续核对 `di_probe`。在 `of_reserved_mem_device_init` 前，旧实现分配失败可能返回 0、遗留设备数据，并把 `device_create` 的错误指针当成有效对象。0097 提前核对 DT 匹配，按取得资源清理 cdev、设备数据、class 和设备号，同时保留原始 errno。主机按七处早期失败逐一注入，再走正常入口，均通过。另确认 `di_get_canvas` 的调用在 reserved memory、IRQ 映射和可选 RDMA／时钟准备之后，0096 仅回滚 Canvas 组，整段后期 probe 资源清理仍待核对。 [固定内核的 device_create 合同](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/core.c)
 
 0098 补齐 Canvas 耗尽时退出 probe 的清理。分组申请在实际 CMA 分页、IRQ 映射、RDMA 注册和时钟启用之前完成，仍用归一化后的 CMA 配置判定 mode 2；该步失败时仅在保留内存附着成功的情况下解除附着，并撤回已发布设备及对象。主机执行实际 probe 前段，覆盖附着成功和未附着、CMA 模式 1 和 2 的失败及一次正常重试。此前七处早期失败及 Canvas 分组回滚也通过。独立的 IRQ、RDMA 和时钟自身失败以及成功绑定后的解绑清理待另核对。
+
+0099 拒绝缺失或为零的 `buffer-size`，防止稍后的可用缓冲数计算以零为除数。主机执行当前 probe，验证缺字段和零值均经已有路径回收资源，使用 `52045982509` DTB 的 `0x2fd000` 则通过，保持后续申请顺序。
+
+IRQ 请求审查用固定源码的实际注册段注入错误。pre 请求失败后仍执行后续初始化；若启用了 post 写回，成功的 post 请求还会覆盖 pre 的 errno。`52045982509` 的实际 DTB 未声明 `post-wr-support`，因此本板默认涉及前一种路径。probe 当前在请求 IRQ 前已注册接收端，且两个 handler 进入时就读 DI 寄存器。调整请求位置前须复核 handler 可运行的最早时刻和活动门槛，再用失败注入验证没有发布 provider／启动线程、已请求中断被释放及正常分支仍有中断。当前保持原请求与 ACK 顺序，不能用该缺陷解释未采样的黑屏。

@@ -1,0 +1,47 @@
+Subject: [E900] Reject a missing or zero DI buffer-size before resource setup
+
+The later buffer-count calculation divides by buffer-size. A failed DT
+read or a zero property must leave via the probe cleanup path before
+allocating inputs or starting the driver.
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -9969,8 +9969,12 @@
+ 
+ 	ret = of_property_read_u32(pdev->dev.of_node,
+ 		"buffer-size", &(di_devp->buffer_size));
+-	if (ret)
+-		pr_err("DI-%s: get buffer size error.\n", __func__);
++	if (ret || !di_devp->buffer_size) {
++		pr_err("DI-%s: missing or zero buffer-size.\n", __func__);
++		if (!ret)
++			ret = -EINVAL;
++		goto fail_setup;
++	}
+ 
+ 	/* set flag to indicate that post_wr is supportted */
+ 	ret = of_property_read_u32(pdev->dev.of_node,
+@@ -10009,7 +10013,7 @@
+ 	if (di_get_canvas()) {
+ 		pr_dbg("DI get canvas error.\n");
+ 		ret = -EEXIST;
+-		goto fail_canvas;
++		goto fail_setup;
+ 	}
+ #endif
+ 
+@@ -10128,13 +10132,11 @@
+ 	di_pr_info("%s:ok\n", __func__);
+ 	return ret;
+ 
+-#ifdef DI_USE_FIXED_CANVAS_IDX
+-fail_canvas:
++fail_setup:
+ 	if (!reserved_mem_ret)
+ 		of_reserved_mem_device_release(&pdev->dev);
+ 	platform_set_drvdata(pdev, NULL);
+ 	device_destroy(di_clsp, di_devp->devt);
+-#endif
+ fail_device_create:
+ 	cdev_del(&di_devp->cdev);
+ fail_cdev_add:

@@ -390,6 +390,8 @@ DI probe 的早期申请另发现返回值与资源回滚缺口。Linux 0097 在
 
 Linux 0098 进一步复现并修复 Canvas 耗尽后的 probe 退出路径。主机检验该失败发生时不再进入 CMA 分页、IRQ 映射、RDMA 注册和时钟启用，已附着的保留内存、已发布设备和早期资源均被清理，正常重试能取得预期资源。最小 decoder 接入共 137 个补丁。完整 ARM、IRQ／RDMA／时钟自身失败路径和实机待验。 [Canvas 耗尽回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
 
+DI 0099 补上 `buffer-size` 缺失或为零的拒绝路径。用固定主机源码对照，原路径在两种情况下均会走到预期用于计算缓冲数的零值，修复后提前清理并返回错误。实际 USB DTB 的正常值 `0x2fd000`、Canvas 耗尽及 probe 早期回归均通过。IRQ 的失败注入另确认 pre 申请失败后仍执行后续初始化，默认 E900 的 post 写回不启用。IRQ 修复需先核 handler 活动门槛及清理顺序，未改变当前 ISR。 [DI probe 校验与中断回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
