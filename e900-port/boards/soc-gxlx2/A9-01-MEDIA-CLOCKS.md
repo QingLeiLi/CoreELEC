@@ -32,3 +32,7 @@
 ## DI 可选时钟的生命周期复核
 
 取现行 DI probe、suspend、resume、remove 的实际代际判断和 0066 的能力函数做主机对照。E900 默认 legacy 下，四处均跳过该可选时钟，核对的 `52045982509` DTB 中该节点也无 `clocks` 和 `clock-names`。显式关闭 legacy 的 GXLX2 则会走四处。TXL 会走 probe 和 resume 的 enable，却跳过 suspend 和 remove 的 disable；TXLX 只在 remove disable，仍会在多次 suspend／resume 时累计有效时钟引用。该差异需要有有效 CCF 时钟才能引发计数不平衡。原 `di_get_vpu_clkb` 还会将有效的 `vpu_mux` 引用留在局部变量里。主机门槛对照及 0005 缺钟、成功、defer 对照均通过，记录在 `e900-port/local/whitebox/di-probe/check-clock-lifetime.py`。修复须兼顾其它板型既有的挂起时钟策略和引用所有权，当前先保留时钟写法。没有证据将该分支关联到 E900 默认黑屏。
+
+## 共享媒体时钟的请求归属
+
+固定媒体源码 `60561618` 的 `amports_switch_gate` 丢弃内部返回，现行 amstream 和 V4L2 启动分支也未逐个保存 gate 是否成功。`52045982509` 的实际 `/mesonstream` 绑定包括 `parser_top`、`demux`、`vdec`，此问题与 DI 的可选时钟分开。主机执行固定源码的真实 gate 函数：首个 prepare 失败后，第二个请求不再启钟。另对照只在共享 helper 返回错误且不记失败引用的候选：第二个请求成功启钟，但第一个调用者仍按现有行为执行 release，会把第二个使用者的时钟关掉。原始对照 `e900-port/local/whitebox/media-gate/check.py`。因此错误传播须与调用者的逐 gate 持有记录和失败回滚一同验证，覆盖失败后重试、两使用者交错、缺失可选时钟、Stop/replay。仅改 helper 的候选保留为反例，未纳入 decoder。 [固定媒体 gate 实现](https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/common/media_clock/switch/amports_gate.c)
