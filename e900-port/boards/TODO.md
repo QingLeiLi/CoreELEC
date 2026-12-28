@@ -2,7 +2,7 @@
 
 以 [当前状态与证据](VD1-VPP-CONVERGENCE.md) 为基准。新镜像先用 U 盘，画面观察或拔插等步骤在用户确认后进行。
 
-12 月 29 日用户报告 U 盘启动失败，随后确认 eMMC 已显示菜单。两个历史管理地址的 SSH 已响应，当前公钥未通过认证，U 盘日志及当前 boot 仍待读回。上次成功启动并读回的 USB 构建为 `52045982509`。下一版合并验证 IPTV 三项取证、HDMI 晚接日志、Wi-Fi 扫描回退、暂停菜单校准和极简桌面 1.1.6。IPTV 排查顺序为半屏、接收缓存溢出、稳播闪屏。
+12 月 29 日 eMMC 已显示菜单并取得版本读回。U 盘是 `52045982509`，数据分区的 ext4 日志恢复校验失败，USB 未留下新的 Kodi 日志。下一版合并验证 IPTV 三项取证、HDMI 晚接日志、Wi-Fi 扫描回退、暂停菜单校准和极简桌面 1.1.6。IPTV 排查顺序为半屏、接收缓存溢出、稳播闪屏。
 
 ## 构建预检
 
@@ -77,7 +77,7 @@
   - 实际 DTB 已按 FAT 读回摘要核对，可命中 E900 板型判断。`52131287351` 对应源码已含 0010，设备上仍待核对模块、能力和普通扫描。
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
-  - 12 月 29 日 U 盘启动失败待定位。先只读核对当前启动盘和 U 盘镜像，再与 `52045982509` 成功启动的记录对照，保留现有 eMMC。
+  - 12 月 29 日确认 eMMC 启动，U 盘四个引导文件摘要吻合，`/dev/sda2` 的 JBD2 日志校验失败。已只读采集，待获授权后备份并修复或重建 U 盘的数据分区，再验证启动。
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)
   - DI 的 Canvas 分组申请已补失败回滚，固定源码主机对照覆盖逐组失败、重试及共享索引，待 ARM 和整机验证。 [Canvas 回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
   - DI probe 早期七处失败和 Canvas 耗尽后的资源回滚均通过主机对照。IRQ、RDMA、时钟自身失败及成功绑定后的解绑清理仍待核对。

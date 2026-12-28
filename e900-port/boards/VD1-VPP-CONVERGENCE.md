@@ -304,6 +304,10 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 用户确认 eMMC 已显示 Kodi 菜单，并授权只读查看 U 盘日志。历史无线及 IPTV 专口的 SSH 端口已响应，已知主机密钥匹配，但当前公钥均未获设备接受。未取得 U 盘分区、日志或当前 boot 读回，未挂载或改盘。待取得有效管理访问后，先确认 U 盘设备身份与挂载状态，再只读检查 `/storage` 的日志及最近记录时间。
 
+按用户指定的默认 SSH 认证登录，当前 boot `5db4a1ff-4706-4ef6-815c-c2e09f2e4e4c`，版本 `20261211070055`，`/flash=/dev/bootfiles`、`/storage=/dev/data`，确认在 eMMC。Netac OnlyDisk 为 `/dev/sda`，`/dev/sda1` 的 `s905_autoscript`、`e900-Image`、`e900-uInitrd` 和 `dtb.img` 均匹配 `52045982509` 构建读回。当前 eMMC 启动后约 21.94 秒，JBD2 在 `/dev/sda2` 恢复日志时报告多块校验失败，22.68 秒记录恢复失败及 `EXT4-fs (sda2): error loading journal`。
+
+`/dev/sda2` 以 `ro,noload` 挂载并当场卸载。USB `kodi.log` 最晚为 12 月 27 日 23:42，`kodi.old.log` 的 `EGL_BAD_ALLOC` 是同日已归档的旧事件。本轮无新 Kodi 日志或 pstore。未挂载状态下 `e2fsck -fn` 明确跳过日志恢复，报空闲块及 inode 计数不一致，返回 0 不能证明日志可恢复。已确认 USB `/storage` 当前普通挂载失败，足以阻止依赖该分区的正常 USB 启动；本次尝试是否已进入 USB 内核仍无同轮证据。只读结果 `e900-port/local/cloud-artifacts/52045982509/usb-boot-failure-20261229/ext4-readonly.txt`。未修改 U 盘、eMMC 或播放状态。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
