@@ -147,6 +147,22 @@ assert change['video_events'][-1]['event'] == 'mif_source_geometry'
 assert change['video_events'][-1]['width'] == 4096
 assert change['normal_rdma_batches'] == [{'prepare': carry[0], 'geometry_words': [carry[1]],
                                            'terminal': carry[-1]}]
+assert change['last_blend_observation_before_window'] is None
+blend_on = dict(rows[0], reg=5, value=3, aux=9)
+disable = dict(rows[0], reg=2, value=1, aux=0)
+switch = dict(rows[4], reg=4, handle=0xff, value=0, aux=1)
+blend_off = dict(rows[4], reg=5, value=34, aux=0)
+lifecycle = [dict(r, index=i, stamp=300+i) for i, r in enumerate(
+    [blend_on, *prefix[:7], disable, switch, blend_off, *prefix[7:]])]
+change, = M['geometry'](dict(capture, pages=pages(lifecycle), records=lifecycle,
+                            state=dict(capture['state'], count=len(lifecycle))))['transitions']
+assert change['last_blend_observation_before_window']['enabled'] == 1
+assert [r['event'] for r in change['video_events'] if r['reg'] in (2, 4, 5)] == [
+    'disable', 'layer_switch', 'blend_state']
+disable_event, switch_event, blend_event = [r for r in change['video_events'] if r['reg'] in (2, 4, 5)]
+assert (disable_event['previous_disable'], disable_event['requested_disable']) == (0, 1)
+assert (switch_event['target_layer'], switch_event['requested_on']) == (0xff, 0)
+assert (blend_event['enabled'], blend_event['global_output'], blend_event['disable_raw']) == (0, 1, 1)
 # A phase or blend-window update matters even when no packed size is written.
 for reg in (0x1d0e, 0x1d11, 0x1d1c, 0x1d21):
     carry[1]['reg'] = reg

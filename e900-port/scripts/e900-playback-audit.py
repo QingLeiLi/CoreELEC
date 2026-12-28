@@ -241,6 +241,12 @@ RETURN_REASONS = {
 
 def event_detail(row):
     result = dict(row, event=EVENTS.get(row['reg'], 'unknown'))
+    if row['reg'] == 2:
+        result.update(requested_disable=row['value'], previous_disable=row['aux'])
+    if row['reg'] == 4:
+        result.update(target_layer=row['handle'], requested_on=row['value'], previous_onoff=row['aux'])
+    if row['reg'] == 5:
+        result.update(blend_state(row))
     if row['reg'] in RETURN_REASONS:
         result['return_reason'] = RETURN_REASONS[row['reg']].get(row['value'], 'unknown')
     if row['reg'] in (19, 20, 21):
@@ -407,6 +413,7 @@ def geometry(doc):
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
     mif_sources = [r for r in calls if r['reg'] == 21 and r['value'] and r['aux']]
     frame_indices = [r['index'] for r in frames]
+    blend_indices = [r['index'] for r in calls if r['reg'] == 5]
     batches = collections.defaultdict(list)
     for r in rows:
         if r['source'] == 2 and (r['kind'] in (3, 5, 6)
@@ -425,6 +432,7 @@ def geometry(doc):
         start = frame_indices[first] if first >= 0 else 0
         end = frame_indices[last] + 1 if last < len(frames) else len(rows)
         window = rows[start:end]
+        prior_blend = bisect_left(blend_indices, start) - 1
         writes = [r for r in window if r['source'] in (2, 4) and r['kind'] == 4
                   and r['reg'] in GEOMETRY_REGS]
         seen = dict.fromkeys((r['handle'], r['batch']) for r in writes if r['source'] == 2)
@@ -443,8 +451,10 @@ def geometry(doc):
         transitions.append({
             'before': event_detail(old), 'after': event_detail(new),
             'window_indices': [start, end-1],
+            'last_blend_observation_before_window': (
+                event_detail(rows[blend_indices[prior_blend]]) if prior_blend >= 0 else None),
             'video_events': [event_detail(r) for r in window if r['source'] == 1 and r['kind'] == 2
-                             and r['reg'] in (1, 3, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21)],
+                             and r['reg'] in (1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21)],
             'geometry_writes': writes,
             'normal_rdma_batches': geometry_batches,
             'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
@@ -463,6 +473,7 @@ def geometry(doc):
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
                             'Toggle/DCU dimensions describe their frame arguments; MIF source dimensions describe the software-selected input.',
                             'The session value is a lifecycle epoch. A new epoch can still carry an old frame.',
+                            'Layer requests and blend state describe software. An earlier blend observation does not establish state at the window boundary.',
                             'Window proximity does not associate RDMA batches with a specific frame.',
                             'Prepared writes, IRQ/cancel, and safe readbacks do not establish the displayed picture.',
                             'Missing entries are gaps in recorded evidence.']}
