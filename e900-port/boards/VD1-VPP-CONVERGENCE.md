@@ -324,6 +324,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 本轮只复核已有材料。下次若自然出现黑屏，先保留电视的「无信号」或锁定模式、目视起止时间和最后可见内容。设备仍可管理时，只读归档该 boot 的启动盘、HDMI/EDID、Kodi 调用 ID、GUI swap 及内核与 journal 的单调时间，并用采样时的墙钟与 boottime 对齐目视记录。失败若发生在 SSH 可用之前，需要已获授权的独立取证途径，优先保存串口的 U-Boot、内核以及 `init.check_disks`、`init.mount_storage`、`init.switch_root` 标记。挂载或切根未通过时追 USB 启动；已进入 Kodi 时再按建窗、swap 与电视信号分支核对。身份、时钟或正常参考缺失时保留现场，暂不切换显示策略。重启、切台、物理操作和修盘仍须单独授权。未执行 A1，待审计。
 
+已准备一次性只读脚本 [e900-display-incident.py](../scripts/e900-display-incident.py)。下次管理通道可用时，经已核实身份的 SSH 会话把脚本送给设备端的 `python3 -`，标准输出保存在主机。输出记录两端 boot ID、Kodi 调用 ID、挂载、HDMI 状态、分组内核事件和 journal 的单调及墙钟时间。日志有行数或读取量上限，采集失败单独标记。调用 ID 不同的 Kodi 日志不能拼成一次调用，墙钟偏移发生跳变的区段需要另外对时。主机用现有 eMMC 摘录和模拟服务验证异常仍留存，本轮未部署或执行实机采集。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
