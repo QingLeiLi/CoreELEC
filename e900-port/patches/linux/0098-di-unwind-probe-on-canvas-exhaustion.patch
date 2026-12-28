@@ -1,0 +1,179 @@
+Subject: [E900] Cleanly unwind DI probe when Canvas allocation fails
+
+Select Canvas groups before allocating CMA pages, mapping IRQs,
+registering RDMA or enabling clocks. If Canvas setup fails, release
+the reserved-memory attachment and unpublish the DI device.
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -9857,7 +9857,7 @@
+ 
+ static int di_probe(struct platform_device *pdev)
+ {
+-	int ret = 0;
++	int ret = 0, reserved_mem_ret;
+ 	struct di_dev_s *di_devp = NULL;
+ 
+ 	const struct of_device_id *match;
+@@ -9924,8 +9924,8 @@
+ 	dev_set_drvdata(di_devp->dev, di_devp);
+ 	platform_set_drvdata(pdev, di_devp);
+ 
+-	ret = of_reserved_mem_device_init(&pdev->dev);
+-	if (ret != 0)
++	reserved_mem_ret = of_reserved_mem_device_init(&pdev->dev);
++	if (reserved_mem_ret)
+ 		pr_info("DI no reserved mem.\n");
+ 	ret = of_property_read_u32(pdev->dev.of_node,
+ 		"flag_cma", &(di_devp->flag_cma));
+@@ -9939,8 +9939,8 @@
+ 	di_devp->h_sc_down_en = pre_hsc_down_en;
+ 
+ 	pr_info("di:flag_cma=%d\n", di_devp->flag_cma);
++#ifdef CONFIG_CMA
+ 	if (di_devp->flag_cma >= 1) {
+-#ifdef CONFIG_CMA
+ 		di_devp->pdev = pdev;
+ 		di_devp->flags |= DI_MAP_FLAG;
+ 		if (di_devp->flag_cma == 1
+@@ -9960,6 +9960,61 @@
+ 		}
+ 
+ 		pr_info("DI: CMA size 0x%x.\n", di_devp->mem_size);
++	}
++#endif
++	/* mutex_init(&di_devp->cma_mutex); */
++	INIT_LIST_HEAD(&di_devp->pq_table_list);
++
++	atomic_set(&di_devp->pq_flag, 0);
++
++	ret = of_property_read_u32(pdev->dev.of_node,
++		"buffer-size", &(di_devp->buffer_size));
++	if (ret)
++		pr_err("DI-%s: get buffer size error.\n", __func__);
++
++	/* set flag to indicate that post_wr is supportted */
++	ret = of_property_read_u32(pdev->dev.of_node,
++				"post-wr-support",
++				&(di_devp->post_wr_support));
++	if (ret)
++		post_wr_support = 0;
++	else
++		post_wr_support = di_devp->post_wr_support;
++
++	ret = of_property_read_u32(pdev->dev.of_node,
++		"nr10bit-support",
++		&(di_devp->nr10bit_support));
++	if (ret)
++		nr10bit_support = 0;
++	else
++		nr10bit_support = di_devp->nr10bit_support;
++
++	memset(&di_post_stru, 0, sizeof(di_post_stru));
++	di_post_stru.next_canvas_id = 1;
++#ifdef DI_USE_FIXED_CANVAS_IDX
++	if (IS_ENABLED(CONFIG_ARM64) &&
++	    e900_di_legacy && is_meson_gxlx2_cpu()) {
++		int requested = e900_di_mc_trial;
++
++		if (requested == -1)
++			requested = of_machine_is_compatible("skyworth,e900v21c") ? 2 : 0;
++		e900_di_mc_mode = 0;
++		if (requested > 0 && requested <= 2 && di_devp->flag_cma == 1 &&
++		    !nr10bit_support && default_width == 1920 && default_height == 1080)
++			e900_di_mc_mode = requested;
++		pr_info("E900-DI-MC probe requested=%d selected=%u cma=%u nr10=%u\n",
++			requested, e900_di_mc_mode, di_devp->flag_cma,
++			nr10bit_support);
++	}
++	if (di_get_canvas()) {
++		pr_dbg("DI get canvas error.\n");
++		ret = -EEXIST;
++		goto fail_canvas;
++	}
++#endif
++
++	if (di_devp->flag_cma >= 1) {
++#ifdef CONFIG_CMA
+ 		if (di_devp->flag_cma == 2) {
+ 			if (di_cma_alloc_total(di_devp))
+ 				atomic_set(&di_devp->mem_flag, 1);
+@@ -9969,11 +10024,6 @@
+ 	} else {
+ 			atomic_set(&di_devp->mem_flag, 1);
+ 	}
+-	/* mutex_init(&di_devp->cma_mutex); */
+-	INIT_LIST_HEAD(&di_devp->pq_table_list);
+-
+-	atomic_set(&di_devp->pq_flag, 0);
+-
+ 	di_devp->pre_irq = irq_of_parse_and_map(pdev->dev.of_node, 0);
+ 	pr_info("pre_irq:%d\n",
+ 		di_devp->pre_irq);
+@@ -10001,51 +10051,7 @@
+ 		#endif
+ 	}
+ 	di_devp->flags &= (~DI_SUSPEND_FLAG);
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-		"buffer-size", &(di_devp->buffer_size));
+-	if (ret)
+-		pr_err("DI-%s: get buffer size error.\n", __func__);
+-
+-	/* set flag to indicate that post_wr is supportted */
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-				"post-wr-support",
+-				&(di_devp->post_wr_support));
+-	if (ret)
+-		post_wr_support = 0;
+-	else
+-		post_wr_support = di_devp->post_wr_support;
+-
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-		"nr10bit-support",
+-		&(di_devp->nr10bit_support));
+-	if (ret)
+-		nr10bit_support = 0;
+-	else
+-		nr10bit_support = di_devp->nr10bit_support;
+-
+-	memset(&di_post_stru, 0, sizeof(di_post_stru));
+-	di_post_stru.next_canvas_id = 1;
+-#ifdef DI_USE_FIXED_CANVAS_IDX
+-	if (IS_ENABLED(CONFIG_ARM64) &&
+-	    e900_di_legacy && is_meson_gxlx2_cpu()) {
+-		int requested = e900_di_mc_trial;
+-
+-		if (requested == -1)
+-			requested = of_machine_is_compatible("skyworth,e900v21c") ? 2 : 0;
+-		e900_di_mc_mode = 0;
+-		if (requested > 0 && requested <= 2 && di_devp->flag_cma == 1 &&
+-		    !nr10bit_support && default_width == 1920 && default_height == 1080)
+-			e900_di_mc_mode = requested;
+-		pr_info("E900-DI-MC probe requested=%d selected=%u cma=%u nr10=%u\n",
+-			requested, e900_di_mc_mode, di_devp->flag_cma,
+-			nr10bit_support);
+-	}
+-	if (di_get_canvas()) {
+-		pr_dbg("DI get canvas error.\n");
+-		ret = -EEXIST;
+-		return ret;
+-	}
+-#endif
++
+ 	de_devp->local_meta_size =
+ 		LOCAL_META_BUFF_SIZE *
+ 		(MAX_IN_BUF_NUM + MAX_POST_BUF_NUM +
+@@ -10122,6 +10128,13 @@
+ 	di_pr_info("%s:ok\n", __func__);
+ 	return ret;
+ 
++#ifdef DI_USE_FIXED_CANVAS_IDX
++fail_canvas:
++	if (!reserved_mem_ret)
++		of_reserved_mem_device_release(&pdev->dev);
++	platform_set_drvdata(pdev, NULL);
++	device_destroy(di_clsp, di_devp->devt);
++#endif
+ fail_device_create:
+ 	cdev_del(&di_devp->cdev);
+ fail_cdev_add:

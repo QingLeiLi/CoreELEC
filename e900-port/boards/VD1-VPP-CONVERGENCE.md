@@ -388,6 +388,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 DI probe 的早期申请另发现返回值与资源回滚缺口。Linux 0097 在发布字符设备前核对 DT 匹配，保留内存申请和 `device_create` 失败的 errno，并回收已申请的早期资源。固定源码主机覆盖七处失败与正常重试，Canvas 回归仍通过。reserved memory 之后的 probe 清理以及黑屏现场关联待核。 [探测回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
 
+Linux 0098 进一步复现并修复 Canvas 耗尽后的 probe 退出路径。主机检验该失败发生时不再进入 CMA 分页、IRQ 映射、RDMA 注册和时钟启用，已附着的保留内存、已发布设备和早期资源均被清理，正常重试能取得预期资源。最小 decoder 接入共 137 个补丁。完整 ARM、IRQ／RDMA／时钟自身失败路径和实机待验。 [Canvas 耗尽回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
