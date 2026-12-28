@@ -342,6 +342,10 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 若后续获准做 SSH 上线前的串口取证，须先在正常参考上证明三个 init 阶段标记能被实际录到。已核对 `52045982509` 原包的 USB 脚本设为 `console=ttyS0,115200 console=tty0 loglevel=4`，计时标记以信息级写入内核缓冲，默认 console 输出可能过滤这些行。串口缺行时保留已有的 U-Boot 与内核错误输出，阶段标记视为未知。授权任何重试前还须考虑原包的 `check_disks` 默认可修复卷，启动损坏的原盘本身就可能写盘。当前没有可用串口记录，也未修改 bootargs。
 
+从原包提取的 `/init` 还会主动把 `/proc/sys/kernel/printk` 的 console 级别设为 1。仅提高 bootargs 的 `loglevel` 无法保持 init 阶段标记可见。准备串口参考时，可在经授权的对照盘上核对 `loglevel=7 nopkmute` 是否实际保留信息级输出，避免启用会强制 splash 的 `debugging` 参数。同时检查 `fsck` 的原始输出和后续实际挂载。主机对原包函数注入返回码，确认 `fsck` 0、1、重试耗尽后的 8 和一般错误 16 都可以产生 `init.check_disks.end rc=0`。4 进入强制修复，2 进入重启。注入全部 mount 尝试失败时，代码进入调试 shell，退出后才返回 1。因此单条 `check_disks.end rc=0` 不能证明卷通过检查，缺少 end 也要结合串口输出判断停点。
+
+同 eMMC boot `5db4a1ff` 按先前授权临时以 `ro,noload` 挂载原盘 `sda2` 读取根目录，`init.log`、`init-previous.log`、`fsck.log` 均不存在。采样已卸载，分区写完成、合并写和写扇区数仍为 `32/17/392`。原包平时将检查日志放在 `/dev`，并在后段尝试把 init 日志移动到已挂载的存储。此次文件缺失无法排除在挂载前中断。原始记录为 `usb-init-log-readonly.txt` 和 `init-storage-branch-host-check.txt`。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
