@@ -1,0 +1,44 @@
+Subject: [E900] reject XMLTV programme timestamps with no parsed year
+
+An unreadable start could fall back to 2000-01-01 and pass the duration
+and refresh-window checks when the stop date was valid. Preserve partial
+dates and existing timezone parsing while rejecting that fallback for
+programme start and stop.
+
+--- a/src/iptvsimple/data/EpgEntry.cpp
++++ b/src/iptvsimple/data/EpgEntry.cpp
+@@ -126,7 +126,7 @@ long long GetUTCTime(int year, int mon, int mday, int hour, int min, int sec)
+   return (((MakeTime(y, m, mday) - MakeTime(1970 + 99, 12, 1)) * 24 + hour) * 60 + min) * 60 + sec;
+ }
+ 
+-long long ParseDateTime(const std::string& strDate)
++long long ParseDateTime(const std::string& strDate, bool* parsedYear = nullptr)
+ {
+   int year = 2000;
+   int mon = 1;
+@@ -138,7 +138,10 @@ long long ParseDateTime(const std::string& strDate)
+   int offset_hours = 0;
+   int offset_minutes = 0;
+ 
+-  std::sscanf(strDate.c_str(), "%04d%02d%02d%02d%02d%02d %c%02d%02d", &year, &mon, &mday, &hour, &min, &sec, &offset_sign, &offset_hours, &offset_minutes);
++  const int fields = std::sscanf(strDate.c_str(), "%04d%02d%02d%02d%02d%02d %c%02d%02d",
++                                 &year, &mon, &mday, &hour, &min, &sec, &offset_sign, &offset_hours, &offset_minutes);
++  if (parsedYear)
++    *parsedYear = fields > 0;
+ 
+   long offset_of_date = (offset_hours * 60 + offset_minutes) * 60;
+   if (offset_sign == '-')
+@@ -200,9 +203,10 @@ bool EpgEntry::UpdateFrom(const xml_node& programmeNode, const std::string& id,
+   if (!GetAttributeValue(programmeNode, "start", strStart) || !GetAttributeValue(programmeNode, "stop", strStop))
+     return false;
+ 
+-  long long programmeStart = ParseDateTime(strStart);
+-  long long programmeEnd = ParseDateTime(strStop);
+-  if (programmeEnd <= programmeStart)
++  bool parsedStart, parsedStop;
++  const long long programmeStart = ParseDateTime(strStart, &parsedStart);
++  const long long programmeEnd = ParseDateTime(strStop, &parsedStop);
++  if (!parsedStart || !parsedStop || programmeEnd <= programmeStart)
+     return false;
+ 
+   GetAttributeValue(programmeNode, "catchup-id", m_catchupId);
