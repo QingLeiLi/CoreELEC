@@ -310,6 +310,18 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 黑屏续查已保存当前 eMMC boot `5db4a1ff` 的正常菜单参考。内核 0.610 秒记录 1080p50，systemd 约 11.81 秒启动 Kodi，Linux boottime 15.898 秒记录首个 GUI EGL swap；随后同 boot 的 U 盘 ext4 日志恢复失败。当前 HPD／ready 均为 1，HDMI 1080p50，Kodi active，用户确认菜单可见。筛选的当前 boot 日志未见 Kodi 再启动或 EGL 建窗失败。没有黑屏目视时点同这次 boot 对齐，现有首帧记录不能判定此前黑屏发生于哪次启动或哪一阶段。下一次先保留目视起止与输入信号状态，并归档同 boot 的 EDID、GUI swap 和内核时点。原始只读窗口 `e900-port/local/cloud-artifacts/52045982509/usb-boot-failure-20261229/emmc-display-boot.txt`。
 
+### 12 月 29 日黑屏离线复核
+
+| 证据范围 | 可确认的顺序与限制 |
+|---|---|
+| eMMC `20261211070055`，boot `5db4a1ff` | 同一内核日志时钟，0.609 秒开始解析 EDID，0.610260 秒记录 1080p50，15.946358 秒写入 Kodi 首个 GUI swap 标记，22.676731 秒 JBD2 恢复失败，22.676745 秒 ext4 报加载 journal 失败。swap 标记内的 `CLOCK_BOOTTIME` 为 15.898360 秒。时间差按同一种日志时钟计算。用户确认菜单可见，未记录电视首次出图时点。 |
+| USB `52045982509` 成功启动参考，boot `9ce3d01b` | 同轮读回 `/dev/sda1 → /flash`、`/dev/sda2 → /storage`，Kodi active，1080p50，原始记录 `postboot-new-key.jsonl`。此轮只提供 USB 启动已越过挂载的参考。 |
+| USB `52045982509` 历史晚接，boot `2cd0b637` | 420.979 秒内核报告插入，421.223 秒首次 EDID 读回全零，是该晚接窗口内最早可见的异常。随后第二次上升取得 EDID。journal 431.888 秒请求恢复，455.318 秒首次替代调用报告无法创建 GUI，468.271 秒重试进程写入首个 GUI swap 标记。Kodi 日志把失败限定到 EGL window surface 创建，电视可见时点未对齐。依据该构建目录的 `hdmi-tv-on-1798382030.jsonl`、`hdmi-gui-failure-1798382173.jsonl`、`hdmi-recovery-service-events-1798382072.jsonl` 和 `hdmi-recovery-swap-1798382591.jsonl`。此序列属于 12 月 27 日。 |
+
+从本地原包 `52045982509`（`b3cb345edc`）提取并按构建元数据核对 `s905_autoscript`、`e900-uInitrd` 和解压后的 initramfs SHA-256。启动脚本指定 `boot=LABEL=COREELEC disk=LABEL=STORAGE`。包内 `/init` 在启动 systemd 前先执行 `check_disks`，再执行 `mount_sysroot`、`mount_storage`。前者可能因 fsck 结果进入自动修复或重启路径。若检查后挂载仍失败，`mount_common` 重试后进入调试 shell。两个位置均可阻断正常启动，实际失败位置须由失败启动自身的记录确定。现存 12 月 29 日证据的最早存储异常来自 eMMC 对外接盘的读取，仍缺当时 USB 自身的启动轨迹以及电视黑屏的同 boot 证据。
+
+本轮只复核已有材料。下次若自然出现黑屏，先保留电视的「无信号」或锁定模式、目视起止时间和最后可见内容。设备仍可管理时，只读归档该 boot 的启动盘、HDMI/EDID、Kodi 调用 ID、GUI swap 及内核与 journal 的单调时间，并用采样时的墙钟与 boottime 对齐目视记录。失败若发生在 SSH 可用之前，需要已获授权的独立取证途径，优先保存串口的 U-Boot、内核以及 `init.check_disks`、`init.mount_storage`、`init.switch_root` 标记。挂载或切根未通过时追 USB 启动；已进入 Kodi 时再按建窗、swap 与电视信号分支核对。身份、时钟或正常参考缺失时保留现场，暂不切换显示策略。重启、切台、物理操作和修盘仍须单独授权。未执行 A1，待审计。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
