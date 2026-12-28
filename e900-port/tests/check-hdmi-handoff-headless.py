@@ -189,6 +189,27 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     assert(e900_q_display == (unsigned int)(!inst && !expect_recycle ? 2 : 0));
 }
 
+static void test_qbuf_reconnect(void)
+{
+    struct vivi_dev dev = { .vf_provider_name = "amlvideo" };
+    struct file file = { &dev };
+    struct v4l2_buffer buffer = { 3 };
+    struct vframe_s before = {3, false}, after = {4, false};
+
+    e900_headless_recycle = e900_frame_stats = true;
+    hpd = 0;
+    frame_returns = notifications = hpd_reads = 0;
+    vfq_push(&dev.q_omx, &before);
+    vfq_push(&dev.q_omx, &after);
+    assert(!vidioc_qbuf(&file, NULL, &buffer));
+    assert(before.returned && !after.returned && !notifications);
+    hpd = 1;
+    buffer.index = 4;
+    assert(!vidioc_qbuf(&file, NULL, &buffer));
+    assert(!after.returned && frame_returns == 1 && notifications == 1 && hpd_reads == 2);
+    assert(vfq_pop(&dev.q_ready) == &after && !vfq_level(&dev.q_omx));
+}
+
 int main(void)
 {
     test_handoff();
@@ -196,6 +217,7 @@ int main(void)
     test_qbuf(true, 1, 0, false);
     test_qbuf(true, 0, 1, false);
     test_qbuf(true, 0, 0, true);
+    test_qbuf_reconnect();
     return 0;
 }
 """
@@ -212,7 +234,8 @@ with tempfile.TemporaryDirectory(prefix="e900-handoff-headless-") as temp:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
     for patch in sorted(LINUX.glob("*.patch")):
-        includes = [f"--include={p}" for p in paths if f"diff --git a/{p} b/{p}" in patch.read_text()]
+        old_paths = set(re.findall(r"^--- a/(.+)$", patch.read_text(), re.M))
+        includes = [f"--include={p}" for p in paths if p in old_paths]
         if includes:
             subprocess.run(["git", "apply", *includes, str(patch)], cwd=root, check=True)
     main, hw, _, video, amlvideo = ((root / p).read_text() for p in paths)
