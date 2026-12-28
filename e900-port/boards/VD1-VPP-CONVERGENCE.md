@@ -320,6 +320,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 从本地原包 `52045982509`（`b3cb345edc`）提取并按构建元数据核对 `s905_autoscript`、`e900-uInitrd` 和解压后的 initramfs SHA-256。启动脚本指定 `boot=LABEL=COREELEC disk=LABEL=STORAGE`。包内 `/init` 在启动 systemd 前先执行 `check_disks`，再执行 `mount_sysroot`、`mount_storage`。前者可能因 fsck 结果进入自动修复或重启路径。若检查后挂载仍失败，`mount_common` 重试后进入调试 shell。两个位置均可阻断正常启动，实际失败位置须由失败启动自身的记录确定。现存 12 月 29 日证据的最早存储异常来自 eMMC 对外接盘的读取，仍缺当时 USB 自身的启动轨迹以及电视黑屏的同 boot 证据。
 
+黑屏 Goal 的首轮只读回查仍为 eMMC boot `5db4a1ff`、内核 `4.9.269`。`journalctl --list-boots` 只有当前 boot，日志目录位于 `/run`，pstore 为空，当前设备未留可读的前一轮内核日志。该 boot 的首条 journal 墙钟还是 2024-02-28，末条已是 2026-12-29，因此历史电视时间不能直接与开机日志按墙钟匹配。当前日志中 21.944893–21.944993 秒连续七条 JBD2 校验失败，22.676731 秒报告恢复失败。固定内核同类消息既可来自 descriptor 校验，也可来自回放的数据块校验。descriptor 错误立即退出，多条连续输出和稍后退出符合数据块校验分支；该分支打印的是文件系统目标块编号，不能当作盘的坏扇区地址。尚未证明校验不符是介质损坏、写入中断或其它原因。本轮未重新挂载或写盘。原始读回 `52045982509/usb-boot-failure-20261229/emmc-prior-boot-availability.txt`。 [固定内核 JBD2 恢复分支](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/fs/jbd2/recovery.c#L519-L615)
+
 本轮只复核已有材料。下次若自然出现黑屏，先保留电视的「无信号」或锁定模式、目视起止时间和最后可见内容。设备仍可管理时，只读归档该 boot 的启动盘、HDMI/EDID、Kodi 调用 ID、GUI swap 及内核与 journal 的单调时间，并用采样时的墙钟与 boottime 对齐目视记录。失败若发生在 SSH 可用之前，需要已获授权的独立取证途径，优先保存串口的 U-Boot、内核以及 `init.check_disks`、`init.mount_storage`、`init.switch_root` 标记。挂载或切根未通过时追 USB 启动；已进入 Kodi 时再按建窗、swap 与电视信号分支核对。身份、时钟或正常参考缺失时保留现场，暂不切换显示策略。重启、切台、物理操作和修盘仍须单独授权。未执行 A1，待审计。
 
 ### Kodi 解码状态查询
