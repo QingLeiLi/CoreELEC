@@ -430,7 +430,41 @@ def frozen_capture(doc):
     return boot, scan['generation'], rows, anchor, freeze_anchor
 
 
-def submissions(doc):
+def clock_alignment(arm, freeze, hz):
+    if hz is None:
+        return {'status': 'not_requested'}
+    if type(hz) is not int or hz <= 0:
+        raise ValueError('Jiffies frequency must be a positive integer')
+    if arm is None or freeze is None:
+        return {'status': 'missing_anchor', 'hz': hz}
+    first_stamp = arm['marker']['stamp']
+    elapsed_ticks = freeze['marker']['stamp'] - first_stamp
+    if elapsed_ticks == 0:
+        return {'status': 'no_tick_advance', 'hz': hz}
+
+    # Each sampled jiffy identifies an interval, not a single nanosecond.
+    tick_ns = (10**9 + hz - 1) // hz
+    elapsed_floor = elapsed_ticks * 10**9 // hz
+    elapsed_end = ((elapsed_ticks + 1) * 10**9 + hz - 1) // hz
+    origin_lo = max(arm['boottime_ns'][0] - tick_ns, freeze['boottime_ns'][0] - elapsed_end)
+    origin_hi = min(arm['boottime_ns'][1], freeze['boottime_ns'][1] - elapsed_floor)
+    if origin_lo > origin_hi:
+        return {'status': 'inconsistent_anchors', 'hz': hz}
+    return {'status': 'compatible_anchors', 'hz': hz, 'first_stamp': first_stamp,
+            'first_tick_origin_ns': [origin_lo, origin_hi]}
+
+
+def estimated_boottime(row, alignment):
+    if alignment['status'] != 'compatible_anchors':
+        return None
+    hz = alignment['hz']
+    ticks = row['stamp'] - alignment['first_stamp']
+    origin_lo, origin_hi = alignment['first_tick_origin_ns']
+    return [origin_lo + ticks * 10**9 // hz,
+            origin_hi + ((ticks + 1) * 10**9 + hz - 1) // hz]
+
+
+def submissions(doc, hz=None):
     boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
     batches = {}
     timeline = []
@@ -450,18 +484,25 @@ def submissions(doc):
                 timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
         elif source == 4 and kind in (4, 6):
             timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
+    alignment = clock_alignment(anchor, freeze_anchor, hz)
+    if alignment['status'] == 'compatible_anchors':
+        for entry in timeline:
+            entry['estimated_boottime_ns'] = estimated_boottime(entry, alignment)
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
+            'clock_alignment': alignment,
             'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
             'timeline': timeline,
             'limitations': ['This is the selected submission timeline, in recorder index order.',
                             'Word values and later in-place OSD edits remain in the frozen export.',
                             'A missing terminal means none was recorded in this window.',
+                            'Time estimates assume regular jiffies progression between both anchors.',
                             'Preparation, IRQ and endpoint state do not establish latch time or displayed pixels.']}
 
 
-def geometry(doc):
+def geometry(doc, hz=None):
     boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
+    alignment = clock_alignment(anchor, freeze_anchor, hz)
 
     calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
@@ -527,6 +568,9 @@ def geometry(doc):
                                and r['reg'] in GEOMETRY_REGS],
             'safe_readback_samples': safe_samples,
         })
+        if alignment['status'] == 'compatible_anchors':
+            transitions[-1]['before']['estimated_boottime_ns'] = estimated_boottime(old, alignment)
+            transitions[-1]['after']['estimated_boottime_ns'] = estimated_boottime(new, alignment)
     if transitions:
         outcome = 'DIMENSION_TRANSITIONS_RECORDED'
     elif frames or mif_sources:
@@ -536,8 +580,10 @@ def geometry(doc):
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'classification': outcome, 'frame_geometry_count': len(frames),
             'mif_source_geometry_count': len(mif_sources),
-            'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor, 'transitions': transitions,
+            'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
+            'clock_alignment': alignment, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
+                            'Time estimates assume regular jiffies progression between both anchors.',
                             'Toggle/DCU dimensions describe their frame arguments; MIF source dimensions describe the software-selected input.',
                             'The session value is a lifecycle epoch. A new epoch can still carry an old frame.',
                             'Layer requests and blend state describe software. An earlier blend observation does not establish state at the window boundary.',
@@ -552,15 +598,20 @@ def main():
     parser.add_argument('command', choices=('arm', 'freeze', 'compare', 'geometry', 'submissions'))
     parser.add_argument('--run', type=Path)
     parser.add_argument('--capture', type=Path, help='Frozen JSON export for geometry or submissions')
+    parser.add_argument('--jiffies-hz', type=int, help='Verified CONFIG_HZ of the captured kernel')
     parser.add_argument('--phase', choices=PHASES)
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
     if args.command in ('geometry', 'submissions'):
         if not args.capture or args.run or args.phase or args.hdmi_status:
-            parser.error(args.command+' requires --capture only')
+            parser.error(args.command+' requires --capture and accepts --jiffies-hz')
+        if args.jiffies_hz is not None and args.jiffies_hz <= 0:
+            parser.error('--jiffies-hz must be positive')
         report = geometry if args.command == 'geometry' else submissions
-        print(json.dumps(report(json.loads(args.capture.read_text())), indent=2))
+        print(json.dumps(report(json.loads(args.capture.read_text()), args.jiffies_hz), indent=2))
         return
+    if args.jiffies_hz is not None:
+        parser.error('--jiffies-hz is for geometry or submissions')
     if not args.run or args.capture:
         parser.error('arm, freeze and compare require --run')
     if args.command == 'compare':

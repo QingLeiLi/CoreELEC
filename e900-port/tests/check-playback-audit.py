@@ -231,6 +231,25 @@ for reporter in ('geometry', 'submissions'):
     assert M[reporter](closed)['freeze_clock_anchor'] == {
         'boottime_ns': [98000000, 98500000], 'marker': end_marker}
     assert M[reporter](dict(export, freeze_boottime_ns=[98000000, 98500000]))['freeze_clock_anchor'] is None
+    assert M[reporter](export, 250)['clock_alignment']['status'] == 'missing_anchor'
+    assert M[reporter](closed, 100)['clock_alignment']['status'] == 'inconsistent_anchors'
+    assert M[reporter](closed, 250)['clock_alignment']['status'] == 'compatible_anchors'
+    shifted = dict(closed, freeze_boottime_ns=[500000000, 500500000])
+    assert M[reporter](shifted, 250)['clock_alignment']['status'] == 'inconsistent_anchors'
+
+event = dict(row(1, 1, 0x1da5, 0x7800438), stamp=101)
+timed_rows = [export['records'][0], event, dict(end_marker, index=2)]
+timed = dict(closed, pages=pages(timed_rows), records=timed_rows, state=dict(closed['state'], count=3),
+             freeze_boottime_ns=[99000000, 99500000])
+assert M['submissions'](timed, 250)['timeline'][0]['estimated_boottime_ns'] == [91000000, 98500000]
+assert 'estimated_boottime_ns' not in M['submissions'](timed, 100)['timeline'][0]
+timed_frames = [export['records'][0], dict(rows[0], index=1, stamp=101),
+                dict(rows[4], index=2, stamp=102), dict(end_marker, index=3, stamp=103)]
+timed = dict(closed, pages=pages(timed_frames), records=timed_frames,
+             state=dict(closed['state'], count=4), freeze_boottime_ns=[102000000, 102500000])
+change, = M['geometry'](timed, 250)['transitions']
+assert change['before']['estimated_boottime_ns'] == [90000000, 98500000]
+assert change['after']['estimated_boottime_ns'] == [94000000, 102500000]
 for invalid in (dict(capture, after={'boot_id': 'different'}),
                 dict(capture, state=dict(capture['state'], overflow=1)),
                 dict(capture, records=rows[:-1]),
