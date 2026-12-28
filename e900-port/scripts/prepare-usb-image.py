@@ -68,6 +68,16 @@ def usb_partition_layout(path):
         raise ValueError(f"E900 USB system partition must be 2 GiB, got {system_size} bytes")
     with path.open("rb") as stream:
         mbr = stream.read(512)
+        stream.seek(offset)
+        bpb = stream.read(512)
+    if len(bpb) != 512 or bpb[510:] != b"\x55\xaa":
+        raise ValueError("Missing FAT boot sector in the E900 USB system partition")
+    sector_bytes = struct.unpack_from("<H", bpb, 11)[0]
+    short_count = struct.unpack_from("<H", bpb, 19)[0]
+    long_count = struct.unpack_from("<I", bpb, 32)[0]
+    if (sector_bytes not in {512, 1024, 2048, 4096} or
+            sector_bytes * (short_count or long_count) != system_size):
+        raise ValueError("FAT filesystem capacity does not match the E900 USB system partition")
     start, count = struct.unpack_from("<II", mbr, 470)
     storage_offset, storage_size = start * 512, count * 512
     if (mbr[466] != 0x83 or not storage_size or storage_offset < offset + system_size
