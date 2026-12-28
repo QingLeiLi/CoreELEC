@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import runpy
 import tempfile
+from unittest.mock import patch
 
 M = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/e900-playback-audit.py'))
 def row(index, phase, reg, value, kind=4):
@@ -197,3 +198,44 @@ for invalid in (dict(capture, after={'boot_id': 'different'}),
     else:
         raise AssertionError('Invalid geometry evidence accepted')
 print('PASS: half-screen report keeps provider identity, selected writes, delayed IRQs, cancels and readbacks distinct')
+
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    boot_file = root / 'boot_id'
+    boot_file.write_text('boot\n')
+    (root / 'first.owner.json').write_text(json.dumps({'boot_id': 'boot', 'generation': 1}))
+    scan = dict(export['state'])
+
+    def read_capture(name):
+        if name == 'data':
+            return export['pages'][0]
+        assert name == 'scan'
+        return ' '.join(f'{key}={value}' for key, value in scan.items())
+
+    def replace_generation(_context):
+        scan['generation'] = 2
+        return {'status': 'collected_status_only'}
+
+    freeze = M['freeze']
+    with patch.dict(freeze.__globals__, BOOT=boot_file, read=read_capture, write=lambda *_: None,
+                    snapshot=lambda: {'boot_id': 'other'}):
+        try:
+            freeze(root, 'first')
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError('Foreign endpoint boot was accepted')
+        assert not (root/'first.json').exists()
+    with patch.dict(freeze.__globals__, BOOT=boot_file, read=read_capture, write=lambda *_: None,
+                    snapshot=lambda: {'boot_id': 'boot'}, hdmi_snapshot=replace_generation):
+        try:
+            freeze(root, 'first', hdmi=True)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError('Replaced recorder was accepted during endpoint collection')
+        assert not (root/'first.json').exists()
+        scan['generation'] = 1
+        freeze(root, 'first')
+    assert json.loads((root/'first.json').read_text())['records'] == export['records']
+print('PASS: freeze rejects recorder replacement during endpoint collection')

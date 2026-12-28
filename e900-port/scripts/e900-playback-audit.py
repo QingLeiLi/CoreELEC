@@ -186,12 +186,16 @@ def freeze(run, phase, hdmi=False):
         raise RuntimeError('State changed during export')
     rows = decode(pages, before)
     after = snapshot()
+    if after['boot_id'] != owner['boot_id']:
+        raise RuntimeError('Boot changed during export')
     report = {'schema': 1, 'boot_id': owner['boot_id'], 'phase': phase,
               'state': before, 'pages': pages, 'records': rows, 'after': after}
     if 'arm_boottime_ns' in owner:
         report['arm_boottime_ns'] = owner['arm_boottime_ns']
     if hdmi:
         report['hdmi'] = hdmi_snapshot(after) if phase != 'stop' else {'status': 'skipped_real_stop'}
+    if state(read('scan')) != before:
+        raise RuntimeError('State changed during endpoint collection')
     new_json(run/(phase+'.json'), report)
     print(json.dumps({'phase': phase, 'rows': len(rows), 'overflow': before['overflow']}))
 
