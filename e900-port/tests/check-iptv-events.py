@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Exercise the startup race between FFmpeg's socket log and the observer."""
+"""Exercise startup buffer matching and flash context without UDP sockets."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import runpy
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 
 observer = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/e900-iptv-events.py'))
 with tempfile.TemporaryDirectory() as directory:
@@ -39,3 +44,51 @@ with tempfile.TemporaryDirectory() as directory:
     fd.symlink_to(log)
     assert cursor.read(process) == ({'rtp_gap': 3}, None, {})
 print('PASS: first socket buffer recovered from owned log; historical anomalies and unowned rotation excluded')
+
+with tempfile.TemporaryDirectory() as directory:
+    proc = Path(directory)
+    boot = proc / 'sys/kernel/random/boot_id'
+    boot.parent.mkdir(parents=True)
+    boot.write_text('test-boot\n')
+    (proc / '123').mkdir()
+    (proc / '123/stat').write_text('123 (kodi.bin) S ' + '0 ' * 18 + '42\n')
+    now = 0
+    handler = None
+
+    def register(_signal, callback):
+        global handler
+        handler = callback
+
+    def sleep(seconds):
+        global now
+        now += seconds
+        if now == 15:
+            handler(None, None)
+        if now == 16:
+            raise StopIteration
+
+    main = observer['main']
+    display = dict(mode='1080p50hz', hpd='1', ready='1')
+    mocks = dict(PROC=proc, DECODER=proc/'absent', kodi_sockets=lambda _: {},
+                 display_state=lambda: dict(display, ready='0' if now == 9 else '1'),
+                 signal=SimpleNamespace(SIGUSR1=10, signal=register),
+                 time=SimpleNamespace(CLOCK_BOOTTIME=7, clock_gettime=lambda _: now, sleep=sleep),
+                 subprocess=SimpleNamespace(check_output=lambda *a, **k: '123', DEVNULL=None,
+                                            CalledProcessError=RuntimeError))
+    output = StringIO()
+    with patch.dict(main.__globals__, mocks), patch.object(observer['LogCursor'], 'read',
+            return_value=({}, None, {})) as read_log, redirect_stdout(output):
+        try:
+            main()
+        except StopIteration:
+            pass
+    read_log.assert_called_once()
+    records = [json.loads(line.removeprefix('E900 IPTV ')) for line in output.getvalue().splitlines()]
+    event, = [record for record in records if 'visual_report_boottime' in record]
+    assert event['boot'] == 'test-boot' and event['process_start_ticks'] == '42'
+    assert event['visual_report_boottime'] == 15
+    assert [sample['boottime'] for sample in event['context']] == list(range(4, 16))
+    assert all(sample['sockets'] == {} for sample in event['context'])
+    assert [sample['boottime'] for sample in event['context'] if sample['display']['ready'] == '0'] == [9]
+    assert all(sample['decoders'] is None and sample['kodi_events'] is None for sample in event['context'][:-1])
+print('PASS: idle menu flash marker preserves preceding HDMI samples without polling the idle Kodi log')

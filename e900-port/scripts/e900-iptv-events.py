@@ -163,6 +163,8 @@ class Events:
         self.window_buffers.update(self.buffers)
         self.history.append(dict(boottime=stamp, sockets=sockets, decoders=decoders,
                                  display=display, kodi_events=logs, receive_buffer=self.buffers))
+        decoders = decoders or {}
+        logs = logs or {}
         if self.window_start is None:
             self.window_start = now
         if self.display is not None and display is not None and display != self.display:
@@ -247,22 +249,20 @@ def main():
                 identity = current
                 events, cursor = Events(), LogCursor()
             sockets = kodi_sockets(process)
-            if sockets or events.sockets or events.pending or visual_markers:
+            logs, av_queue, buffers, decoders = None, None, None, None
+            if sockets or events.sockets or visual_markers:
                 logs, av_queue, buffers = cursor.read(process)
-                decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else {}
-                now = time.clock_gettime(time.CLOCK_BOOTTIME)
-                report = events.sample(now, sockets, decoders, logs, av_queue, display_state(), buffers)
-                if report:
-                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
-                          process_start_ticks=current[1], **report)), flush=True)
-                if visual_markers:
-                    marker = visual_markers.popleft()
-                    print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
-                          process_start_ticks=current[1], visual_report_boottime=round(marker, 3),
-                          context=list(events.history))), flush=True)
-            else:
-                events.window_start = None
-                events.history.clear()
+                decoders = decoder_counters(DECODER.read_text()) if DECODER.is_file() else None
+            now = time.clock_gettime(time.CLOCK_BOOTTIME)
+            report = events.sample(now, sockets, decoders, logs, av_queue, display_state(), buffers)
+            if report:
+                print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
+                      process_start_ticks=current[1], **report)), flush=True)
+            if visual_markers:
+                marker = visual_markers.popleft()
+                print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
+                      process_start_ticks=current[1], visual_report_boottime=round(marker, 3),
+                      context=list(events.history))), flush=True)
         except (OSError, ValueError, subprocess.CalledProcessError):
             identity = None
         time.sleep(1)
