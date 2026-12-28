@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise startup buffer matching and flash context without UDP sockets."""
+from configparser import ConfigParser
 from contextlib import redirect_stdout
 from io import StringIO
 import json
@@ -9,7 +10,17 @@ import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
 
-observer = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/e900-iptv-events.py'))
+port = Path(__file__).resolve().parents[1]
+observer_unit = 'e900-iptv-events.service'
+unit = ConfigParser()
+unit.read(port / 'config' / observer_unit)
+kodi_dropin = ConfigParser()
+kodi_dropin.read(port / 'config/47-e900-iptv-events.conf')
+assert observer_unit in kodi_dropin['Unit']['Wants'].split()
+assert 'kodi.service' in unit['Unit']['After'].split()
+assert 'kodi.service' not in unit['Unit'].get('PartOf', '').split()
+
+observer = runpy.run_path(str(port / 'scripts/e900-iptv-events.py'))
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     process = root / '123'

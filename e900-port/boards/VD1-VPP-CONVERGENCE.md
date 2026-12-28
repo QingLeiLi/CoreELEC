@@ -260,6 +260,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 主机再模拟目视标记落在 Kodi 退出后、新进程出现前，并在下一轮重启成功后发第二个标记。旧观察器只写出第二个标记。现同一 boot 的最近 12 个样本跨 Kodi 重启保留，Kodi 缺测时仍采 HDMI 并写出标记。每个样本有自己的 Kodi PID 和启动刻度，进程缺失处的 socket、解码及日志为未知，UDP 增量仍按进程重新建立基线。主机对照覆盖重启间隙的 HDMI ready 变化和两次标记。实际菜单闪屏及像素链路仍待新版同窗取证。
 
+另核对服务级重启。HDMI 恢复脚本用 `systemctl try-restart kodi.service`，旧观察器的 `PartOf=kodi.service` 会把重启传给观察器并清除内存窗口。现移除该依赖，保留由 Kodi 的 `Wants` 拉起和 `After` 启动顺序。主机检查镜像单元源文件和 Kodi PID 更替时的采样逻辑均通过。实机须确认同 boot 内观察器 InvocationID 在 Kodi 服务重启前后相同，并能输出覆盖重启间隙的 HDMI 历史。 [systemd 255 单元依赖](https://www.freedesktop.org/software/systemd/man/255/systemd.unit.html#PartOf=)
+
 已用本地验收汇总脚本 `52045982509/check-iptv-cut.py` 复跑旧实测和新 USB 稳态记录。旧版 `getsockopt` 的 16 MiB 读回能关联两个 socket inode，新版稳态的 20160 字节只标为采样队列峰值，未取得容量的 socket 保留未知。缺采集结束标记或缺明确开台应答的样例均拒绝。等待中央 4K 目视确认，未执行切台。
 
 同 boot 空缓存的导视线程 5236 在 17:52:48、17:56:02 和 17:59:43 连续报告更新失败，之前同线程可见多次传输超时；导视库仍为 0 条。现行后台代码在失败后按单调时钟等待两分钟再重试，这不含单次下载内部的传输重试时间。Kodi 日志未读到 HTTP 403，早先 403 仅属于独立请求。本轮未修改节目源或中断播放。证据见 `52045982509/iptv-epg-retry-*.jsonl` 与 `iptv-guide-kodi-errors-*.jsonl`。
