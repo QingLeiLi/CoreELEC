@@ -156,6 +156,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 第二分区补测发现，原预检只检查 MBR 的 Linux 分区类型和边界，即使分区内容全空也会通过。现在核对 ext4 超级块和块数，拒绝缺文件系统或文件系统容量与分区不一致的镜像。主机对照覆盖空分区、容量超界及正常分区，现有 `52045982509` 的 32 MiB 初始 `/storage` 通过。完整打包回归需要 `mkimage`，本机未跑通该回归；首启扩容仍待新版实测。
 
+后续已从安装器指定的镜像获取配方摘要匹配的 U-Boot 2016.03 源码，应用配方补丁并在临时目录编译出 `mkimage`。macOS 主机编译省略未参与打包的 `relocate-rela` 工具。用真实 `mkimage`、mtools、SquashFS 工具及 `52045982509` 构建包里的板级 DTB 跑通 `check-usb-roundtrip.py`。正常包完成 FAT 写入读回与产物溯源，SYSTEM 不匹配的重试清理了 ready 标记，增量目录中的旧镜像未被误选。回归使用合成 OS 内容及 ext4 超级块；实际 32 MiB ext4 已由上一轮 USB 原包读回复核。新版 ARM 镜像和首启扩容仍待验收。
+
 复验旧产物 `51962361373` 的实际分区表及 ext4 超级块。FAT 为 512 MiB，后续 `STORAGE` 初始分区和文件系统均为 32 MiB，当前打包保护明确拒绝该 FAT 容量。固定镜像构建脚本先创建第二分区，再写入带 `.please_resize_me` 的 ext4，首次启动由 `fs-resize` 扩展第二分区。因此新 2 GiB 镜像中的初始容量和首启后的实际可用容量分别验收。核对 `bc46211aba` 和 `58c578e9a1` 的 GitHub Actions 手动运行时均无结果，2 GiB 实际产物仍待构建。原始读回在本地 `51962361373/offline-layout-acceptance.json`。
 
 ### 刷写 USB 构建 52045982509
