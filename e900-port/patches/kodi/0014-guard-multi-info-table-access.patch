@@ -1,0 +1,197 @@
+Subject: [E900] Synchronize Kodi multi-info lookups and preserve entry addresses
+
+Protect table lookup and insertion with a dedicated lock. Entries are
+immutable after publication and stay valid while callers evaluate them.
+Reject lookups and insertions outside the assigned ID range.
+
+--- a/xbmc/GUIInfoManager.h
++++ b/xbmc/GUIInfoManager.h
+@@ -8,12 +8,14 @@
+ 
+ #pragma once
+ 
++#include "guilib/guiinfo/GUIInfo.h"
+ #include "guilib/guiinfo/GUIInfoProviders.h"
+ #include "interfaces/info/InfoBool.h"
+ #include "interfaces/info/SkinVariable.h"
+ #include "messaging/IMessageTarget.h"
+ #include "threads/CriticalSection.h"
+ 
++#include <deque>
+ #include <map>
+ #include <memory>
+ #include <set>
+@@ -35,7 +37,6 @@
+ {
+ namespace GUIINFO
+ {
+-  class CGUIInfo;
+   class IGUIInfoProvider;
+ }
+ }
+@@ -205,6 +206,7 @@
+                                     const CGUIListItem* item = nullptr) const;
+ 
+   int AddMultiInfo(const KODI::GUILIB::GUIINFO::CGUIInfo &info);
++  const KODI::GUILIB::GUIINFO::CGUIInfo* GetMultiInfo(int id) const;
+ 
+   int ResolveMultiInfo(int info) const;
+   bool IsListItemInfo(int info) const;
+@@ -212,8 +214,9 @@
+   void SetCurrentSongTag(const MUSIC_INFO::CMusicInfoTag &tag);
+   void SetCurrentVideoTag(const CVideoInfoTag &tag);
+ 
+-  // Vector of multiple information mapped to a single integer lookup
+-  std::vector<KODI::GUILIB::GUIINFO::CGUIInfo> m_multiInfo;
++  // Entries are immutable after publication and live as long as the manager.
++  mutable CCriticalSection m_multiInfoLock;
++  std::deque<KODI::GUILIB::GUIINFO::CGUIInfo> m_multiInfo;
+ 
+   // Current playing stuff
+   CFileItem* m_currentFile;
+--- a/xbmc/GUIInfoManager.cpp
++++ b/xbmc/GUIInfoManager.cpp
+@@ -10841,7 +10841,8 @@
+   }
+   else if (info >= MULTI_INFO_START && info <= MULTI_INFO_END)
+   {
+-    return GetMultiInfoLabel(m_multiInfo[info - MULTI_INFO_START], contextWindow);
++    const auto* entry = GetMultiInfo(info);
++    return entry ? GetMultiInfoLabel(*entry, contextWindow) : std::string{};
+   }
+   else if (info >= LISTITEM_START && info <= LISTITEM_END)
+   {
+@@ -10859,7 +10860,8 @@
+ {
+   if (info >= MULTI_INFO_START && info <= MULTI_INFO_END)
+   {
+-    return GetMultiInfoInt(value, m_multiInfo[info - MULTI_INFO_START], contextWindow, item);
++    const auto* entry = GetMultiInfo(info);
++    return entry && GetMultiInfoInt(value, *entry, contextWindow, item);
+   }
+   else if (info >= LISTITEM_START && info <= LISTITEM_END)
+   {
+@@ -10931,7 +10933,10 @@
+   }
+   else if (condition >= MULTI_INFO_START && condition <= MULTI_INFO_END)
+   {
+-    bReturn = GetMultiInfoBool(m_multiInfo[condition - MULTI_INFO_START], contextWindow, item);
++    const auto* entry = GetMultiInfo(condition);
++    if (!entry)
++      return false;
++    bReturn = GetMultiInfoBool(*entry, contextWindow, item);
+   }
+   else if (!m_infoProviders.GetBool(bReturn, m_currentFile, contextWindow, CGUIInfo(condition)))
+   {
+@@ -10995,13 +11000,9 @@
+ 
+             if (IsListItemInfo(info2))
+             {
+-              int iResolvedInfo2 = ResolveMultiInfo(info2);
+-              if (iResolvedInfo2 != 0)
+-              {
+-                const GUIINFO::CGUIInfo& resolvedInfo2 = m_multiInfo[iResolvedInfo2 - MULTI_INFO_START];
+-                if (resolvedInfo2.GetInfoFlag() & INFOFLAG_LISTITEM_CONTAINER)
+-                  item2 = GUIINFO::GetCurrentListItem(contextWindow, resolvedInfo2.GetData1()); // data1 contains the container id
+-              }
++              const auto* entry = GetMultiInfo(ResolveMultiInfo(info2));
++              if (entry && (entry->GetInfoFlag() & INFOFLAG_LISTITEM_CONTAINER))
++                item2 = GUIINFO::GetCurrentListItem(contextWindow, entry->GetData1()); // data1 contains the container id
+             }
+ 
+             if (item2 && item2->IsFileItem())
+@@ -11169,7 +11170,8 @@
+   }
+   else if (info >= MULTI_INFO_START && info <= MULTI_INFO_END)
+   {
+-    return GetMultiInfoLabel(m_multiInfo[info - MULTI_INFO_START], contextWindow, fallback);
++    const auto* entry = GetMultiInfo(info);
++    return entry ? GetMultiInfoLabel(*entry, contextWindow, fallback) : std::string{};
+   }
+   else if (info == LISTITEM_THUMB ||
+            info == LISTITEM_ICON ||
+@@ -11263,16 +11265,32 @@
+ 
+ int CGUIInfoManager::AddMultiInfo(const CGUIInfo &info)
+ {
+-  // check to see if we have this info already
++  std::unique_lock<CCriticalSection> lock(m_multiInfoLock);
+   for (unsigned int i = 0; i < m_multiInfo.size(); ++i)
+     if (m_multiInfo[i] == info)
+       return static_cast<int>(i) + MULTI_INFO_START;
+-  // return the new offset
++
++  const int id = static_cast<int>(m_multiInfo.size()) + MULTI_INFO_START;
++  if (id > MULTI_INFO_END)
++  {
++    lock.unlock();
++    CLog::Log(LOGERROR, "{} - too many multiinfo bool/labels in this skin", __FUNCTION__);
++    return 0;
++  }
++
+   m_multiInfo.emplace_back(info);
+-  int id = static_cast<int>(m_multiInfo.size()) + MULTI_INFO_START - 1;
+-  if (id > MULTI_INFO_END)
+-    CLog::Log(LOGERROR, "{} - too many multiinfo bool/labels in this skin", __FUNCTION__);
+   return id;
++}
++
++const CGUIInfo* CGUIInfoManager::GetMultiInfo(int id) const
++{
++  if (id < MULTI_INFO_START || id > MULTI_INFO_END)
++    return nullptr;
++
++  const auto index = static_cast<size_t>(id - MULTI_INFO_START);
++  std::unique_lock<CCriticalSection> lock(m_multiInfoLock);
++  // Insertion at the end of a deque preserves pointers to existing entries.
++  return index < m_multiInfo.size() ? &m_multiInfo[index] : nullptr;
+ }
+ 
+ int CGUIInfoManager::ResolveMultiInfo(int info) const
+@@ -11282,8 +11300,11 @@
+   int iResolvedInfo = info;
+   while (iResolvedInfo >= MULTI_INFO_START && iResolvedInfo <= MULTI_INFO_END)
+   {
++    const auto* entry = GetMultiInfo(iResolvedInfo);
++    if (!entry)
++      return 0;
+     iLastInfo = iResolvedInfo;
+-    iResolvedInfo = m_multiInfo[iResolvedInfo - MULTI_INFO_START].m_info;
++    iResolvedInfo = entry->m_info;
+   }
+ 
+   return iLastInfo;
+@@ -11293,7 +11314,12 @@
+ {
+   int iResolvedInfo = info;
+   while (iResolvedInfo >= MULTI_INFO_START && iResolvedInfo <= MULTI_INFO_END)
+-    iResolvedInfo = m_multiInfo[iResolvedInfo - MULTI_INFO_START].m_info;
++  {
++    const auto* entry = GetMultiInfo(iResolvedInfo);
++    if (!entry)
++      return false;
++    iResolvedInfo = entry->m_info;
++  }
+ 
+   return (iResolvedInfo >= LISTITEM_START && iResolvedInfo <= LISTITEM_END);
+ }
+@@ -11326,7 +11352,8 @@
+   }
+   else if (info.m_info >= MULTI_INFO_START && info.m_info <= MULTI_INFO_END)
+   {
+-    return GetMultiInfoItemLabel(item, contextWindow, m_multiInfo[info.m_info - MULTI_INFO_START], fallback);
++    const auto* entry = GetMultiInfo(info.m_info);
++    return entry ? GetMultiInfoItemLabel(item, contextWindow, *entry, fallback) : std::string{};
+   }
+   else if (!m_infoProviders.GetLabel(value, item, contextWindow, info, fallback))
+   {
+@@ -11450,7 +11477,8 @@
+   }
+   else if (info.m_info >= MULTI_INFO_START && info.m_info <= MULTI_INFO_END)
+   {
+-    return GetMultiInfoItemImage(item, contextWindow, m_multiInfo[info.m_info - MULTI_INFO_START], fallback);
++    const auto* entry = GetMultiInfo(info.m_info);
++    return entry ? GetMultiInfoItemImage(item, contextWindow, *entry, fallback) : std::string{};
+   }
+ 
+   return GetMultiInfoItemLabel(item, contextWindow, info, fallback);
