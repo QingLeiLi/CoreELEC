@@ -308,6 +308,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 `/dev/sda2` 以 `ro,noload` 挂载并当场卸载。USB `kodi.log` 最晚为 12 月 27 日 23:42，`kodi.old.log` 的 `EGL_BAD_ALLOC` 是同日已归档的旧事件。本轮无新 Kodi 日志或 pstore。未挂载状态下 `e2fsck -fn` 明确跳过日志恢复，报空闲块及 inode 计数不一致，返回 0 不能证明日志可恢复。已确认 USB `/storage` 当前普通挂载失败，足以阻止依赖该分区的正常 USB 启动；本次尝试是否已进入 USB 内核仍无同轮证据。只读结果 `e900-port/local/cloud-artifacts/52045982509/usb-boot-failure-20261229/ext4-readonly.txt`。未修改 U 盘、eMMC 或播放状态。
 
+黑屏续查已保存当前 eMMC boot `5db4a1ff` 的正常菜单参考。内核 0.610 秒记录 1080p50，systemd 约 11.81 秒启动 Kodi，Linux boottime 15.898 秒记录首个 GUI EGL swap；随后同 boot 的 U 盘 ext4 日志恢复失败。当前 HPD／ready 均为 1，HDMI 1080p50，Kodi active，用户确认菜单可见。筛选的当前 boot 日志未见 Kodi 再启动或 EGL 建窗失败。没有黑屏目视时点同这次 boot 对齐，现有首帧记录不能判定此前黑屏发生于哪次启动或哪一阶段。下一次先保留目视起止与输入信号状态，并归档同 boot 的 EDID、GUI swap 和内核时点。原始只读窗口 `e900-port/local/cloud-artifacts/52045982509/usb-boot-failure-20261229/emmc-display-boot.txt`。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
