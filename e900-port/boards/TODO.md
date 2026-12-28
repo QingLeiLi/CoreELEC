@@ -73,6 +73,7 @@
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)
+  - DI 的 Canvas 分组申请已补失败回滚，固定源码主机对照覆盖逐组失败、重试及共享索引，待 ARM 和整机验证。 [Canvas 回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
 - [ ] **交付 AML。** 用同一提交和工作流产物出包，现场完成 Windows 完整线刷、纯 eMMC 冷启动、救援回退、第二台同板复验后再标正式可用。 [打包](../firmware/aml/README.md) · [同型号刷机](../device-guides/E900V21C-GXLX2/交付与构建/04-同型号刷机流程.md)
   - 自动打包已按构建提交归档配套源码，缺少该提交时提前停止。主机覆盖构建提交与打包器 `HEAD` 不同的情况。
 

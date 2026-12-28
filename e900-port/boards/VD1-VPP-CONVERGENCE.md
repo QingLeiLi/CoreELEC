@@ -382,6 +382,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 ### 下一版 decoder 的合并预检
 
+沿 A9-04 复核 DI probe，在固定内核的现行补丁链上复现后续 Canvas 分组申请失败时保留早先成功组。Linux 0096 先释放早先组，重试对照验证 pre/post 共享索引和 mode 2 组大小。通用 Canvas 主机回归通过，decoder 安装含 135 个补丁。用户报告当前黑屏，本轮仅有主机检查，未操作设备，当前 boot、画面状态及失败阶段待读回。 [分组回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
+
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
 
 同一补丁链的主机对照进一步执行实际 `amlvideo_vf_put`，确认无屏 QBUF 先通过 `vf_receiver_name` 归还帧，再通知该上游 `VFRAME_EVENT_RECEIVER_PUT`。接屏后 QBUF 进入 `q_ready`，通过 `vf_provider_name` 通知下游。源码中 `STREAMOFF` 关闭 videobuf，`q_ready`／`q_omx` 的重置在 provider UNREG、RESET 或 START 事件路径。顺序主机对照覆盖归还和接屏，真实 Stop/replay 的事件顺序、在途帧归属和并发仍待同会话取证。

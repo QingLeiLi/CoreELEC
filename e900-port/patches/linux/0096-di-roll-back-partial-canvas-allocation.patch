@@ -1,0 +1,125 @@
+Subject: [E900] Release allocated DI Canvas groups when a later group fails
+
+The Canvas allocator cleans up its own failed group. Roll back earlier
+groups before returning from DI probe, and only copy shared indices
+after all owned groups are ready.
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -2005,69 +2005,61 @@
+ #endif
+ static int di_get_canvas(void)
+ {
+-	unsigned int pre_num = 7, post_num = 6, i = 0;
+-
+-	if (mcpre_en || e900_di_mc_mode) {
+-		/* mem/chan2/nr/mtn/contrd/contrd2/
+-		 * contw/mcinfrd/mcinfow/mcvecw
+-		 */
+-		pre_num = 10;
+-		/* buf0/buf1/buf2/mtnp/mcvec */
+-		post_num = 6;
+-	}
+-	if (canvas_pool_alloc_canvas_table("di_pre",
+-	&di_pre_idx[0][0], pre_num, CANVAS_MAP_TYPE_1)) {
+-		pr_err("%s allocate di pre canvas error.\n", __func__);
+-		return 1;
+-	}
+-	if (di_pre_rdma_enable) {
+-		if (canvas_pool_alloc_canvas_table("di_pre",
+-		&di_pre_idx[1][0], pre_num, CANVAS_MAP_TYPE_1)) {
+-			pr_err("%s allocate di pre canvas error.\n", __func__);
+-			return 1;
+-		}
+-	} else {
+-		for (i = 0; i < pre_num; i++)
+-			di_pre_idx[1][i] = di_pre_idx[0][i];
+-	}
+-	if (canvas_pool_alloc_canvas_table("di_post",
+-		    &di_post_idx[0][0], post_num, CANVAS_MAP_TYPE_1)) {
+-		pr_err("%s allocate di post canvas error.\n", __func__);
+-		return 1;
+-	}
+-
++	/* mem/chan2/nr/mtn/contrd/contrd2/contw, plus three MC planes */
++	const unsigned int pre_num = (mcpre_en || e900_di_mc_mode) ? 10 : 7;
++	const unsigned int post_num = 6;
++	const struct {
++		const char *owner;
++		u32 *slots;
++		unsigned int count;
++	} groups[] = {
++		{ "di_pre", (u32 *)di_pre_idx[0], pre_num },
++		{ "di_pre", (u32 *)di_pre_idx[1], di_pre_rdma_enable ? pre_num : 0 },
++		{ "di_post", (u32 *)di_post_idx[0], post_num },
+ #ifdef CONFIG_AMLOGIC_MEDIA_VSYNC_RDMA
+-	if (canvas_pool_alloc_canvas_table("di_post",
+-		    &di_post_idx[1][0], post_num, CANVAS_MAP_TYPE_1)) {
+-		pr_err("%s allocate di post canvas error.\n", __func__);
+-		return 1;
+-	}
++		{ "di_post", (u32 *)di_post_idx[1], post_num },
++#endif
++#ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
++		{ "di_inp", di_inp_idx, ARRAY_SIZE(di_inp_idx) },
+ #else
+-	for (i = 0; i < post_num; i++)
+-		di_post_idx[1][i] = di_post_idx[0][i];
++		{ "di_wr", (u32 *)&di_wr_idx, de_devp->post_wr_support ? 1 : 0 },
++#endif
++	};
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(groups); i++) {
++		if (!groups[i].count)
++			continue;
++		if (canvas_pool_alloc_canvas_table(groups[i].owner,
++				groups[i].slots, groups[i].count, CANVAS_MAP_TYPE_1)) {
++			pr_err("%s allocate %s canvas error.\n", __func__,
++			       groups[i].owner);
++			goto rollback;
++		}
++	}
++
++	if (!di_pre_rdma_enable)
++		memcpy(di_pre_idx[1], di_pre_idx[0], pre_num * sizeof(int));
++#ifndef CONFIG_AMLOGIC_MEDIA_VSYNC_RDMA
++	memcpy(di_post_idx[1], di_post_idx[0], post_num * sizeof(int));
+ #endif
+ #ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+-	if (canvas_pool_alloc_canvas_table("di_inp", &di_inp_idx[0], 3,
+-			CANVAS_MAP_TYPE_1)) {
+-		pr_err("%s allocat di inp canvas error.\n", __func__);
+-		return 1;
+-	}
+ 	pr_info("DI: support multi decoding %u~%u~%u.\n",
+ 		di_inp_idx[0], di_inp_idx[1], di_inp_idx[2]);
+-#endif
+-	if (de_devp->post_wr_support == 0)
+-		return 0;
+-
+-#ifndef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+-	if (canvas_pool_alloc_canvas_table("di_wr",
+-			&di_wr_idx, 1, CANVAS_MAP_TYPE_1)) {
+-		pr_err("%s allocat di write back canvas error.\n",
+-			__func__);
+-			return 1;
+-	}
+-	pr_info("DI: support post write back %u.\n", di_wr_idx);
++#else
++	if (de_devp->post_wr_support)
++		pr_info("DI: support post write back %u.\n", di_wr_idx);
+ #endif
+ 	return 0;
++
++rollback:
++	/* The allocator rolls back the failed group itself. */
++	while (i > 0) {
++		i--;
++		if (groups[i].count)
++			canvas_pool_free_canvas_table(groups[i].slots, groups[i].count);
++	}
++	return 1;
+ }
+ 
+ static void config_canvas_idx(struct di_buf_s *di_buf, int nr_canvas_idx,
