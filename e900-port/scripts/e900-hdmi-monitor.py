@@ -61,13 +61,21 @@ def record_start(invocation):
     if recovering and recovering != invocation:
         RECOVERY_REQUEST.unlink(missing_ok=True)
         state = "recovery"
+    try:
+        log_stat = KODI_LOG.stat()
+        previous_log = f"{log_stat.st_dev}:{log_stat.st_ino}"
+    except FileNotFoundError:
+        previous_log = "absent"
+    except OSError:
+        previous_log = ""
     temporary = KODI_START.with_suffix(".tmp")
-    temporary.write_text(f"{invocation} {state}\n")
+    temporary.write_text(f"{invocation} {state}\n{previous_log}\n")
     temporary.replace(KODI_START)
 
 
 def record_stop(invocation, result):
-    fields = read(KODI_START).split()
+    header, _, previous_log = read(KODI_START).partition("\n")
+    fields = header.split()
     if len(fields) != 2 or fields[0] != invocation:
         return
     if read(RECOVERY_REQUEST) == invocation:
@@ -83,7 +91,11 @@ def record_stop(invocation, result):
     try:
         with KODI_LOG.open("rb") as log:
             stat = os.fstat(log.fileno())
-            if stat.st_mtime_ns < KODI_START.stat().st_mtime_ns:
+            # Kodi renames the previous log before creating its own sink.
+            if previous_log == f"{stat.st_dev}:{stat.st_ino}":
+                print("e900 HDMI: recovery Kodi log is the same file as before invocation", flush=True)
+                return
+            if not previous_log and stat.st_mtime_ns < KODI_START.stat().st_mtime_ns:
                 print("e900 HDMI: recovery Kodi log predates invocation", flush=True)
                 return
             log.seek(max(0, stat.st_size - RECOVERY_LOG_TAIL))
@@ -100,7 +112,7 @@ def record_stop(invocation, result):
 
 
 def waiting_invocation():
-    fields = read(KODI_START).split()
+    fields = read(KODI_START).partition("\n")[0].split()
     if len(fields) == 2 and fields[1] == "waiting" and read(RECOVERY_REQUEST) != fields[0]:
         return fields[0]
     return None

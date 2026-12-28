@@ -58,7 +58,7 @@ def simulate(monitor, initial, transitions, events, user_modes="", blocked_until
 
     update(initial)
     monitor.record_start("first")
-    initial_state = monitor.KODI_START.read_text().strip()
+    initial_state = monitor.KODI_START.read_text().splitlines()[0]
     events = iter(events)
     pending = next(events, None)
     transitions = iter(transitions)
@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temp:
         if label == "invalid EDID":
             assert timeouts[-1] is None, timeouts
         if label == "recovery renegotiation":
-            assert monitor.KODI_START.read_text().strip() == "recovery recovery"
+            assert monitor.KODI_START.read_text().splitlines()[0] == "recovery recovery"
             assert not monitor.RECOVERY_REQUEST.exists()
 
     monitor.KODI_LOG = root / "kodi.log"
@@ -170,14 +170,17 @@ with tempfile.TemporaryDirectory(prefix="e900-hdmi-monitor-") as temp:
         # A ready connector at first replacement start still permits failure evidence.
         (monitor.CONNECTOR / "hpd_state").write_text("1")
         monitor.record_start("replacement")
-        assert monitor.KODI_START.read_text().strip() == "replacement recovery"
+        assert monitor.KODI_START.read_text().splitlines()[0] == "replacement recovery"
         assert not monitor.RECOVERY_REQUEST.exists()
         output.reset_mock()
-        os.utime(monitor.KODI_LOG, (1, 1))
+        # No rotation: this belongs to the old invocation even if its mtime advances.
+        monitor.KODI_LOG.write_text(surface_error + "\n")
         monitor.record_stop("replacement", "exit-code")
-        assert "predates invocation" in output.call_args.args[0]
+        assert "same file as before invocation" in output.call_args.args[0]
         output.reset_mock()
+        monitor.KODI_LOG.rename(monitor.KODI_LOG.with_name("kodi.old.log"))
         monitor.KODI_LOG.write_text("x" * monitor.RECOVERY_LOG_TAIL + "\n" + surface_error + "\n")
+        os.utime(monitor.KODI_LOG, (1, 1))  # Simulate the wall clock stepping backwards.
         monitor.record_stop("replacement", "success")
         output.assert_not_called()
         monitor.record_stop("replacement", "exit-code")
