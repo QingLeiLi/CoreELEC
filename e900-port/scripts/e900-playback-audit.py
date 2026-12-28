@@ -419,10 +419,13 @@ def geometry(doc):
     frame_indices = [r['index'] for r in frames]
     blend_indices = [r['index'] for r in calls if r['reg'] == 5]
     batches = collections.defaultdict(list)
+    read_samples = collections.defaultdict(list)
     for r in rows:
         if r['source'] == 2 and (r['kind'] in (3, 5, 6)
                                  or (r['kind'] == 4 and r['reg'] in GEOMETRY_REGS)):
             batches[r['handle'], r['batch']].append(r)
+        if r['source'] == 5 and r['batch'] and r['kind'] in (3, 7):
+            read_samples[r['batch']].append(r)
 
     boundaries = [(old, new) for events in (frames, mif_sources)
                   for old, new in zip(events, events[1:])
@@ -452,6 +455,15 @@ def geometry(doc):
                 geometry_batches.append({'prepare': events[0], 'geometry_words': words,
                                          'terminal': events[-1] if events[-1]['kind'] in (5, 6) else None})
         geometry_batches.sort(key=lambda b: b['prepare']['index'])
+        sample_keys = dict.fromkeys(r['batch'] for r in window
+                                    if r['source'] == 5 and r['batch'] and r['kind'] in (3, 7))
+        safe_samples = []
+        for key in sample_keys:
+            prepare, *reads = read_samples[key]
+            if prepare['kind'] == 3:
+                safe_samples.append(dict(prepare=prepare, pts=prepare['handle'],
+                                         frame_index=prepare['value'], expected_reads=prepare['aux'],
+                                         reads=reads))
         transitions.append({
             'before': event_detail(old), 'after': event_detail(new),
             'window_indices': [start, end-1],
@@ -463,6 +475,7 @@ def geometry(doc):
             'normal_rdma_batches': geometry_batches,
             'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
                                and r['reg'] in GEOMETRY_REGS],
+            'safe_readback_samples': safe_samples,
         })
     if transitions:
         outcome = 'DIMENSION_TRANSITIONS_RECORDED'
@@ -480,6 +493,7 @@ def geometry(doc):
                             'Layer requests and blend state describe software. An earlier blend observation does not establish state at the window boundary.',
                             'Window proximity does not associate RDMA batches with a specific frame.',
                             'Prepared writes, IRQ/cancel, and safe readbacks do not establish the displayed picture.',
+                            'Safe readback samples group sequential MMIO reads; they are not atomic, and freeze may leave a partial sample.',
                             'Missing entries are gaps in recorded evidence.']}
 
 

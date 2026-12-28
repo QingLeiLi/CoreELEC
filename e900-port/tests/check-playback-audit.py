@@ -135,6 +135,20 @@ capture['pages'] = pages(rows)
 change, = M['geometry'](capture)['transitions']
 assert change['normal_rdma_batches'][0]['terminal']['index'] > change['window_indices'][1]
 
+# The sampler begins before the boundary window and its later reads can
+# cross the far edge. Recover the owner and all reads by source and batch.
+sample_owner = dict(rows[1], source=5, handle=90000, value=42, aux=27)
+sample = [dict(r, index=i, stamp=200+i) for i, r in enumerate(
+    [sample_owner, *([rows[0]] * 6), rows[4], dict(rows[6], batch=7),
+     *([rows[4]] * 4), dict(rows[6], batch=7, reg=0x1d26)])]
+change, = M['geometry'](dict(capture, pages=pages(sample), records=sample,
+                            state=dict(capture['state'], count=len(sample))))['transitions']
+assert change['window_indices'][0] > sample[0]['index']
+assert change['window_indices'][1] < sample[-1]['index']
+assert change['safe_readbacks'] == [sample[8]]
+assert change['safe_readback_samples'] == [dict(prepare=sample[0], pts=90000, frame_index=42,
+                                               expected_reads=27, reads=[sample[8], sample[-1]])]
+
 # The geometry was queued before several old frames. Its completion can
 # still fall at the dimension boundary and must pull in those older words.
 selected = dict(rows[5], reg=21, handle=1, value=4096, aux=2304)
