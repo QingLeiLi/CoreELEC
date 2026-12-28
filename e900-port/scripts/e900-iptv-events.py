@@ -183,6 +183,11 @@ class Events:
                 entry["count"] += values["drops"] - previous["drops"]
             self.queue_peaks[inode] = max(self.queue_peaks.get(inode, 0), values["queue_bytes"])
 
+        continuous_udp = any(inode in self.sockets and values["port"] == self.sockets[inode]["port"]
+                             for inode, values in sockets.items())
+        if not continuous_udp:
+            self.frame_progress = dict.fromkeys(decoders, now)
+            self.stalled.clear()
         for name, values in decoders.items():
             previous = self.decoders.get(name)
             if previous is None or any(values[key] < previous[key] for key in DECODER_FIELDS):
@@ -199,15 +204,12 @@ class Events:
                 if name in self.stalled:
                     self.stalled.remove(name)
                     self.pending.setdefault("decoder_resumed", {})[name] = now
-            elif sockets.keys() & self.sockets.keys() and name not in self.stalled:
+            elif continuous_udp and name not in self.stalled:
                 gap = now - self.frame_progress[name]
                 if gap >= 2:
                     self.stalled.add(name)
                     self.pending.setdefault("decoder_no_progress_seconds", {})[name] = round(gap, 3)
 
-        if not sockets:
-            self.frame_progress = dict.fromkeys(decoders, now)
-            self.stalled.clear()
         self.stalled.intersection_update(decoders)
         self.frame_progress = {name: self.frame_progress[name] for name in decoders}
         self.sockets, self.decoders = sockets, decoders

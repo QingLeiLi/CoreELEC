@@ -94,6 +94,22 @@ for peak, capacity in ((half - 1, {'1234': buffer_info}), (half, {})):
     assert events.sample(6, {'1234': socket}, {}, {}) is None
 print('PASS: measured UDP queue pressure is reported even with zero drops')
 
+# The decoder device name and its last frame counter can survive a cut.
+events = observer['Events']()
+decoder = {'hevc': dict.fromkeys(observer['DECODER_FIELDS'], 0)}
+old_sockets, new_sockets = {'1234': socket}, {'5678': socket}
+events.sample(1, old_sockets, decoder, {})
+events.sample(2, old_sockets, decoder, {})
+events.sample(3, new_sockets, decoder, {})
+events.sample(4, new_sockets, decoder, {})
+assert 'decoder_no_progress_seconds' not in events.pending
+events.sample(5, new_sockets, decoder, {})
+assert events.pending['decoder_no_progress_seconds'] == {'hevc': 2}
+advanced = {'hevc': {**decoder['hevc'], 'frame count': 1}}
+report = events.sample(6, new_sockets, advanced, {})
+assert report['decoder_resumed'] == {'hevc': 6}
+print('PASS: decoder stagnation timer starts anew after a UDP flow replacement')
+
 with tempfile.TemporaryDirectory() as directory:
     proc = Path(directory)
     boot = proc / 'sys/kernel/random/boot_id'
