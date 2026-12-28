@@ -66,6 +66,7 @@
   - **长卡顿取证。** 两次旧点播记录按同线程和帧索引对齐，DQBUF 日志至 GetPicture 相差 2.085／2.840 秒，下一帧 `elf` 为 1／19 ms。优先核对 DQBUF 调试日志余段与线程调度，ARM32 现场须先校准 raw syscall 事件覆盖。 [时序及试验判据](VD1-VPP-CONVERGENCE.md#点播长卡顿的调度取证)
 - [ ] **电源管理。** 有线 WOL 区分休眠和带电关机，核对静默窗、唤醒原因和物理画面；WoWLAN、自动唤醒、旧电视恢复分别验证。 [PM 原因](soc-gxlx2/A10-06-PM-WAKE.md) · [WoWLAN](WOWLAN-ADAPTATION-20261203.md)
 - [ ] **开机 Wi-Fi 偶发空列表。** USB `52045982509` 抓到第三次普通扫描后进入计划扫描，驱动继续上报无线帧但未见计划扫描结果或停止通知。临时关闭卸载后四轮普通扫描通过。无线 0010 已把 E900 普通扫描回退纳入源码，待新镜像核对能力、首次向导网络列表、多轮刷新和关联。 [实机对照](VD1-VPP-CONVERGENCE.md#新-usb-的-iptv-验收前置)
+  - 实际 DTB 已按 FAT 读回摘要核对，可命中 E900 板型判断。`52131287351` 对应源码已含 0010，设备上仍待核对模块、能力和普通扫描。
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)

@@ -192,6 +192,8 @@ decoder overlay 加入 `e900-iptv-events.service`。按 boot、Kodi PID 和单�
 
 补审固定驱动 `c9621e32`、内核 `50c8e815` 与配方校验通过的 wpa_supplicant 2.10。0010 清除 E900 计划扫描的能力入口后，4.9 的 `nl80211` 从支持命令列表省略 `START_SCHED_SCAN`，直接请求也会在驱动回调之前返回 `-EOPNOTSUPP`。supplicant 从该命令识别计划扫描支持；找不到候选网络时，计划扫描请求返回失败即请求普通扫描。普通 `.scan`、SSID/IE 上限与 ConnMan 的 D-Bus 扫描入口均保留。主机复核通过当前无线补丁链应用及 ConnMan AP 转 STA 对照。此结论覆盖源码入口与分派；向导列表、实际扫描完成和无线关联仍待新版验收。
 
+复核旧 USB `52045982509` 导出的实际 DTB，SHA-256 同时匹配构建的板级摘要与 FAT `dtb.img` 读回。根节点首个 compatible 为 `skyworth,e900v21c`，可命中无线 0010 板型判断。旧 USB 补丁清单没有 0010。构建 `52131287351` 的源码 `447ebe3622` 已含与当前相同的 0010，产物模块尚未独立读回。把无线 0001–0010 应用到配方摘要吻合的驱动源码，复跑 4.9 分支，E900 在固件声明支持时仍不发布计划扫描，P291 对照继续发布，且固定源码在 `wiphy_register` 前设置这些能力。ConnMan AP 转 STA 主机对照通过。向导列表、实际 `START_SCHED_SCAN` 能力及关联仍待对应 USB 实测。
+
 同一临时回退进程运行期间，后续读回 18 个无线服务，仍未关联，PVR 0 个频道，节目源路由走 eth0。为绿闪和半屏验收准备并在新版空闲态试跑同窗采样，绑定 boot、Kodi PID、版本及 boottime，独立记录 UDP 队列、解码器和 HDMI 的读取时点。3468.39→3472.39 秒 Kodi 无活动硬解和直播 socket，HDMI 1080p50、HPD/ready 均为 1，可用作首播前状态。待关联及建立目视正常参考才执行切台。原始读回为 `52045982509/iptv-visual-idle-*.jsonl`。
 
 用户确认已关联 Wi-Fi。同 boot `9ce3d01b`、Kodi PID 3842，节目源路由切到 wlan0，仍保留有线管理。首次采样从无直播硬解进入 3840×2160 HEVC 50 fps，Kodi 新 UDP socket 端口 2000/2001。后续 3548.01→3562.78 秒读回 167 个频道，60 个样本中硬解决码帧 1090→1830，三项错误和 UDP 接收溢出均无新增，队列峰值 20160 字节，HDMI 保持 1080p50、HPD/ready 均为 1。自动开台的频道名与电视画面待用户确认，实际 socket 容量未读回。未发送播放或切台命令。原始记录为 `52045982509/iptv-after-association-*.jsonl` 和 `iptv-auto-4k-*.jsonl`。
