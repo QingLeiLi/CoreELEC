@@ -41,7 +41,23 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  
  	length = length /sizeof(u32);
  	_dev_info(&pdev->dev, "clock dvfs cfg table size is %d\n", length);
-@@ -588,6 +581,7 @@
+@@ -582,12 +575,20 @@
+ 	of_property_for_each_u32(gpu_dn, "tbl", prop, p, u) {
+ 		dvfs_clk_hdl = (phandle) u;
+ 		gpu_clk_dn = of_find_node_by_phandle(dvfs_clk_hdl);
+-		ret = of_property_read_u32(gpu_clk_dn,"clk_freq", &dvfs_tbl->clk_freq);
+-		if (ret) {
+-			dev_notice(&pdev->dev, "read clk_freq failed\n");
++		if (!gpu_clk_dn) {
++			dev_err(&pdev->dev, "GPU DVFS clock node not found\n");
++			return -EINVAL;
++		}
++
++		ret = of_property_read_u32(gpu_clk_dn, "clk_freq", &dvfs_tbl->clk_freq);
++		if (ret || !dvfs_tbl->clk_freq) {
++			of_node_put(gpu_clk_dn);
++			dev_err(&pdev->dev, "missing or invalid GPU DVFS frequency\n");
++			return ret ? ret : -EINVAL;
  		}
  		if (is_meson_gxl_package_805Y()) {
  			if (dvfs_tbl->clk_freq >= GXBBM_MAX_GPU_FREQ) {
@@ -49,7 +65,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  				continue;
  			}
  		}
-@@ -621,6 +615,7 @@
+@@ -621,6 +622,7 @@
  		if (ret) {
  			dev_notice(&pdev->dev, "read threshold failed\n");
  		}
@@ -57,7 +73,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  		dvfs_tbl->freq_index = i;
  		clk_item->clock = dvfs_tbl->clk_freq / 1000000;
  		clk_item->vol = dvfs_tbl->voltage;
-@@ -635,7 +630,13 @@
+@@ -635,7 +637,13 @@
  		mpdata->dvfs_table_size ++;
  	}
  
@@ -72,7 +88,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  		dvfs_tbl = last_dvfs_tbl;
  		last_dvfs_tbl = dvfs_tbl - 1;
  		if (dvfs_tbl->clk_freq != last_dvfs_tbl->clk_freq) {
-@@ -651,8 +652,8 @@
+@@ -651,8 +659,8 @@
  	ret = of_property_read_u32(gpu_dn,"max_clk",
  			&mpdata->cfg_clock);
  	if (ret) {
@@ -83,7 +99,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  	}
  
  	mpdata->cfg_clock_bkup = mpdata->cfg_clock;
-@@ -668,11 +669,20 @@
+@@ -668,11 +676,20 @@
  	}
  	_dev_info(&pdev->dev, "turbo clk  is %d\n", mpdata->turbo_clock);
  
@@ -106,7 +122,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  	}
  	if (mpdata->def_clock > mpdata->scale_info.maxclk)
  		mpdata->def_clock = mpdata->scale_info.maxclk;
-@@ -699,7 +709,7 @@
+@@ -699,7 +716,7 @@
  #endif
  	if (IS_ERR(mpdata->clk_mali)) {
  		dev_err(&pdev->dev, "failed to get clock pointer\n");
