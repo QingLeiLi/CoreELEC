@@ -1,0 +1,16 @@
+Subject: [E900] reject XMLTV programmes with nonpositive duration
+
+Do not count an inverted or zero-duration programme as a usable entry.
+An XMLTV refresh with only such entries must retain the previous guide.
+
+--- a/src/iptvsimple/data/EpgEntry.cpp
++++ b/src/iptvsimple/data/EpgEntry.cpp
+@@ -202,6 +202,8 @@ bool EpgEntry::UpdateFrom(const xml_node& programmeNode, const std::string& id,
+ 
+   long long programmeStart = ParseDateTime(strStart);
+   long long programmeEnd = ParseDateTime(strStop);
++  if (programmeEnd <= programmeStart)
++    return false;
+ 
+   GetAttributeValue(programmeNode, "catchup-id", m_catchupId);
+   m_catchupId = StringUtils::Trim(m_catchupId);
