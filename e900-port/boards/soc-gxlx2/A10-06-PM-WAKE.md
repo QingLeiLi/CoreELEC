@@ -11,6 +11,8 @@
 
 ## 定时唤醒与恢复
 
+有线 WOL 启动服务用 `ethtool` 判断 Magic 已启用。旧脚本把 `Supports Wake-on: g` 的能力行也当成 `Wake-on: g` 当前状态，主机用同时返回 `Supports Wake-on: g` 和 `Wake-on: d` 复现了未启用的误判。现只认当前状态行。实际镜像 overlay 中的脚本通过主机对照，`d` 会请求一次 `wol g`，已有 `g` 不重复设置。真实休眠和带电关机的 PHY／唤醒原因仍待验。
+
 - **自动醒来。** 无包对照请求固件 `time_out=45`，记录 49.533 秒和 legacy reason 0；另一无线 Magic 试验真正睡 49.538 秒并读到 AO reason 7，确认那次是兜底计时器。前一轮现象与显式计时安排相符，尚无 timer=0 后无包自动醒的可归因证据。0058 在 GXLX2 的 syscore 写零并于恢复清空软件和 AO 寄存器；主机真实函数覆盖下一次 mem 不复用 45。TF/USB、CEC 和网络候选原因需按实际 wake 源观测。0057 的 Linux 诊断 timer 自 PREPARE 计时，依赖中断和 timekeeping，可在慢进入或恢复过程中转储，提醒日志不能充当固件唤醒原因。 [零包旧对照](../evidence/build297/wol-control-bf0ce4ce/summary.json) · [无线负对照](../evidence/wowlan-recheck-20261203/summary.json)
 - **WoWLAN ARM 装配已证，物理条件未齐。** run47465732933 SYSTEM 的 `uwe5621_bsp_sdio.ko` 含 `e900_wowlan_host_wake`，`sprdwl_ng.ko` 含过滤返回码和 subcmd。0007 仍为板型、真 2a、模块加载参数三条件，默认关。实验 BL30/BL301 在模型中才加入休眠 source bit5、GPIOX7→IRQ9→slot2→reason5，mode 0 沿用有线候选。旧实机无线 Magic 20.060 秒发送、49.538 秒由 timer 恢复，不适用于配套实验 BL。物理最后一段还需先确认 AP 转发、CP 已接收过滤命令、CP 实际输出与 M3 IRQ，再看有线独立记录和恢复通信。 [配套候选与模型](../WOWLAN-ADAPTATION-20261203.md)
 - **复现过滤控制的观测限制。** 从真实 `sprdwl_set_wakeup()` 提取 GNU89/99 对照，在一次 cfg 同时请求 Magic 和 Disconnect 时注入 Magic `-ETIMEDOUT`、Disconnect 成功，最终 last_result=0、last_subcmd=2。该参数语义仍是最后一条命令，成功读回不能代表全部过滤器生效。验证单一 Magic 时同时核本轮 subcmd=1 和时间对应日志；未来若要支持组合验证，保留每项状态或首错，并对齐配置代次。本轮未改过滤策略。

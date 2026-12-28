@@ -374,6 +374,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 ## 历史证据
 
+有线 WOL 白盒复核修复启动服务误把网卡能力当当前状态。主机执行实际镜像脚本，确认只支持 Magic 但当前禁用时会请求启用，已启用时不重复写入。带电关机仍按既有实验配置及唤醒原因单独验收。 [WOL 检查](soc-gxlx2/A10-06-PM-WAKE.md#定时唤醒与恢复)
+
 最近实机原始材料按 run `50529545185` 保存在 `e900-port/local/cloud-artifacts/50529545185/`，包括 `live-ffmpeg-stage-timing-20261220.jsonl`、`hdmi-hpd-live-replug-20261220.log`、`jellyfin-dqbuf-getpicture-gap-20261220.log` 和 `jellyfin-demux-start-log-burst-20261220.txt`。完整轮次、不同镜像基准和已经撤销的试验见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。
 
 旧云端构建和本地实验采集的保存范围见 [本地构建产物保留说明](LOCAL-ARTIFACTS.md)。

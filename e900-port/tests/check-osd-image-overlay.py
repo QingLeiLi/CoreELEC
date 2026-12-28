@@ -172,7 +172,18 @@ with tempfile.TemporaryDirectory(prefix='e900-osd-overlay-') as tmp:
   assert 'ExecStart=' not in network and 'connman.service' not in network
   wol=(target/'usr/lib/systemd/system/e900-wol.service').read_text()
   assert 'ExecStart=/bin/sh /usr/lib/e900-boot/e900-wol.sh' in wol and 'ExecStop=' not in wol
-  assert (target/'usr/lib/e900-boot/e900-wol.sh').is_file()
+  wol_script=(target/'usr/lib/e900-boot/e900-wol.sh').read_text()
+  wol_board=root/'wol-board'; wol_board.write_bytes(b'gxlx2_p291_1g_e900v21c\0')
+  wol_tool=root/'ethtool'; wol_tool.write_text(
+   '#!/bin/sh\nif [ "$1" = eth0 ]; then printf "%s\\n" "$WOL_STATE"; else printf "%s\\n" "$*"; fi\n')
+  wol_tool.chmod(0o755)
+  wol_script=wol_script.replace('/proc/device-tree/coreelec-dt-id',str(wol_board))
+  wol_script=wol_script.replace('/usr/sbin/ethtool',str(wol_tool))
+  for current, expected in [('d','-s eth0 wol g\n'),('g','')]:
+   wol_state=f'\tSupports Wake-on: g\n\tWake-on: {current}'
+   result=subprocess.run(['/bin/sh','-c',wol_script],check=True,text=True,capture_output=True,
+                         env=dict(os.environ,WOL_STATE=wol_state)).stdout
+   assert result==expected, (current,result)
   assert (target/'usr/lib/systemd/system/multi-user.target.wants/e900-wol.service').readlink()==Path('../e900-wol.service')
   netconsole=(target/'usr/lib/systemd/system/e900-netconsole.service').read_text()
   assert 'ConditionPathExists=/storage/.config/e900-netconsole.json' in netconsole
