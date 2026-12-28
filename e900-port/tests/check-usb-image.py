@@ -104,6 +104,14 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     with image.open('r+b') as stream:
         stream.seek(start * 512)
         stream.write(bpb)
+    rejects(usb.usb_partition_layout, image)
+    superblock = bytearray(1024)
+    struct.pack_into('<I', superblock, 4, storage_sectors // 2)
+    struct.pack_into('<H', superblock, 56, 0xef53)
+    struct.pack_into('<I', superblock, 96, 0x40)
+    with image.open('r+b') as stream:
+        stream.seek((start + sectors) * 512 + 1024)
+        stream.write(superblock)
     assert usb.usb_partition_layout(image) == (
         start * 512, sectors * 512, (start + sectors) * 512, storage_sectors * 512)
     with image.open('r+b') as stream:
@@ -113,6 +121,12 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-check-") as directory:
     with image.open('r+b') as stream:
         stream.seek(start * 512)
         stream.write(bpb)
+        stream.seek((start + sectors) * 512 + 1024 + 4)
+        stream.write(struct.pack('<I', storage_sectors))
+    rejects(usb.usb_partition_layout, image)
+    with image.open('r+b') as stream:
+        stream.seek((start + sectors) * 512 + 1024)
+        stream.write(superblock)
     with image.open("r+b") as stream:
         stream.seek(470)
         stream.write(struct.pack("<I", start + sectors - 1))

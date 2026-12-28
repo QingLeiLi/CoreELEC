@@ -83,6 +83,23 @@ def usb_partition_layout(path):
     if (mbr[466] != 0x83 or not storage_size or storage_offset < offset + system_size
             or storage_offset + storage_size > path.stat().st_size):
         raise ValueError("Invalid or overlapping E900 USB storage partition")
+    if storage_size < 2048:
+        raise ValueError("Storage partition is too small for an ext4 superblock")
+    with path.open("rb") as stream:
+        stream.seek(storage_offset + 1024)
+        superblock = stream.read(1024)
+    if len(superblock) != 1024 or superblock[56:58] != b"\x53\xef":
+        raise ValueError("Missing ext4 superblock in the E900 USB storage partition")
+    blocks = struct.unpack_from("<I", superblock, 4)[0]
+    block_shift = struct.unpack_from("<I", superblock, 24)[0]
+    features = struct.unpack_from("<I", superblock, 96)[0]
+    if not features & 0x40 or block_shift > 6:  # extents; 1 KiB to 64 KiB blocks
+        raise ValueError("Unexpected ext4 format in the E900 USB storage partition")
+    if features & 0x80:  # 64-bit block count
+        blocks |= struct.unpack_from("<I", superblock, 336)[0] << 32
+    block_size = 1024 << block_shift
+    if not blocks or blocks != storage_size // block_size:
+        raise ValueError("Ext4 capacity does not match the E900 USB storage partition")
     return offset, system_size, storage_offset, storage_size
 
 

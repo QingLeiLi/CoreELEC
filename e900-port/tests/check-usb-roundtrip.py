@@ -78,6 +78,12 @@ with tempfile.TemporaryDirectory(prefix="e900-usb-roundtrip-") as directory:
     with raw.open("wb") as stream:
         stream.write(header)
         stream.truncate((start + sectors + storage_sectors) * 512)
+        superblock = bytearray(1024)
+        struct.pack_into('<I', superblock, 4, storage_sectors // 2)
+        struct.pack_into('<H', superblock, 56, 0xef53)
+        struct.pack_into('<I', superblock, 96, 0x40)
+        stream.seek((start + sectors) * 512 + 1024)
+        stream.write(superblock)
     partition = str(raw) + "@@" + str(start * 512)
     subprocess.run([str(mtools / "mformat"), "-i", partition, "-F", "-T", str(sectors), "-v", "COREELEC", "::"], check=True)
     for source, name in [(kernel, "kernel.img"), (system, "SYSTEM")]:
