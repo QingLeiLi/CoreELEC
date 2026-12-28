@@ -19,8 +19,9 @@ with tempfile.TemporaryDirectory(prefix="e900-live-header-") as directory:
     relative = "drivers/amlogic/media/common/rdma/e900_playback_trace.h"
     target = root / relative; target.parent.mkdir(parents=True)
     target.write_text(body + "\n")
-    subprocess.run(["git", "apply", "--include="+relative,
-                    str(patch.parent / "0043-gxlx2-live-playback-windows.patch")], cwd=root, check=True)
+    for name in ("0043-gxlx2-live-playback-windows.patch", "0101-playback-mark-recorder-freeze.patch"):
+        subprocess.run(["git", "apply", "--include="+relative, str(patch.parent/name)],
+                       cwd=root, check=True)
     body = target.read_text()
 body = body.replace("#include <linux/jiffies.h>", "")
 assert "e900_playback_batch_floor" in body
@@ -99,6 +100,10 @@ int main(void) {
     old_read=e900_playback_begin(5,90000,42,27);
     assert(old_read>batch);
     assert(e900_playback_scan_set("0", NULL) == 0);
+    assert(e900_playback_count == 8);
+    assert(e900_playback_rows[7].kind == 1 && e900_playback_rows[7].aux == 1);
+    assert(e900_playback_rows[7].phase == 1 && e900_playback_rows[7].value == 1);
+    assert(e900_playback_scan_set("0", NULL) == 0 && e900_playback_count == 8);
     assert(e900_playback_data_get(data, NULL) > 0);
     assert(strstr(data, "3800 d05f 0") != NULL);
     old = batch;
@@ -149,6 +154,13 @@ int main(void) {
         assert(e900_playback_scan_set("0", NULL)==0);
         assert(e900_playback_scan_set("1", NULL)==0);
     }
+    for (i = 1; i < E900_PLAYBACK_CAP; i++)
+        e900_playback_note(1, 2, 7, 0, 0, 5, i, 0);
+    assert(e900_playback_scan_set("0", NULL) == 0);
+    assert(e900_playback_status == 2 && !e900_playback_overflow);
+    assert(e900_playback_count == E900_PLAYBACK_CAP);
+    assert(e900_playback_rows[E900_PLAYBACK_CAP - 1].kind == 2);
+    assert(e900_playback_scan_set("1", NULL) == 0);
     for (i = 0; i < E900_PLAYBACK_CAP; i++)
         e900_playback_note(1, 2, 7, 0, 0, 5, i, 0);
     assert(e900_playback_status == 2 && e900_playback_overflow == 1);

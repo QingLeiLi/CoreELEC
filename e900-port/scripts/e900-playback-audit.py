@@ -172,8 +172,11 @@ def freeze(run, phase, hdmi=False):
     current = state(read('scan'))
     if current['generation'] != owner['generation']:
         raise RuntimeError('Foreign generation; refusing to freeze')
+    freeze_ns = None
     if current['status'] == 1:
+        before_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         write('scan', 0)
+        freeze_ns = [before_ns, time.clock_gettime_ns(time.CLOCK_BOOTTIME)]
     before = state(read('scan'))
     if before['status'] != 2 or before['generation'] != owner['generation']:
         raise RuntimeError('Recorder not frozen or replaced')
@@ -192,6 +195,8 @@ def freeze(run, phase, hdmi=False):
               'state': before, 'pages': pages, 'records': rows, 'after': after}
     if 'arm_boottime_ns' in owner:
         report['arm_boottime_ns'] = owner['arm_boottime_ns']
+    if freeze_ns is not None:
+        report['freeze_boottime_ns'] = freeze_ns
     if hdmi:
         report['hdmi'] = hdmi_snapshot(after) if phase != 'stop' else {'status': 'skipped_real_stop'}
     if state(read('scan')) != before:
@@ -412,11 +417,21 @@ def frozen_capture(doc):
                 or rows[0]['value'] != rows[0]['phase']):
             raise ValueError('Invalid arm clock anchor')
         anchor = {'boottime_ns': [before_ns, after_ns], 'marker': rows[0]}
-    return boot, scan['generation'], rows, anchor
+    freeze_anchor = None
+    if 'freeze_boottime_ns' in doc:
+        before_ns, after_ns = doc['freeze_boottime_ns']
+        if (type(before_ns) is not int or type(after_ns) is not int or not 0 <= before_ns <= after_ns
+                or (anchor and before_ns < anchor['boottime_ns'][1])):
+            raise ValueError('Invalid freeze clock interval')
+        terminal = rows[-1] if rows else None
+        if (terminal and terminal['source'] == 1 and terminal['kind'] == 1
+                and terminal['phase'] == scan['phase'] == terminal['value'] and terminal['aux'] == 1):
+            freeze_anchor = {'boottime_ns': [before_ns, after_ns], 'marker': terminal}
+    return boot, scan['generation'], rows, anchor, freeze_anchor
 
 
 def submissions(doc):
-    boot, generation, rows, anchor = frozen_capture(doc)
+    boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
     batches = {}
     timeline = []
     for row in rows:
@@ -436,7 +451,8 @@ def submissions(doc):
         elif source == 4 and kind in (4, 6):
             timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
-            'arm_clock_anchor': anchor, 'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
+            'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
+            'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
             'timeline': timeline,
             'limitations': ['This is the selected submission timeline, in recorder index order.',
                             'Word values and later in-place OSD edits remain in the frozen export.',
@@ -445,7 +461,7 @@ def submissions(doc):
 
 
 def geometry(doc):
-    boot, generation, rows, anchor = frozen_capture(doc)
+    boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
 
     calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
@@ -520,7 +536,7 @@ def geometry(doc):
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'classification': outcome, 'frame_geometry_count': len(frames),
             'mif_source_geometry_count': len(mif_sources),
-            'arm_clock_anchor': anchor, 'transitions': transitions,
+            'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
                             'Toggle/DCU dimensions describe their frame arguments; MIF source dimensions describe the software-selected input.',
                             'The session value is a lifecycle epoch. A new epoch can still carry an old frame.',

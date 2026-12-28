@@ -223,10 +223,19 @@ clock_anchor = M['geometry'](export)['arm_clock_anchor']
 assert clock_anchor['boottime_ns'] == [90000000, 90500000]
 assert clock_anchor['marker'] == export['records'][0]
 assert M['geometry'](capture)['arm_clock_anchor'] is None
+end_marker = dict(export['records'][0], index=1, stamp=102, aux=1)
+closed_rows = [*export['records'], end_marker]
+closed = dict(export, records=closed_rows, pages=pages(closed_rows),
+              state=dict(export['state'], count=2), freeze_boottime_ns=[98000000, 98500000])
+for reporter in ('geometry', 'submissions'):
+    assert M[reporter](closed)['freeze_clock_anchor'] == {
+        'boottime_ns': [98000000, 98500000], 'marker': end_marker}
+    assert M[reporter](dict(export, freeze_boottime_ns=[98000000, 98500000]))['freeze_clock_anchor'] is None
 for invalid in (dict(capture, after={'boot_id': 'different'}),
                 dict(capture, state=dict(capture['state'], overflow=1)),
                 dict(capture, records=rows[:-1]),
                 dict(export, arm_boottime_ns=[90500000, 90000000]),
+                dict(closed, freeze_boottime_ns=[80000000, 80500000]),
                 dict(export, phase='replay')):
     try:
         M['geometry'](invalid)
@@ -275,4 +284,19 @@ with tempfile.TemporaryDirectory() as folder:
         scan['generation'] = 1
         freeze(root, 'first')
     assert json.loads((root/'first.json').read_text())['records'] == export['records']
+    assert 'freeze_boottime_ns' not in json.loads((root/'first.json').read_text())
+    (root/'first.json').unlink()
+    scan['status'] = 1
+
+    def freeze_write(name, value):
+        if name == 'scan':
+            assert value == 0
+            scan['status'] = 2
+
+    clock = iter([98000000, 98500000])
+    with patch.dict(freeze.__globals__, BOOT=boot_file, read=read_capture, write=freeze_write,
+                    snapshot=lambda: {'boot_id': 'boot'}), patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
+            patch.object(M['time'], 'clock_gettime_ns', side_effect=lambda _: next(clock)):
+        freeze(root, 'first')
+    assert json.loads((root/'first.json').read_text())['freeze_boottime_ns'] == [98000000, 98500000]
 print('PASS: freeze rejects recorder replacement during endpoint collection')

@@ -1,0 +1,19 @@
+Subject: [E900] Mark playback freeze in the same kernel timebase
+
+On an explicit freeze, append a terminal marker under the recorder lock
+before shutting off writes. Leave existing data intact if there is no room
+for the marker or the recorder was already frozen.
+
+--- a/drivers/amlogic/media/common/rdma/e900_playback_trace.h
++++ b/drivers/amlogic/media/common/rdma/e900_playback_trace.h
+@@ -193,6 +193,10 @@
+ 		e900_playback_status = 1;
+ 		e900_playback_add(1, 1, 0, 0, 0, 0, e900_playback_phase, 0);
+ 	} else {
++		if (e900_playback_status == 1 &&
++		    e900_playback_count < E900_PLAYBACK_CAP)
++			e900_playback_add(1, 1, 0, 0, 0, 0,
++					  e900_playback_phase, 1);
+ 		e900_playback_status = 2;
+ 	}
+ out:
