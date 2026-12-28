@@ -292,6 +292,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 温控失败路径独立修复进入 decoder 的 Linux 0095 和 gpu-aml 0001。主机通过冷却设备注册成功、错误指针、NULL、ID 分配失败和单项注册失败的对照，ARM 和开机验证待做。绑定后的温控句柄、全局回调、`dev.type` 与 `mpgpu` 仍需按生命周期分别收敛。 [温控注册失败处理](soc-gxlx2/A11-01-KODI-GPU.md#温控注册失败处理)
 
+0095 补齐频率和核心冷却设备在 ID 分配失败时的原始 errno 传播。主机复现 `-ENOMEM` 被改为 `-EINVAL`，修复后返回 `-ENOMEM`，各释放一次对象且无温控下限更新。此项覆盖分配失败，成功绑定后的撤销仍待单独验证。 [温控注册失败处理](soc-gxlx2/A11-01-KODI-GPU.md#温控注册失败处理)
+
 gpu-aml 0002 将 `mpgpu` sysfs 限定到 DT 设备的成功绑定期间，主机验证了 class 和属性注册失败回收。另从 USB `50646967931` 与 `51962361373` 实际模块确认 runtime PM 启用调用及回调已编入，不能按 IKCONFIG 缺少 `CONFIG_PM_RUNTIME` 来排除。继续核 runtime 引用、时钟、DT 资源和温控回调的清理顺序。 [SYSFS 与 PM 复核](soc-gxlx2/A11-01-KODI-GPU.md#模块级-sysfs-与成品电源管理复核)
 
 gpu-aml 0003 已保留早期 DT 和时钟 probe 错误及重试语义。主机对照覆盖资源分配失败、`-EPROBE_DEFER`、`-EIO` 和成功重试，早期失败未新增寄存器映射或启用 PM。后段仍需核对 PM 域引用、内部失败清理和温控回调撤销。 [早期 probe](soc-gxlx2/A11-01-KODI-GPU.md#早期-probe-错误传播)

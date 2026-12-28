@@ -46,6 +46,8 @@ Amlogic-ng 配置启用了 `AMLOGIC_GPU_THERMAL` 和 `DEVFREQ_THERMAL`。4.9 the
 
 主机测试使用补丁后的两个实际注册函数和 `mali_post_init()`。以两项正常注册为对照，测试了错误指针、NULL、ID 分配失败和一项失败后另一项仍成功。错误码、释放次数及更新调用顺序符合预期。两份补丁可应用至各自固定源码，decoder 增量安装和移除均包含 gpu-aml 的重建。原始主机脚本及输出保存在本地同一审查目录。ARM 编译和正常开机温控节点待验证。
 
+复核发现旧主机对照只检查 ID 分配失败的清理，未检查该分支的返回值。固定内核的 `get_idr()` 原样返回 `idr_alloc()` 的负值，两个注册包装函数却改成 `-EINVAL`。主机注入 `-ENOMEM` 复现后，0095 补齐原始错误码传播。对照通过，两种设备仍各释放一次未注册对象，无需释放未分配的 ID，也不会更新失败设备的温控下限。主机证据为 `e900-port/local/whitebox/a11-01-mali-probe/check-cooling-errno.py`。成功绑定后的回调撤销仍单独待验。
+
 ### 正常绑定后的回调寿命
 
 温控的两个注销 API 会释放各自的冷却设备和 ID，但 Mali 没有保存成功注册的句柄，remove 也没有调用注销。4.9 的频率回调注册函数忽略 NULL，不能把传 NULL 当作注销。`aml_thermal_min_update()` 还会缓存冷却设备引用，需要一并核对清理和同步后才能加入解绑回收。系统休眠回调来自 Mali 安装的 `dev.type`，固定内核在没有 PM domain 时可按 type 选择回调，驱动核心的 probe 回收只清 driver 和 drvdata。Mali 失败和解绑路径都未恢复原 type。后续须按成功绑定、绑定中途失败及解绑三个状态核对 PM domain 优先级、时钟引用和回调撤销顺序。 [频率回调](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/thermal/gpu_cooling.c#L319) · [温控缓存](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/thermal/aml_thermal_hw.c#L137) · [系统休眠选择](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/power/main.c#L1414)
