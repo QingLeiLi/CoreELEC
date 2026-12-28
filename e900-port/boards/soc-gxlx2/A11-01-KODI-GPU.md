@@ -72,6 +72,8 @@ gpu-aml 0003 在 E900 的 4.9 路径保留 DT 解析、`gpu_mux` 查找和启用
 
 固定 4.9 路径在读取 GPU 设备树 `tbl` 后原先直接按字节长度分配和解释频表。主机复现缺表时仍能越过早期 probe 校验。0003 现拒绝缺失、空表及非整单元长度，返回 `-EINVAL`，这些失败均发生在时钟启用、I/O 映射及 PM 发布之前。主机同时通过合法频表、已有错误路径及失败后重试。此检查覆盖频表外形，表项频率和供电、已绑定后的撤销仍有独立验收。主机脚本位于 `e900-port/local/whitebox/a11-01-mali-probe/check-dvfs-table.py`。
 
+主机复现单档表在未指定 `max_clk`、`def_clk` 时产生无效默认索引。0003 现将这两项默认索引设为 0；805Y 过滤后零档在启用时钟前返回 `-EINVAL`，只剩一档时直接使用该档。两档以上沿用原有默认公式；主机通过正常多档、单档及过滤后零档和一档对照。该补测仅覆盖默认索引，设备树显式索引、ARM 与硬件仍待验证。主机脚本位于 `e900-port/local/whitebox/a11-01-mali-probe/check-dvfs-indices.py`。
+
 广播单元复位前，`mali_pm_init_begin()` 已取得初始化用 runtime PM 引用。若广播单元对象创建失败，原 reset 失败路径直接销毁子系统，遗漏同一函数其它路径使用的 `mali_pm_init_end()`。gpu-aml 0004 补齐正常配对，复用 PMU 关停和引用释放顺序。主机运行实际 `mali_initialize_subsystems()`，基准注入复位失败得到 begin=1、end=0，补丁后实际函数以正常初始化及 18 个阶段的独立失败为对照，均配对并保留错误。PM 回调、硬件及分配器用桩替代，ARM 和设备未验。 [原初始化路径](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_kernel_core.c#L835) · [释放辅助函数](https://github.com/khadas/android_hardware_arm_gpu/blob/be29f1f274e3798d3ab2d7c489e47f8de20e8cf3/utgard/r7p0/common/mali_pm.c#L294)
 
 | 阶段 | 源码结论与剩余验证 |
