@@ -60,6 +60,29 @@ except ValueError: pass
 else: raise AssertionError('Orphan word accepted')
 print('PASS: raw pages/boot/phase/overflow and batch ownership validated; repeated values/mutable OSD writes and missing baseline preserved; no hardware verdict inferred')
 
+# No source-size transition is required to see both writers, including an
+# in-place OSD rewrite and a video batch still pending at freeze.
+mixed = [rows[0], dict(rows[0], source=2), rows[1], rows[2],
+         row(4, 1, 0x1d26, 0), rows[3], dict(rows[0], source=2, batch=8),
+         dict(rows[3], source=2, kind=6)]
+mixed = [dict(r, index=i, stamp=100+i) for i, r in enumerate(mixed)]
+view = dict(doc(1, []), schema=1, records=mixed, pages=pages(mixed))
+view['state']['count'] = len(mixed)
+summary = M['submissions'](view)
+osd, video, direct, irq, pending, cancel = summary['timeline']
+assert (osd['writer'], osd['selected_word_records'], osd['terminal_index']) == ('osd_rdma', 2, 5)
+assert (video['writer'], video['terminal_index'], cancel['operation']) == ('normal_rdma', 7, 'cancel')
+assert direct['writer'] == 'direct_write' and irq['operation'] == 'irq'
+assert pending['terminal_index'] is None
+assert M['geometry'](view)['classification'] == 'NO_FRAME_GEOMETRY_RECORDED'
+try:
+    M['submissions'](dict(view, state=dict(view['state'], overflow=1)))
+except ValueError:
+    pass
+else:
+    raise AssertionError('Overflowed submission timeline accepted')
+print('PASS: steady capture retains ordered video and OSD submissions without a size transition')
+
 # Audited TX reads never run config/AVMUTE on an inactive or disconnected output.
 context = {'global':'1','disable':'0','decoder':'ammvdec_h264','mode':'1080p60hz'}
 calls=[]

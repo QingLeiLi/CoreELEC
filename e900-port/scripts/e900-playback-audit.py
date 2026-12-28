@@ -394,12 +394,12 @@ def compare(run):
                            'Outside fixed register allowlist or unhooked paths are not covered.']}
 
 
-def geometry(doc):
+def frozen_capture(doc):
     scan = state(' '.join(f'{k}={v}' for k, v in doc['state'].items()))
     boot = doc['boot_id']
     if (doc['schema'] != 1 or not boot or doc.get('after', {}).get('boot_id', boot) != boot
             or scan['status'] != 2 or scan['overflow']):
-        raise ValueError('Geometry requires a single boot and a complete frozen export')
+        raise ValueError('Expected a single boot and a complete frozen export')
     rows = decode(doc['pages'], scan)
     if rows != doc['records']:
         raise ValueError('Altered derived records')
@@ -412,6 +412,40 @@ def geometry(doc):
                 or rows[0]['value'] != rows[0]['phase']):
             raise ValueError('Invalid arm clock anchor')
         anchor = {'boottime_ns': [before_ns, after_ns], 'marker': rows[0]}
+    return boot, scan['generation'], rows, anchor
+
+
+def submissions(doc):
+    boot, generation, rows, anchor = frozen_capture(doc)
+    batches = {}
+    timeline = []
+    for row in rows:
+        source, kind = row['source'], row['kind']
+        if source in (2, 3) and kind in (3, 4, 5, 6):
+            key = (source, row['handle'], row['batch'])
+            if kind == 3:
+                prepare = dict(row, writer=SOURCES[source], operation=KINDS[kind],
+                               selected_word_records=0, terminal_index=None)
+                batches[key] = prepare
+                timeline.append(prepare)
+            elif kind == 4:
+                batches[key]['selected_word_records'] += 1
+            else:
+                batches[key]['terminal_index'] = row['index']
+                timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
+        elif source == 4 and kind in (4, 6):
+            timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
+    return {'schema': 1, 'boot_id': boot, 'generation': generation,
+            'arm_clock_anchor': anchor, 'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
+            'timeline': timeline,
+            'limitations': ['This is the selected submission timeline, in recorder index order.',
+                            'Word values and later in-place OSD edits remain in the frozen export.',
+                            'A missing terminal means none was recorded in this window.',
+                            'Preparation, IRQ and endpoint state do not establish latch time or displayed pixels.']}
+
+
+def geometry(doc):
+    boot, generation, rows, anchor = frozen_capture(doc)
 
     calls = [r for r in rows if r['source'] == 1 and r['kind'] == 2]
     frames = [r for r in calls if r['reg'] == 19 and r['value'] and r['aux']]
@@ -483,7 +517,7 @@ def geometry(doc):
         outcome = 'NO_DIMENSION_TRANSITION_RECORDED'
     else:
         outcome = 'NO_FRAME_GEOMETRY_RECORDED'
-    return {'schema': 1, 'boot_id': boot, 'generation': scan['generation'],
+    return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'classification': outcome, 'frame_geometry_count': len(frames),
             'mif_source_geometry_count': len(mif_sources),
             'arm_clock_anchor': anchor, 'transitions': transitions,
@@ -499,16 +533,17 @@ def geometry(doc):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('arm', 'freeze', 'compare', 'geometry'))
+    parser.add_argument('command', choices=('arm', 'freeze', 'compare', 'geometry', 'submissions'))
     parser.add_argument('--run', type=Path)
-    parser.add_argument('--capture', type=Path, help='Geometry only: frozen JSON export')
+    parser.add_argument('--capture', type=Path, help='Frozen JSON export for geometry or submissions')
     parser.add_argument('--phase', choices=PHASES)
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
-    if args.command == 'geometry':
+    if args.command in ('geometry', 'submissions'):
         if not args.capture or args.run or args.phase or args.hdmi_status:
-            parser.error('geometry requires --capture only')
-        print(json.dumps(geometry(json.loads(args.capture.read_text())), indent=2))
+            parser.error(args.command+' requires --capture only')
+        report = geometry if args.command == 'geometry' else submissions
+        print(json.dumps(report(json.loads(args.capture.read_text())), indent=2))
         return
     if not args.run or args.capture:
         parser.error('arm, freeze and compare require --run')
