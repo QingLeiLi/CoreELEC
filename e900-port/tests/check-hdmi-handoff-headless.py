@@ -31,6 +31,7 @@ PRELUDE = r"""
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 #define pr_info(...) do { if (false) printf(__VA_ARGS__); } while (0)
 #define SYS ""
 #define READ_ONCE(x) (x)
@@ -60,6 +61,7 @@ struct hdmitx_dev {
 };
 static unsigned int registers[16];
 static int hpd, actual_vic, hpd_reads, frame_returns, notifications;
+static int return_notifications;
 static bool bl_active, e900_headless_recycle, e900_frame_stats;
 static unsigned int e900_q_direct, e900_q_display;
 static void atomic_inc(unsigned int *value) { (*value)++; }
@@ -85,10 +87,11 @@ static struct hdmitx_vidpara *hdmi_get_video_param(enum hdmi_vic vic)
 typedef unsigned int u32;
 struct vframe_s { u32 pts_us64; bool returned; };
 struct queue { struct vframe_s *frames[16]; unsigned int in, out; };
-struct vivi_dev { struct queue q_omx, q_ready; int inst; const char *vf_provider_name; };
+struct vivi_dev { struct queue q_omx, q_ready; int inst; const char *vf_provider_name, *vf_receiver_name; };
 struct file { struct vivi_dev *dev; };
 struct v4l2_buffer { u32 index; };
 #define VFRAME_EVENT_PROVIDER_VFRAME_READY 7
+#define VFRAME_EVENT_RECEIVER_PUT 8
 static struct vivi_dev *video_drvdata(struct file *file) { return file->dev; }
 static int get_hpd_state(void) { hpd_reads++; return hpd; }
 static struct vframe_s *vfq_pop(struct queue *q)
@@ -97,11 +100,18 @@ static struct vframe_s *vfq_pop(struct queue *q)
 }
 static void vfq_push(struct queue *q, struct vframe_s *vf) { q->frames[q->in++] = vf; }
 static unsigned int vfq_level(struct queue *q) { return q->in - q->out; }
-static void amlvideo_vf_put(struct vframe_s *vf, void *data)
+static void vf_put(struct vframe_s *vf, const char *receiver)
 {
-    assert(data && !vf->returned);
+    assert(receiver && !strcmp(receiver, "amlvideo-receiver") && !vf->returned);
     vf->returned = true;
     frame_returns++;
+}
+static void vf_notify_provider(const char *receiver, int event, void *data)
+{
+    assert(receiver && !strcmp(receiver, "amlvideo-receiver"));
+    assert(event == VFRAME_EVENT_RECEIVER_PUT && !data);
+    return_notifications++;
+    assert(frame_returns == return_notifications);
 }
 static void vf_notify_receiver(const char *name, int event, void *data)
 {
@@ -165,7 +175,8 @@ static void test_handoff(void)
 
 static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
 {
-    struct vivi_dev dev = { .inst = inst, .vf_provider_name = "amlvideo" };
+    struct vivi_dev dev = { .inst = inst, .vf_provider_name = "amlvideo",
+                            .vf_receiver_name = "amlvideo-receiver" };
     struct file file = { &dev };
     struct v4l2_buffer buffer = { 4 };
     struct vframe_s a = {3, false}, b = {4, false}, c = {5, false};
@@ -173,6 +184,7 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     e900_frame_stats = true;
     hpd = plugged;
     hpd_reads = frame_returns = notifications = 0;
+    return_notifications = 0;
     e900_q_direct = e900_q_display = 0;
     e900_headless_recycle = enabled;
     vfq_push(&dev.q_omx, &a);
@@ -182,6 +194,7 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
     assert(vfq_level(&dev.q_omx) == 1 && !c.returned);
     assert(a.returned == expect_recycle && b.returned == expect_recycle);
     assert(frame_returns == (expect_recycle ? 2 : 0));
+    assert(return_notifications == frame_returns);
     assert(notifications == (expect_recycle ? 0 : 2));
     assert(vfq_level(&dev.q_ready) == (expect_recycle ? 0 : 2));
     assert(hpd_reads == (enabled && !inst));
@@ -191,7 +204,7 @@ static void test_qbuf(bool enabled, int plugged, int inst, bool expect_recycle)
 
 static void test_qbuf_reconnect(void)
 {
-    struct vivi_dev dev = { .vf_provider_name = "amlvideo" };
+    struct vivi_dev dev = { .vf_provider_name = "amlvideo", .vf_receiver_name = "amlvideo-receiver" };
     struct file file = { &dev };
     struct v4l2_buffer buffer = { 3 };
     struct vframe_s before = {3, false}, after = {4, false};
@@ -199,6 +212,7 @@ static void test_qbuf_reconnect(void)
     e900_headless_recycle = e900_frame_stats = true;
     hpd = 0;
     frame_returns = notifications = hpd_reads = 0;
+    return_notifications = 0;
     vfq_push(&dev.q_omx, &before);
     vfq_push(&dev.q_omx, &after);
     assert(!vidioc_qbuf(&file, NULL, &buffer));
@@ -258,7 +272,7 @@ with tempfile.TemporaryDirectory(prefix="e900-handoff-headless-") as temp:
     assert set_mode.index("hdmitx_set_display(hdev, vic)") < set_mode.index("hdmitx_set_audio(hdev,")
     c = root / "test.c"
     c.write_text("\n".join((PRELUDE, function(main, "e900_keep_boot_hdmi"),
-                            function(video, "hdmitx_adopt_display"),
+                            function(video, "hdmitx_adopt_display"), function(amlvideo, "amlvideo_vf_put"),
                             function(amlvideo, "vidioc_qbuf"), CASES)))
     binary = root / "test"
     subprocess.run([shutil.which("clang") or "cc", "-std=gnu89", "-Wall", "-Wextra",

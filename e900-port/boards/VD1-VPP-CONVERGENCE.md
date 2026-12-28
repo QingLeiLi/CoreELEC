@@ -346,6 +346,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
 
+同一补丁链的主机对照进一步执行实际 `amlvideo_vf_put`，确认无屏 QBUF 先通过 `vf_receiver_name` 归还帧，再通知该上游 `VFRAME_EVENT_RECEIVER_PUT`。接屏后 QBUF 进入 `q_ready`，通过 `vf_provider_name` 通知下游。源码中 `STREAMOFF` 关闭 videobuf，`q_ready`／`q_omx` 的重置在 provider UNREG、RESET 或 START 事件路径。顺序主机对照覆盖归还和接屏，真实 Stop/replay 的事件顺序、在途帧归属和并发仍待同会话取证。
+
 盒子的已知管理地址 TCP 22 返回网络不可达，未进行实机操作。用本地已存在的固定 CoreELEC 提交 `fc61125e8900` 建立独立 checkout，decoder overlay 连续安装两次得到同一清单。核对 129 个补丁、376 个镜像文件及 4 项启动计时文件的落盘摘要。相对 USB `52045982509` 的构建清单，增量逻辑会重建 ffmpeg、kodi、linux、media_modules-aml、uwe5631-aml。缓存逻辑测试、VD1 调用、播放会话及时间线、HDMI 晚接主机检查通过。
 
 按 Amlogic-ng 实际包路径及补丁顺序，已将 FFmpeg 两个 E900 补丁完整应用到固定 6.0.1 的相应文件；Kodi 0010–0012 的全部修改及 media 0010 的两个驱动文件也通过源文件链检查。其余 Kodi/media 补丁只检查了本机已取得的文件，完整源码编译、云端预检和 USB 上机保留为待验。
