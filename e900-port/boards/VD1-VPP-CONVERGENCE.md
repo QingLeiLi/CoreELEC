@@ -288,6 +288,8 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 旧恢复请求日志缺原调用 ID，首个替代调用也未记录与原调用的对应关系。现把原调用 ID 和 boottime 写在请求日志，替代调用开始时另写两侧 ID、boottime 及启动钩子判定的可用模式。主机覆盖启动时模式可用及重协商期间暂不可用的两种情况。实际 EGL 建窗和首帧提交仍需同 boot 对齐，自动重试仍是另一次服务调用。
 
+用户另报告当前黑屏。复测三个历史管理地址的 SSH 端口均超时，未读到当前 boot、启动盘、Kodi 或 HDMI 状态。保留现场，未发送重启、重播或改设置命令。待有可达管理地址时先只读核对 boot、`/flash`、Kodi 实例及 HPD/ready/mode，再按同 boot 查已有日志。此前电视开机延迟的记录仅为独立参考。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
@@ -382,7 +384,9 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 ### 下一版 decoder 的合并预检
 
-沿 A9-04 复核 DI probe，在固定内核的现行补丁链上复现后续 Canvas 分组申请失败时保留早先成功组。Linux 0096 先释放早先组，重试对照验证 pre/post 共享索引和 mode 2 组大小。通用 Canvas 主机回归通过，decoder 安装含 135 个补丁。用户报告当前黑屏，本轮仅有主机检查，未操作设备，当前 boot、画面状态及失败阶段待读回。 [分组回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
+沿 A9-04 复核 DI probe，在固定内核的现行补丁链上复现后续 Canvas 分组申请失败时保留早先成功组。Linux 0096 先释放早先组，重试对照验证 pre/post 共享索引和 mode 2 组大小。通用 Canvas 主机回归通过，decoder 安装含 135 个补丁。 [分组回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
+
+按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
 
