@@ -46,7 +46,7 @@
    shasum -a 256 -c SHA256SUMS
    ```
 
-`source.commit` 是系统构建提交，`packager_commit` 是本地打包时的 `HEAD`。随包 `CoreELEC-source-*.tar.gz` 归档的是打包器的 `HEAD`。两者不同时，正式交付需额外提供系统构建提交对应的源码。打包前提交打包器改动，避免本地未提交内容与随包源码不一致。
+`source.commit` 是系统构建提交，随包 `CoreELEC-source-*.tar.gz` 归档该提交。若本地仓库缺少该提交，打包会提前停止。`packager_commit` 单独记录本地打包时的 `HEAD`。打包前提交打包器改动，便于按清单复核或重建。
 
 ## 工作目录与生成流程
 

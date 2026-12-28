@@ -439,6 +439,22 @@ def build(args):
     print('Prepared candidate container; hardware validation remains mandatory:', image_path)
 
 
+def require_source_commit(repo, commit):
+    if not isinstance(commit, str) or not re.fullmatch('[0-9a-f]{40}', commit):
+        raise ValueError('Missing full AML build source commit')
+    result = subprocess.run(['git', '-C', str(repo), 'rev-parse', '--verify', commit + '^{commit}'],
+                            text=True, capture_output=True)
+    if result.returncode or result.stdout.strip() != commit:
+        raise ValueError('AML build source commit unavailable in this checkout: ' + commit)
+    return commit
+
+
+def archive_source(repo, output, commit):
+    archive = output / ('CoreELEC-source-' + commit[:12] + '.tar.gz')
+    subprocess.run(['git', '-C', str(repo), 'archive', '--format=tar.gz',
+                    '--output=' + str(archive), commit], check=True)
+
+
 def integrate_latest(private_radio=None, debugfs=None):
     """No-option local entry: reuse the existing extractor, BL and AML builders.
 
@@ -475,7 +491,10 @@ def integrate_latest(private_radio=None, debugfs=None):
     if not candidates:
         raise ValueError('No complete local decoder/image artifact in e900-port/local/cloud-artifacts/<run>/unpacked')
     run_id, metadata_path, meta, image = max(candidates, key=lambda row: row[0])
-    print('Integrating downloaded Actions run', run_id, meta['port_source_commit'], flush=True)
+    source_commit = require_source_commit(PORT.parent, meta.get('port_source_commit'))
+    packager_commit = subprocess.check_output(['git', '-C', str(PORT.parent), 'rev-parse', 'HEAD'],
+                                              text=True).strip()
+    print('Integrating downloaded Actions run', run_id, source_commit, flush=True)
     native = LOCAL/'tools/aml-native'
     native.mkdir(parents=True, exist_ok=True)
     archived = LOCAL/'E900V21C-交付归档/20261202-c8586ba37d/04-已用工具和底包'
@@ -511,7 +530,7 @@ def integrate_latest(private_radio=None, debugfs=None):
         extractor.extract(image, metadata, tools['mcopy'], input_dir)
     source, unused_files = inputs.load(input_dir/'inputs.json')
     if (source['source']['run'] != str(run_id) or
-            source['source']['commit'] != meta['port_source_commit'] or
+            source['source']['commit'] != source_commit or
             source['source']['usb_image_sha256'] != meta['sha256']):
         raise ValueError('Cached inputs differ from selected build')
     original = work/'original-bl'
@@ -547,7 +566,7 @@ def integrate_latest(private_radio=None, debugfs=None):
     output = destination / (label+'-PRIVATE' if private_radio else label)
     output.mkdir(mode=0o700 if private_radio else 0o755)
     suffix = '-POWEROFF-WOL-ENVFIX-LZ4-PRIVATE-TEST.img' if private_radio else '-POWEROFF-WOL-ENVFIX-LZ4-TEST.img'
-    filename = 'CoreELEC-E900V21C-'+meta['port_source_commit'][:8]+suffix
+    filename = 'CoreELEC-E900V21C-'+source_commit[:8]+suffix
     shutil.copyfile(args.output/built['image'], output/filename)
     if private_radio:
         (output/filename).chmod(0o600)
@@ -555,15 +574,14 @@ def integrate_latest(private_radio=None, debugfs=None):
     shutil.copyfile(archived/'USB_Burning_Tool_v2.1.2.zip', output/'USB_Burning_Tool_v2.1.2.zip')
     (output/'恢复用').mkdir()
     shutil.copyfile(archived/'android_tv_e900v22e_e900v22d_s905l3b.tar.xz', output/'恢复用/已用安卓恢复底包.tar.xz')
-    readme = (PORT/'firmware/aml/线刷测试说明.md').read_text().replace('@IMAGE@', filename).replace('@RUN@', str(run_id)).replace('@COMMIT@', meta['port_source_commit'])
+    readme = (PORT/'firmware/aml/线刷测试说明.md').read_text().replace('@IMAGE@', filename).replace('@RUN@', str(run_id)).replace('@COMMIT@', source_commit)
     (output/'先读说明.md').write_text(readme)
-    commit = subprocess.check_output(['git', '-C', str(PORT.parent), 'rev-parse', 'HEAD'], universal_newlines=True).strip()
-    subprocess.run(['git', '-C', str(PORT.parent), 'archive', '--format=tar.gz', '--output='+str(output/('CoreELEC-source-'+commit[:12]+'.tar.gz')), 'HEAD'], check=True)
+    archive_source(PORT.parent, output, source_commit)
     inventory = []
     for path in sorted(output.rglob('*')):
         if path.is_file():
             inventory.append(dict(path=str(path.relative_to(output)), bytes=path.stat().st_size, sha256=inputs.digest(path)))
-    report = dict(schema=1, source=source['source'], packager_commit=commit,
+    report = dict(schema=1, source=source['source'], packager_commit=packager_commit,
                   packager_sha256=inputs.digest(Path(__file__)), work=str(work), image=filename,
                   hardware_flash_validated=False, poweroff_wol_validated=False,
                   kernel_poweroff_wol_default=False, experimental_bl_included=True,

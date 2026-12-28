@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import tarfile
 import tempfile
 import zlib
 
@@ -34,6 +35,24 @@ def rejected(call):
 
 with tempfile.TemporaryDirectory(prefix='e900-aml-components-') as directory:
     root = Path(directory)
+    repo = root/'source-repo'
+    repo.mkdir()
+    git = ['git', '-C', str(repo), '-c', 'user.name=E900 Test', '-c', 'user.email=test@example.invalid']
+    subprocess.run(git + ['init', '-q'], check=True)
+    payload = repo/'system-source.txt'
+    payload.write_text('build source\n')
+    subprocess.run(git + ['add', payload.name], check=True)
+    subprocess.run(git + ['commit', '-qm', 'system build'], check=True)
+    system_commit = subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip()
+    payload.write_text('later packager checkout\n')
+    subprocess.run(git + ['commit', '-qam', 'later packager'], check=True)
+    assert builder.require_source_commit(repo, system_commit) == system_commit
+    rejected(lambda: builder.require_source_commit(repo, '0' * 40))
+    rejected(lambda: builder.require_source_commit(repo, 'HEAD'))
+    builder.archive_source(repo, root, system_commit)
+    with tarfile.open(root / ('CoreELEC-source-' + system_commit[:12] + '.tar.gz')) as archive:
+        assert archive.extractfile(payload.name).read() == b'build source\n'
+
     raw = root/'raw'
     data = bytes(1024*1024)+bytes(range(256))*4096+bytes(8192)
     raw.write_bytes(data)
@@ -137,5 +156,5 @@ printf '%s\n' "$count"
         if seen.exists():
             assert 'e900_emmc_mpt=rw' in seen.read_text()
             assert 'boot=LABEL=CE_E900BOOT' in seen.read_text()
-print('PASS: sparse roundtrip/rejection, raw slot readback, clean env CRC/identity and loader failure restoration')
+print('PASS: build-source archive, sparse roundtrip, raw slot readback, environment and loader fallback')
 print('PENDING: actual ARM boot, Windows keyless import and physical flashing')

@@ -62,5 +62,6 @@
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)
 - [ ] **交付 AML。** 用同一提交和工作流产物出包，现场完成 Windows 完整线刷、纯 eMMC 冷启动、救援回退、第二台同板复验后再标正式可用。 [打包](../firmware/aml/README.md) · [同型号刷机](../device-guides/E900V21C-GXLX2/交付与构建/04-同型号刷机流程.md)
+  - 自动打包已按构建提交归档配套源码，缺少该提交时提前停止。主机覆盖构建提交与打包器 `HEAD` 不同的情况。
 
 旧构建的执行清单、结束和跳过记录见 [Git 历史索引](VD1-VPP-CONVERGENCE-HISTORY.md)。子系统的历次现场限制以各自证据文档为准。
