@@ -324,6 +324,8 @@ USB `52045982509`、boot `2cd0b637`、Kodi 4572，内置 `skin.e900.simple` 1.1.
 
 ### 极简首页的看电视入口与返回
 
+白盒对照固定 Kodi `acc0fc66bc` 与 0003 的 `Player.Open(item.channelid)` 和 `GetChannelById`。主机编译实际分支，PVR 未启动时在读取频道组前返回 `FailedToExecute`；组容器缺失也返回失败。电视组未加载时仍能检查电台组，两组都有目标时优先电视；无频道或组成员时返回 `InvalidParams`，播放拒绝时返回 `FailedToExecute`。此检查用桩模拟 PVR 和播放器状态，实际 RPC、并发停启和首页 `PlayPvrTV` 的无频道分支待上机。主机程序位于 `e900-port/local/whitebox/pvr-rpc/check-pvr-rpc.py`。
+
 仍为 USB `52045982509`、boot `2cd0b637`、皮肤 1.1.5。从静音、无活动播放器且「看电视」获焦的极简首页开始。经用户确认后执行一次确认键，4029.67 秒 Kodi 已选择上次观看的北京 4K HDR，4045.44 秒确认 3840×2160 HEVC 播放及全屏视频窗口；用户确认画面正常。再执行一次返回键，4073.82 秒确认回到极简首页，焦点回到「看电视」，同频道在后台静音播放。入口起播和返回路径通过，重启记忆、无频道分支和实际缓存提示仍待验。原始记录为 `52045982509/todo-next-preflight-*.jsonl` 与 `todo-ui-tv-*.jsonl`。
 
 ### 新 USB 本地片暂停菜单
