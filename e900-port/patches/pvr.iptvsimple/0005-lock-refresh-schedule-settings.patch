@@ -1,0 +1,61 @@
+Subject: [E900] synchronize reading of IPTV refresh schedule settings
+
+Use the settings mutex for the initial schedule and both timer conditions,
+as done by the settings callback and guide publication.
+
+--- a/src/IptvSimple.cpp
++++ b/src/IptvSimple.cpp
+@@ -142,7 +142,11 @@
+   auto nextGuideRefresh = std::chrono::steady_clock::time_point{};
+   std::string previousGuide;
+   time_t lastRefreshTimeSeconds = std::time(nullptr);
+-  int lastRefreshHour = m_settings->GetM3URefreshHour(); //ignore if we start during same hour
++  int lastRefreshHour;
++  {
++    std::lock_guard<std::mutex> lock(m_mutex);
++    lastRefreshHour = m_settings->GetM3URefreshHour(); // Ignore if we start during the same hour.
++  }
+ 
+   while (m_running)
+   {
+@@ -160,26 +164,26 @@
+     lastTick = tick;
+     lastRefreshTimeSeconds = currentRefreshTimeSeconds;
+ 
+-    if (m_settings->GetM3URefreshMode() == RefreshMode::REPEATED_REFRESH &&
+-        refreshTimer >= std::chrono::minutes(m_settings->GetM3URefreshIntervalMins()))
+-    {
+-      Logger::Log(LEVEL_DEBUG, "%s - Refreshing Channels, Grous and EPG at minute interval: %d", __func__, m_settings->GetM3URefreshIntervalMins());
+-      m_reloadChannelsGroupsAndEPG = true;
+-    }
+-
+-    if (m_settings->GetM3URefreshMode() == RefreshMode::ONCE_PER_DAY &&
+-        lastRefreshHour != timeInfo.tm_hour && timeInfo.tm_hour == m_settings->GetM3URefreshHour())
+-    {
+-      Logger::Log(LEVEL_DEBUG, "%s - Refreshing Channels, Grous and EPG at hour of day: %d", __func__, m_settings->GetM3URefreshHour());
+-      m_reloadChannelsGroupsAndEPG = true;
+-    }
+-
+     std::string guide;
+     std::string cache;
+     std::string genreSource;
+     std::vector<unsigned int> cachedChannels;
+     {
+       std::lock_guard<std::mutex> lock(m_mutex);
++      if (m_settings->GetM3URefreshMode() == RefreshMode::REPEATED_REFRESH &&
++          refreshTimer >= std::chrono::minutes(m_settings->GetM3URefreshIntervalMins()))
++      {
++        Logger::Log(LEVEL_DEBUG, "%s - Refreshing Channels, Grous and EPG at minute interval: %d", __func__, m_settings->GetM3URefreshIntervalMins());
++        m_reloadChannelsGroupsAndEPG = true;
++      }
++
++      if (m_settings->GetM3URefreshMode() == RefreshMode::ONCE_PER_DAY &&
++          lastRefreshHour != timeInfo.tm_hour && timeInfo.tm_hour == m_settings->GetM3URefreshHour())
++      {
++        Logger::Log(LEVEL_DEBUG, "%s - Refreshing Channels, Grous and EPG at hour of day: %d", __func__, m_settings->GetM3URefreshHour());
++        m_reloadChannelsGroupsAndEPG = true;
++      }
++
+       if (m_running && m_reloadChannelsGroupsAndEPG)
+       {
+         Logger::Log(LEVEL_DEBUG, "%s - Reloading Channels, Groups and EPG", __func__);
