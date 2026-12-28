@@ -83,7 +83,19 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  	}
  
  	mpdata->cfg_clock_bkup = mpdata->cfg_clock;
-@@ -671,8 +672,8 @@
+@@ -668,11 +669,20 @@
+ 	}
+ 	_dev_info(&pdev->dev, "turbo clk  is %d\n", mpdata->turbo_clock);
+ 
++	if (mpdata->cfg_clock >= mpdata->dvfs_table_size ||
++	    mpdata->turbo_clock >= mpdata->dvfs_table_size ||
++	    mpdata->cfg_min_clock > mpdata->cfg_clock ||
++	    mpdata->cfg_min_clock > mpdata->turbo_clock) {
++		dev_err(&pdev->dev, "GPU DVFS clock limits out of range\n");
++		return -EINVAL;
++	}
++
++
  	ret = of_property_read_u32(gpu_dn,"def_clk",
  			&mpdata->def_clock);
  	if (ret) {
@@ -94,7 +106,7 @@ diff --git a/utgard/platform/meson_bu/mali_clock.c b/utgard/platform/meson_bu/ma
  	}
  	if (mpdata->def_clock > mpdata->scale_info.maxclk)
  		mpdata->def_clock = mpdata->scale_info.maxclk;
-@@ -699,7 +700,7 @@
+@@ -699,7 +709,7 @@
  #endif
  	if (IS_ERR(mpdata->clk_mali)) {
  		dev_err(&pdev->dev, "failed to get clock pointer\n");
