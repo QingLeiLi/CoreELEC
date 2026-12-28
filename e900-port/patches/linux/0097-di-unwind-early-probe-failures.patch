@@ -1,0 +1,89 @@
+Subject: [E900] Unwind early DI probe failures
+
+Check the DT match before publishing the DI device. Preserve allocation
+and device creation errors and unwind resources acquired before the
+reserved memory setup.
+
+--- a/drivers/amlogic/media/deinterlace/deinterlace.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace.c
+@@ -9865,6 +9865,9 @@
+ 	//struct di_device_data_s *di_meson;
+ 
+ 	di_pr_info("%s:\n", __func__);
++	match = of_match_device(amlogic_deinterlace_dt_match, &pdev->dev);
++	if (!match)
++		return -ENODEV;
+ 	multi_di = 0;
+ 
+ #if 1	/*move from init*/
+@@ -9885,18 +9888,23 @@
+ 	di_devp = kmalloc(sizeof(struct di_dev_s), GFP_KERNEL);
+ 	if (!di_devp) {
+ 		pr_err("%s fail to allocate memory.\n", __func__);
++		ret = -ENOMEM;
+ 		goto fail_kmalloc_dev;
+ 	}
+-	de_devp = di_devp;
+ 	memset(di_devp, 0, sizeof(struct di_dev_s));
+ 
+ 	di_devp->data_l = NULL;
+ 	di_devp->data_l = kzalloc(sizeof(struct div1_data_l_s), GFP_KERNEL);
+ 	if (!di_devp->data_l) {
+ 		pr_error("%s fail to allocate data l.\n", __func__);
++		ret = -ENOMEM;
+ 		goto fail_kmalloc_datal;
+ 	}
+ 
++	pdata = di_devp->data_l;
++	pdata->mdata = match->data;
++	pr_info("match name: %s:id[%d]\n", pdata->mdata->name, pdata->mdata->ic_id);
++	de_devp = di_devp;
+ 	di_devp->flags |= DI_SUSPEND_FLAG;
+ 	cdev_init(&(di_devp->cdev), &di_fops);
+ 	di_devp->cdev.owner = THIS_MODULE;
+@@ -9908,25 +9916,14 @@
+ 	di_devp->dev = device_create(di_clsp, &pdev->dev,
+ 		di_devp->devt, di_devp, "di%d", 0);
+ 
+-	if (di_devp->dev == NULL) {
++	if (IS_ERR(di_devp->dev)) {
++		ret = PTR_ERR(di_devp->dev);
+ 		pr_error("device_create create error\n");
+-		ret = -EEXIST;
+-		return ret;
++		goto fail_device_create;
+ 	}
+ 	dev_set_drvdata(di_devp->dev, di_devp);
+ 	platform_set_drvdata(pdev, di_devp);
+ 
+-	match = of_match_device(amlogic_deinterlace_dt_match,
+-				&pdev->dev);
+-	if (!match) {
+-		pr_error("%s,no matched table\n", __func__);
+-		goto fail_cdev_add;
+-	} else {
+-		pdata = (struct div1_data_l_s *)di_devp->data_l;
+-		pdata->mdata = match->data;
+-		pr_info("match name: %s:id[%d]\n", pdata->mdata->name,
+-			pdata->mdata->ic_id);
+-	}
+ 	ret = of_reserved_mem_device_init(&pdev->dev);
+ 	if (ret != 0)
+ 		pr_info("DI no reserved mem.\n");
+@@ -10125,11 +10122,14 @@
+ 	di_pr_info("%s:ok\n", __func__);
+ 	return ret;
+ 
++fail_device_create:
++	cdev_del(&di_devp->cdev);
+ fail_cdev_add:
+ 	pr_info("%s:fail_cdev_add\n", __func__);
++	de_devp = NULL;
++	kfree(di_devp->data_l);
++fail_kmalloc_datal:
+ 	kfree(di_devp);
+-fail_kmalloc_datal:
+-	pr_info("%s:fail_kmalloc datal\n", __func__);
+ fail_kmalloc_dev:
+ #if 1	/*move from init*/
+ 	class_destroy(di_clsp);

@@ -25,3 +25,5 @@
 ## DI probe 分组回滚复核
 
 固定内核 `50c8e815` 应用现行补丁后，实际 `di_get_canvas` 在后续组申请失败时仍遗留此前成功组。主机按组注入失败复现。0096 回收此前成功组，并在全部申请成功后复制共享索引。保留普通模式与 E900 mode 2 的组大小。主机覆盖 pre RDMA 开关、VSYNC RDMA 有无、多解码与写回分支，逐组失败和立即重试均通过。通用 Canvas 碎片与释放回归也通过。范围限于 `di_get_canvas` 的失败回滚，ARM、整机及实际故障关联仍待验。
+
+继续核对 `di_probe`。在 `of_reserved_mem_device_init` 前，旧实现分配失败可能返回 0、遗留设备数据，并把 `device_create` 的错误指针当成有效对象。0097 提前核对 DT 匹配，按取得资源清理 cdev、设备数据、class 和设备号，同时保留原始 errno。主机按七处早期失败逐一注入，再走正常入口，均通过。另确认 `di_get_canvas` 的调用在 reserved memory、IRQ 映射和可选 RDMA／时钟准备之后，0096 仅回滚 Canvas 组，整段后期 probe 资源清理仍待核对。 [固定内核的 device_create 合同](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/base/core.c)
