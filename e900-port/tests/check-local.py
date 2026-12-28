@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="e900-port-check-") as directory:
     work = pathlib.Path(directory)
     fixtures = {}
     for row in json.loads((ROOT / "tests/source-fixtures.json").read_text()):
-        if row["path"] == "firmware/video_ucode.bin":
+        if row["path"] == "firmware/video_ucode.bin" or row["repo"] == "CoreELEC/xbmc":
             continue
         package = ("bluez" if row["repo"] == "bluez/bluez" else
                    "settings" if row["repo"].endswith("service.coreelec.settings") else

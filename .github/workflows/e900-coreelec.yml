@@ -210,6 +210,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-hdmi-handoff-headless.py"
           python3 "$PORT_ROOT/tests/check-mali-overlay.py"
           python3 "$PORT_ROOT/tests/check-hdmi-monitor.py"
+          python3 "$PORT_ROOT/tests/check-kodi-multi-info.py"
           python3 "$PORT_ROOT/tests/check-legacy-csc-routing.py"
           python3 "$PORT_ROOT/tests/check-all-output-legacy.py"
           python3 "$PORT_ROOT/tests/check-idle-diagnostics.py"

@@ -388,6 +388,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 ### 下一版 decoder 的合并预检
 
+`bf6fe70c9f` 在固定 CoreELEC checkout 重装 decoder 两次，140 个补丁落盘摘要与一致清单逐项通过。Kodi 0014 的条件表主机回归已用两个摘要固定的源码文件接入 `e900-coreelec.yml` 编译前预检。播放器冻结审计、IPTV 观察器及 HDMI 监控本地复跑通过。完整工作流和 ARM 镜像仍待对应构建。
+
 沿 A9-04 复核 DI probe，在固定内核的现行补丁链上复现后续 Canvas 分组申请失败时保留早先成功组。Linux 0096 先释放早先组，重试对照验证 pre/post 共享索引和 mode 2 组大小。通用 Canvas 主机回归通过，decoder 安装含 135 个补丁。 [分组回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)
 
 DI probe 的早期申请另发现返回值与资源回滚缺口。Linux 0097 在发布字符设备前核对 DT 匹配，保留内存申请和 `device_create` 失败的 errno，并回收已申请的早期资源。固定源码主机覆盖七处失败与正常重试，Canvas 回归仍通过。reserved memory 之后的 probe 清理以及黑屏现场关联待核。 [探测回滚](soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md#di-probe-分组回滚复核)

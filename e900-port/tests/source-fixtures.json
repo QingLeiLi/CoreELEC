@@ -1150,5 +1150,21 @@
     "git_blob_sha1": "5cbffa4c7d268b426034c8f5eb77a709aa7a1d6d",
     "sha256": "bd21e2949b825d2b4ee9a32416618e773c987e8be0a017a26b96a1df82033cd9",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/xbmc",
+    "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7",
+    "path": "xbmc/GUIInfoManager.cpp",
+    "git_blob_sha1": "6f56f181eb0d84ffe642624c68add4a237068b4a",
+    "sha256": "8aeac40196965838cc0b002a2c954b9d323d6640946316ca722472932fc91398",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/xbmc",
+    "revision": "acc0fc66bc6af69c31a93c5d17e36900343263b7",
+    "path": "xbmc/GUIInfoManager.h",
+    "git_blob_sha1": "4c5fd70868a563798dc5e4adc81c8f42cddbfc53",
+    "sha256": "b5d9d8340eac1751e69ed7a676c87ebf2a6e4c59f3a6b82abe99484b89d6ea80",
+    "verified": true
   }
 ]
