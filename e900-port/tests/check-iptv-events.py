@@ -73,6 +73,8 @@ with tempfile.TemporaryDirectory() as directory:
     boot.write_text('test-boot\n')
     (proc / '123').mkdir()
     (proc / '123/stat').write_text('123 (kodi.bin) S ' + '0 ' * 18 + '42\n')
+    (proc / '456').mkdir()
+    (proc / '456/stat').write_text('456 (kodi.bin) S ' + '0 ' * 18 + '87\n')
     now = 0
     handler = None
 
@@ -83,18 +85,23 @@ with tempfile.TemporaryDirectory() as directory:
     def sleep(seconds):
         global now
         now += seconds
-        if now == 15:
+        if now in (15, 16):
             handler(None, None)
-        if now == 16:
+        if now == 17:
             raise StopIteration
+
+    def pidof(*args, **kwargs):
+        if now == 15:
+            raise RuntimeError('Kodi restarting')
+        return '456' if now >= 16 else '123'
 
     main = observer['main']
     display = dict(mode='1080p50hz', hpd='1', ready='1')
     mocks = dict(PROC=proc, DECODER=proc/'absent', kodi_sockets=lambda _: {},
-                 display_state=lambda: dict(display, ready='0' if now == 9 else '1'),
+                 display_state=lambda: dict(display, ready='0' if now in (9, 15) else '1'),
                  signal=SimpleNamespace(SIGUSR1=10, signal=register),
                  time=SimpleNamespace(CLOCK_BOOTTIME=7, clock_gettime=lambda _: now, sleep=sleep),
-                 subprocess=SimpleNamespace(check_output=lambda *a, **k: '123', DEVNULL=None,
+                 subprocess=SimpleNamespace(check_output=pidof, DEVNULL=None,
                                             CalledProcessError=RuntimeError))
     output = StringIO()
     with patch.dict(main.__globals__, mocks), patch.object(observer['LogCursor'], 'read',
@@ -105,11 +112,16 @@ with tempfile.TemporaryDirectory() as directory:
             pass
     read_log.assert_called_once()
     records = [json.loads(line.removeprefix('E900 IPTV ')) for line in output.getvalue().splitlines()]
-    event, = [record for record in records if 'visual_report_boottime' in record]
-    assert event['boot'] == 'test-boot' and event['process_start_ticks'] == '42'
+    event, restarted = [record for record in records if 'visual_report_boottime' in record]
+    assert event['boot'] == 'test-boot' and event['kodi_pid'] is None
+    assert event['process_start_ticks'] is None
     assert event['visual_report_boottime'] == 15
     assert [sample['boottime'] for sample in event['context']] == list(range(4, 16))
-    assert all(sample['sockets'] == {} for sample in event['context'])
-    assert [sample['boottime'] for sample in event['context'] if sample['display']['ready'] == '0'] == [9]
+    assert all(sample['sockets'] == {} and sample['process_start_ticks'] == '42'
+               for sample in event['context'][:-1])
+    assert event['context'][-1]['sockets'] is None
+    assert [sample['boottime'] for sample in event['context'] if sample['display']['ready'] == '0'] == [9, 15]
     assert all(sample['decoders'] is None and sample['kodi_events'] is None for sample in event['context'])
-print('PASS: idle menu flash marker preserves preceding HDMI samples across log rotation')
+    assert restarted['visual_report_boottime'] == 16 and restarted['process_start_ticks'] == '87'
+    assert [sample['process_start_ticks'] for sample in restarted['context'][-3:]] == ['42', None, '87']
+print('PASS: idle menu flash markers preserve HDMI context through log rotation and Kodi restart')
