@@ -483,6 +483,8 @@ media 0020 修复解码核心在 PM 初始化失败时仍遗留两路 IRQ、线�
 
 media 0021 修复 PM domain 后端首次 `pm_runtime_get_sync()` 失败后遗留使用计数和时钟引用，后续请求被核心逻辑引用挡住的问题。失败用 `pm_runtime_put_noidle()` 平衡原请求并归还时钟，后续请求可重试。已由外部使用者唤醒的域仍须取得本驱动自己的使用引用，末次关闭或解绑只释放已取得的引用。缺失的可选域查询返回未就绪。主机编译实际核心和后端函数，覆盖失败、重试、已活跃和缺失域、最后释放以及 legacy 对照。夹具在 `e900-port/local/whitebox/media-gate/runtime-pm/`。现有 `vdec_poweron()` 为 void，错误日志和后端回滚已补，调用者接收失败仍待审。ARM 和实机待验。
 
+media 0022 新增可检查的核心引用入口，并让 V4L2 在 PM domain 返回错误时退出初始化。常规 VDEC/HEVC 获取失败走三路时钟回滚，H.264 4K 额外 HEVC 获取失败走已有的实例释放路径。旧 `vdec_poweron()` 调用仍保留与关闭配对的引用。固定源码主机验证失败获取不占引用、与旧调用交错时引用平衡、重试及 V4L2 两个核心各自失败。H.264 4K 错误连接由源码核对，ARM 与实机待验。amstream 和其他旧调用者的迁移以及 legacy 后端状态仍待审。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

@@ -1,0 +1,192 @@
+diff --git a/drivers/frame_provider/decoder/utils/vdec.h b/drivers/frame_provider/decoder/utils/vdec.h
+--- a/drivers/frame_provider/decoder/utils/vdec.h
++++ b/drivers/frame_provider/decoder/utils/vdec.h
+@@ -135,6 +135,7 @@
+ #define CORE_MASK_COMBINE (1UL << 31)
+ 
+ extern void vdec2_power_mode(int level);
++extern int vdec_power_get(enum vdec_type_e core);
+ extern void vdec_poweron(enum vdec_type_e core);
+ extern void vdec_poweroff(enum vdec_type_e core);
+ extern bool vdec_on(enum vdec_type_e core);
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
+@@ -78,6 +78,7 @@
+ 	int (*init) (struct device *dev);
+ 	void (*release) (struct device *dev);
+ 	void (*power_on) (struct device *dev, int id);
++	int (*power_on_checked) (struct device *dev, int id);
+ 	void (*power_off) (struct device *dev, int id);
+ 	bool (*power_state) (struct device *dev, int id);
+ };
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -164,14 +164,16 @@
+ 	}
+ }
+ 
+-static void pm_vdec_power_domain_power_on(struct device *dev, int id)
++static int pm_vdec_power_domain_power_on(struct device *dev, int id)
+ {
+ 	const struct power_manager_s *pm = of_device_get_match_data(dev);
+ 	struct pm_pd_s *pd = &pm->pd_data[id];
+ 	int ret;
+ 
+-	if (!pd->dev || pd->runtime_held)
+-		return;
++	if (!pd->dev)
++		return -ENODEV;
++	if (pd->runtime_held)
++		return 0;
+ 
+ 	pm_vdec_clock_on(id);
+ 	ret = pm_runtime_get_sync(pd->dev);
+@@ -179,10 +181,11 @@
+ 		pm_runtime_put_noidle(pd->dev);
+ 		pm_vdec_clock_off(id);
+ 		dev_err(dev, "Failed to resume %s: %d\n", pd->name, ret);
+-		return;
++		return ret;
+ 	}
+ 
+ 	pd->runtime_held = true;
++	return 0;
+ }
+ 
+ static void pm_vdec_power_domain_power_off(struct device *dev, int id)
+@@ -789,7 +792,7 @@
+ 	.pd_data	= pm_domain_data,
+ 	.init		= pm_vdec_power_domain_init,
+ 	.release	= pm_vdec_power_domain_release,
+-	.power_on	= pm_vdec_power_domain_power_on,
++	.power_on_checked = pm_vdec_power_domain_power_on,
+ 	.power_off	= pm_vdec_power_domain_power_off,
+ 	.power_state	= pm_vdec_power_domain_power_state,
+ };
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3754,22 +3754,39 @@
+ }
+ EXPORT_SYMBOL(vdec_power_reset);
+ 
++static int vdec_power_acquire(enum vdec_type_e core, bool checked)
++{
++	int ret = 0;
++	const struct power_manager_s *pm;
++
++	if ((unsigned int)core >= VDEC_MAX)
++		return -EINVAL;
++
++	mutex_lock(&vdec_mutex);
++
++	pm = vdec_core->pm;
++	if (pm->power_on_checked)
++		ret = pm->power_on_checked(vdec_core->cma_dev, core);
++	else if (!vdec_core->power_ref_count[core] && !vdec_on(core))
++		pm->power_on(vdec_core->cma_dev, core);
++
++	if (!ret || !checked)
++		vdec_core->power_ref_count[core]++;
++
++	mutex_unlock(&vdec_mutex);
++
++	return ret;
++}
++
++int vdec_power_get(enum vdec_type_e core)
++{
++	return vdec_power_acquire(core, true);
++}
++EXPORT_SYMBOL(vdec_power_get);
++
+ void vdec_poweron(enum vdec_type_e core)
+ {
+-	if ((unsigned int)core >= VDEC_MAX)
+-		return;
+-
+-	mutex_lock(&vdec_mutex);
+-
+-	vdec_core->power_ref_count[core]++;
+-	if (vdec_core->pm->pm_type == PM_POWER_DOMAIN) {
+-		/* Take our own runtime reference even if the domain is active. */
+-		vdec_core->pm->power_on(vdec_core->cma_dev, core);
+-	} else if (vdec_core->power_ref_count[core] == 1 && !vdec_on(core)) {
+-		vdec_core->pm->power_on(vdec_core->cma_dev, core);
+-	}
+-
+-	mutex_unlock(&vdec_mutex);
++	vdec_power_acquire(core, false);
+ }
+ EXPORT_SYMBOL(vdec_poweron);
+ 
+diff --git a/drivers/amvdec_ports/aml_vcodec_adapt.c b/drivers/amvdec_ports/aml_vcodec_adapt.c
+--- a/drivers/amvdec_ports/aml_vcodec_adapt.c
++++ b/drivers/amvdec_ports/aml_vcodec_adapt.c
+@@ -123,13 +123,18 @@
+ 	vdec->dec_prop.rate = 3200;
+ }
+ 
+-static void v4l2_get_decoder_power(struct aml_vdec_adapt *adapt,
+-				   enum vdec_type_e core)
+-{
+-	if (!(adapt->decoder_power_mask & BIT(core))) {
+-		vdec_poweron(core);
++static int v4l2_get_decoder_power(struct aml_vdec_adapt *adapt,
++				  enum vdec_type_e core)
++{
++	int ret;
++
++	if (adapt->decoder_power_mask & BIT(core))
++		return 0;
++
++	ret = vdec_power_get(core);
++	if (!ret)
+ 		adapt->decoder_power_mask |= BIT(core);
+-	}
++	return ret;
+ }
+ 
+ static void v4l2_put_decoder_power(struct aml_vdec_adapt *adapt,
+@@ -163,20 +168,19 @@
+ 		if (ret)
+ 			goto release_parser;
+ 
+-		if (has_hevc_vdec()) {
+-			if (adapt->port.type & PORT_TYPE_HEVC)
+-				v4l2_get_decoder_power(adapt, VDEC_HEVC);
+-			else
+-				v4l2_get_decoder_power(adapt, VDEC_1);
+-		} else {
+-			if (get_cpu_type() >= MESON_CPU_MAJOR_ID_M8)
+-				v4l2_get_decoder_power(adapt, VDEC_1);
+-		}
++		if (has_hevc_vdec() && (adapt->port.type & PORT_TYPE_HEVC))
++			ret = v4l2_get_decoder_power(adapt, VDEC_HEVC);
++		else if (has_hevc_vdec() || parser_top)
++			ret = v4l2_get_decoder_power(adapt, VDEC_1);
++		if (ret)
++			goto release_vdec;
+ 	}
+ 
+ 	adapt->hardware_enabled = true;
+ 	return 0;
+ 
++release_vdec:
++	amports_switch_gate("vdec", 0);
+ release_parser:
+ 	if (parser_top)
+ 		amports_switch_gate("parser_top", 0);
+@@ -303,7 +307,9 @@
+ 	if (port->is_4k && port->vformat == VFORMAT_H264 &&
+ 	    get_cpu_type() >= MESON_CPU_MAJOR_ID_TXLX) {
+ 		h264_needs_hevc = true;
+-		v4l2_get_decoder_power(adapt, VDEC_HEVC);
++		ret = v4l2_get_decoder_power(adapt, VDEC_HEVC);
++		if (ret)
++			return ret;
+ 	}
+ 
+ 	if (!(port->type & PORT_TYPE_FRAME)) {
