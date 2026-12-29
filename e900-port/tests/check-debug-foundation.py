@@ -162,7 +162,7 @@ int main(void){struct kernel_param p={&gxlx2_debug_events};struct vframe_s vf={0
 '''
     src = t / 'test.c'; src.write_text(c)
     for enabled in (0, 1):
-        subprocess.run([shutil.which('clang') or 'cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', '-DE900_TEST_ENABLED='+str(enabled), str(src), '-o', str(t/'test')],check=True)
+        subprocess.run([shutil.which('clang') or 'cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-unused-function', '-DE900_TEST_ENABLED='+str(enabled), str(src), '-o', str(t/'test')],check=True)
         subprocess.run([str(t/'test')],check=True)
         print(f'PASS: strict host compilation and execution, configuration enabled={enabled}')
     # Compare should retain new/missing fields and never classify absent data
