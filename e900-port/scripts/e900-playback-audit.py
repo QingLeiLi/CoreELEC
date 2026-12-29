@@ -616,6 +616,8 @@ def submissions(doc, hz=None):
     if alignment['status'] == 'compatible_anchors':
         for entry in timeline:
             entry['estimated_boottime_ns'] = estimated_boottime(entry, alignment)
+        for table in osd_tables.values():
+            table['estimated_boottime_ns'] = estimated_boottime(table['observed'], alignment)
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
             'clock_alignment': alignment,

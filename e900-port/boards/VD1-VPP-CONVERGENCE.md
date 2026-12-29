@@ -520,6 +520,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 Linux 0109 可随下一次 decoder 构建一起验证。它在 OSD 完成回调内、重建表前按现有锁取软件表快照，记录最多 32 项及实际项数。`/sys/module/fb/parameters/gxlx2_playback_osd_table` 默认关闭，须与 playback recorder 同时开启才采集。沿用已有 IRQ 状态，只读驱动内存。离线报告独立标出完整或截断的软件表。主机用固定源码验证关闭、空表、14 项及超过上限的行为，同时复跑原有播放分析及会话检查。待 ARM 和实机，先确认正常参考里能够识别几何项和有意翻页产生的更新，再维持同配置捕获同类目视闪屏。若项数超过上限、录制溢出或翻页对照未命中，保留数据并停止归因。软件表不能证明 DMA 已执行其中的具体值，也不包含最终扫描像素。
 
+0109 的固定源码回归已接入现有工作流，在 ARM 编译前执行。提交报告按同一组首尾锚点给 OSD 表快照估算 boottime。decoder 合并预检连续安装两次，174 个补丁清单相同，0107–0109 的安装路径和摘要一致。按旧版正常参考的 31,483 行、约 1,000 次 OSD 完成与每次 14 项估算，开启快照后 20 秒约需 46,500 行，容量为 65,536 行。新镜像仍须实测正常采样开销、滚动换代间隙和溢出状态，闪屏对照结束后将快照开关恢复为 N。此次未触发 ARM 构建。
+
 #### 双网络开机对照
 
 固定 ConnMan 1.43 的 `auto_connect_service()` 处理按有线优先排列的服务。如果当前已连接或正在连接的技术不在 `AlwaysConnectedTechnologies` 内且没有活动连接会话，过程可以提前结束；正在连接其它技术时，也会跳过未标记 always-connected 的候选。这条源码路径与本机开机有线在线而已保存 Wi-Fi 留在 idle 的现象吻合，需通过配置对照验证。候选在 `[General]` 只设 `AlwaysConnectedTechnologies = ethernet,wifi`，包含两种技术以覆盖已先连接的有线和后续 Wi-Fi。已从设备实际 `/etc/connman/main.conf` 生成本地 `52440686862/sd-connman-dual.wO3YOG/connman-main.trial.conf`，核对仅此一项不同。当前无 `/storage/.config/connman_main.conf` 覆盖，尚未安装候选。
