@@ -7,6 +7,7 @@ import fcntl
 import hashlib
 import json
 import select
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ BOOT = Path('/proc/sys/kernel/random/boot_id')
 FIELDS = 'index generation stamp source kind session phase batch handle reg value aux'.split()
 PHASES = {'first': 1, 'stop': 2, 'replay': 3}
 FLASH_WATCH_SECONDS = 20
+FLASH_ROLL_SECONDS = 180
 SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write', 5: 'safe_read'}
 EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
@@ -228,17 +230,21 @@ def freeze(run, phase, hdmi=False, visual_report_ns=None):
         raise RuntimeError('State changed during endpoint collection')
     new_json(run/(phase+'.json'), report)
     print(json.dumps({'phase': phase, 'rows': len(rows), 'overflow': before['overflow']}))
+    return {'recorder': before, 'arm_boottime_ns': report.get('arm_boottime_ns'),
+            'freeze_boottime_ns': freeze_ns}
 
 
-def watch_flash(run, seconds):
-    """Freeze a short steady-play window on operator input or timeout."""
+def watch_flash_window(run, seconds, stop_ns=None):
+    """Freeze one owned generation on operator input or timeout."""
     arm(run, 'first')
     outcome = 'interrupted'
     visual_report_ns = None
     try:
         owner = json.loads((run/'first.owner.json').read_text())
         deadline = owner['arm_boottime_ns'][1] + seconds * 10**9
-        print('Press Enter immediately after a visible flash.', flush=True)
+        if stop_ns is not None:
+            deadline = min(deadline, stop_ns)
+        print('Watching for a visible flash. Press Enter to freeze.', flush=True)
         remaining = max(0, deadline - time.clock_gettime_ns(time.CLOCK_BOOTTIME))
         if remaining and select.select([sys.stdin], [], [], remaining / 10**9)[0]:
             if sys.stdin.readline():
@@ -251,8 +257,35 @@ def watch_flash(run, seconds):
     except KeyboardInterrupt:
         pass
     finally:
-        freeze(run, 'first', visual_report_ns=visual_report_ns)
+        capture = freeze(run, 'first', visual_report_ns=visual_report_ns)
+    return outcome, capture
+
+
+def watch_flash(run, seconds, rolling=False):
+    if not rolling:
+        outcome, _ = watch_flash_window(run, seconds)
         new_json(run/'watch.json', {'outcome': outcome, 'window_seconds': seconds})
+        return
+    run.mkdir(parents=True, exist_ok=False)
+    stop_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME) + FLASH_ROLL_SECONDS * 10**9
+    retained = collections.deque()
+    generation = 0
+    while time.clock_gettime_ns(time.CLOCK_BOOTTIME) < stop_ns:
+        generation += 1
+        window = run / f'window-{generation:03}'
+        outcome, capture = watch_flash_window(window, seconds, stop_ns)
+        entry = dict(capture, window=window.name, outcome=outcome)
+        if retained and retained[-1]['freeze_boottime_ns'] is not None:
+            # The exact switch times lie inside the two syscall brackets.
+            entry['gap_bounds_ns'] = [retained[-1]['freeze_boottime_ns'][0],
+                                      entry['arm_boottime_ns'][1]]
+        retained.append(entry)
+        if len(retained) > 2:
+            shutil.rmtree(run/retained.popleft()['window'])
+        if outcome != 'time_limit' or capture['recorder']['overflow']:
+            break
+    new_json(run/'watch.json', {'window_seconds': seconds, 'session_limit_seconds': FLASH_ROLL_SECONDS,
+                                'retained': list(retained)})
 
 
 
@@ -671,10 +704,12 @@ def main():
     parser.add_argument('--phase', choices=PHASES)
     parser.add_argument('--watch-seconds', type=int,
                         help=f'Steady flash window length, 1–{FLASH_WATCH_SECONDS} seconds (default {FLASH_WATCH_SECONDS})')
+    parser.add_argument('--rolling', action='store_true',
+                        help='Retain the last two flash windows for up to three minutes')
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
-    if args.command != 'watch-flash' and args.watch_seconds is not None:
-        parser.error('--watch-seconds is for watch-flash')
+    if args.command != 'watch-flash' and (args.watch_seconds is not None or args.rolling):
+        parser.error('--watch-seconds and --rolling are for watch-flash')
     if args.command in ('geometry', 'submissions'):
         if not args.capture or args.run or args.phase or args.hdmi_status:
             parser.error(args.command+' requires --capture and accepts --jiffies-hz')
@@ -691,7 +726,7 @@ def main():
         print(json.dumps(compare(args.run), indent=2)); return
     if args.command == 'watch-flash':
         if args.phase or args.hdmi_status or not sys.stdin.isatty():
-            parser.error('watch-flash uses an interactive terminal and accepts --run and --watch-seconds')
+            parser.error('watch-flash requires an interactive terminal and --run')
         if args.watch_seconds is not None and not 1 <= args.watch_seconds <= FLASH_WATCH_SECONDS:
             parser.error(f'--watch-seconds must be 1–{FLASH_WATCH_SECONDS}')
     elif not args.phase:
@@ -699,7 +734,8 @@ def main():
     with open('/run/e900-playback.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.command == 'arm': arm(args.run, args.phase)
-        elif args.command == 'watch-flash': watch_flash(args.run, args.watch_seconds or FLASH_WATCH_SECONDS)
+        elif args.command == 'watch-flash':
+            watch_flash(args.run, args.watch_seconds or FLASH_WATCH_SECONDS, args.rolling)
         else: freeze(args.run, args.phase, args.hdmi_status)
 
 

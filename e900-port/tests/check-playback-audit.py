@@ -375,3 +375,31 @@ with tempfile.TemporaryDirectory() as folder:
                           {'visual_report_ns': 1100 if outcome == 'visual_report' else None})]
         assert json.loads((root/'watch.json').read_text())['outcome'] == outcome
 print('PASS: mark/freeze ordering, observer failure, watch deadline and closed input')
+
+with tempfile.TemporaryDirectory() as folder:
+    watch = M['watch_flash']
+    root = Path(folder)/'roll'
+    results = iter(('time_limit', 'time_limit', 'visual_report'))
+    captured = []
+
+    def capture_window(path, seconds, deadline):
+        path.mkdir()
+        generation = len(captured) + 1
+        mark = generation * 100
+        assert seconds == 20 and deadline == 180 * 10**9
+        capture = {'recorder': {'generation': generation, 'overflow': 0},
+                   'arm_boottime_ns': [mark, mark+1],
+                   'freeze_boottime_ns': [mark+20, mark+21]}
+        captured.append(path)
+        return next(results), capture
+
+    with patch.dict(watch.__globals__, watch_flash_window=capture_window), \
+            patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
+            patch.object(M['time'], 'clock_gettime_ns', return_value=0):
+        watch(root, 20, rolling=True)
+    assert [p.exists() for p in captured] == [False, True, True]
+    windows = json.loads((root/'watch.json').read_text())['retained']
+    assert [w['recorder']['generation'] for w in windows] == [2, 3]
+    assert windows[1]['gap_bounds_ns'] == [220, 301]
+    assert windows[1]['outcome'] == 'visual_report'
+print('PASS: rolling flash capture retains the last two generations and reports switch gaps')
