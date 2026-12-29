@@ -35,6 +35,8 @@
 
 ## 共享媒体时钟的请求归属
 
+media 0019 将 `amports_switch_gate()` 和 `clkg12` 直连 mux 回调接到同一份启钟状态。原版两个入口共享引用计数，首个 enable 失败后仍记引用，另一入口看到引用非零便跳过启钟，最后释放还会关闭从未打开的时钟。现在两路在节点锁下共用启停更新，后续请求可以重试，最后一个引用才关闭已启用的时钟，多余的释放不会把计数减成负值。HEVC 前后端的直连回调只在 CCF 启用成功后写其内部 gate。主机编译两条实际路径，对四个 mux 逐一注入故障，也复跑了 V4L2 的 stream gate 对照。夹具在 `e900-port/local/whitebox/media-gate/mux/`。核心供电入口仍采用旧返回合同，ARM 与实际时钟行为待验。
+
 media 0018 将检查入口接到 amstream 打开和 TS parser 初始化。amstream 逐项取得 `demux`、`parser_top` 和 `vdec`，错误按原 errno 返回并逆序还回已取得的引用，再销毁已创建的解码实例。TS parser 的独立 `demux` 请求失败时，在改动 PCR 状态或读取 parser 寄存器之前返回。主机执行实际 amstream 打开与 TS 初始化函数，覆盖另一持有者、三路分别失败、双解码器、实例创建失败、正常重试、旧 SoC 和仅音频入口。TS 状态、中断和 PTS 归属回归通过。夹具在 `e900-port/local/whitebox/media-gate/amstream/`。ARM 与实机待验。
 
 media 0017 为 `demux`、`parser_top`、`vdec` 将软件引用与实际 CCF 启用结果分开记录。原调用者在启钟失败后仍照原合同计一次平衡引用。可检查的入口只在启钟成功后领取引用。这样后续请求能重试，原调用者的释放也不会挪用检查入口的引用。V4L2 逐项检查三路时钟并在失败时逆序回滚已取得的项，由已有解码初始化错误出口释放实例。缺失的时钟保持原有空操作语义。直接共享 `ref_count` 的解码 mux 留在既有实现。主机注入每一路失败，验证普通与检查入口交错释放、失败后重试、可选时钟及 M6/M8 门槛。夹具在 `e900-port/local/whitebox/media-gate/v4l2/check.py`。ARM 与实机待验。
