@@ -78,7 +78,7 @@
   - 实际 DTB 已按 FAT 读回摘要核对，可命中 E900 板型判断。`52131287351` 对应源码已含 0010，设备上仍待核对模块、能力和普通扫描。
 - [ ] **网络和遥控。** 验 Wi-Fi 关联、热点退回 STA、SDIO UHS、Wi-Fi 与蓝牙共存；同 bond 自然重连、正式镜像默认键表和 HID。联通遥控器剩余按键按用户安排暂缓。 [Wi-Fi](soc-gxlx2/A10-02-SDIO-WIFI.md) · [蓝牙](soc-gxlx2/A10-04-BLUETOOTH.md) · [红外](soc-gxlx2/A10-05-IR-WAKE.md)
 - [ ] **冷启动、SD 与 eMMC。** 按阶段计量 BL、U-Boot、内核、initramfs 和 Kodi，验证 USB/SD 救援优先级、TF 热插以及 eMMC 原厂时序对齐效果，关注 CRC 和退速。 [启动计时](BOOT-TIMING-20261203.md) · [SD 救援](SD-RESCUE-GUIDE.md) · [eMMC 时序](EMMC-FACTORY-ALIGNMENT-20261203.md)
-  - 2 GB SD 已从 eMMC 运行环境离线更新为 Actions `52440686862`（`20261229044407`）。四个系统文件和原 SD 启动入口重新只读挂载校验通过，保留分区、UUID 和旧启动文件回退。新版 SD 独立启动待验。
+  - 2 GB SD 已从 eMMC 运行环境离线更新为 Actions `52440686862`（`20261229044407`）。四个系统文件和原 SD 启动入口重新只读挂载校验通过，保留分区、UUID 和旧启动文件回退。用户授权重启后，新版从 SD 挂载 `/flash`、`/storage`，Kodi 为 active，菜单待目视确认。
   - 12 月 29 日确认 eMMC 启动，U 盘四个引导文件摘要吻合，开机日志记录 `/dev/sda2` 的 JBD2 回放失败。同 boot 后续只读采样中 298 笔已提交事务全部通过，7 处不符位于固定内核回放范围之外。两次读到的异常尚未对上，黑屏关系待失败 USB boot 自身的记录确认。获授权后先保留原盘证据，再修复或重建并验证启动。 [只读复核](VD1-VPP-CONVERGENCE.md#12-月-29-日黑屏离线复核)
   - 绕过 Linux 块缓存后复现同一 USB 区间的读值不一致，已保存两份原始读回。差异始于回放范围之后，断点后仍能校验出后续 commit 和完整的事务 821。待获授权在独立主机只读复核相同区间，并用失败 boot 的阶段记录核对黑屏与挂载的关系。
 - [ ] **GXLX2 驱动白盒。** 剩余 CPU 能力分支、Canvas/RDMA、媒体供电和时钟收尾、GPU 错误路径及 PQ/HDR 由分项表跟进。 [A0–A12](soc-gxlx2/CPU-CAPABILITY-AUDIT-PLAN.md) · [A12 验收](soc-gxlx2/A12-VALIDATION-20261213.md)

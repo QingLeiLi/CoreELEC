@@ -74,6 +74,8 @@
 
 ## 更新救援系统：保留稳定副本，离线替换
 
+用户授权重启后，boot `2ec21c4b` 经 SD 主机密钥验证上线。发行版本 `20261229044407`，启动参数使用原 SD 的两个 UUID，`/flash=/dev/mmcblk0p1`、`/storage=/dev/mmcblk0p2`，Kodi 为 active。SD 的编号因 eMMC 禁用而变化。原始读回在 `e900-port/local/cloud-artifacts/52440686862/sd-boot-confirmation.txt`，菜单画面待确认。
+
 2026-12-29 按用户授权从 eMMC boot `0fe19948` 更新实体 SD。核对 `/flash=/dev/bootfiles`、`/storage=/dev/data` 及 SD 两分区 UUID，取 Actions `52440686862`（`5a29538b72`，`20261229044407`）镜像的 Image、uInitrd、SYSTEM、DTB，校验归档内的镜像 SHA-256 和四个 FAT 文件摘要。新版 DTB 的 eMMC 节点已为 disabled。离线替换四个文件后重新只读挂载，四个文件与构建清单一致，三个 SD 启动脚本摘要与写入前一致。FAT 预计仍余约 52 MiB，原系统四文件保存在 SD 数据分区 `e900-update-52440686862/previous/`。设备本轮仍从 eMMC 运行，SD 新版启动待验。原始结果在 `e900-port/local/cloud-artifacts/52440686862/sd-update-run.jwPbnQ`。
 
 救援卡不必随每次实验更新。只有新版本已经在 USB 验证、确有必要更新救援能力时才更新；暂不走 Kodi 自动更新或官方通用镜像升级，以免替换本机定制内核/DTB。
