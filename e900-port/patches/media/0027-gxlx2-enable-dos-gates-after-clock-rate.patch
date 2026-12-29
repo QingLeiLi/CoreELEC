@@ -1,0 +1,92 @@
+diff --git a/drivers/common/media_clock/clk/clkg12.c b/drivers/common/media_clock/clk/clkg12.c
+--- a/drivers/common/media_clock/clk/clkg12.c
++++ b/drivers/common/media_clock/clk/clkg12.c
+@@ -464,51 +464,64 @@
+ }
+ 
+ #else
+-static int vdec_set_clk(int dec, int rate)
+-{
+-	struct clk *clk = NULL;
+-	int ret;
+-
++static void vdec_enable_dos_clock(int dec)
++{
+ 	switch (dec) {
+ 	case VDEC_1:
+-		clk = gclk.vdec_mux_node->clk;
+ 		WRITE_VREG_BITS(DOS_GCLK_EN0, 0x3ff, 0, 10);
+ 		break;
+-
+ 	case VDEC_HCODEC:
+-		clk = gclk.hcodec_mux_node->clk;
+ 		WRITE_VREG_BITS(DOS_GCLK_EN0, 0x7fff, 12, 15);
+ 		break;
+-
+ 	case VDEC_2:
+-		clk = gclk.vdec_mux_node->clk;
+ 		WRITE_VREG(DOS_GCLK_EN1, 0x3ff);
+ 		break;
+-
+ 	case VDEC_HEVC:
+-		clk = gclk.hevc_mux_node->clk;
++	case VDEC_HEVCB:
+ 		WRITE_VREG(DOS_GCLK_EN3, 0xffffffff);
+ 		break;
+-
++	}
++}
++
++static int vdec_set_clk(int dec, int rate)
++{
++	struct gate_switch_node *node;
++	bool enable_after_rate;
++	int ret;
++
++	switch (dec) {
++	case VDEC_1:
++	case VDEC_2:
++		node = gclk.vdec_mux_node;
++		break;
++	case VDEC_HCODEC:
++		node = gclk.hcodec_mux_node;
++		break;
++	case VDEC_HEVC:
++		node = gclk.hevc_mux_node;
++		break;
+ 	case VDEC_HEVCB:
+-		clk = gclk.hevc_back_mux_node->clk;
+-		WRITE_VREG(DOS_GCLK_EN3, 0xffffffff);
++		node = gclk.hevc_back_mux_node;
+ 		break;
+-
+-	case VDEC_MAX:
+-		break;
+-
+ 	default:
+-		pr_info("invaild vdec type.\n");
+-	}
+-
+-	if (IS_ERR_OR_NULL(clk)) {
++		return -ENODEV;
++	}
++
++	if (!node || IS_ERR_OR_NULL(node->clk)) {
+ 		pr_info("the mux clk err.\n");
+ 		return -ENODEV;
+ 	}
+ 
+-	ret = clk_set_rate(clk, rate);
++	/* GXLX2's CCF provider configures the upstream HIU mux. */
++	enable_after_rate = get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_GXLX2 &&
++		(dec == VDEC_1 || dec == VDEC_HEVC);
++	if (!enable_after_rate)
++		vdec_enable_dos_clock(dec);
++
++	ret = clk_set_rate(node->clk, rate);
+ 	CHECK_RET(ret);
++	if (!ret && enable_after_rate)
++		vdec_enable_dos_clock(dec);
+ 
+ 	return ret;
+ }
