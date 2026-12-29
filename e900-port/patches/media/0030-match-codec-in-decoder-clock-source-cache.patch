@@ -1,0 +1,169 @@
+diff --git a/drivers/common/media_clock/clk/clk.c b/drivers/common/media_clock/clk/clk.c
+--- a/drivers/common/media_clock/clk/clk.c
++++ b/drivers/common/media_clock/clk/clk.c
+@@ -25,6 +25,7 @@
+ #include <linux/mm.h>
+ #include <linux/vmalloc.h>
+ #include <linux/slab.h>
++#include <linux/spinlock.h>
+ 
+ #include <linux/amlogic/media/utils/vformat.h>
+ #include <linux/amlogic/cpu_version.h>
+@@ -41,7 +42,24 @@
+ #define p_vdec_hevc() (get_current_vdec_chip()->clk_mgr[VDEC_HEVC])
+ #define p_vdec_hevc_back() (get_current_vdec_chip()->clk_mgr[VDEC_HEVCB])
+ 
+-static int clock_source_wxhxfps_saved[VDEC_MAX + 1];
++static struct {
++	int format;
++	int pixels_per_second;
++} clock_sources[VDEC_MAX];
++static DEFINE_SPINLOCK(clock_sources_lock);
++
++static void vdec_save_clock_source(enum vdec_type_e core, enum vdec_type_e second,
++				   int format, int pixels_per_second)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&clock_sources_lock, flags);
++	clock_sources[core].format = format;
++	clock_sources[core].pixels_per_second = pixels_per_second;
++	if (second != VDEC_MAX)
++		clock_sources[second] = clock_sources[core];
++	spin_unlock_irqrestore(&clock_sources_lock, flags);
++}
+ 
+ #define IF_HAVE_RUN(p, fn)\
+ 	do {\
+@@ -114,7 +132,7 @@
+ void vdec_clock_off(void)
+ {
+ 	IF_HAVE_RUN(p_vdec(), clock_off);
+-	clock_source_wxhxfps_saved[VDEC_1] = 0;
++	vdec_save_clock_source(VDEC_1, VDEC_MAX, 0, 0);
+ }
+ EXPORT_SYMBOL(vdec_clock_off);
+ 
+@@ -149,7 +167,7 @@
+ void vdec2_clock_off(void)
+ {
+ 	IF_HAVE_RUN(p_vdec2(), clock_off);
+-	clock_source_wxhxfps_saved[VDEC_2] = 0;
++	vdec_save_clock_source(VDEC_2, VDEC_MAX, 0, 0);
+ }
+ EXPORT_SYMBOL(vdec2_clock_off);
+ 
+@@ -184,7 +202,7 @@
+ void hcodec_clock_off(void)
+ {
+ 	IF_HAVE_RUN(p_vdec_hcodec(), clock_off);
+-	clock_source_wxhxfps_saved[VDEC_HCODEC] = 0;
++	vdec_save_clock_source(VDEC_HCODEC, VDEC_MAX, 0, 0);
+ }
+ EXPORT_SYMBOL(hcodec_clock_off);
+ 
+@@ -259,7 +277,7 @@
+ void hevc_back_clock_off(void)
+ {
+ 	IF_HAVE_RUN(p_vdec_hevc_back(), clock_off);
+-	clock_source_wxhxfps_saved[VDEC_HEVCB] = 0;
++	vdec_save_clock_source(VDEC_HEVCB, VDEC_MAX, 0, 0);
+ }
+ EXPORT_SYMBOL(hevc_back_clock_off);
+ 
+@@ -272,15 +290,40 @@
+ void hevc_clock_off(void)
+ {
+ 	IF_HAVE_RUN(p_vdec_hevc(), clock_off);
+-	clock_source_wxhxfps_saved[VDEC_HEVC] = 0;
++	vdec_save_clock_source(VDEC_HEVC, VDEC_MAX, 0, 0);
+ }
+ EXPORT_SYMBOL(hevc_clock_off);
+ 
+ int vdec_source_get(enum vdec_type_e core)
+ {
+-	return clock_source_wxhxfps_saved[core];
++	unsigned long flags;
++	int source;
++
++	if ((unsigned int)core >= VDEC_MAX)
++		return 0;
++
++	spin_lock_irqsave(&clock_sources_lock, flags);
++	source = clock_sources[core].pixels_per_second;
++	spin_unlock_irqrestore(&clock_sources_lock, flags);
++	return source;
+ }
+ EXPORT_SYMBOL(vdec_source_get);
++
++bool vdec_clock_source_matches(enum vdec_type_e core, int format, int source)
++{
++	unsigned long flags;
++	bool match;
++
++	if ((unsigned int)core >= VDEC_MAX)
++		return false;
++
++	spin_lock_irqsave(&clock_sources_lock, flags);
++	match = source >= 0 && clock_sources[core].pixels_per_second == source &&
++		(!source || clock_sources[core].format == format);
++	spin_unlock_irqrestore(&clock_sources_lock, flags);
++	return match;
++}
++EXPORT_SYMBOL(vdec_clock_source_matches);
+ 
+ int vdec_clk_get(enum vdec_type_e core)
+ {
+@@ -371,10 +414,7 @@
+ 	}
+ 
+ 	/* A partial clock change must be retried for the same source. */
+-	clock_source_wxhxfps_saved[core] = ret_clk < 0 ? -1 : source;
+-	if (second != VDEC_MAX)
+-		clock_source_wxhxfps_saved[second] =
+-			clock_source_wxhxfps_saved[core];
++	vdec_save_clock_source(core, second, format, ret_clk < 0 ? -1 : source);
+ 	return ret_clk;
+ }
+ EXPORT_SYMBOL(vdec_source_changed_for_clk_set);
+diff --git a/drivers/common/media_clock/clk/clk.h b/drivers/common/media_clock/clk/clk.h
+--- a/drivers/common/media_clock/clk/clk.h
++++ b/drivers/common/media_clock/clk/clk.h
+@@ -60,6 +60,7 @@
+ void hevc_back_clock_hi_enable(void);
+ 
+ int vdec_source_get(enum vdec_type_e core);
++bool vdec_clock_source_matches(enum vdec_type_e core, int format, int source);
+ int vdec_clk_get(enum vdec_type_e core);
+ 
+ int vdec_source_changed_for_clk_set(int format, int width, int height, int fps);
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3921,7 +3921,7 @@
+ 	if (on_setting > 0)
+ 		return ret;/*on changing clk,ignore this change*/
+ 
+-	if (vdec_source_get(VDEC_1) == width * height * fps)
++	if (vdec_clock_source_matches(VDEC_1, format, width * height * fps))
+ 		return ret;
+ 
+ 
+@@ -4137,7 +4137,7 @@
+ 		if (on_setting != 0)
+ 			return ret;/*on changing clk,ignore this change*/
+ 
+-		if (vdec_source_get(VDEC_2) == width * height * fps)
++		if (vdec_clock_source_matches(VDEC_2, format, width * height * fps))
+ 			return ret;
+ 
+ 		on_setting = 1;
+@@ -4161,7 +4161,7 @@
+ 	if (on_setting != 0)
+ 		return ret;/*on changing clk,ignore this change*/
+ 
+-	if (vdec_source_get(VDEC_HEVC) == width * height * fps)
++	if (vdec_clock_source_matches(VDEC_HEVC, format, width * height * fps))
+ 		return ret;
+ 
+ 	on_setting = 1;
