@@ -1719,6 +1719,24 @@
       "evidence": "boards/DI-POST-RDMA-VALIDATION.md"
     },
     {
+      "patch": "linux/0098-di-unwind-probe-on-canvas-exhaustion.patch",
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "code": "e900_di_legacy&&is_meson_gxlx2_cpu()){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "The existing fixed-Canvas motion compensation selection moves earlier in DI probe with Canvas allocation. It retains its ARM64, legacy GXLX2, board-default, CMA, bit-depth and geometry conditions.",
+      "evidence": "boards/soc-gxlx2/A9-04-CANVAS-OWNERSHIP.md"
+    },
+    {
+      "patch": "linux/0102-pts-recover-from-allocation-failure.patch",
+      "path": "drivers/amlogic/media/frame_sync/ptsserv.c",
+      "code": "elseif(get_cpu_type()>=MESON_CPU_MAJOR_ID_M8B)",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Retain the M8B threshold for clearing the HEVC flag on the non-HEVC path. Apply it only under the PTS lock when the table is idle, preserving the active format when startup returns EBUSY.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
       "patch": "media/0005-gxlx2-hevc-front-clock-only.patch",
       "path": "drivers/common/media_clock/clk/clk.h",
       "code": "enumAM_MESON_CPU_MAJOR_IDcpu=get_cpu_major_id();",
@@ -1747,6 +1765,24 @@
       "path": "drivers/amvdec_ports/aml_vcodec_adapt.c",
       "code": "get_cpu_type()>=MESON_CPU_MAJOR_ID_TXLX){",
       "count": 1
+    },
+    {
+      "patch": "media/0017-v4l2-handle-stream-clock-enable-failures.patch",
+      "path": "drivers/amvdec_ports/aml_vcodec_adapt.c",
+      "code": "boolparser_top=get_cpu_type()>=MESON_CPU_MAJOR_ID_M8;",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Reuse the existing M8 threshold for acquiring parser_top when unwinding a later vdec gate failure. A failed parser_top acquisition bypasses its release.",
+      "evidence": "boards/soc-gxlx2/A9-01-MEDIA-CLOCKS.md"
+    },
+    {
+      "patch": "media/0018-amstream-ts-handle-stream-clock-enable-failures.patch",
+      "path": "drivers/stream_input/amports/amstream.c",
+      "code": "if(get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_M8)",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Apply the same M8 threshold as parser_top acquisition when unwinding a later vdec gate failure. A failed parser_top acquisition skips this rollback step.",
+      "evidence": "boards/soc-gxlx2/A9-01-MEDIA-CLOCKS.md"
     }
   ]
 }
