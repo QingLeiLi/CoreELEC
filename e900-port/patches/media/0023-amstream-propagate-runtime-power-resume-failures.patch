@@ -1,0 +1,71 @@
+diff --git a/drivers/stream_input/amports/amstream.c b/drivers/stream_input/amports/amstream.c
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -641,11 +641,14 @@
+ 	}
+ }
+ 
+-static void amstream_get_decoder_power(struct port_priv_s *priv,
++static int amstream_get_decoder_power(struct port_priv_s *priv,
+ 				      enum vdec_type_e core)
+ {
+-	vdec_poweron(core);
+-	priv->decoder_power_mask |= BIT(core);
++	int ret = vdec_power_get(core);
++
++	if (!ret)
++		priv->decoder_power_mask |= BIT(core);
++	return ret;
+ }
+ 
+ static void amstream_put_decoder_power(struct port_priv_s *priv,
+@@ -694,7 +697,9 @@
+ 		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_TXLX
+ 				&& port->vformat == VFORMAT_H264
+ 				&& !priv->h264_4k_power_held) {
+-			vdec_poweron(VDEC_HEVC);
++			r = vdec_power_get(VDEC_HEVC);
++			if (r)
++				return r;
+ 			priv->h264_4k_power_held = true;
+ 		}
+ 	} else {
+@@ -1849,16 +1854,18 @@
+ 				goto release_parser;
+ 
+ 			if (has_hevc_vdec()) {
+-				if (port->type &
+-					(PORT_TYPE_MPTS | PORT_TYPE_HEVC))
+-					amstream_get_decoder_power(priv, VDEC_HEVC);
+-
+-				if ((port->type & PORT_TYPE_HEVC) == 0)
+-					amstream_get_decoder_power(priv, VDEC_1);
+-			} else {
+-				if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8)
+-					amstream_get_decoder_power(priv, VDEC_1);
+-			}
++				if (port->type & (PORT_TYPE_MPTS | PORT_TYPE_HEVC)) {
++					ret = amstream_get_decoder_power(priv, VDEC_HEVC);
++					if (ret)
++						goto release_power;
++				}
++				if (!(port->type & PORT_TYPE_HEVC))
++					ret = amstream_get_decoder_power(priv, VDEC_1);
++			} else if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8) {
++				ret = amstream_get_decoder_power(priv, VDEC_1);
++			}
++			if (ret)
++				goto release_power;
+ 		}
+ 
+ 		if (port->type & PORT_TYPE_AUDIO) {
+@@ -1888,6 +1895,9 @@
+ 
+ 	return 0;
+ 
++release_power:
++	amstream_release_decoder_power(priv);
++	amports_switch_gate("vdec", 0);
+ release_parser:
+ 	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8)
+ 		amports_switch_gate("parser_top", 0);
