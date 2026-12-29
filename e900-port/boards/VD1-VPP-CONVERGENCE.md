@@ -513,6 +513,8 @@ media 0030 对照同一核心的源调频缓存。GXL 表在 1080p25 时，MPEG-
 
 media 0031 审查 VDEC、VDEC2 和 HEVC 源变更入口。旧 `on_setting` 在另一次请求进行时直接丢弃本次变更，并且检查与置位没有同步。固定媒体源码中选取 HEVC 和 VP9 的工作队列入口进行主机对照。新路径由同一 mutex 覆盖源匹配、频率编程和缓存发布，原可强制执行的导出入口使用同一锁。双线程在第一笔请求的 setter 桩中停住，旧第二笔请求直接返回，新第二笔请求等待并在第一笔结束后更新频率与缓存。同编码重复、失败重试及强制执行通过，夹具在 `e900-port/local/whitebox/media-gate/legacy/check-clock-source-format.py`。直接核心调频、停止与在途工作的交错及多会话频率需求仲裁仍需单独核对。ARM 与实机待验。
 
+media 0032 核对供电初设等直接 setter 与源调频的关系。固定源码主机执行实际入口，复现直接设频后相同来源仍命中旧缓存，跳过应重新应用的源频率表。直接设频现与源更新共用 mutex，回调返回后使该核心以及实际配对核心的源参数失效，保留 setter 原返回。主机覆盖 VDEC、HEVC 后端直接改频使前端缓存失效、直接失败后重试及 0031 双线程回归。夹具为 `e900-port/local/whitebox/media-gate/legacy/check-clock-source-format.py`。停播与在途工作、多实例频率仲裁和 ARM／实机仍待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

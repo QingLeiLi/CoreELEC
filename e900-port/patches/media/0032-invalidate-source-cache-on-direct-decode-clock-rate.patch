@@ -1,0 +1,131 @@
+diff --git a/drivers/common/media_clock/clk/clk.c b/drivers/common/media_clock/clk/clk.c
+--- a/drivers/common/media_clock/clk/clk.c
++++ b/drivers/common/media_clock/clk/clk.c
+@@ -96,6 +96,41 @@
+ }
+ EXPORT_SYMBOL(vdec_clock_init);
+ 
++static int vdec_program_clock(enum vdec_type_e core, int clk)
++{
++	struct chip_vdec_clk_s *mgr = get_current_vdec_chip()->clk_mgr[core];
++
++	if (!mgr || !mgr->clock_set)
++		return -1;
++
++	return mgr->clock_set(clk);
++}
++
++static int vdec_set_clock_direct(enum vdec_type_e core, int clk)
++{
++	enum vdec_type_e second = VDEC_MAX;
++	int ret;
++
++	if (core == VDEC_HEVC && vdec_has_hevc_back_clock())
++		second = VDEC_HEVCB;
++	else if (core == VDEC_HEVCB)
++		second = VDEC_HEVC;
++	else if (get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_M8) {
++		if (core == VDEC_1)
++			second = VDEC_2;
++		else if (core == VDEC_2)
++			second = VDEC_1;
++	}
++
++	mutex_lock(&clock_source_update_lock);
++	ret = vdec_program_clock(core, clk);
++	/* A direct request can change clocks without applying a source profile. */
++	vdec_save_clock_source(core, second, 0, -1);
++	mutex_unlock(&clock_source_update_lock);
++
++	return ret;
++}
++
+ /*
+  *clk ==0 :
+  *	to be release.
+@@ -106,10 +141,7 @@
+ int vdec_clock_set(int clk)
+ {
+ 	pr_debug("%s-----%d\n", __func__, clk);
+-	if (p_vdec() && p_vdec()->clock_set)
+-		return p_vdec()->clock_set(clk);
+-	else
+-		return -1;
++	return vdec_set_clock_direct(VDEC_1, clk);
+ }
+ EXPORT_SYMBOL(vdec_clock_set);
+ 
+@@ -141,10 +173,7 @@
+ int vdec2_clock_set(int clk)
+ {
+ 	pr_debug("%s-----%d\n", __func__, clk);
+-	if (p_vdec2() && p_vdec2()->clock_set)
+-		return p_vdec2()->clock_set(clk);
+-	else
+-		return -1;
++	return vdec_set_clock_direct(VDEC_2, clk);
+ }
+ EXPORT_SYMBOL(vdec2_clock_set);
+ 
+@@ -176,10 +205,7 @@
+ int hcodec_clock_set(int clk)
+ {
+ 	pr_debug("%s-----%d\n", __func__, clk);
+-	if (p_vdec_hcodec() && p_vdec_hcodec()->clock_set)
+-		return p_vdec_hcodec()->clock_set(clk);
+-	else
+-		return -1;
++	return vdec_set_clock_direct(VDEC_HCODEC, clk);
+ }
+ EXPORT_SYMBOL(hcodec_clock_set);
+ 
+@@ -220,10 +246,7 @@
+ int hevc_back_clock_set(int clk)
+ {
+ 	pr_debug("%s-----%d\n", __func__, clk);
+-	if (p_vdec_hevc_back() && p_vdec_hevc_back()->clock_set)
+-		return p_vdec_hevc_back()->clock_set(clk);
+-	else
+-		return -1;
++	return vdec_set_clock_direct(VDEC_HEVCB, clk);
+ }
+ EXPORT_SYMBOL(hevc_back_clock_set);
+ 
+@@ -251,10 +274,7 @@
+ int hevc_clock_set(int clk)
+ {
+ 	pr_debug("%s-----%d\n", __func__, clk);
+-	if (p_vdec_hevc() && p_vdec_hevc()->clock_set)
+-		return p_vdec_hevc()->clock_set(clk);
+-	else
+-		return -1;
++	return vdec_set_clock_direct(VDEC_HEVC, clk);
+ }
+ EXPORT_SYMBOL(hevc_clock_set);
+ 
+@@ -404,20 +424,20 @@
+ 
+ 	switch (core) {
+ 	case VDEC_HEVC:
+-		ret_clk = hevc_clock_set(clk);
++		ret_clk = vdec_program_clock(VDEC_HEVC, clk);
+ 		if (ret_clk >= 0 && second == VDEC_HEVCB)
+-			ret_clk = hevc_back_clock_set(clk);
++			ret_clk = vdec_program_clock(VDEC_HEVCB, clk);
+ 		break;
+ 	case VDEC_HCODEC:
+-		ret_clk = hcodec_clock_set(clk);
++		ret_clk = vdec_program_clock(VDEC_HCODEC, clk);
+ 		break;
+ 	case VDEC_2:
+-		ret_clk = vdec2_clock_set(clk);
++		ret_clk = vdec_program_clock(VDEC_2, clk);
+ 		if (ret_clk < 0)
+ 			break;
+ 		/* fall through */
+ 	case VDEC_1:
+-		ret_clk = vdec_clock_set(clk);
++		ret_clk = vdec_program_clock(VDEC_1, clk);
+ 		break;
+ 	default:
+ 		break;
