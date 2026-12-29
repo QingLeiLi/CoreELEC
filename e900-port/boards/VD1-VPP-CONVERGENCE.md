@@ -508,6 +508,10 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 用户长时间未再看到闪屏并请求重启。确认 SD `/dev/mmcblk0p1` 为只读启动分区且 recorder 在冻结态后，只发出一次软件重启。新 boot `b9e158be` 仍从同一 SD 和 `20261229044407` 启动。首次 GUI EGL swap 为 boottime 22.163 秒；Kodi 和 IPTV 观察器 active，HDMI 为 1080p60、HPD／ready 均为 1。43.82 秒无活动频道，音量 0，静音标志为 false；57.81 秒尚无解码器。重放工具已放回新 boot 的临时目录，录制尚未开始。此前参考为 Beijing 4K HDR 播放中 1080p50，重启后的菜单画面与自动播放状态需按新 boot 单独验收。原始日志为本地 `52440686862/sd-flash-reboot-{before.wbUH6n,after.vcWAXx,ready.YG6M6J,stable.ALMhMq}`。
 
+用户确认重启后菜单正常。129.50 秒仍只有 IPTV 专口有 IPv4，保存的 Wi-Fi 列表已有 `ghjy`，配置为 `Favorite=True`、`AutoConnect=True`，状态为 idle；节目单服务地址经有线默认网关，Kodi 多次连接失败。168.89 秒后用原保存配置连接一次，172.66 秒取得 Wi-Fi 地址，节目单服务路由改为 wlan0。Kodi 随后载入 167 个频道，`lookandfeel.startupaction=1` 自行打开北京卫视超高清 HDR，无手动频道 Open。输出切到 1080p50，音量仍为 0。证据为 `52440686862/sd-iptv-{autostart.ADmNyi,wifi-policy.qqs0z8,wifi-reconnect.DGcmQ6,autoplay-restored.n3J8X1}`。本次不播的直接原因收敛到开机后 Wi-Fi 未自动关联、节目单不可达。ConnMan 配置中有线优先，未做策略对照，自动关联未启动的原因待查。
+
+恢复自动播放后用户先报闪，再明确要求开始录制。新 boot 第 1 代覆盖 237.754–257.758 秒，31,005 行；第 2 代覆盖 257.844–261.200 秒，5,180 行，于用户再次报闪后冻结，两代均无溢出，首尾时钟锚点相容。换代间隙约 87 ms。目视报告标记为 261.197 秒，实际闪屏时间早于标记，无法确定具体扫描帧或排除它落在换代间隙。24 次同窗 HDMI 采样维持 1080p50、HPD／ready 为 1；观察器在 261.229 秒保留的历史中，HEVC 帧计数 2979→3554，已采 socket 丢包及帧错误均为 0。两代所记录的普通视频与 OSD 批次集合相同，每个已记录的完成 IRQ 均比准备晚 5 tick。所见提交类型也均出现在上一 boot 同频道目视正常的对照中。现有证据未见关联的模式切换、解码停顿或 RDMA 调度异常。该记录只覆盖所选提交与秒级状态，不能从中判断实际像素、瞬时 HDMI 信号或电视处理。原始证据及报告为本地 `52440686862/sd-flash-roll.fkl5mv.uVakgk/`。
+
 ### 下一版 decoder 的合并预检
 
 `bf6fe70c9f` 在固定 CoreELEC checkout 重装 decoder 两次，140 个补丁落盘摘要与一致清单逐项通过。Kodi 0014 的条件表主机回归已用两个摘要固定的源码文件接入 `e900-coreelec.yml` 编译前预检。播放器冻结审计、IPTV 观察器及 HDMI 监控本地复跑通过。完整工作流和 ARM 镜像仍待对应构建。
