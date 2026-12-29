@@ -172,6 +172,18 @@ assert change['safe_readbacks'] == [sample[8]]
 assert change['safe_readback_samples'] == [dict(prepare=sample[0], pts=90000, frame_index=42,
                                                expected_reads=27, reads=[sample[8], sample[-1]])]
 
+# Compressed PPS readbacks remain visible beyond the short geometry window.
+pps = [dict(row(0, 1, 1, 42, 3), source=5, handle=90000, batch=88,
+            session=9, aux=len(M['COMPRESSED_PPS_REGS']))]
+pps.extend(dict(row(i, 1, reg, 0, 7), source=5, batch=88, session=9)
+           for i, reg in enumerate(M['COMPRESSED_PPS_REGS'], 1))
+for samples, complete in ((pps, True), (pps[:-1], False)):
+    report = M['geometry'](dict(capture, pages=pages(samples), records=samples,
+                                state=dict(capture['state'], count=len(samples))))
+    entry, = report['compressed_pps_samples']
+    assert entry['complete'] is complete and entry['reads'] == samples[1:]
+    assert (entry['frame_index'], entry['pts'], entry['prepare']['session']) == (42, 90000, 9)
+
 # The geometry was queued before several old frames. Its completion can
 # still fall at the dimension boundary and must pull in those older words.
 selected = dict(rows[5], reg=21, handle=1, value=4096, aux=2304)

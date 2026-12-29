@@ -23,7 +23,10 @@ EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           22: 'safe_read_skipped'}
 READ_SKIP_REASONS = {1: 'legacy_layout_unavailable', 2: 'no_frame',
                      4: 'layer_disabled', 8: 'compressed_frame',
-                     16: 'vcbus_unready', 32: 'unexpected_register_bank'}
+                     16: 'vcbus_unready', 32: 'unexpected_register_bank',
+                     64: 'compressed_pps_context_unavailable'}
+COMPRESSED_PPS_REGS = (0x1d01, 0x1d02, 0x1da6, 0x1da5, 0x1d19, 0x1d13,
+                       0x1d08, 0x1d1a, 0x1d1b, 0x1d1c, 0x1d1d, 0x1d26)
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
 GEOMETRY_REGS = {0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a68, 0x1a69, 0x1a6a,
                  0x1d01, 0x1d02,  # PPS input length and height
@@ -584,10 +587,24 @@ def geometry(doc, hz=None):
         outcome = 'NO_DIMENSION_TRANSITION_RECORDED'
     else:
         outcome = 'NO_FRAME_GEOMETRY_RECORDED'
+    compressed_pps = []
+    for prepare, *reads in read_samples.values():
+        if (prepare['kind'], prepare['reg']) != (3, 1):
+            continue
+        complete = (prepare['aux'] == len(COMPRESSED_PPS_REGS)
+                    and tuple(r['reg'] for r in reads) == COMPRESSED_PPS_REGS
+                    and all((r['phase'], r['session']) == (prepare['phase'], prepare['session'])
+                            for r in reads))
+        sample = dict(prepare=prepare, pts=prepare['handle'], frame_index=prepare['value'],
+                      complete=complete, reads=reads)
+        if alignment['status'] == 'compatible_anchors':
+            sample['estimated_boottime_ns'] = estimated_boottime(prepare, alignment)
+        compressed_pps.append(sample)
     return {'schema': 1, 'boot_id': boot, 'generation': generation,
             'classification': outcome, 'frame_geometry_count': len(frames),
             'mif_source_geometry_count': len(mif_sources),
             'safe_read_rejections': [event_detail(r) for r in calls if r['reg'] == 22],
+            'compressed_pps_samples': compressed_pps,
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
             'clock_alignment': alignment, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',

@@ -20,7 +20,8 @@ with tempfile.TemporaryDirectory(prefix="e900-live-header-") as directory:
     target = root / relative; target.parent.mkdir(parents=True)
     target.write_text(body + "\n")
     for name in ("0043-gxlx2-live-playback-windows.patch", "0101-playback-mark-recorder-freeze.patch",
-                 "0107-playback-record-safe-read-rejection.patch"):
+                 "0107-playback-record-safe-read-rejection.patch",
+                 "0108-playback-sample-compressed-4k-pps.patch"):
         subprocess.run(["git", "apply", "--include="+relative, str(patch.parent/name)],
                        cwd=root, check=True)
     body = target.read_text()
@@ -62,7 +63,9 @@ typedef uint64_t u64;
 #define RDMA_NUM 8
 #define E900_PB_LIFE 1
 #define E900_PB_STATE 2
+#define E900_PB_SAFE_READ 5
 #define E900_PB_READ_SKIPPED 22
+#define E900_PB_READ_COMPRESSED_PPS 1
 #define xchg(p,v) __extension__ ({ __typeof__(*(p)) old=*(p); *(p)=(v); old; })
 #define get_jiffies_64() (++ticks)
 #define scnprintf snprintf
@@ -71,6 +74,7 @@ struct kernel_param_ops { int (*set)(const char *, const struct kernel_param *);
 static unsigned long long ticks;
 static bool cpu_ok = true;
 static bool is_meson_gxlx2_cpu(void) { return cpu_ok; }
+bool e900_playback_active(void);
 static int kstrtouint(const char *s, unsigned base, unsigned *v) {
     char *end; *v = strtoul(s, &end, base); return (*end == '\n' || *end == 0) ? 0 : -EINVAL;
 }
@@ -185,6 +189,32 @@ int main(void) {
     assert(e900_playback_scan_set("0", NULL) == 0);
     e900_playback_sample_skipped(8, 65284, 1, 0);
     assert(e900_playback_count == 6 && !e900_playback_overflow);
+    assert(!e900_playback_pps_available());
+    assert(e900_playback_pps_begin(8, 90000, 42, 12) == 0);
+    assert(e900_playback_scan_set("1", NULL) == 0);
+    for (i = 0; i < 16; i++)
+        assert(e900_playback_sample_take());
+    assert(!e900_playback_sample_available() && e900_playback_pps_available());
+    for (i = 0; i < 16; i++) {
+        batch = e900_playback_pps_begin(8, 90000, 42, 12);
+        assert(batch != 0);
+        assert(e900_playback_rows[i + 1].batch == batch);
+        assert(e900_playback_rows[i + 1].session == 8);
+        assert(e900_playback_rows[i + 1].reg == E900_PB_READ_COMPRESSED_PPS);
+    }
+    assert(!e900_playback_pps_available());
+    assert(e900_playback_pps_begin(8, 90000, 42, 12) == 0);
+    assert(e900_playback_phase_set("3", NULL) == 0);
+    assert(!e900_playback_pps_available()); /* same phase does not reopen */
+    assert(e900_playback_phase_set("1", NULL) == 0);
+    assert(e900_playback_pps_available());
+    e900_playback_note(5, 7, 8, batch, 0, 0x1d01, 1920, 0);
+    assert(e900_playback_count == 19); /* stale read dropped across phase */
+    assert(e900_playback_pps_begin(9, 90001, 43, 12) != 0);
+    assert(e900_playback_scan_set("0", NULL) == 0);
+    assert(e900_playback_scan_set("1", NULL) == 0);
+    assert(e900_playback_pps_samples == 0 && e900_playback_pps_available());
+    assert(e900_playback_scan_set("0", NULL) == 0);
     cpu_ok = false;
     assert(e900_playback_scan_set("1", NULL) == -ENODEV);
     puts("Playback timeline ring: PASS");
