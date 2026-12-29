@@ -74,7 +74,7 @@
   - 经用户允许停止测试直播后，同 boot／同 Kodi 会话、原设置仍为 true、无新 XMLTV 发布时，Kodi 从 0 导入 2,622 条节目，五个对照频道恢复。北京 4K HDR 仍为 0，源的标识和名称不匹配另查。
   - 同次启动空闲时再自然刷新一次，插件发布及 Kodi 入库均有证据，五个对照频道继续可查。直播期间导入和 4K 频道映射仍待验。
   - SD 软重启后保存的 Wi-Fi 自动连接标志仍为真，但未关联，节目单取不到。只重连原 Wi-Fi 一次后 Kodi 载入 167 台并自动播放北京 4K HDR。开机未自动关联仍待定位。
-  - ConnMan 1.43 已核对早停分支及 `AlwaysConnectedTechnologies`。先在当前 SD 单独对照 `AlwaysConnectedTechnologies = ethernet,wifi`，保留原有有线优先与已保存的 Wi-Fi，验收同一启动中有线保持、Wi-Fi 自连、节目单成功及 Kodi 自动开播。试验文件已离线准备，待可中断播放时执行。 [双网络开机对照](VD1-VPP-CONVERGENCE.md#双网络开机对照)
+  - ConnMan 1.43 的 `AlwaysConnectedTechnologies = ethernet,wifi` 已在当前 SD 做单变量软重启对照。Wi-Fi 17.695 秒自行关联，有线保持，Kodi 导入 167 台并自动播放兵团卫视高清。覆盖保留，可回退。断电启动及长期复验待做，未纳入镜像默认。 [双网络开机对照](VD1-VPP-CONVERGENCE.md#双网络开机对照)
   - 已对固定 Kodi 的 `Player.Open(channelid)` 和频道组查找做主机对照。PVR 未运行、频道组未载入及播放拒绝均能返回，实际 RPC 和首启待实测。
   - 旧 USB 已验校时与联网后有缓存的后台发布，5 个匹配频道的 EPG API 有节目。CCTV-2 的频道表与 XMLTV 标识不同，API 返回 0 条，待核节目源映射。 [节目单实测](VD1-VPP-CONVERGENCE.md#旧-usb-节目单与校时验证)
   - 新 USB 联网后加载 167 个频道并自动播 CCTV4K。无缓存时导视更新失败，M3U 声明的 XMLTV 源独立请求返回 403，待核 Kodi 请求和节目源可用性。 [首启联网](VD1-VPP-CONVERGENCE.md#新-usb-的-iptv-验收前置)

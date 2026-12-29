@@ -550,6 +550,8 @@ Linux 0109 可随下一次 decoder 构建一起验证。它在 OSD 完成回调�
 
 本轮预检复核实际仍由 SD 启动，系统配置与候选单行修改的摘要均一致。预检发现同 boot 已于 02:08:56 开始播放 CCTV-2 高清，音量 0，操作来源未确认。写入门槛在播放状态处停止，覆盖文件未创建、未重启。保留现场并等待用户确认是否中断。原始读回为本地 `52440686862/sd-dual-recheck.jWa9Yg`。
 
+用户随后明确同意中断播放。应用仅增加 `AlwaysConnectedTechnologies = ethernet,wifi` 的 SD 覆盖并软重启一次。新 boot `92b19c20` 确认仍从原 SD 启动，ConnMan 实际使用该覆盖及已验证的摘要。wlan0 在 17.695 秒完成自动关联，19.13 秒已见有线和 Wi-Fi 地址同时存在，节目单服务器路由经过 wlan0，有线管理仍可达。22.52 秒已读到 Kodi 导入 167 台且 PVR 启动，25.87 秒已见 H.264 解码 18 帧。48.79 秒 Kodi API 确认自动播放兵团卫视高清，1080p50、音量 0，解码推进到 1302 帧。全轮无手动连接或频道 Open。与原配置软重启中 Wi-Fi 留在 idle 对照，本次双网络与自动开播验收通过一次，电视画面与断电启动另验。覆盖保留在该 SD，按原路径移除可回退，本轮未改镜像默认。原始记录为本地 `52440686862/sd-connman-dual.wO3YOG/{authorized-reboot.gm9ZIi,boot-readback.tSfo1Y,boot-playback.A2uOlV}`。
+
 ### 下一版 decoder 的合并预检
 
 `bf6fe70c9f` 在固定 CoreELEC checkout 重装 decoder 两次，140 个补丁落盘摘要与一致清单逐项通过。Kodi 0014 的条件表主机回归已用两个摘要固定的源码文件接入 `e900-coreelec.yml` 编译前预检。播放器冻结审计、IPTV 观察器及 HDMI 监控本地复跑通过。完整工作流和 ARM 镜像仍待对应构建。
