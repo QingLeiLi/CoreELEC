@@ -1783,6 +1783,51 @@
       "reviewed": "2026-12-29",
       "reason": "Apply the same M8 threshold as parser_top acquisition when unwinding a later vdec gate failure. A failed parser_top acquisition skips this rollback step.",
       "evidence": "boards/soc-gxlx2/A9-01-MEDIA-CLOCKS.md"
+    },
+    {
+      "patch": "media/0020-vdec-unwind-core-probe-failures.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "if(get_cpu_major_id()>=MESON_CPU_MAJOR_ID_G12A){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "The HEVC back IRQ registration stays inside the existing #if 0 block and remains inactive.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0020-vdec-unwind-core-probe-failures.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "if(get_cpu_major_id()<AM_MESON_CPU_MAJOR_ID_M8){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Preserve the existing pre-M8 initial VDEC clock selection while rearranging probe and its failure cleanup.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0020-vdec-unwind-core-probe-failures.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "if(get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_GXBB){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Preserve the existing GXBB-only urgent DMC request setting while rearranging probe and its failure cleanup.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0023-amstream-propagate-runtime-power-resume-failures.patch",
+      "path": "drivers/stream_input/amports/amstream.c",
+      "code": "}elseif(get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_M8){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Retain the M8 threshold in the branch lacking HEVC capability. VDEC_1 acquisition now checks the result and unwinds on failure.",
+      "evidence": "boards/soc-gxlx2/A9-01-MEDIA-CLOCKS.md"
+    },
+    {
+      "patch": "media/0024-amstream-preserve-clock-provider-errors.patch",
+      "path": "drivers/common/media_clock/switch/amports_gate.c",
+      "code": "if(get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_GXLX2&&",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Return non-defer clock lookup errors for clocks explicitly named by the GXLX2 device-tree node. Undeclared clocks keep their optional handling. Provider deferral is handled before this condition for all CPUs.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
     }
   ]
 }
