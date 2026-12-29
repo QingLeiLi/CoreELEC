@@ -347,6 +347,10 @@ IPTV 观察器每秒保留一组最近 12 次采样，覆盖当前 Kodi 进程�
 
 同 eMMC boot `5db4a1ff` 按先前授权临时以 `ro,noload` 挂载原盘 `sda2` 读取根目录，`init.log`、`init-previous.log`、`fsck.log` 均不存在。采样已卸载，分区写完成、合并写和写扇区数仍为 `32/17/392`。原包平时将检查日志放在 `/dev`，并在后段尝试把 init 日志移动到已挂载的存储。此次文件缺失无法排除在挂载前中断。原始记录为 `usb-init-log-readonly.txt` 和 `init-storage-branch-host-check.txt`。
 
+### 既有构建 52131287351 部署尝试
+
+按用户授权直接覆盖原 OnlyDisk U 盘，不做整盘备份。已从 GitHub 取得构建 `52131287351`、产物 `17991651347`、源码 `447ebe3622` 的原包，核对归档和 gzip 摘要、2 GiB FAT 与 32 MiB 起始数据分区。设备写入仍在 eMMC boot `5db4a1ff`，确认 `/flash=/dev/bootfiles`、`/storage=/dev/data` 后只写可移除的 `/dev/sda`。2185232384 字节写完并同步，`O_DIRECT` 完整读回为 `6361538ab3ea8a5f758bb12aa0f35668d5b490aef65702849ff0c47d470eb251`，与原始镜像 `b4b2672e1c0c35db00c4ffa37ba9b702c5bd87a1e96213bebbe4ed10dc0cb70b` 不一致，故未重启。之后发现 eMMC 自动挂载了 USB 两个分区，已正常卸载。盒子仍运行原 eMMC，半屏等上机项尚未执行。先前只读数据异常的采集仍在主机，原盘已覆盖。接替 U 盘可复用现有构建。主机记录在 `e900-port/local/cloud-artifacts/52131287351/`。
+
 ### Kodi 解码状态查询
 
 固定 Kodi `acc0fc66bc` 的 `CAMLCodec::GetBufferLevel()` 与 `GetPicture()` 会忽略状态查询结果，直接使用结构体里的填充量或比例。Kodi 0010 区分缓冲未知并暂停继续投喂，已预缓冲的解码器仍允许非阻塞出帧；仅在成功读回且比例非零时更新显示宽高比。主机执行实际缓冲函数和比例分支，验证查询成功和失败但写入看似合法结果两种情况，补丁可应用于固定源码。完整 AddData / 非阻塞出帧回归、ARM 构建和设备待验。此缺陷独立于电视开机黑屏，也没有同会话证据将它归因为绿闪或切台半屏。 [固定源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp#L2607)
