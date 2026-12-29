@@ -506,6 +506,8 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 优化版在同 boot、同 Kodi PID 用 12 秒窗验证技术换代。第 13 代 18,605 行和主动结束的第 14 代 805 行均无溢出，离线逐代校验通过，首尾锚点相容。单次换代约 58 ms，由两端采集锚点约束。换代仍有缺测，每次以报告里的 boottime 区间为准。这次验证没有目视闪屏标记。原始记录为本地 `52440686862/sd-flash-raw.nf1lNu.wr0DrG/`。
 
+用户长时间未再看到闪屏并请求重启。确认 SD `/dev/mmcblk0p1` 为只读启动分区且 recorder 在冻结态后，只发出一次软件重启。新 boot `b9e158be` 仍从同一 SD 和 `20261229044407` 启动。首次 GUI EGL swap 为 boottime 22.163 秒；Kodi 和 IPTV 观察器 active，HDMI 为 1080p60、HPD／ready 均为 1。43.82 秒无活动频道，音量 0，静音标志为 false；57.81 秒尚无解码器。重放工具已放回新 boot 的临时目录，录制尚未开始。此前参考为 Beijing 4K HDR 播放中 1080p50，重启后的菜单画面与自动播放状态需按新 boot 单独验收。原始日志为本地 `52440686862/sd-flash-reboot-{before.wbUH6n,after.vcWAXx,ready.YG6M6J,stable.ALMhMq}`。
+
 ### 下一版 decoder 的合并预检
 
 `bf6fe70c9f` 在固定 CoreELEC checkout 重装 decoder 两次，140 个补丁落盘摘要与一致清单逐项通过。Kodi 0014 的条件表主机回归已用两个摘要固定的源码文件接入 `e900-coreelec.yml` 编译前预检。播放器冻结审计、IPTV 观察器及 HDMI 监控本地复跑通过。完整工作流和 ARM 镜像仍待对应构建。
