@@ -363,13 +363,14 @@ with tempfile.TemporaryDirectory() as folder:
         with patch.dict(watch.__globals__) as namespace, \
                 patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
                 patch.object(M['time'], 'clock_gettime_ns', side_effect=lambda _: next(clock)), \
-                patch.object(M['select'], 'select', return_value=([1] if ready else [], [], [])), \
+                patch.object(M['select'], 'select', return_value=([1] if ready else [], [], [])) as poll, \
                 patch.object(M['sys'], 'stdin', io.StringIO(line)), \
                 patch.object(M['sys'], 'stdout', io.StringIO()):
             called = []
             namespace.update(arm=lambda *args: called.append(args),
                              freeze=lambda *args, **kwargs: called.append((args, kwargs)))
-            watch(root, 10)
+            watch(root, 20)
+            poll.assert_called_once_with([M['sys'].stdin], [], [], (20 * 10**9 - 400) / 10**9)
         assert called == [(root, 'first'), ((root, 'first'),
                           {'visual_report_ns': 1100 if outcome == 'visual_report' else None})]
         assert json.loads((root/'watch.json').read_text())['outcome'] == outcome

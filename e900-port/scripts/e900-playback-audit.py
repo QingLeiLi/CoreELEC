@@ -16,6 +16,7 @@ ROOT = Path('/sys/module/rdma_mgr/parameters')
 BOOT = Path('/proc/sys/kernel/random/boot_id')
 FIELDS = 'index generation stamp source kind session phase batch handle reg value aux'.split()
 PHASES = {'first': 1, 'stop': 2, 'replay': 3}
+FLASH_WATCH_SECONDS = 20
 SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write', 5: 'safe_read'}
 EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
@@ -668,7 +669,8 @@ def main():
     parser.add_argument('--capture', type=Path, help='Frozen JSON export for geometry or submissions')
     parser.add_argument('--jiffies-hz', type=int, help='Verified CONFIG_HZ of the captured kernel')
     parser.add_argument('--phase', choices=PHASES)
-    parser.add_argument('--watch-seconds', type=int, help='Steady flash window length, 1–12 seconds (default 10)')
+    parser.add_argument('--watch-seconds', type=int,
+                        help=f'Steady flash window length, 1–{FLASH_WATCH_SECONDS} seconds (default {FLASH_WATCH_SECONDS})')
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
     if args.command != 'watch-flash' and args.watch_seconds is not None:
@@ -690,14 +692,14 @@ def main():
     if args.command == 'watch-flash':
         if args.phase or args.hdmi_status or not sys.stdin.isatty():
             parser.error('watch-flash uses an interactive terminal and accepts --run and --watch-seconds')
-        if args.watch_seconds is not None and not 1 <= args.watch_seconds <= 12:
-            parser.error('--watch-seconds must be 1–12')
+        if args.watch_seconds is not None and not 1 <= args.watch_seconds <= FLASH_WATCH_SECONDS:
+            parser.error(f'--watch-seconds must be 1–{FLASH_WATCH_SECONDS}')
     elif not args.phase:
         parser.error('--phase required')
     with open('/run/e900-playback.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.command == 'arm': arm(args.run, args.phase)
-        elif args.command == 'watch-flash': watch_flash(args.run, args.watch_seconds or 10)
+        elif args.command == 'watch-flash': watch_flash(args.run, args.watch_seconds or FLASH_WATCH_SECONDS)
         else: freeze(args.run, args.phase, args.hdmi_status)
 
 
