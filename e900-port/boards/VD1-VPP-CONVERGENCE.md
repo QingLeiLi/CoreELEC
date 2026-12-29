@@ -473,6 +473,8 @@ media 0014 补齐 TS 初始化的 PTS 回滚。忙表返回 `-EBUSY` 代表本�
 
 media 0016 将 PTS 所有权延伸到成功 TS 会话。固定 amstream 源码的 MPTS 端口均有音频类型，打开时与其他音频端口互斥，初始化、重置及释放由 amstream mutex 串行。修复记录成功取得的表，音频重置只停本会话持有的表并在重启成功后更新归属，关闭按实际视频表类型停止。主机编译实际 TS init/release 和 amstream audio reset，覆盖忙音频表、HEVC 关闭、重置首次取得音频表、重置失败后的关闭及 ES 原路径。复跑中断和时钟失败对照通过。夹具在 `e900-port/local/whitebox/media-gate/tsdemux/check-pts-owner.py`，ARM 与实机待验。
 
+media 0017 接入 V4L2 三路共享时钟的逐项启用检查及失败回滚。主机执行实际 helper 与 V4L2 启停函数，验证首次启用失败后能重试，既有调用者的配对释放也会保留另一使用者的引用。已核对 `video_decoder_init()` 错误出口仍释放先建的解码实例。amstream 和 TS 的错误传播及解码 mux 另审。ARM 与实机待验。 [共享媒体时钟](soc-gxlx2/A9-01-MEDIA-CLOCKS.md#共享媒体时钟的请求归属)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

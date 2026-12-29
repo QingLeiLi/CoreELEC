@@ -1,0 +1,167 @@
+diff --git a/drivers/common/media_clock/switch/amports_gate.h b/drivers/common/media_clock/switch/amports_gate.h
+--- a/drivers/common/media_clock/switch/amports_gate.h
++++ b/drivers/common/media_clock/switch/amports_gate.h
+@@ -24,9 +24,12 @@
+ 	const char *name;
+ 	struct mutex mutex;
+ 	int ref_count;
++	bool stream_gate;
++	bool prepared;
+ };
+ 
+ extern int amports_clock_gate_init(struct device *dev);
++extern int amports_enable_stream_gate(const char *name);
+ extern int amports_switch_gate(const char *name, int enable);
+ 
+ #endif
+diff --git a/drivers/common/media_clock/switch/amports_gate.c b/drivers/common/media_clock/switch/amports_gate.c
+--- a/drivers/common/media_clock/switch/amports_gate.c
++++ b/drivers/common/media_clock/switch/amports_gate.c
+@@ -36,12 +36,15 @@
+ struct gate_switch_node gates[] = {
+ 	{
+ 		.name = "demux",
++		.stream_gate = true,
+ 	},
+ 	{
+ 		.name = "parser_top",
++		.stream_gate = true,
+ 	},
+ 	{
+ 		.name = "vdec",
++		.stream_gate = true,
+ 	},
+ 	{
+ 		.name = "clk_81",
+@@ -108,6 +111,7 @@
+ 				gates[i].clk);
+ 		}
+ 		gates[i].ref_count = 0;
++		gates[i].prepared = false;
+ 		mutex_init(&gates[i].mutex);
+ 	}
+ 
+@@ -143,6 +147,48 @@
+ 	return 0;
+ }
+ 
++/* Stream gates share these references with legacy, unchecked callers. */
++static int amports_stream_gate_clk(struct gate_switch_node *gate, bool enable,
++				   bool checked)
++{
++	int ret = 0;
++
++	mutex_lock(&gate->mutex);
++	if (enable) {
++		if (!gate->prepared) {
++			ret = clk_prepare_enable(gate->clk);
++			gate->prepared = !ret;
++		}
++		if (!ret || !checked)
++			gate->ref_count++;
++	} else if (gate->ref_count > 0) {
++		gate->ref_count--;
++		if (!gate->ref_count && gate->prepared) {
++			clk_disable_unprepare(gate->clk);
++			gate->prepared = false;
++		}
++	}
++	mutex_unlock(&gate->mutex);
++
++	return ret;
++}
++
++int amports_enable_stream_gate(const char *name)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(gates); i++) {
++		if (gates[i].stream_gate && !strcmp(name, gates[i].name)) {
++			if (!gates[i].clk)
++				return 0;
++			return amports_stream_gate_clk(&gates[i], true, true);
++		}
++	}
++
++	return -EINVAL;
++}
++EXPORT_SYMBOL(amports_enable_stream_gate);
++
+ int amports_switch_gate(const char *name, int enable)
+ {
+ 	int i;
+@@ -154,8 +200,13 @@
+ 			 *	gates[i].name);
+ 			 */
+ 
+-			if (gates[i].clk)
++			if (!gates[i].clk)
++				break;
++			if (gates[i].stream_gate)
++				amports_stream_gate_clk(&gates[i], enable, false);
++			else
+ 				amports_gate_clk(&gates[i], enable);
++			break;
+ 		}
+ 	}
+ 	return 0;
+@@ -195,6 +246,12 @@
+ EXPORT_SYMBOL(amports_clock_gate_init);
+ 
+ 
++int amports_enable_stream_gate(const char *name)
++{
++	return 0;
++}
++EXPORT_SYMBOL(amports_enable_stream_gate);
++
+ int amports_switch_gate(const char *name, int enable)
+ {
+ 	return 0;
+diff --git a/drivers/amvdec_ports/aml_vcodec_adapt.c b/drivers/amvdec_ports/aml_vcodec_adapt.c
+--- a/drivers/amvdec_ports/aml_vcodec_adapt.c
++++ b/drivers/amvdec_ports/aml_vcodec_adapt.c
+@@ -143,15 +143,25 @@
+ 
+ static int enable_hardware(struct aml_vdec_adapt *adapt)
+ {
++	int ret;
++	bool parser_top = get_cpu_type() >= MESON_CPU_MAJOR_ID_M8;
++
+ 	if (get_cpu_type() < MESON_CPU_MAJOR_ID_M6)
+ 		return -1;
+ 
+-	amports_switch_gate("demux", 1);
+-	if (get_cpu_type() >= MESON_CPU_MAJOR_ID_M8)
+-		amports_switch_gate("parser_top", 1);
++	ret = amports_enable_stream_gate("demux");
++	if (ret)
++		return ret;
++	if (parser_top) {
++		ret = amports_enable_stream_gate("parser_top");
++		if (ret)
++			goto release_demux;
++	}
+ 
+ 	if (adapt->port.type & PORT_TYPE_VIDEO) {
+-		amports_switch_gate("vdec", 1);
++		ret = amports_enable_stream_gate("vdec");
++		if (ret)
++			goto release_parser;
+ 
+ 		if (has_hevc_vdec()) {
+ 			if (adapt->port.type & PORT_TYPE_HEVC)
+@@ -166,6 +176,13 @@
+ 
+ 	adapt->hardware_enabled = true;
+ 	return 0;
++
++release_parser:
++	if (parser_top)
++		amports_switch_gate("parser_top", 0);
++release_demux:
++	amports_switch_gate("demux", 0);
++	return ret;
+ }
+ 
+ static void disable_hardware(struct aml_vdec_adapt *adapt)
