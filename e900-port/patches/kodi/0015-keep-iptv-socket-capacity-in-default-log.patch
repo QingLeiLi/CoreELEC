@@ -1,0 +1,30 @@
+--- a/xbmc/cores/FFmpeg.cpp
++++ b/xbmc/cores/FFmpeg.cpp
+@@ -21,6 +21,7 @@
+ #include <libavcodec/bsf.h>
+ }
+ 
++#include <cstring>
+ #include <map>
+ #include <mutex>
+ 
+@@ -82,6 +83,19 @@
+ 
+ void ff_avutil_log(void* ptr, int level, const char* format, va_list va)
+ {
++  // Keep the single per-open E900 buffer measurement in the default log.
++  // Match the original format string, before formatting other FFmpeg messages.
++  if (level == AV_LOG_WARNING && format &&
++      std::strcmp(format,
++                  "E900 UDP receive buffer inode=%llu port=%d requested=%d actual=%d\n") == 0)
++  {
++    std::string message = StringUtils::FormatV(format, va);
++    if (!message.empty() && message.back() == '\n')
++      message.pop_back();
++    CLog::Log(LOGINFO, "{}", message);
++    return;
++  }
++
+   std::unique_lock<CCriticalSection> lock(m_logSection);
+   const CThread* threadId = CThread::GetCurrentThread();
+   std::string &buffer = g_logbuffer[threadId];
