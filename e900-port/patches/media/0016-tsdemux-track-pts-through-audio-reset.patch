@@ -1,0 +1,99 @@
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -66,6 +66,9 @@
+ static u32 first_pcr;
+ static u8 pcrscr_valid;
+ static u8 pcraudio_valid;
++/* The amstream mutex serializes the TS session and audio reset. */
++static int active_video_pts_type = -1;
++static bool audio_pts_owned;
+ static u8 pcrvideo_valid;
+ static u8 pcr_init_flag;
+ 
+@@ -702,6 +705,8 @@
+ 	}
+ 
+ 	first_pcr = 0;
++	active_video_pts_type = video_pts_started ? video_pts_type : -1;
++	audio_pts_owned = audio_pts_started;
+ 
+ 	return 0;
+ 
+@@ -721,6 +726,23 @@
+ 	return -ENOENT;
+ }
+ 
++int tsdemux_start_audio_pts(void)
++{
++	int ret = pts_start(PTS_TYPE_AUDIO);
++
++	if (!ret)
++		audio_pts_owned = true;
++	return ret;
++}
++
++void tsdemux_stop_audio_pts(void)
++{
++	if (audio_pts_owned) {
++		audio_pts_owned = false;
++		pts_stop(PTS_TYPE_AUDIO);
++	}
++}
++
+ void tsdemux_release(void)
+ {
+ 	pcrscr_valid = 0;
+@@ -755,8 +777,11 @@
+ 		curr_pcr_num = 0xffff;
+ 	}
+ 
+-	pts_stop(PTS_TYPE_VIDEO);
+-	pts_stop(PTS_TYPE_AUDIO);
++	if (active_video_pts_type >= 0) {
++		pts_stop(active_video_pts_type);
++		active_video_pts_type = -1;
++	}
++	tsdemux_stop_audio_pts();
+ 
+ 	WRITE_RESET_REG(RESET1_REGISTER, RESET_PARSER);
+ #ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+diff --git a/drivers/stream_input/parser/tsdemux.h b/drivers/stream_input/parser/tsdemux.h
+--- a/drivers/stream_input/parser/tsdemux.h
++++ b/drivers/stream_input/parser/tsdemux.h
+@@ -95,6 +95,8 @@
+ void tsdemux_change_avid(unsigned int vid, unsigned int aid);
+ void tsdemux_change_sid(unsigned int sid);
+ void tsdemux_audio_reset(void);
++int tsdemux_start_audio_pts(void);
++void tsdemux_stop_audio_pts(void);
+ void tsdemux_sub_reset(void);
+ void tsdemux_set_skipbyte(int skipbyte);
+ void tsdemux_set_demux(int dev);
+diff --git a/drivers/stream_input/amports/amstream.c b/drivers/stream_input/amports/amstream.c
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -815,7 +815,10 @@
+ 	}
+ 
+ 	pr_info("audio_port_reset begin\n");
+-	pts_stop(PTS_TYPE_AUDIO);
++	if (port->type & PORT_TYPE_MPTS)
++		tsdemux_stop_audio_pts();
++	else
++		pts_stop(PTS_TYPE_AUDIO);
+ 
+ 	stbuf_release(pbuf);
+ 
+@@ -847,7 +850,10 @@
+ 	pbuf->flag |= BUF_FLAG_IN_USE;
+ 	amstream_audio_reset = 1;
+ 
+-	r = pts_start(PTS_TYPE_AUDIO);
++	if (port->type & PORT_TYPE_MPTS)
++		r = tsdemux_start_audio_pts();
++	else
++		r = pts_start(PTS_TYPE_AUDIO);
+ 
+ 	//clear audio break flag after reset
+ 	//tsync_audio_break(0);
