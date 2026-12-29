@@ -501,6 +501,10 @@ Linux 0104 处理 Meson mux 回读时尚未解析硬件所选父时钟的情况�
 
 Linux 0105 复现 GXL VDEC、HEVC 前端在候选调频规划中取得 prepare/enable 引用且无配对归还。仅给这两路启用 `CLK_OPS_PARENT_ENABLE`，由固定 CCF 在实际切换时临时持有两个父时钟，并保留活动 mux 原有的引用迁移。主机编译固定内核 `50c8e815` 的 Meson 规划及 CCF 提交函数，用计数桩验证独立规划、外层通知否决、同频候选重试、活动切换及另一使用者的引用保留。候选改频本身仍发生在规划中，CCF 提交未检查 `clk_core_prepare_enable()` 的错误，夹具未覆盖该失败和真实门控。夹具及输出在 `e900-port/local/whitebox/media-gate/legacy/`。ARM 与实机待验，尚无证据关联黑屏。
 
+固定 `50c8e815` 的 GXL VDEC／HEVC 两条候选路径使用组合门控及八个上游源。组合门控的启用委托给通用 gate 并返回 0。上游只有 MPLL1／2 有启用回调，也是在写寄存器后返回 0。定频因子、晶振、fixed PLL 和 GP0 PLL 的操作表没有 prepare 或 enable 回调。因此 CCF 提交忽略启钟返回值这个通用缺口，在当前固定 GXL provider 上没有找到可返回硬件失败的回调。此结论限于软件返回路径，寄存器写入和 PLL 输出仍需实测。
+
+Linux 0106 修复同一候选链上的组合时钟规划。GXL 的候选组合时钟使用通用 mux 和 divider，全部父时钟未解析或所有结果不可用时，原函数可返回成功并请求零频率。固定 CCF 可继续调用分频器，`divider_get_val()` 以请求频率为除数。主机编译实际规划函数，复现向提交桩返回零频率及固定父时钟模式的空指针读取。修复后拒绝无有效候选，保留最近频率、精确匹配、固定父时钟和该路径的原有负返回值。夹具及输出在 `e900-port/local/whitebox/media-gate/legacy/`。未在 E900 观察到启动后全部父时钟缺失，ARM 与实机待验。 [组合时钟](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/clk/clk-composite.c#L56) · [分频器](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/clk/clk-divider.c#L370)
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

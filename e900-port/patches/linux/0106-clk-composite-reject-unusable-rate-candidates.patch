@@ -1,0 +1,48 @@
+diff --git a/drivers/clk/clk-composite.c b/drivers/clk/clk-composite.c
+--- a/drivers/clk/clk-composite.c
++++ b/drivers/clk/clk-composite.c
+@@ -78,14 +78,18 @@
+ 
+ 		if (clk_hw_get_flags(hw) & CLK_SET_RATE_NO_REPARENT) {
+ 			parent = clk_hw_get_parent(mux_hw);
++			if (!parent)
++				return -EINVAL;
++
++			parent_rate = clk_hw_get_rate(parent);
++
++			rate = rate_ops->round_rate(rate_hw, req->rate,
++						    &parent_rate);
++			if (rate <= 0)
++				return rate ? rate : -EINVAL;
++
+ 			req->best_parent_hw = parent;
+-			req->best_parent_rate = clk_hw_get_rate(parent);
+-
+-			rate = rate_ops->round_rate(rate_hw, req->rate,
+-						    &req->best_parent_rate);
+-			if (rate < 0)
+-				return rate;
+-
++			req->best_parent_rate = parent_rate;
+ 			req->rate = rate;
+ 			return 0;
+ 		}
+@@ -99,7 +103,7 @@
+ 
+ 			tmp_rate = rate_ops->round_rate(rate_hw, req->rate,
+ 							&parent_rate);
+-			if (tmp_rate < 0)
++			if (tmp_rate <= 0)
+ 				continue;
+ 
+ 			rate_diff = abs(req->rate - tmp_rate);
+@@ -115,6 +119,9 @@
+ 			if (!rate_diff)
+ 				return 0;
+ 		}
++
++		if (!req->best_parent_hw)
++			return -EINVAL;
+ 
+ 		req->rate = best_rate;
+ 		return 0;
