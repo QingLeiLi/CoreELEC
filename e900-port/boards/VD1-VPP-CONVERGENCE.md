@@ -10,6 +10,8 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 
 SD `52440686862`、boot `2ec21c4b` 上复现 CCTV-2 高清切北京 4K HDR 时整幅画面瞬间压半屏。用户先确认 CCTV-2 正常；同 Kodi PID 4290，静音切台，647.793 秒发起，648.315 秒 RPC 确认。64 个采样覆盖 1080p25 H.264 至 2160p50 HEVC，HDMI 始终读到 1080p50、HPD／ready 均为 1。目的频道 RTP 队列采样峰值 3,917,760 字节，socket 与全局接收异常计数未增加。观察器另记 HEVC 计数约 2.07 秒无进展后恢复，未对齐到目视异常帧。RDMA 记录器本轮未启动。保留原始对照、切台及观察器日志于本地 `e900-port/local/cloud-artifacts/52440686862/sd-{cctv2-reference,beijing-hdr-cut,half-screen-evidence}.*`。保持半屏优先，下一有效对照须在确认正常参考后，从切台前开始记录 MIF、缩放和 RDMA 提交，及时冻结并检查代号及溢出；不以本次秒级样本判定根因。
 
+同 boot、同 Kodi PID，用户确认 CCTV-2 正常后再切北京 4K HDR，956.385 秒 RPC 确认，用户确认整幅瞬间压半屏。代 2 冻结 16,083 行、无溢出。本轮首个 4K 帧、DCU 和 VD1 MIF 均记为 3840×2160。普通 RDMA 批次 2448 随后同 tick 准备，PPS 输入宽高为 3840、2160，IRQ 晚 5 tick（`CONFIG_HZ=250`，约 20 ms）。此前目视未知的代 1 批次 1166 同阶段共同记录的 128 个表项和 IRQ 间距相同。两轮首 4K 帧前后均无同窗实际寄存器读回；代 2 最邻近读回相隔至少 1,430 tick。同期采样未见 HDMI 变化或 UDP 计数异常。证据限制在提交前的软件尺寸、选定的表项和完成中断，尚未证实异常时实际像素或生效寄存器状态。原始冻结及离线分析为 `52440686862/sd-half-screen-confirmed-{frozen,geometry}.json`。未再切台。
+
 | 项目 | 已验证 | 当前源码与待验 |
 |---|---|---|
 | USB 和基础使用 | 从 USB 启动 CoreELEC 21.3，Kodi、遥控、网络与硬解实际运行。另有本机纯 eMMC 启动和 SD 救援记录。 | 新镜像先从 USB 验证。AML 完整线刷和跨设备交付仍待验。 [交付入口](../device-guides/E900V21C-GXLX2/README.md) |
