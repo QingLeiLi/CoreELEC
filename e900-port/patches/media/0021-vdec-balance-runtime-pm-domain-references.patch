@@ -1,0 +1,128 @@
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.h
+@@ -69,6 +69,7 @@
+ 	u8 *name;
+ 	struct device *dev;
+ 	struct device_link *link;
++	bool runtime_held;
+ };
+ 
+ struct power_manager_s {
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -68,18 +68,7 @@
+ 	{ .name = "pwrc-wave", },
+ };
+ 
+-static void pm_vdec_power_switch(struct pm_pd_s *pd, int id, bool on)
+-{
+-	struct device *dev = pd[id].dev;
+-
+-	if (on)
+-		pm_runtime_get_sync(dev);
+-	else
+-		pm_runtime_put_sync(dev);
+-
+-	pr_debug("the %-15s power %s\n",
+-		pd[id].name, on ? "on" : "off");
+-}
++static void pm_vdec_power_domain_power_off(struct device *dev, int id);
+ 
+ static void pm_vdec_power_domain_release(struct device *dev)
+ {
+@@ -88,6 +77,7 @@
+ 	struct pm_pd_s *pd = pm->pd_data;
+ 
+ 	for (i = ARRAY_SIZE(pm_domain_data) - 1; i >= 0; i--) {
++		pm_vdec_power_domain_power_off(dev, i);
+ 		if (!IS_ERR_OR_NULL(pd[i].link))
+ 			device_link_del(pd[i].link);
+ 		pd[i].link = NULL;
+@@ -177,24 +167,46 @@
+ static void pm_vdec_power_domain_power_on(struct device *dev, int id)
+ {
+ 	const struct power_manager_s *pm = of_device_get_match_data(dev);
++	struct pm_pd_s *pd = &pm->pd_data[id];
++	int ret;
++
++	if (!pd->dev || pd->runtime_held)
++		return;
+ 
+ 	pm_vdec_clock_on(id);
+-	pm_vdec_power_switch(pm->pd_data, id, true);
++	ret = pm_runtime_get_sync(pd->dev);
++	if (ret < 0) {
++		pm_runtime_put_noidle(pd->dev);
++		pm_vdec_clock_off(id);
++		dev_err(dev, "Failed to resume %s: %d\n", pd->name, ret);
++		return;
++	}
++
++	pd->runtime_held = true;
+ }
+ 
+ static void pm_vdec_power_domain_power_off(struct device *dev, int id)
+ {
+ 	const struct power_manager_s *pm = of_device_get_match_data(dev);
+-
++	struct pm_pd_s *pd = &pm->pd_data[id];
++	int ret;
++
++	if (!pd->runtime_held)
++		return;
++
++	pd->runtime_held = false;
+ 	pm_vdec_clock_off(id);
+-	pm_vdec_power_switch(pm->pd_data, id, false);
++	ret = pm_runtime_put_sync(pd->dev);
++	if (ret < 0)
++		dev_err(dev, "Failed to suspend %s: %d\n", pd->name, ret);
+ }
+ 
+ static bool pm_vdec_power_domain_power_state(struct device *dev, int id)
+ {
+ 	const struct power_manager_s *pm = of_device_get_match_data(dev);
+-
+-	return pm_runtime_active(pm->pd_data[id].dev);
++	struct device *domain = pm->pd_data[id].dev;
++
++	return domain && pm_runtime_active(domain);
+ }
+ 
+ static bool test_hevc(u32 decomp_addr, u32 us_delay)
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3756,23 +3756,18 @@
+ 
+ void vdec_poweron(enum vdec_type_e core)
+ {
+-	if (core >= VDEC_MAX)
++	if ((unsigned int)core >= VDEC_MAX)
+ 		return;
+ 
+ 	mutex_lock(&vdec_mutex);
+ 
+ 	vdec_core->power_ref_count[core]++;
+-	if (vdec_core->power_ref_count[core] > 1) {
+-		mutex_unlock(&vdec_mutex);
+-		return;
+-	}
+-
+-	if (vdec_on(core)) {
+-		mutex_unlock(&vdec_mutex);
+-		return;
+-	}
+-
+-	vdec_core->pm->power_on(vdec_core->cma_dev, core);
++	if (vdec_core->pm->pm_type == PM_POWER_DOMAIN) {
++		/* Take our own runtime reference even if the domain is active. */
++		vdec_core->pm->power_on(vdec_core->cma_dev, core);
++	} else if (vdec_core->power_ref_count[core] == 1 && !vdec_on(core)) {
++		vdec_core->pm->power_on(vdec_core->cma_dev, core);
++	}
+ 
+ 	mutex_unlock(&vdec_mutex);
+ }
