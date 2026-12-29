@@ -1,0 +1,90 @@
+diff --git a/drivers/stream_input/amports/amstream.c b/drivers/stream_input/amports/amstream.c
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -1742,6 +1742,7 @@
+ static int amstream_open(struct inode *inode, struct file *file)
+ {
+ 	s32 i;
++	int ret = -ENOMEM;
+ 	struct stream_port_s *s;
+ 	struct stream_port_s *port;
+ 	struct port_priv_s *priv;
+@@ -1833,19 +1834,19 @@
+ 	}
+ 
+ 	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M6) {
+-		/* TODO: mod gate */
+-		/* switch_mod_gate_by_name("demux", 1); */
+-		amports_switch_gate("demux", 1);
++		ret = amports_enable_stream_gate("demux");
++		if (ret)
++			goto destroy_decoders;
+ 		if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8) {
+-			/* TODO: clc gate */
+-			/* CLK_GATE_ON(HIU_PARSER_TOP); */
+-			amports_switch_gate("parser_top", 1);
++			ret = amports_enable_stream_gate("parser_top");
++			if (ret)
++				goto release_demux;
+ 		}
+ 
+ 		if (port->type & PORT_TYPE_VIDEO) {
+-			/* TODO: mod gate */
+-			/* switch_mod_gate_by_name("vdec", 1); */
+-			amports_switch_gate("vdec", 1);
++			ret = amports_enable_stream_gate("vdec");
++			if (ret)
++				goto release_parser;
+ 
+ 			if (has_hevc_vdec()) {
+ 				if (port->type &
+@@ -1887,11 +1888,22 @@
+ 
+ 	return 0;
+ 
++release_parser:
++	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M8)
++		amports_switch_gate("parser_top", 0);
++release_demux:
++	amports_switch_gate("demux", 0);
++destroy_decoders:
++	if (priv->vdec) {
++		if (priv->vdec->slave)
++			vdec_destroy(priv->vdec->slave);
++		vdec_destroy(priv->vdec);
++	}
+ free_priv:
+ 	mutex_destroy(&priv->mutex);
+ 	kfree(priv);
+ 	mutex_unlock(&amstream_mutex);
+-	return -ENOMEM;
++	return ret;
+ }
+ 
+ static int amstream_release(struct inode *inode, struct file *file)
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -479,18 +479,13 @@
+ 		return -ENOMEM;
+ 	}
+ 
++	r = amports_enable_stream_gate("demux");
++	if (r)
++		return r;
++
+ 	pcrvideo_valid = 0;
+ 	pcraudio_valid = 0;
+ 	pcr_init_flag = 0;
+-
+-	/* #if MESON_CPU_TYPE >= MESON_CPU_TYPE_MESON6 */
+-	/*TODO clk */
+-	/*
+-	 *switch_mod_gate_by_type(MOD_DEMUX, 1);
+-	 */
+-	/* #endif */
+-
+-	amports_switch_gate("demux", 1);
+ 
+ 	parser_sub_start_ptr = READ_PARSER_REG(PARSER_SUB_START_PTR);
+ 	parser_sub_end_ptr = READ_PARSER_REG(PARSER_SUB_END_PTR);
