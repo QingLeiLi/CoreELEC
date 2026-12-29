@@ -1,0 +1,51 @@
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -343,7 +343,12 @@
+ 		 */
+ 		if (check_mux) {
+ 			ret = amports_enable_mux_gate("clk_vdec_mux");
+-			if (ret) {
++			if (!ret) {
++				ret = vdec_clock_set(2);
++				if (ret < 0)
++					amports_switch_gate("clk_vdec_mux", 0);
++			}
++			if (ret < 0) {
+ 				WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
+ 					READ_AOREG(AO_RTI_GEN_PWR_SLEEP0) | (old_sleep & sleep_val));
+ 				return ret;
+@@ -351,7 +356,8 @@
+ 		} else {
+ 			amports_switch_gate("clk_vdec_mux", 1);
+ 		}
+-		vdec_clock_hi_enable();
++		if (!check_mux)
++			vdec_clock_hi_enable();
+ 		/* power up vdec memories */
+ 		WRITE_VREG(DOS_MEM_PD_VDEC, 0);
+ 
+@@ -472,7 +478,12 @@
+ 				/* enable hevc clock */
+ 				if (check_mux) {
+ 					ret = amports_enable_mux_gate("clk_hevc_mux");
+-					if (ret) {
++					if (!ret) {
++						ret = hevc_clock_set(2);
++						if (ret < 0)
++							amports_switch_gate("clk_hevc_mux", 0);
++					}
++					if (ret < 0) {
+ 						WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
+ 							READ_AOREG(AO_RTI_GEN_PWR_SLEEP0) | (old_sleep & sleep_val));
+ 						return ret;
+@@ -482,7 +493,8 @@
+ 				}
+ 				if (vdec_has_hevc_back_clock())
+ 					amports_switch_gate("clk_hevcb_mux", 1);
+-				hevc_clock_hi_enable();
++				if (!check_mux)
++					hevc_clock_hi_enable();
+ 				if (vdec_has_hevc_back_clock())
+ 					hevc_back_clock_hi_enable();
+ 				/* power up hevc memories */
