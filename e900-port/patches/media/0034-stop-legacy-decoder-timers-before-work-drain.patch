@@ -1,0 +1,118 @@
+diff --git a/drivers/frame_provider/decoder/mjpeg/vmjpeg.c b/drivers/frame_provider/decoder/mjpeg/vmjpeg.c
+--- a/drivers/frame_provider/decoder/mjpeg/vmjpeg.c
++++ b/drivers/frame_provider/decoder/mjpeg/vmjpeg.c
+@@ -866,8 +866,6 @@
+ {
+ 	mutex_lock(&vmjpeg_mutex);
+ 
+-	cancel_work_sync(&set_clk_work);
+-
+ 	if (stat & STAT_VDEC_RUN) {
+ 		amvdec_stop();
+ 		stat &= ~STAT_VDEC_RUN;
+@@ -882,6 +880,8 @@
+ 		del_timer_sync(&recycle_timer);
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
++
++	cancel_work_sync(&set_clk_work);
+ 
+ 	if (stat & STAT_VF_HOOK) {
+ 		if (!is_reset)
+diff --git a/drivers/frame_provider/decoder/mpeg12/vmpeg12.c b/drivers/frame_provider/decoder/mpeg12/vmpeg12.c
+--- a/drivers/frame_provider/decoder/mpeg12/vmpeg12.c
++++ b/drivers/frame_provider/decoder/mpeg12/vmpeg12.c
+@@ -2098,8 +2098,11 @@
+ 
+ static int amvdec_mpeg12_remove(struct platform_device *pdev)
+ {
+-	cancel_work_sync(&userdata_push_work);
+-	cancel_work_sync(&notify_work);
++	if (stat & STAT_TIMER_ARM) {
++		del_timer_sync(&recycle_timer);
++		stat &= ~STAT_TIMER_ARM;
++	}
++
+ 	cancel_work_sync(&reset_work);
+ 
+ 	if (stat & STAT_VDEC_RUN) {
+@@ -2112,11 +2115,8 @@
+ 		stat &= ~STAT_ISR_REG;
+ 	}
+ 
+-	if (stat & STAT_TIMER_ARM) {
+-		del_timer_sync(&recycle_timer);
+-		stat &= ~STAT_TIMER_ARM;
+-	}
+-
++	cancel_work_sync(&userdata_push_work);
++	cancel_work_sync(&notify_work);
+ 	cancel_work_sync(&set_clk_work);
+ 	if (stat & STAT_VF_HOOK) {
+ 		if (fr_hint_status == VDEC_HINTED)
+diff --git a/drivers/frame_provider/decoder/mpeg4/vmpeg4.c b/drivers/frame_provider/decoder/mpeg4/vmpeg4.c
+--- a/drivers/frame_provider/decoder/mpeg4/vmpeg4.c
++++ b/drivers/frame_provider/decoder/mpeg4/vmpeg4.c
+@@ -1206,6 +1206,13 @@
+ 
+ static int amvdec_mpeg4_remove(struct platform_device *pdev)
+ {
++	if (stat & STAT_TIMER_ARM) {
++		del_timer_sync(&recycle_timer);
++		stat &= ~STAT_TIMER_ARM;
++	}
++
++	cancel_work_sync(&reset_work);
++
+ 	if (stat & STAT_VDEC_RUN) {
+ 		amvdec_stop();
+ 		stat &= ~STAT_VDEC_RUN;
+@@ -1214,11 +1221,6 @@
+ 	if (stat & STAT_ISR_REG) {
+ 		vdec_free_irq(VDEC_IRQ_1, (void *)vmpeg4_dec_id);
+ 		stat &= ~STAT_ISR_REG;
+-	}
+-
+-	if (stat & STAT_TIMER_ARM) {
+-		del_timer_sync(&recycle_timer);
+-		stat &= ~STAT_TIMER_ARM;
+ 	}
+ 
+ 	if (stat & STAT_VF_HOOK) {
+@@ -1231,7 +1233,6 @@
+ 		stat &= ~STAT_VF_HOOK;
+ 	}
+ 
+-	cancel_work_sync(&reset_work);
+ 	cancel_work_sync(&notify_work);
+ 	cancel_work_sync(&set_clk_work);
+ 
+diff --git a/drivers/frame_provider/decoder/vc1/vvc1.c b/drivers/frame_provider/decoder/vc1/vvc1.c
+--- a/drivers/frame_provider/decoder/vc1/vvc1.c
++++ b/drivers/frame_provider/decoder/vc1/vvc1.c
+@@ -1287,7 +1287,13 @@
+ 
+ static int amvdec_vc1_remove(struct platform_device *pdev)
+ {
++	if (stat & STAT_TIMER_ARM) {
++		del_timer_sync(&recycle_timer);
++		stat &= ~STAT_TIMER_ARM;
++	}
++
+ 	cancel_work_sync(&error_wd_work);
++
+ 	if (stat & STAT_VDEC_RUN) {
+ 		amvdec_stop();
+ 		stat &= ~STAT_VDEC_RUN;
+@@ -1296,11 +1302,6 @@
+ 	if (stat & STAT_ISR_REG) {
+ 		vdec_free_irq(VDEC_IRQ_1, (void *)vvc1_dec_id);
+ 		stat &= ~STAT_ISR_REG;
+-	}
+-
+-	if (stat & STAT_TIMER_ARM) {
+-		del_timer_sync(&recycle_timer);
+-		stat &= ~STAT_TIMER_ARM;
+ 	}
+ 
+ 	cancel_work_sync(&set_clk_work);

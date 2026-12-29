@@ -517,6 +517,8 @@ media 0032 核对供电初设等直接 setter 与源调频的关系。固定源�
 
 media 0033 核对 `60561618` 的定时器、调频工作和关闭顺序。H.264 MVC／4K2K、RealVideo 在取消调频后才关闭还可排队的定时器，H.264 和 AVS 则先关闭内部时钟再等待调频完成。五路都改为先同步停止定时器，再取消或等待调频工作，随后按原路径完成关闭。三路 H.264 在初始化函数可能启动定时器之前初始化调频工作。HEVC 和 VP9 主关闭路径已在关闭时钟或归还核心之前同步取消调频。主机夹具从固定源码提取实际操作顺序，以调度模型覆盖最后一次定时器排队和已经运行的调频工作，0031／0032 对照通过。夹具为 `e900-port/local/whitebox/media-gate/legacy/check-stop-clock-work.py`，尚需 ARM 和实机 Stop/replay 验证。
 
+media 0034 复核 MJPEG、MPEG-2、MPEG-4 和 VC-1 的移除入口。MJPEG 在定时器仍能排队时取消调频。MPEG-2 和 VC-1 的恢复工作也可在取消后重新排队，MPEG-4 已运行的恢复工作可在停核后调用 `amvdec_start()`。MJPEG 现先停定时器再排空调频，后三路先停定时器并排空恢复工作再停核。MPEG-2 的数据与通知工作在 `vdec_free_irq()` 同步中断之后排空。固定源码顺序及主机模型验证最后一轮定时器排队和在途恢复两种交错，0033 夹具复跑通过。夹具在 `e900-port/local/whitebox/media-gate/legacy/check-legacy-decoder-recovery-stop.py`。ARM 与实机 Stop/replay 待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
