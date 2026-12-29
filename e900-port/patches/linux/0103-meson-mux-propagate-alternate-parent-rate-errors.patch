@@ -1,0 +1,39 @@
+diff --git a/drivers/amlogic/clk/clk-mux.c b/drivers/amlogic/clk/clk-mux.c
+--- a/drivers/amlogic/clk/clk-mux.c
++++ b/drivers/amlogic/clk/clk-mux.c
+@@ -142,21 +142,24 @@
+ 		i = (i + 1) % 2;
+ 
+ 		best_parent = clk_hw_get_parent_by_index(hw, i);
++		if (!best_parent)
++			return -ENODEV;
++
+ 		best = clk_hw_get_rate(best_parent);
+ 		if (best != parent_req.rate) {
+ 			ret = clk_set_rate(best_parent->clk, parent_req.rate);
+-			if (ret)
++			if (ret) {
+ 				pr_err("Fail! Can not set to %lu, cur rate: %lu\n",
+-				   parent_req.rate, best);
+-			else {
+-				best = clk_hw_get_rate(best_parent);
+-				pr_debug("success set parent %s rate to %lu\n",
+-					clk_hw_get_name(best_parent), best);
+-				if (!(clk_hw_get_flags(hw) &
+-						CLK_SET_RATE_UNGATE)) {
+-					clk_prepare(best_parent->clk);
+-					clk_enable(best_parent->clk);
+-				}
++				       parent_req.rate, best);
++				return ret;
++			}
++
++			best = clk_hw_get_rate(best_parent);
++			pr_debug("success set parent %s rate to %lu\n",
++				 clk_hw_get_name(best_parent), best);
++			if (!(clk_hw_get_flags(hw) & CLK_SET_RATE_UNGATE)) {
++				clk_prepare(best_parent->clk);
++				clk_enable(best_parent->clk);
+ 			}
+ 		}
+ 	} else {

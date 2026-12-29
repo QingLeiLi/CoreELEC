@@ -143,6 +143,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "linux/0100-di-normalize-rdma-bitfield-reads.patch",
                                          "linux/0101-playback-mark-recorder-freeze.patch",
                                          "linux/0102-pts-recover-from-allocation-failure.patch",
+                                         "linux/0103-meson-mux-propagate-alternate-parent-rate-errors.patch",
                                          "gpu-aml/0001-mali-check-cooling-registration.patch",
                                          "gpu-aml/0002-mali-bind-mpgpu-sysfs-to-probe.patch",
                                          "gpu-aml/0003-mali-propagate-early-probe-errors.patch",
