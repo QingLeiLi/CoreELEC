@@ -1,0 +1,112 @@
+diff --git a/drivers/common/media_clock/switch/amports_gate.h b/drivers/common/media_clock/switch/amports_gate.h
+--- a/drivers/common/media_clock/switch/amports_gate.h
++++ b/drivers/common/media_clock/switch/amports_gate.h
+@@ -24,6 +24,7 @@
+ 	const char *name;
+ 	struct mutex mutex;
+ 	int ref_count;
++	int *rate_mhz;
+ 	bool stream_gate;
+ 	bool prepared;
+ };
+diff --git a/drivers/common/media_clock/switch/amports_gate.c b/drivers/common/media_clock/switch/amports_gate.c
+--- a/drivers/common/media_clock/switch/amports_gate.c
++++ b/drivers/common/media_clock/switch/amports_gate.c
+@@ -33,6 +33,16 @@
+ #define DEBUG_REF 1
+ #define GATE_RESET_OK
+ 
++static void amports_gate_disable_locked(struct gate_switch_node *gate)
++{
++	if (gate->prepared) {
++		clk_disable_unprepare(gate->clk);
++		gate->prepared = false;
++	}
++	if (gate->rate_mhz)
++		*gate->rate_mhz = 0;
++}
++
+ /* All users of the same gate node serialize physical and logical state. */
+ int amports_gate_update_locked(struct gate_switch_node *gate, bool enable,
+ 			       bool checked)
+@@ -48,10 +58,8 @@
+ 			gate->ref_count++;
+ 	} else if (gate->ref_count > 0) {
+ 		gate->ref_count--;
+-		if (!gate->ref_count && gate->prepared) {
+-			clk_disable_unprepare(gate->clk);
+-			gate->prepared = false;
+-		}
++		if (!gate->ref_count)
++			amports_gate_disable_locked(gate);
+ 	}
+ 
+ 	return ret;
+@@ -128,11 +136,9 @@
+ 		struct gate_switch_node *gate = &gates[i];
+ 
+ 		mutex_lock(&gate->mutex);
+-		if (gate->prepared)
+-			clk_disable_unprepare(gate->clk);
++		amports_gate_disable_locked(gate);
+ 		gate->clk = NULL;
+ 		gate->ref_count = 0;
+-		gate->prepared = false;
+ 		mutex_unlock(&gate->mutex);
+ 	}
+ }
+diff --git a/drivers/common/media_clock/clk/clkg12.c b/drivers/common/media_clock/clk/clkg12.c
+--- a/drivers/common/media_clock/clk/clkg12.c
++++ b/drivers/common/media_clock/clk/clkg12.c
+@@ -437,14 +437,19 @@
+ 		if (IS_ERR_OR_NULL(node) || (IS_ERR_OR_NULL(node->clk)))
+ 			pr_info("get mux clk err.\n");
+ 
+-		if (!strcmp(node->name, "clk_vdec_mux"))
++		if (!strcmp(node->name, "clk_vdec_mux")) {
+ 			gclk.vdec_mux_node = node;
+-		else if (!strcmp(node->name, "clk_hcodec_mux"))
++			node->rate_mhz = &clock_real_clk[VDEC_1];
++		} else if (!strcmp(node->name, "clk_hcodec_mux")) {
+ 			gclk.hcodec_mux_node = node;
+-		else if (!strcmp(node->name, hevc_mux_str))
+-				gclk.hevc_mux_node = node;
+-		else if (!strcmp(node->name, "clk_hevcb_mux"))
++			node->rate_mhz = &clock_real_clk[VDEC_HCODEC];
++		} else if (!strcmp(node->name, hevc_mux_str)) {
++			gclk.hevc_mux_node = node;
++			node->rate_mhz = &clock_real_clk[VDEC_HEVC];
++		} else if (!strcmp(node->name, "clk_hevcb_mux")) {
+ 			gclk.hevc_back_mux_node = node;
++			node->rate_mhz = &clock_real_clk[VDEC_HEVCB];
++		}
+ 	} while(--num);
+ }
+ EXPORT_SYMBOL(set_clock_gate);
+@@ -942,8 +947,6 @@
+ {
+ 	mutex_lock(&gclk.vdec_mux_node->mutex);
+ 	amports_gate_update_locked(gclk.vdec_mux_node, false, false);
+-
+-	clock_real_clk[VDEC_1] = 0;
+ 	mutex_unlock(&gclk.vdec_mux_node->mutex);
+ 
+ 	pr_debug("the %-15s clock off, ref cnt: %d\n",
+@@ -990,8 +993,6 @@
+ {
+ 	mutex_lock(&gclk.hevc_mux_node->mutex);
+ 	amports_gate_update_locked(gclk.hevc_mux_node, false, false);
+-
+-	clock_real_clk[VDEC_HEVC] = 0;
+ 	mutex_unlock(&gclk.hevc_mux_node->mutex);
+ 
+ 	pr_debug("the %-15s clock off, ref cnt: %d\n",
+@@ -1014,8 +1015,6 @@
+ static void hevc_back_clock_off(void)
+ {
+ 	mutex_lock(&gclk.hevc_back_mux_node->mutex);
+-	if (gclk.hevc_back_mux_node->ref_count == 1)
+-		clock_real_clk[VDEC_HEVCB] = 0;
+ 	amports_gate_update_locked(gclk.hevc_back_mux_node, false, false);
+ 	mutex_unlock(&gclk.hevc_back_mux_node->mutex);
+ 

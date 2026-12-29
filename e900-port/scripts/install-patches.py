@@ -57,6 +57,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "media/0026-gxlx2-rollback-legacy-clock-rate-failure.patch",
                                          "media/0027-gxlx2-enable-dos-gates-after-clock-rate.patch",
                                          "media/0028-unwind-media-clock-registration-failure.patch",
+                                         "media/0029-clear-mux-rate-on-last-gate-release.patch",
                                          "linux/0007-gxlx2-post2-matrix-guard.patch",
                                          "linux/0008-gxlx2-legacy-video-pipeline.patch",
                                          "linux/0009-gxlx2-mif-selection-probe.patch",

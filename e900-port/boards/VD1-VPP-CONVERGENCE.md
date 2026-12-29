@@ -507,6 +507,8 @@ Linux 0106 修复同一候选链上的组合时钟规划。GXL 的候选组合�
 
 media 0028 核对 `60561618` 的 `media_clock` 模块入口和 `clock_level_show()` 的频率查询。固定源码主机复现管理器分配失败仍返回初始化成功，以及支持双 HEVC 时钟的退出漏释放后端管理器。注册现在传递错误，模块入口按已成功项逆序回滚，注销清空槽位，查询缺失管理器返回 0。主机覆盖 GXLX2 前端配置及启用后端的对照、逐项分配失败、回调失败、卸载重载和不匹配 CPU。夹具是 `e900-port/local/whitebox/media-gate/legacy/check-clock-registration.py`。GXLX2 实际回调在当前编译分支返回 0，回调失败由夹具注入。共享 mux 的普通关闭和调频失败回滚走不同入口，频率及源参数缓存的最后持有者仍待核对。ARM 与实机待验。
 
+media 0029 对照普通解码时钟关闭、0026 调频失败的通用释放入口和 devres 解绑。旧 VDEC 和 HEVC 前端在还有另一引用时提前清除 MHz 缓存，通用末次释放和解绑则可能留下旧值。缓存归对应 mux 节点，在其互斥锁下随最后一次释放或解绑清除。固定 `60561618` 应用完整媒体补丁链后，主机编译实际普通关闭、通用释放和解绑函数，覆盖交错释放、失败后重试、两种 HEVC 前端命名和 HCODEC／可选后端。夹具为 `e900-port/local/whitebox/media-gate/legacy/check-mux-rate-release.py`。MHz 是调频请求缓存，源宽高帧率缓存仍由解码调用层处理。多会话源参数归属、ARM 与实机待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
