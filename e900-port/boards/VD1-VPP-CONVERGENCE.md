@@ -465,7 +465,9 @@ DI 时钟对照确认，E900 默认 legacy 跳过可选 `vpu_clkb` 的 probe／�
 
 沿 TS stream buffer 的上层释放路径确认，初始化失败后 `vdec_release()` 仍调用 parser 的释放回调，导致已经回滚的 `demux` 引用再次减一。media 0013 按 parser 初始化成功标记保护 PCR 和时钟释放，保留失败时对已分配本地缓冲的清理。主机复现另一持有者引用从 1 降到 0，修复后保持 1，0012 中断对照复跑通过。ARM 与实机待验。 [共享媒体时钟](soc-gxlx2/A9-01-MEDIA-CLOCKS.md#共享媒体时钟的请求归属)
 
-固定内核 `50c8e815` 的 `pts_start()` 在页分配失败后留下 `PTS_INIT`，后续启动和停止均无法恢复。HEVC 与普通视频共享同一张表，忙碌请求返回 `-EBUSY` 前还会改写在用表的 HEVC 标记。Linux 0102 将状态回滚与格式选择放在同一把锁保护下。主机编译实际分配、启动与停止函数，注入页数组分配失败和中途分配失败，验证无遗留页且下次启动成功。HEVC 运行期间的普通视频请求返回 `-EBUSY` 并保留格式，正常停止归还资源。夹具为 `e900-port/local/whitebox/media-gate/pts/check-start.py`，ARM 与实机待验。TS 初始化在接受忙表后如何清理仍需后续核对。 [固定内核 PTS 实现](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/media/frame_sync/ptsserv.c#L1485)
+固定内核 `50c8e815` 的 `pts_start()` 在页分配失败后留下 `PTS_INIT`，后续启动和停止均无法恢复。HEVC 与普通视频共享同一张表，忙碌请求返回 `-EBUSY` 前还会改写在用表的 HEVC 标记。Linux 0102 将状态回滚与格式选择放在同一把锁保护下。主机编译实际分配、启动与停止函数，注入页数组分配失败和中途分配失败，验证无遗留页且下次启动成功。HEVC 运行期间的普通视频请求返回 `-EBUSY` 并保留格式，正常停止归还资源。夹具为 `e900-port/local/whitebox/media-gate/pts/check-start.py`，ARM 与实机待验。 [固定内核 PTS 实现](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/media/frame_sync/ptsserv.c#L1485)
+
+media 0014 补齐 TS 初始化的 PTS 回滚。忙表返回 `-EBUSY` 代表本次未取得表，缺失 PID 则没有发起请求。主机在这两种情况下再注入 parser IRQ 失败，复现原错误出口停止共用表。修复后仅停止本次成功启动的表，并复跑 0012 的中断掩码对照。夹具为 `e900-port/local/whitebox/media-gate/tsdemux/check-pts.py`。成功会话中的 audio reset 可重新启表，其与最终关闭的归属需另审。ARM 与实机待验。
 
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 

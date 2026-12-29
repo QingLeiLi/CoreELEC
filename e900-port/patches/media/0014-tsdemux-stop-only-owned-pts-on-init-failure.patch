@@ -1,0 +1,80 @@
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -463,6 +463,10 @@
+ 		struct vdec_s *vdec)
+ {
+ 	s32 r;
++	u8 video_pts_type = has_hevc_vdec() && is_hevc ?
++		PTS_TYPE_HEVC : PTS_TYPE_VIDEO;
++	bool video_pts_started = false;
++	bool audio_pts_started = false;
+ 	u32 parser_sub_start_ptr;
+ 	u32 parser_sub_end_ptr;
+ 	u32 parser_sub_rp;
+@@ -625,25 +629,22 @@
+ 	SET_PARSER_REG_MASK(PARSER_ES_CONTROL,
+ 			(7 << ES_SUB_WR_ENDIAN_BIT) | ES_SUB_MAN_RD_PTR);
+ 
+-	/* #if MESON_CPU_TYPE >= MESON_CPU_TYPE_MESON8 */
+ 	if (vid != 0xffff) {
+-		if (has_hevc_vdec())
+-			r = pts_start((is_hevc) ? PTS_TYPE_HEVC : PTS_TYPE_VIDEO);
+-		else
+-			/* #endif */
+-			r = pts_start(PTS_TYPE_VIDEO);
+-		if ((r < 0) && (r != -EBUSY)) {
++		r = pts_start(video_pts_type);
++		if (r < 0 && r != -EBUSY) {
+ 			pr_info("Video pts start failed.(%d)\n", r);
+-			goto err1;
+-		}
++			goto err_pts;
++		}
++		video_pts_started = r == 0;
+ 	}
+ 
+ 	if (aid != 0xffff) {
+ 		r = pts_start(PTS_TYPE_AUDIO);
+-		if ((r < 0) && (r != -EBUSY)) {
++		if (r < 0 && r != -EBUSY) {
+ 			pr_info("Audio pts start failed.(%d)\n", r);
+-			goto err2;
+-		}
++			goto err_pts;
++		}
++		audio_pts_started = r == 0;
+ 	}
+ 	/*TODO irq */
+ 
+@@ -651,7 +652,7 @@
+ 			"tsdemux-fetch", (void *)tsdemux_fetch_id);
+ 
+ 	if (r)
+-		goto err3;
++		goto err_pts;
+ 
+ 	WRITE_PARSER_REG(PARSER_INT_STATUS, 0xffff);
+ 	WRITE_PARSER_REG(PARSER_INT_ENABLE,
+@@ -710,16 +711,11 @@
+ 	WRITE_PARSER_REG(PARSER_AUDIO_HOLE, 0);
+ 	vdec_free_irq(PARSER_IRQ, (void *)tsdemux_fetch_id);
+ 
+-err3:
+-	pts_stop(PTS_TYPE_AUDIO);
+-err2:
+-	/* #if MESON_CPU_TYPE >= MESON_CPU_TYPE_MESON8 */
+-	if (has_hevc_vdec())
+-		pts_stop((is_hevc) ? PTS_TYPE_HEVC : PTS_TYPE_VIDEO);
+-	else
+-		/* #endif */
+-		pts_stop(PTS_TYPE_VIDEO);
+-err1:
++err_pts:
++	if (audio_pts_started)
++		pts_stop(PTS_TYPE_AUDIO);
++	if (video_pts_started)
++		pts_stop(video_pts_type);
+ 	amports_switch_gate("demux", 0);
+ 	pr_info("TS Demux init failed.\n");
+ 	return -ENOENT;
