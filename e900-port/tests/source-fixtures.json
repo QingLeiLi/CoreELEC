@@ -1,5 +1,53 @@
 [
   {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/common/media_clock/switch/amports_gate.c",
+    "git_blob_sha1": "9d5f7b4a897ca5fbab2ae8f6a25348fffa2d70c1",
+    "sha256": "19131ca434b16c7a152c911447ce653a291eee2e1b67991395b84377fbf3b0bf",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/common/media_clock/switch/amports_gate.h",
+    "git_blob_sha1": "58abc9274d9d801515d40d4bfd6956e5c1e044a9",
+    "sha256": "229c5621f927e2f8f9a64f4a29f6ca983309be8868c2d8ed2be6bc67115275e0",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/utils/vdec.h",
+    "git_blob_sha1": "ffbe7a879a4b03841c3c9c2a2a86094c474d973d",
+    "sha256": "045433852b5b92e213217e1ad73059ea22f18f6b1feaca675031744d6843cbbe",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/utils/vdec_power_ctrl.h",
+    "git_blob_sha1": "e7ab77ed7213a49f15904eddd8de1af5cfc8264f",
+    "sha256": "11208874e723d1d9aa37c58ff1b64304cdbfc7a73093a0417f79fcc7ecf283ac",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/stream_input/parser/tsdemux.c",
+    "git_blob_sha1": "98bce87c15d27f8adacf7fe78ffa429655586c00",
+    "sha256": "0b604257acdacec2acd8675a8766686affb62c9197511016129a9f329823972d",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/stream_input/parser/tsdemux.h",
+    "git_blob_sha1": "5f823094742ef01798b7e0bd5c7732bfb257bca2",
+    "sha256": "951cdefc01ce5bcbf50a6f6768df832815aaa34a76dd068356df18618fd3fd8c",
+    "verified": true
+  },
+  {
     "repo": "CoreELEC/linux-amlogic",
     "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
     "path": "arch/arm64/boot/dts/amlogic/coreelec-gxl/coreelec_gxl.dtsi",
@@ -109,6 +157,14 @@
     "path": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
     "git_blob_sha1": "fc142e12cb93c8fb16c3bf7f7b407c1919545d4e",
     "sha256": "17f2eb61320ed3a1e786d82432edfc66df6d38a52ac978a39489df39560cda44",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/frame_sync/ptsserv.c",
+    "git_blob_sha1": "cef60658c99ea99ea4372c3579b3f8487077c575",
+    "sha256": "a327ac4a5cf911c812d088cb0872b05bee9ba0196a0022600b708a2793ead8eb",
     "verified": true
   },
   {
