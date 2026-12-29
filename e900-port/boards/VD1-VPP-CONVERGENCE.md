@@ -469,6 +469,8 @@ DI 时钟对照确认，E900 默认 legacy 跳过可选 `vpu_clkb` 的 probe／�
 
 media 0014 补齐 TS 初始化的 PTS 回滚。忙表返回 `-EBUSY` 代表本次未取得表，缺失 PID 则没有发起请求。主机在这两种情况下再注入 parser IRQ 失败，复现原错误出口停止共用表。修复后仅停止本次成功启动的表，并复跑 0012 的中断掩码对照。夹具为 `e900-port/local/whitebox/media-gate/tsdemux/check-pts.py`。成功会话中的 audio reset 可重新启表，其与最终关闭的归属需另审。ARM 与实机待验。
 
+沿 amstream 的直接 TS 分支确认，未设视频格式的 MPTS 端口在 demux 初始化成功后启动 PCR，同次字幕初始化失败时原 `error4` 只释放 demux。media 0015 对齐同一路径的正常关闭顺序，先停 PCR 再释放 demux。固定媒体源码提取实际分支和错误出口，用桩验证原版释放时 PCR 仍活动，修复后先停止。demux 自身失败、非 TS 字幕失败与直接 TS 成功对照通过。普通带视频格式的解码分支另由 stream buffer 释放。主机夹具为 `e900-port/local/whitebox/media-gate/pcr/check.py`，ARM、实际 PCR 定时器与实机待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
