@@ -1,0 +1,345 @@
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -5663,101 +5663,7 @@
+ }
+ EXPORT_SYMBOL(get_vdec_device);
+ 
+-static int vdec_probe(struct platform_device *pdev)
+-{
+-	s32 i, r;
+-
+-	vdec_core = (struct vdec_core_s *)devm_kzalloc(&pdev->dev,
+-			sizeof(struct vdec_core_s), GFP_KERNEL);
+-	if (vdec_core == NULL) {
+-		pr_err("vdec core allocation failed.\n");
+-		return -ENOMEM;
+-	}
+-
+-	atomic_set(&vdec_core->vdec_nr, 0);
+-	sema_init(&vdec_core->sem, 1);
+-
+-	r = class_register(&vdec_class);
+-	if (r) {
+-		pr_info("vdec class create fail.\n");
+-		return r;
+-	}
+-
+-	vdec_core->vdec_core_platform_device = pdev;
+-
+-	platform_set_drvdata(pdev, vdec_core);
+-
+-	for (i = 0; i < VDEC_IRQ_MAX; i++) {
+-		vdec_core->isr_context[i].index = i;
+-		vdec_core->isr_context[i].irq = -1;
+-	}
+-
+-	r = vdec_request_threaded_irq(VDEC_IRQ_0, NULL, NULL,
+-		IRQF_ONESHOT, "vdec-0", NULL);
+-	if (r < 0) {
+-		pr_err("vdec interrupt request failed\n");
+-		return r;
+-	}
+-
+-	r = vdec_request_threaded_irq(VDEC_IRQ_1, NULL, NULL,
+-		IRQF_ONESHOT, "vdec-1", NULL);
+-	if (r < 0) {
+-		pr_err("vdec interrupt request failed\n");
+-		return r;
+-	}
+-#if 0
+-	if (get_cpu_major_id() >= MESON_CPU_MAJOR_ID_G12A) {
+-		r = vdec_request_threaded_irq(VDEC_IRQ_HEVC_BACK, NULL, NULL,
+-			IRQF_ONESHOT, "vdec-hevc_back", NULL);
+-		if (r < 0) {
+-			pr_err("vdec interrupt request failed\n");
+-			return r;
+-		}
+-	}
+-#endif
+-	r = of_reserved_mem_device_init(&pdev->dev);
+-	if (r == 0)
+-		pr_info("vdec_probe done\n");
+-
+-	vdec_core->cma_dev = &pdev->dev;
+-
+-	if (get_cpu_major_id() < AM_MESON_CPU_MAJOR_ID_M8) {
+-		/* default to 250MHz */
+-		vdec_clock_hi_enable();
+-	}
+-
+-	if (get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_GXBB) {
+-		/* set vdec dmc request to urgent */
+-		WRITE_DMCREG(DMC_AM5_CHAN_CTRL, 0x3f203cf);
+-	}
+-	INIT_LIST_HEAD(&vdec_core->connected_vdec_list);
+-	spin_lock_init(&vdec_core->lock);
+-	spin_lock_init(&vdec_core->canvas_lock);
+-	spin_lock_init(&vdec_core->fps_lock);
+-	spin_lock_init(&vdec_core->input_lock);
+-	ida_init(&vdec_core->ida);
+-	vdec_core->thread = kthread_run(vdec_core_thread, vdec_core,
+-					"vdec-core");
+-
+-	vdec_core->vdec_core_wq = alloc_ordered_workqueue("%s",__WQ_LEGACY |
+-		WQ_MEM_RECLAIM |WQ_HIGHPRI/*high priority*/, "vdec-work");
+-	/*work queue priority lower than vdec-core.*/
+-
+-	/* power manager init. */
+-	vdec_core->pm = (struct power_manager_s *)
+-		of_device_get_match_data(&pdev->dev);
+-	if (vdec_core->pm->init) {
+-		r = vdec_core->pm->init(&pdev->dev);
+-		if (r) {
+-			pr_err("vdec power manager init failed\n");
+-			return r;
+-		}
+-	}
+-
+-	return 0;
+-}
+-
+-static int vdec_remove(struct platform_device *pdev)
++static void vdec_release_core_irqs(void)
+ {
+ 	int i;
+ 
+@@ -5771,15 +5677,142 @@
+ 			vdec_core->isr_context[i].dev_id = NULL;
+ 		}
+ 	}
+-
++}
++
++static int vdec_probe(struct platform_device *pdev)
++{
++	s32 i, r;
++
++	vdec_core = (struct vdec_core_s *)devm_kzalloc(&pdev->dev,
++			sizeof(struct vdec_core_s), GFP_KERNEL);
++	if (vdec_core == NULL) {
++		pr_err("vdec core allocation failed.\n");
++		return -ENOMEM;
++	}
++
++	atomic_set(&vdec_core->vdec_nr, 0);
++	sema_init(&vdec_core->sem, 1);
++
++	vdec_core->vdec_core_platform_device = pdev;
++	vdec_core->cma_dev = &pdev->dev;
++	vdec_core->pm = (struct power_manager_s *)
++		of_device_get_match_data(&pdev->dev);
++	if (!vdec_core->pm) {
++		r = -ENODEV;
++		goto clear_core;
++	}
++
++	if (vdec_core->pm->init) {
++		r = vdec_core->pm->init(&pdev->dev);
++		if (r) {
++			pr_err("vdec power manager init failed\n");
++			goto clear_core;
++		}
++	}
++
++	for (i = 0; i < VDEC_IRQ_MAX; i++) {
++		vdec_core->isr_context[i].index = i;
++		vdec_core->isr_context[i].irq = -1;
++	}
++
++	r = vdec_request_threaded_irq(VDEC_IRQ_0, NULL, NULL,
++		IRQF_ONESHOT, "vdec-0", NULL);
++	if (r < 0) {
++		pr_err("vdec interrupt request failed\n");
++		goto release_irqs;
++	}
++
++	r = vdec_request_threaded_irq(VDEC_IRQ_1, NULL, NULL,
++		IRQF_ONESHOT, "vdec-1", NULL);
++	if (r < 0) {
++		pr_err("vdec interrupt request failed\n");
++		goto release_irqs;
++	}
++#if 0
++	if (get_cpu_major_id() >= MESON_CPU_MAJOR_ID_G12A) {
++		r = vdec_request_threaded_irq(VDEC_IRQ_HEVC_BACK, NULL, NULL,
++			IRQF_ONESHOT, "vdec-hevc_back", NULL);
++		if (r < 0) {
++			pr_err("vdec interrupt request failed\n");
++			return r;
++		}
++	}
++#endif
++	r = of_reserved_mem_device_init(&pdev->dev);
++	if (r == 0)
++		pr_info("vdec_probe done\n");
++
++	if (get_cpu_major_id() < AM_MESON_CPU_MAJOR_ID_M8) {
++		/* default to 250MHz */
++		vdec_clock_hi_enable();
++	}
++
++	if (get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_GXBB) {
++		/* set vdec dmc request to urgent */
++		WRITE_DMCREG(DMC_AM5_CHAN_CTRL, 0x3f203cf);
++	}
++	INIT_LIST_HEAD(&vdec_core->connected_vdec_list);
++	spin_lock_init(&vdec_core->lock);
++	spin_lock_init(&vdec_core->canvas_lock);
++	spin_lock_init(&vdec_core->fps_lock);
++	spin_lock_init(&vdec_core->input_lock);
++	ida_init(&vdec_core->ida);
++	vdec_core->vdec_core_wq = alloc_ordered_workqueue("%s", __WQ_LEGACY |
++		WQ_MEM_RECLAIM | WQ_HIGHPRI, "vdec-work");
++	if (!vdec_core->vdec_core_wq) {
++		r = -ENOMEM;
++		goto release_memory;
++	}
++
++	vdec_core->thread = kthread_create(vdec_core_thread, vdec_core,
++					   "vdec-core");
++	if (IS_ERR(vdec_core->thread)) {
++		r = PTR_ERR(vdec_core->thread);
++		goto destroy_queue;
++	}
++
++	r = class_register(&vdec_class);
++	if (r) {
++		pr_info("vdec class create fail.\n");
++		goto stop_thread;
++	}
++
++	platform_set_drvdata(pdev, vdec_core);
++	wake_up_process(vdec_core->thread);
++	return 0;
++
++stop_thread:
+ 	kthread_stop(vdec_core->thread);
+-
++destroy_queue:
+ 	destroy_workqueue(vdec_core->vdec_core_wq);
+-
++release_memory:
++	ida_destroy(&vdec_core->ida);
++	of_reserved_mem_device_release(&pdev->dev);
++release_irqs:
++	vdec_release_core_irqs();
+ 	if (vdec_core->pm->release)
+ 		vdec_core->pm->release(&pdev->dev);
++clear_core:
++	vdec_core = NULL;
++	return r;
++}
++
++static int vdec_remove(struct platform_device *pdev)
++{
++	vdec_release_core_irqs();
++
++	kthread_stop(vdec_core->thread);
++
++	destroy_workqueue(vdec_core->vdec_core_wq);
++
++	if (vdec_core->pm->release)
++		vdec_core->pm->release(&pdev->dev);
+ 
+ 	class_unregister(&vdec_class);
++	ida_destroy(&vdec_core->ida);
++	of_reserved_mem_device_release(&pdev->dev);
++	platform_set_drvdata(pdev, NULL);
++	vdec_core = NULL;
+ 
+ 	return 0;
+ }
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -81,16 +81,37 @@
+ 		pd[id].name, on ? "on" : "off");
+ }
+ 
++static void pm_vdec_power_domain_release(struct device *dev)
++{
++	int i;
++	const struct power_manager_s *pm = of_device_get_match_data(dev);
++	struct pm_pd_s *pd = pm->pd_data;
++
++	for (i = ARRAY_SIZE(pm_domain_data) - 1; i >= 0; i--) {
++		if (!IS_ERR_OR_NULL(pd[i].link))
++			device_link_del(pd[i].link);
++		pd[i].link = NULL;
++
++		if (!IS_ERR_OR_NULL(pd[i].dev))
++			dev_pm_domain_detach(pd[i].dev, true);
++		pd[i].dev = NULL;
++	}
++}
++
+ static int pm_vdec_power_domain_init(struct device *dev)
+ {
+ 	int i, err;
++	bool attached = false;
+ 	const struct power_manager_s *pm = of_device_get_match_data(dev);
+ 	struct pm_pd_s *pd = pm->pd_data;
+ 
+ 	for (i = 0; i < ARRAY_SIZE(pm_domain_data); i++) {
+ 		pd[i].dev = dev_pm_domain_attach_by_name(dev, pd[i].name);
+ 		if (IS_ERR_OR_NULL(pd[i].dev)) {
+-			err = PTR_ERR(pd[i].dev);
++			err = pd[i].dev ? PTR_ERR(pd[i].dev) : -ENODEV;
++			pd[i].dev = NULL;
++			if (err == -EPROBE_DEFER)
++				goto release;
+ 			dev_err(dev, "Get %s failed, pm-domain: %d\n",
+ 				pd[i].name, err);
+ 			continue;
+@@ -101,30 +122,21 @@
+ 					     DL_FLAG_STATELESS);
+ 		if (IS_ERR_OR_NULL(pd[i].link)) {
+ 			dev_err(dev, "Adding %s device link failed!\n",
+-				pd[i].name);
+-			return -ENODEV;
+-		}
+-
++					pd[i].name);
++			err = pd[i].link ? PTR_ERR(pd[i].link) : -ENODEV;
++			goto release;
++		}
++
++		attached = true;
+ 		pr_debug("power domain: name: %s, dev: %px, link: %px\n",
+ 			pd[i].name, pd[i].dev, pd[i].link);
+ 	}
+ 
+-	return 0;
+-}
+-
+-static void pm_vdec_power_domain_relese(struct device *dev)
+-{
+-	int i;
+-	const struct power_manager_s *pm = of_device_get_match_data(dev);
+-	struct pm_pd_s *pd = pm->pd_data;
+-
+-	for (i = 0; i < ARRAY_SIZE(pm_domain_data); i++) {
+-		if (!IS_ERR_OR_NULL(pd[i].link))
+-			device_link_del(pd[i].link);
+-
+-		if (!IS_ERR_OR_NULL(pd[i].dev))
+-			dev_pm_domain_detach(pd[i].dev, true);
+-	}
++	return attached ? 0 : -ENODEV;
++
++release:
++	pm_vdec_power_domain_release(dev);
++	return err;
+ }
+ 
+ static void pm_vdec_clock_on(int id)
+@@ -764,7 +776,7 @@
+ 	.pm_type	= PM_POWER_DOMAIN,
+ 	.pd_data	= pm_domain_data,
+ 	.init		= pm_vdec_power_domain_init,
+-	.release	= pm_vdec_power_domain_relese,
++	.release	= pm_vdec_power_domain_release,
+ 	.power_on	= pm_vdec_power_domain_power_on,
+ 	.power_off	= pm_vdec_power_domain_power_off,
+ 	.power_state	= pm_vdec_power_domain_power_state,
