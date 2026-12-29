@@ -28,6 +28,12 @@ SD `52440686862`、boot `2ec21c4b` 上复现 CCTV-2 高清切北京 4K HDR 时�
 
 Linux 0107 为 `e900_stage_output()` 补充安静记录的读回拒绝事件，区分布局、无帧、关层、压缩帧、总线不可读及寄存器组不符。每个阶段只记录新出现的原因，关联会话、帧号和帧类型，不占现有 16 组 MMIO 读回名额。离线尺寸报告列出这些事件。主机用固定内核相关文件应用完整补丁链，确认六类 guard 的 64 种组合与原 MMIO 判据等价，记录器、播放分析、会话及分派检查通过。未扩读压缩路径，待新版实测明确拒绝原因后再审固定地址的有效读回条件。
 
+### 密集测试的媒体模块边界
+
+构建 `52440686862` 的配置使用 `CONFIG_MODVERSIONS=y`，产物 `Module.symvers` 将 `rdma_register`、`rdma_config`、`e900_playback_note`、`di_get_capability_id` 和时间戳接口归入 `vmlinux`。解码器、`media_clock.ko` 和 `stream_input.ko` 已有独立产物。固定内核 `50c8e815` 的 VIDEO 与 RDMA 是 bool，视频目录还使用 `obj-y`，其选项同时管理 frame_sync。RDMA 管理器调用 VSYNC RDMA 的 `get_rdma_ops()`，后者回调管理器接口，OSD 也直接调用 RDMA。DI 虽为 tristate，Linux 0066 的内建视频代码直接调用 `di_get_capability_id()`。
+
+测试镜像可先建立同一内核版本、配置和导出符号 CRC 下的现有模块替换对照，首次验收使用重启加载。显示路径需先厘清 frame_sync、OSD、RDMA 和 DI 的直接链接边界，能合成同一模块的循环依赖先在同一链接单元解决，再核对启动 logo、Kodi 首帧、隔行与切台。半屏取证可先保持内核最小采集入口，将分析及观测策略留给用户空间独立更新。现有 boolean 设置、内建驱动和实机均未改变。
+
 - 对同一 boot、同一播放会话、同一时间基准比较。标出 FFmpeg 探测、V4L2 取帧、Kodi 选帧、HDMI 模式和实际电视画面。
 - 区分运营商 RTP 缺口、各 socket 接收溢出、解码错误与渲染候播。硬解计数和 Kodi 截图各只覆盖自己的阶段。
 - 对 DI、VD1/VPP、OSD 和寄存器观测，保留正常对照后再走 [诊断基础](DEBUG-FOUNDATION.md)、[链路分析](DISPLAY-CHAIN-ANALYSIS.md) 和 [VDIN 回采](VDIN-CAPTURE.md)。
