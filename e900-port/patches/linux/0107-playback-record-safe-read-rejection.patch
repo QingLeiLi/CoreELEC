@@ -1,0 +1,136 @@
+diff --git a/include/linux/amlogic/media/registers/e900_debug.h b/include/linux/amlogic/media/registers/e900_debug.h
+--- a/include/linux/amlogic/media/registers/e900_debug.h
++++ b/include/linux/amlogic/media/registers/e900_debug.h
+@@ -93,6 +93,13 @@
+ #define E900_PB_FRAME_GEOMETRY 19
+ #define E900_PB_DCU_GEOMETRY 20
+ #define E900_PB_MIF_SOURCE_GEOMETRY 21
++#define E900_PB_READ_SKIPPED 22
++#define E900_PB_SKIP_LAYOUT 0x01
++#define E900_PB_SKIP_NO_FRAME 0x02
++#define E900_PB_SKIP_LAYER_OFF 0x04
++#define E900_PB_SKIP_COMPRESSED 0x08
++#define E900_PB_SKIP_BUS 0x10
++#define E900_PB_SKIP_REGISTER_BANK 0x20
+ static inline bool e900_playback_selected(u32 reg)
+ {
+ 	return (reg >= 0x1a00 && reg <= 0x1aff) ||
+@@ -112,6 +119,7 @@
+ bool e900_playback_batch_valid(u32 batch);
+ bool e900_playback_sample_available(void);
+ bool e900_playback_sample_take(void);
++void e900_playback_sample_skipped(u32 session, u32 frame, u32 reasons, u32 type);
+ #else
+ static inline void e900_playback_note(u32 source, u32 kind, u32 session,
+ 			 u32 batch, u32 handle, u32 reg, u32 value, u32 aux) { (void)source; (void)kind; (void)session; (void)batch; (void)handle; (void)reg; (void)value; (void)aux; }
+@@ -121,6 +129,8 @@
+ static inline bool e900_playback_batch_valid(u32 batch) { (void)batch; return false; }
+ static inline bool e900_playback_sample_available(void) { return false; }
+ static inline bool e900_playback_sample_take(void) { return false; }
++static inline void e900_playback_sample_skipped(u32 session, u32 frame,
++						u32 reasons, u32 type) { }
+ #endif
+ 
+ #endif
+diff --git a/drivers/amlogic/media/common/rdma/e900_playback_trace.h b/drivers/amlogic/media/common/rdma/e900_playback_trace.h
+--- a/drivers/amlogic/media/common/rdma/e900_playback_trace.h
++++ b/drivers/amlogic/media/common/rdma/e900_playback_trace.h
+@@ -23,6 +23,7 @@
+ static u32 e900_playback_batch_floor;
+ static u32 e900_playback_read_phase_floor;
+ static unsigned int e900_playback_samples;
++static u32 e900_playback_skip_reasons;
+ static u32 e900_playback_normal_pending[RDMA_NUM];
+ 
+ /* Caller holds trace lock. A full ring freezes with an explicit overflow. */
+@@ -134,6 +135,24 @@
+ }
+ EXPORT_SYMBOL(e900_playback_sample_take);
+ 
++/* Log newly observed rejection reasons once per phase, without spending
++ * the live readback budget on frames that cannot be sampled.
++ */
++void e900_playback_sample_skipped(u32 session, u32 frame, u32 reasons, u32 type)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&e900_playback_lock, flags);
++	if (e900_playback_status == 1 &&
++	    (reasons & ~e900_playback_skip_reasons)) {
++		e900_playback_skip_reasons |= reasons;
++		e900_playback_add(E900_PB_LIFE, E900_PB_STATE, session, 0, frame,
++				  E900_PB_READ_SKIPPED, reasons, type);
++	}
++	spin_unlock_irqrestore(&e900_playback_lock, flags);
++}
++EXPORT_SYMBOL(e900_playback_sample_skipped);
++
+ /* The ordinary manager's existing prepare/end hooks call these independently
+  * of whether the older submit recorder is armed. */
+ static void e900_playback_normal_table(int handle, int trigger,
+@@ -207,6 +226,7 @@
+ 		e900_playback_page = e900_playback_samples = 0;
+ 		e900_playback_batch_floor = e900_playback_batch;
+ 		e900_playback_read_phase_floor = e900_playback_batch;
++		e900_playback_skip_reasons = 0;
+ 		memset(e900_playback_normal_pending, 0,
+ 		       sizeof(e900_playback_normal_pending));
+ 		e900_playback_status = 1;
+@@ -256,6 +276,7 @@
+ 	if (e900_playback_phase != phase) {
+ 		e900_playback_samples = 0;
+ 		e900_playback_read_phase_floor = e900_playback_batch;
++		e900_playback_skip_reasons = 0;
+ 	}
+ 	e900_playback_phase = phase;
+ 	e900_playback_add(1, 1, 0, 0, 0, 0, phase, 0);
+diff --git a/drivers/amlogic/media/video_sink/video_hw.c b/drivers/amlogic/media/video_sink/video_hw.c
+--- a/drivers/amlogic/media/video_sink/video_hw.c
++++ b/drivers/amlogic/media/video_sink/video_hw.c
+@@ -178,7 +178,8 @@
+ 	struct vframe_s *vf = layer->dispbuf;
+ 	unsigned int epoch, gen, canvas, fmt, misc, fifo;
+ 	unsigned int off = cur_dev->vpp_off;
+-	u32 read_batch;
++	u32 read_batch, skip = 0;
++	bool bus_ready;
+ 	bool legacy_sample = e900_stage_take(&gxlx2_stage_samples);
+ 
+ 	if (!legacy_sample && !e900_playback_sample_available())
+@@ -189,17 +190,30 @@
+ 	/* Only the already selected legacy bank with active uncompressed video.
+ 	 * No arbitrary register selector, powered-down read or G12-bank probing.
+ 	 */
+-	if (!legacy_vpp || gxlx2_g12_mif || layer->vd1_vd2_mux ||
+-	    !vf || !layer->enabled || (vf->type & VIDTYPE_COMPRESS) ||
+-	    !codec_reg_bus_ready(IO_VC_BUS) ||
+-	    mif->vd_if0_gen_reg != 0x1a50 ||
++	bus_ready = codec_reg_bus_ready(IO_VC_BUS);
++	if (!legacy_vpp || gxlx2_g12_mif || layer->vd1_vd2_mux)
++		skip |= E900_PB_SKIP_LAYOUT;
++	if (!vf)
++		skip |= E900_PB_SKIP_NO_FRAME;
++	if (!layer->enabled)
++		skip |= E900_PB_SKIP_LAYER_OFF;
++	if (vf && (vf->type & VIDTYPE_COMPRESS))
++		skip |= E900_PB_SKIP_COMPRESSED;
++	if (!bus_ready)
++		skip |= E900_PB_SKIP_BUS;
++	if (mif->vd_if0_gen_reg != 0x1a50 ||
+ 	    mif->vd_if0_canvas0 != 0x1a51 ||
+-	    mif->viu_vd_fmt_ctrl != 0x1a68 || off) {
++	    mif->viu_vd_fmt_ctrl != 0x1a68 || off)
++		skip |= E900_PB_SKIP_REGISTER_BANK;
++	if (skip) {
++		if (e900_playback_active())
++			e900_playback_sample_skipped(e900_hdr_recovery_video_session(),
++				vf ? vf->index : 0, skip, vf ? vf->type : 0);
+ 		if (legacy_sample)
+ 			pr_info("e900-stage epoch=%u output_skipped active=%u frame=%u legacy=%u g12_mif=%u swap_vd2=%u bus=%u\n",
+ 				epoch, layer->enabled, !!vf, legacy_vpp,
+ 				gxlx2_g12_mif, layer->vd1_vd2_mux,
+-				codec_reg_bus_ready(IO_VC_BUS));
++				bus_ready);
+ 		return;
+ 	}
+ 	if (!legacy_sample && !e900_playback_sample_take())

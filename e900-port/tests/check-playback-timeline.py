@@ -19,7 +19,8 @@ with tempfile.TemporaryDirectory(prefix="e900-live-header-") as directory:
     relative = "drivers/amlogic/media/common/rdma/e900_playback_trace.h"
     target = root / relative; target.parent.mkdir(parents=True)
     target.write_text(body + "\n")
-    for name in ("0043-gxlx2-live-playback-windows.patch", "0101-playback-mark-recorder-freeze.patch"):
+    for name in ("0043-gxlx2-live-playback-windows.patch", "0101-playback-mark-recorder-freeze.patch",
+                 "0107-playback-record-safe-read-rejection.patch"):
         subprocess.run(["git", "apply", "--include="+relative, str(patch.parent/name)],
                        cwd=root, check=True)
     body = target.read_text()
@@ -59,6 +60,9 @@ typedef uint64_t u64;
 #define module_param_named(...)
 #define PAGE_SIZE 4096
 #define RDMA_NUM 8
+#define E900_PB_LIFE 1
+#define E900_PB_STATE 2
+#define E900_PB_READ_SKIPPED 22
 #define xchg(p,v) __extension__ ({ __typeof__(*(p)) old=*(p); *(p)=(v); old; })
 #define get_jiffies_64() (++ticks)
 #define scnprintf snprintf
@@ -165,6 +169,22 @@ int main(void) {
         e900_playback_note(1, 2, 7, 0, 0, 5, i, 0);
     assert(e900_playback_status == 2 && e900_playback_overflow == 1);
     assert(e900_playback_count == E900_PLAYBACK_CAP);
+    assert(e900_playback_phase_set("1", NULL) == 0);
+    assert(e900_playback_scan_set("1", NULL) == 0);
+    e900_playback_sample_skipped(7, 65280, 8, 0x100);
+    e900_playback_sample_skipped(7, 65281, 8, 0x100);
+    assert(e900_playback_count == 2 && e900_playback_samples == 0);
+    assert(e900_playback_rows[1].reg == E900_PB_READ_SKIPPED);
+    assert(e900_playback_rows[1].handle == 65280 && e900_playback_rows[1].value == 8);
+    e900_playback_sample_skipped(7, 65282, 0x18, 0x100);
+    assert(e900_playback_count == 3);
+    assert(e900_playback_phase_set("3", NULL) == 0);
+    e900_playback_sample_skipped(8, 65283, 8, 0x100);
+    assert(e900_playback_count == 5 && e900_playback_samples == 0);
+    assert(e900_playback_rows[4].phase == 3 && e900_playback_rows[4].session == 8);
+    assert(e900_playback_scan_set("0", NULL) == 0);
+    e900_playback_sample_skipped(8, 65284, 1, 0);
+    assert(e900_playback_count == 6 && !e900_playback_overflow);
     cpu_ok = false;
     assert(e900_playback_scan_set("1", NULL) == -ENODEV);
     puts("Playback timeline ring: PASS");
