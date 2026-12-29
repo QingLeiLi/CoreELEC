@@ -499,6 +499,8 @@ Linux 0103 修复 Meson 双路径 mux 在候选父时钟调频失败后仍返回
 
 Linux 0104 处理 Meson mux 回读时尚未解析硬件所选父时钟的情况。固定 CCF 的索引查询可以返回 NULL，而 `clk_hw_get_rate()` 会直接解引用参数。旧双路径调频也会对无效选择值取模并向任意候选发出请求。主机从实际函数复现两个分支，修复后未解析的频率返回 0，无效选择返回 `-EINVAL`，正常读回和 0103 重试对照通过。GXL 的两路解码 mux 选择字段本身只有一位，未解析父时钟仍可能出现在 provider 注册阶段。夹具在 `e900-port/local/whitebox/media-gate/legacy/check-provider-parent.py`。候选 prepare/enable、提交及 ARM 实机待验。
 
+Linux 0105 复现 GXL VDEC、HEVC 前端在候选调频规划中取得 prepare/enable 引用且无配对归还。仅给这两路启用 `CLK_OPS_PARENT_ENABLE`，由固定 CCF 在实际切换时临时持有两个父时钟，并保留活动 mux 原有的引用迁移。主机编译固定内核 `50c8e815` 的 Meson 规划及 CCF 提交函数，用计数桩验证独立规划、外层通知否决、同频候选重试、活动切换及另一使用者的引用保留。候选改频本身仍发生在规划中，CCF 提交未检查 `clk_core_prepare_enable()` 的错误，夹具未覆盖该失败和真实门控。夹具及输出在 `e900-port/local/whitebox/media-gate/legacy/`。ARM 与实机待验，尚无证据关联黑屏。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
