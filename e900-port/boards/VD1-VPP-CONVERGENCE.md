@@ -523,6 +523,8 @@ media 0035 核对 H.264 和 MVC 恢复工作。MVC 的错误中断在旧移除�
 
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
+以 `7391494439` 为补丁栈基线，在固定 CoreELEC `fc61125e8900` 的干净 checkout 安装 decoder 两次，171 个补丁清单一致且落盘 SHA-256 全部相符。复跑 VD1 调用边界、HEVC 时钟、amstream／V4L2 所有权及失败回滚、Canvas、HDMI 监控、播放审计／会话／时间线、模块安装及两项构建缓存检查通过。CPU 分派门禁发现 5 条未登记规则共 6 处新增代码，按 0025／0027 的 GXLX2 范围、0028 的精确 CPU 匹配和 0031／0032 的 M8 双核配对逐条核对登记，门禁复跑通过。此轮验证补丁安装及所列主机检查，ARM 与实机仍待验。
+
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
 
 同一补丁链的主机对照进一步执行实际 `amlvideo_vf_put`，确认无屏 QBUF 先通过 `vf_receiver_name` 归还帧，再通知该上游 `VFRAME_EVENT_RECEIVER_PUT`。接屏后 QBUF 进入 `q_ready`，通过 `vf_provider_name` 通知下游。源码中 `STREAMOFF` 关闭 videobuf，`q_ready`／`q_omx` 的重置在 provider UNREG、RESET 或 START 事件路径。顺序主机对照覆盖归还和接屏，真实 Stop/replay 的事件顺序、在途帧归属和并发仍待同会话取证。

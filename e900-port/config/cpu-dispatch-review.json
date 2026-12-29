@@ -1828,6 +1828,51 @@
       "reviewed": "2026-12-29",
       "reason": "Return non-defer clock lookup errors for clocks explicitly named by the GXLX2 device-tree node. Undeclared clocks keep their optional handling. Provider deferral is handled before this condition for all CPUs.",
       "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0025-gxlx2-rollback-legacy-mux-enable-failure.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_GXLX2&&",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Use the checked power-on path only for the GXLX2 register backend and the VDEC/HEVC front cores.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0027-gxlx2-enable-dos-gates-after-clock-rate.patch",
+      "path": "drivers/common/media_clock/clk/clkg12.c",
+      "code": "enable_after_rate=get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_GXLX2&&",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "The GXLX2 VDEC/HEVC front HIU mux is managed by CCF. Defer the local DOS gate to successful rate programming for those cores.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0028-unwind-media-clock-registration-failure.patch",
+      "path": "drivers/common/media_clock/clk/clk.c",
+      "code": "if(cputype[i]==get_cpu_major_id())",
+      "count": 2,
+      "reviewed": "2026-12-29",
+      "reason": "Return the manager or settings registration result for the same exact CPU match previously checked by the helper.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0031-serialize-decoder-source-clock-updates.patch",
+      "path": "drivers/common/media_clock/clk/clk.c",
+      "code": "get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_M8){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Preserve the M8-only H.264 4K2K VDEC2 plus VDEC1 programming pair when serializing source changes.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0032-invalidate-source-cache-on-direct-decode-clock-rate.patch",
+      "path": "drivers/common/media_clock/clk/clk.c",
+      "code": "elseif(get_cpu_major_id()==AM_MESON_CPU_MAJOR_ID_M8){",
+      "count": 1,
+      "reviewed": "2026-12-29",
+      "reason": "Invalidate the source cache for both members of the existing M8 VDEC pair after a direct change. No clock routing change.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
     }
   ]
 }
