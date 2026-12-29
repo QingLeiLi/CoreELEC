@@ -1,0 +1,161 @@
+diff --git a/drivers/common/media_clock/clk/clk.c b/drivers/common/media_clock/clk/clk.c
+--- a/drivers/common/media_clock/clk/clk.c
++++ b/drivers/common/media_clock/clk/clk.c
+@@ -284,10 +284,16 @@
+ 
+ int vdec_clk_get(enum vdec_type_e core)
+ {
+-	if (core == VDEC_HEVCB && !p_vdec_hevc_back())
++	struct chip_vdec_clk_s *mgr;
++
++	if ((unsigned int)core >= VDEC_MAX)
+ 		return 0;
+ 
+-	return get_current_vdec_chip()->clk_mgr[core]->clock_get(core);
++	mgr = get_current_vdec_chip()->clk_mgr[core];
++	if (!mgr || !mgr->clock_get)
++		return 0;
++
++	return mgr->clock_get(core);
+ }
+ EXPORT_SYMBOL(vdec_clk_get);
+ 
+@@ -378,6 +384,7 @@
+ {
+ 
+ 	struct chip_vdec_clk_s *mgr;
++	int ret;
+ 
+ 	if (cputype != get_cpu_major_id() || vdec_type >= VDEC_MAX) {
+ 		/*
+@@ -394,9 +401,10 @@
+ 	 *pr_info("register vdec clk mgr for vdec[%d]\n", vdec_type);
+ 	 */
+ 	if (mgr->clock_init) {
+-		if (mgr->clock_init()) {
++		ret = mgr->clock_init();
++		if (ret) {
+ 			vfree(mgr);
+-			return -ENOMEM;
++			return ret;
+ 		}
+ 	}
+ 	get_current_vdec_chip()->clk_mgr[vdec_type] = mgr;
+@@ -409,7 +417,8 @@
+ 	int i = 0;
+ 
+ 	while (cputype[i] > 0) {
+-		register_vdec_clk_mgr_per_cpu(cputype[i], vdec_type, t_mgr);
++		if (cputype[i] == get_cpu_major_id())
++			return register_vdec_clk_mgr_per_cpu(cputype[i], vdec_type, t_mgr);
+ 		i++;
+ 	}
+ 	return 0;
+@@ -418,7 +427,11 @@
+ 
+ int unregister_vdec_clk_mgr(enum vdec_type_e vdec_type)
+ {
+-	vfree(get_current_vdec_chip()->clk_mgr[vdec_type]);
++	struct chip_vdec_info_s *chip = get_current_vdec_chip();
++	struct chip_vdec_clk_s *mgr = chip->clk_mgr[vdec_type];
++
++	chip->clk_mgr[vdec_type] = NULL;
++	vfree(mgr);
+ 
+ 	return 0;
+ }
+@@ -454,7 +467,8 @@
+ 	int i = 0;
+ 
+ 	while (cputype[i] > 0) {
+-		register_vdec_clk_setting_per_cpu(cputype[i], p_seting, size);
++		if (cputype[i] == get_cpu_major_id())
++			return register_vdec_clk_setting_per_cpu(cputype[i], p_seting, size);
+ 		i++;
+ 	}
+ 	return 0;
+@@ -463,7 +477,11 @@
+ 
+ int unregister_vdec_clk_setting(void)
+ {
+-	vfree(get_current_vdec_chip()->clk_setting_array);
++	struct chip_vdec_info_s *chip = get_current_vdec_chip();
++	struct clk_set_setting *setting = chip->clk_setting_array;
++
++	chip->clk_setting_array = NULL;
++	vfree(setting);
+ 
+ 	return 0;
+ }
+diff --git a/drivers/common/media_clock/clk/clk.h b/drivers/common/media_clock/clk/clk.h
+--- a/drivers/common/media_clock/clk/clk.h
++++ b/drivers/common/media_clock/clk/clk.h
+@@ -132,26 +132,46 @@
+ 
+ static int __init vdec_init_clk(void)
+ {
++	const struct {
++		enum vdec_type_e type;
++		struct chip_vdec_clk_s *mgr;
++	} managers[] = {
++		{ VDEC_1, &vdec_clk_mgr },
++#ifdef VDEC_HAS_VDEC2
++		{ VDEC_2, &vdec2_clk_mgr },
++#endif
++#ifdef VDEC_HAS_HEVC
++		{ VDEC_HEVC, &vdec_hevc_clk_mgr },
++		{ VDEC_HEVCB, &vdec_hevc_back_clk_mgr },
++#endif
++#ifdef VDEC_HAS_VDEC_HCODEC
++		{ VDEC_HCODEC, &vdec_hcodec_clk_mgr },
++#endif
++	};
+ 	int cpus[] = CLK_FOR_CPU;
+-
+-	register_vdec_clk_mgr(cpus, VDEC_1, &vdec_clk_mgr);
+-#ifdef VDEC_HAS_VDEC2
+-	register_vdec_clk_mgr(cpus, VDEC_2, &vdec2_clk_mgr);
+-#endif
+-#ifdef VDEC_HAS_HEVC
+-	register_vdec_clk_mgr(cpus, VDEC_HEVC, &vdec_hevc_clk_mgr);
+-	if (vdec_has_hevc_back_clock())
+-		register_vdec_clk_mgr(cpus, VDEC_HEVCB, &vdec_hevc_back_clk_mgr);
+-#endif
+-#ifdef VDEC_HAS_VDEC_HCODEC
+-	register_vdec_clk_mgr(cpus, VDEC_HCODEC, &vdec_hcodec_clk_mgr);
+-#endif
++	unsigned int i;
++	int ret;
++
++	for (i = 0; i < ARRAY_SIZE(managers); i++) {
++		if (managers[i].type == VDEC_HEVCB && !vdec_has_hevc_back_clock())
++			continue;
++		ret = register_vdec_clk_mgr(cpus, managers[i].type, managers[i].mgr);
++		if (ret)
++			goto unregister;
++	}
+ 
+ #ifdef VDEC_HAS_CLK_SETTINGS
+-	register_vdec_clk_setting(cpus,
++	ret = register_vdec_clk_setting(cpus,
+ 		clks_for_formats, sizeof(clks_for_formats));
++	if (ret)
++		goto unregister;
+ #endif
+ 	return 0;
++
++unregister:
++	while (i > 0)
++		unregister_vdec_clk_mgr(managers[--i].type);
++	return ret;
+ }
+ 
+ static void __exit vdec_clk_exit(void)
+@@ -161,6 +181,7 @@
+ 		unregister_vdec_clk_mgr(VDEC_2);
+ #endif
+ #ifdef VDEC_HAS_HEVC
++		unregister_vdec_clk_mgr(VDEC_HEVCB);
+ 		unregister_vdec_clk_mgr(VDEC_HEVC);
+ #endif
+ #ifdef VDEC_HAS_VDEC_HCODEC

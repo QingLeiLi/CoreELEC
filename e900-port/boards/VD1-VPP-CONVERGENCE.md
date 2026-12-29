@@ -505,6 +505,8 @@ Linux 0105 复现 GXL VDEC、HEVC 前端在候选调频规划中取得 prepare/e
 
 Linux 0106 修复同一候选链上的组合时钟规划。GXL 的候选组合时钟使用通用 mux 和 divider，全部父时钟未解析或所有结果不可用时，原函数可返回成功并请求零频率。固定 CCF 可继续调用分频器，`divider_get_val()` 以请求频率为除数。主机编译实际规划函数，复现向提交桩返回零频率及固定父时钟模式的空指针读取。修复后拒绝无有效候选，保留最近频率、精确匹配、固定父时钟和该路径的原有负返回值。夹具及输出在 `e900-port/local/whitebox/media-gate/legacy/`。未在 E900 观察到启动后全部父时钟缺失，ARM 与实机待验。 [组合时钟](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/clk/clk-composite.c#L56) · [分频器](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/clk/clk-divider.c#L370)
 
+media 0028 核对 `60561618` 的 `media_clock` 模块入口和 `clock_level_show()` 的频率查询。固定源码主机复现管理器分配失败仍返回初始化成功，以及支持双 HEVC 时钟的退出漏释放后端管理器。注册现在传递错误，模块入口按已成功项逆序回滚，注销清空槽位，查询缺失管理器返回 0。主机覆盖 GXLX2 前端配置及启用后端的对照、逐项分配失败、回调失败、卸载重载和不匹配 CPU。夹具是 `e900-port/local/whitebox/media-gate/legacy/check-clock-registration.py`。GXLX2 实际回调在当前编译分支返回 0，回调失败由夹具注入。共享 mux 的普通关闭和调频失败回滚走不同入口，频率及源参数缓存的最后持有者仍待核对。ARM 与实机待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
