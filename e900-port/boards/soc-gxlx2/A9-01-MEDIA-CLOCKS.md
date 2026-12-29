@@ -35,6 +35,8 @@
 
 ## 共享媒体时钟的请求归属
 
+media 0012 补齐 TS parser 在内建 demux IRQ 注册失败后的清理。固定源码主机对照在 0011 基线上复现 demux 中断掩码已打开、parser 回调摘除时中断仍打开。修复后仅在 demux 注册成功后开其掩码，失败则先关闭 parser 中断、清除两个 hole 寄存器，再摘除已注册的 parser 回调。主机覆盖失败后重试、正常释放及 0011 的时钟引用保持。外部 DVB 回调走独立分支，仍需单独核对。原始对照在 `e900-port/local/whitebox/media-gate/tsdemux/check-irq.py`。ARM 与实机待验。
+
 固定媒体源码全树调用点包括 amstream 文件会话及缓冲状态读取、V4L2 适配层、TS parser、DVB、JPEG/H.264/H.265 编码器、旧平台解码调试读取及解码器电源的 mux 操作。amstream 和 TS parser 各自取得 `demux` 引用。`tsdemux_init()` 失败的调用方直接返回初始化错误，正常释放留给成功初始化的 parser。因此该函数自身必须在失败分支归还自己的引用。
 
 media 0011 将无 `fetchbuf` 的拒绝提前到启钟和寄存器操作之前，并在既有 PTS/IRQ 失败清理后归还 TS parser 的 `demux` 引用。主机编译固定源码实际 init/release 函数，保留另一调用方持有的 1 个引用。原版在无缓冲、视频 PTS、音频 PTS、parser IRQ、demux IRQ 五种失败后都遗留第二个引用。修复后均回到 1，无缓冲时寄存器操作由 22 次降到 0，正常初始化、失败后重试和释放对照通过。模拟仅替换时钟、IRQ、PTS 和寄存器操作，未验证硬件。测试在 `e900-port/local/whitebox/media-gate/tsdemux/`。共享 helper 的失败传播及其余调用者仍待分别验证。

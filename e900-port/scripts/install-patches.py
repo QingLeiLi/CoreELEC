@@ -40,6 +40,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "media/0009-v4l2-decoder-init-rollback.patch",
                                          "media/0010-initialize-decoder-status-ioctl.patch",
                                          "media/0011-tsdemux-release-clock-on-init-failure.patch",
+                                         "media/0012-tsdemux-mask-parser-on-irq-failure.patch",
                                          "linux/0007-gxlx2-post2-matrix-guard.patch",
                                          "linux/0008-gxlx2-legacy-video-pipeline.patch",
                                          "linux/0009-gxlx2-mif-selection-probe.patch",

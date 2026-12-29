@@ -1,0 +1,33 @@
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -668,11 +668,12 @@
+ 		r = vdec_request_irq(DEMUX_IRQ, tsdemux_isr,
+ 				"tsdemux-irq", (void *)tsdemux_irq_id);
+ 
++		if (r)
++			goto err4;
++
+ 		WRITE_DEMUX_REG(STB_INT_MASK, (1 << SUB_PES_READY)
+ 					   | (1 << NEW_PDTS_READY)
+ 					   | (1 << DIS_CONTINUITY_PACKET));
+-		if (r)
+-			goto err4;
+ 	} else {
+ 		tsdemux_config();
+ 		tsdemux_request_irq(tsdemux_isr, (void *)tsdemux_irq_id);
+@@ -704,10 +705,10 @@
+ 	return 0;
+ 
+ err4:
+-	/*TODO irq */
+-
+-	if (!enable_demux_driver())
+-		vdec_free_irq(PARSER_IRQ, (void *)tsdemux_fetch_id);
++	WRITE_PARSER_REG(PARSER_INT_ENABLE, 0);
++	WRITE_PARSER_REG(PARSER_VIDEO_HOLE, 0);
++	WRITE_PARSER_REG(PARSER_AUDIO_HOLE, 0);
++	vdec_free_irq(PARSER_IRQ, (void *)tsdemux_fetch_id);
+ 
+ err3:
+ 	pts_stop(PTS_TYPE_AUDIO);
