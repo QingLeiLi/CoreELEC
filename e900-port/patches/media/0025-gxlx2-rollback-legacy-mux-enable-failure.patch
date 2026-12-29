@@ -1,0 +1,238 @@
+diff --git a/drivers/common/media_clock/switch/amports_gate.h b/drivers/common/media_clock/switch/amports_gate.h
+--- a/drivers/common/media_clock/switch/amports_gate.h
++++ b/drivers/common/media_clock/switch/amports_gate.h
+@@ -31,6 +31,7 @@
+ int amports_gate_update_locked(struct gate_switch_node *gate, bool enable,
+ 			       bool checked);
+ extern int amports_clock_gate_init(struct device *dev);
++extern int amports_enable_mux_gate(const char *name);
+ extern int amports_enable_stream_gate(const char *name);
+ extern int amports_switch_gate(const char *name, int enable);
+ 
+diff --git a/drivers/common/media_clock/switch/amports_gate.c b/drivers/common/media_clock/switch/amports_gate.c
+--- a/drivers/common/media_clock/switch/amports_gate.c
++++ b/drivers/common/media_clock/switch/amports_gate.c
+@@ -204,6 +204,23 @@
+ }
+ EXPORT_SYMBOL(amports_enable_stream_gate);
+ 
++int amports_enable_mux_gate(const char *name)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(gates); i++) {
++		if (!strcmp(name, gates[i].name)) {
++			if (!gates[i].clk)
++				return -ENOENT;
++			return amports_gate_clk(&gates[i], true, true);
++		}
++	}
++
++	return -EINVAL;
++}
++EXPORT_SYMBOL(amports_enable_mux_gate);
++
++
+ int amports_switch_gate(const char *name, int enable)
+ {
+ 	int i;
+diff --git a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+--- a/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
++++ b/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c
+@@ -281,14 +281,15 @@
+ 
+ static void pm_vdec_legacy_power_off(struct device *dev, int id);
+ 
+-static void pm_vdec_legacy_power_on(struct device *dev, int id)
++static int pm_vdec_legacy_enable(struct device *dev, int id, bool check_mux)
+ {
+ 	void *decomp_addr = NULL;
+ 	ulong decomp_dma_addr;
+ 	ulong mem_handle;
+ 	u32 decomp_addr_aligned = 0;
+ 	int hevc_loop = 0;
+-	int sleep_val, iso_val;
++	int sleep_val, iso_val, ret;
++	u32 old_sleep;
+ 	bool is_power_ctrl_ver2 = false;
+ 
+ 	is_power_ctrl_ver2 =
+@@ -313,11 +314,13 @@
+ 		iso_val = is_power_ctrl_ver2 ? 0x2 : 0xc0;
+ 
+ 		/* vdec1 power on */
++		if (check_mux)
++			old_sleep = READ_AOREG(AO_RTI_GEN_PWR_SLEEP0);
+ #ifdef CONFIG_AMLOGIC_POWER
+ 		if (is_support_power_ctrl()) {
+ 			if (power_ctrl_sleep_mask(true, sleep_val, 0)) {
+ 				pr_err("vdec-1 power on ctrl sleep fail.\n");
+-				return;
++				return -EIO;
+ 			}
+ 		} else {
+ 			WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
+@@ -338,7 +341,16 @@
+ 		 * m8baby and m8m2 can dynamic adjust vdec clock,
+ 		 * power on with default clock level
+ 		 */
+-		amports_switch_gate("clk_vdec_mux", 1);
++		if (check_mux) {
++			ret = amports_enable_mux_gate("clk_vdec_mux");
++			if (ret) {
++				WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
++					READ_AOREG(AO_RTI_GEN_PWR_SLEEP0) | (old_sleep & sleep_val));
++				return ret;
++			}
++		} else {
++			amports_switch_gate("clk_vdec_mux", 1);
++		}
+ 		vdec_clock_hi_enable();
+ 		/* power up vdec memories */
+ 		WRITE_VREG(DOS_MEM_PD_VDEC, 0);
+@@ -348,7 +360,7 @@
+ 		if (is_support_power_ctrl()) {
+ 			if (power_ctrl_iso_mask(true, iso_val, 0)) {
+ 				pr_err("vdec-1 power on ctrl iso fail.\n");
+-				return;
++				return -EIO;
+ 			}
+ 		} else {
+ 			WRITE_AOREG(AO_RTI_GEN_PWR_ISO0,
+@@ -392,7 +404,7 @@
+ 			if (is_support_power_ctrl()) {
+ 				if (power_ctrl_sleep_mask(true, sleep_val, 0)) {
+ 					pr_err("hcodec power on ctrl sleep fail.\n");
+-					return;
++					return -EIO;
+ 				}
+ 			} else {
+ 				WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
+@@ -416,7 +428,7 @@
+ 			if (is_support_power_ctrl()) {
+ 				if (power_ctrl_iso_mask(true, iso_val, 0)) {
+ 					pr_err("hcodec power on ctrl iso fail.\n");
+-					return;
++					return -EIO;
+ 				}
+ 			} else {
+ 				WRITE_AOREG(AO_RTI_GEN_PWR_ISO0,
+@@ -436,11 +448,13 @@
+ 
+ 			while (!hevc_fixed) {
+ 				/* hevc power on */
++				if (check_mux)
++					old_sleep = READ_AOREG(AO_RTI_GEN_PWR_SLEEP0);
+ #ifdef CONFIG_AMLOGIC_POWER
+ 				if (is_support_power_ctrl()) {
+ 					if (power_ctrl_sleep_mask(true, sleep_val, 0)) {
+ 						pr_err("hevc power on ctrl sleep fail.\n");
+-						return;
++						return -EIO;
+ 					}
+ 				} else {
+ 					WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
+@@ -456,7 +470,16 @@
+ 				WRITE_VREG(DOS_SW_RESET3, 0xffffffff);
+ 				WRITE_VREG(DOS_SW_RESET3, 0);
+ 				/* enable hevc clock */
+-				amports_switch_gate("clk_hevc_mux", 1);
++				if (check_mux) {
++					ret = amports_enable_mux_gate("clk_hevc_mux");
++					if (ret) {
++						WRITE_AOREG(AO_RTI_GEN_PWR_SLEEP0,
++							READ_AOREG(AO_RTI_GEN_PWR_SLEEP0) | (old_sleep & sleep_val));
++						return ret;
++					}
++				} else {
++					amports_switch_gate("clk_hevc_mux", 1);
++				}
+ 				if (vdec_has_hevc_back_clock())
+ 					amports_switch_gate("clk_hevcb_mux", 1);
+ 				hevc_clock_hi_enable();
+@@ -469,7 +492,7 @@
+ 				if (is_support_power_ctrl()) {
+ 					if (power_ctrl_iso_mask(true, iso_val, 0)) {
+ 						pr_err("hevc power on ctrl iso fail.\n");
+-						return;
++						return -EIO;
+ 					}
+ 				} else {
+ 					WRITE_AOREG(AO_RTI_GEN_PWR_ISO0,
+@@ -517,6 +540,22 @@
+ 
+ 	if (decomp_addr)
+ 		codec_mm_dma_free_coherent(mem_handle);
++	return 0;
++}
++
++static void pm_vdec_legacy_power_on(struct device *dev, int id)
++{
++	pm_vdec_legacy_enable(dev, id, false);
++}
++
++static int pm_vdec_legacy_power_on_checked(struct device *dev, int id)
++{
++	/* The GXLX2 DT uses the AO registers and the front HEVC mux. */
++#ifdef CONFIG_AMLOGIC_POWER
++	if (is_support_power_ctrl())
++		return -EOPNOTSUPP;
++#endif
++	return pm_vdec_legacy_enable(dev, id, true);
+ }
+ 
+ static void pm_vdec_legacy_power_off(struct device *dev, int id)
+@@ -776,6 +815,7 @@
+ static const struct power_manager_s pm_rw_reg_data = {
+ 	.pm_type	= PM_POWER_CTRL_RW_REG,
+ 	.power_on	= pm_vdec_legacy_power_on,
++	.power_on_checked = pm_vdec_legacy_power_on_checked,
+ 	.power_off	= pm_vdec_legacy_power_off,
+ 	.power_state	= pm_vdec_legacy_power_state,
+ };
+diff --git a/drivers/frame_provider/decoder/utils/vdec.c b/drivers/frame_provider/decoder/utils/vdec.c
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -220,6 +220,7 @@
+ 	unsigned long sched_mask;
+ 	struct vdec_isr_context_s isr_context[VDEC_IRQ_MAX];
+ 	int power_ref_count[VDEC_MAX];
++	unsigned long failed_legacy_power;
+ 	struct vdec_s *last_vdec;
+ 	int parallel_dec;
+ 	unsigned long power_ref_mask;
+@@ -3765,10 +3766,22 @@
+ 	mutex_lock(&vdec_mutex);
+ 
+ 	pm = vdec_core->pm;
+-	if (pm->power_on_checked)
++	if (pm->pm_type == PM_POWER_DOMAIN) {
+ 		ret = pm->power_on_checked(vdec_core->cma_dev, core);
+-	else if (!vdec_core->power_ref_count[core] && !vdec_on(core))
++	} else if (pm->pm_type == PM_POWER_CTRL_RW_REG &&
++		   get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_GXLX2 &&
++		   (core == VDEC_1 || core == VDEC_HEVC)) {
++		if ((vdec_core->failed_legacy_power & BIT(core)) ||
++		    (!vdec_core->power_ref_count[core] && !vdec_on(core))) {
++			ret = pm->power_on_checked(vdec_core->cma_dev, core);
++			if (ret)
++				vdec_core->failed_legacy_power |= BIT(core);
++			else
++				vdec_core->failed_legacy_power &= ~BIT(core);
++		}
++	} else if (!vdec_core->power_ref_count[core] && !vdec_on(core)) {
+ 		pm->power_on(vdec_core->cma_dev, core);
++	}
+ 
+ 	if (!ret || !checked)
+ 		vdec_core->power_ref_count[core]++;
+@@ -3812,7 +3825,8 @@
+ 			goto unlock;
+ 	}
+ 
+-	vdec_core->pm->power_off(vdec_core->cma_dev, core);
++	if (!(vdec_core->failed_legacy_power & BIT(core)))
++		vdec_core->pm->power_off(vdec_core->cma_dev, core);
+ 
+ unlock:
+ 	mutex_unlock(&vdec_mutex);
