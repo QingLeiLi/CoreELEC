@@ -8,6 +8,12 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 
 ## 当前状态与下一项
 
+### SD 直播节目单导入
+
+同 SD `52440686862`、boot `b9e158be`，设备时钟已校准，节目单路由走 wlan0，Kodi 保持静音北京 4K HDR。IPTV Simple 已载入 167 台，日志记 01:37:29 从验证后的 XMLTV 载入 27 个导视频道、2,662 个条目并发布。01:58 抽查 23 台的 `PVR.GetBroadcasts` 均返回 0，`Epg16.db` 有 167 个 EPG 表记录、0 个节目条目，167 个频道均开启 EPG。用缓存的源地址头之后的实际 XMLTV 内容核对，共 35,026 条、124 个导视 ID，解析时 117 条覆盖当前时间。三沙、云南、内蒙古、厦门、四川的 M3U 标识都有当前节目，故这五台构成导入链路的正控。中央 4K、北京 4K HDR／SDR 及 CCTV-2 的 M3U 精确标识在该缓存里没有条目，另记为映射或源覆盖缺口。
+
+固定 Kodi 的 `CPVREpgContainer::InterruptUpdate()` 会在直播且 `epg.preventupdateswhileplayingtv` 为真时阻止更新。2421.70–2438.06 秒保持北京 4K HDR，仅临时关闭该选项并回读生效，15 次轮询目标和五个正控仍为 0，随后恢复原值 true 并读回复核。这个短窗没有新的已确认 XMLTV 发布，不能据此排除只有与新通知同窗时该选项才影响导入。后续应先核对插件的更新通知是否到达 Kodi，再关联按频道取节目返回及数据库写入，保持原有直播和源条件，避免用未发生的刷新当有效对照。原始记录在本地 `52440686862/sd-guide-{live.2bQ9MC,coverage.vzoWhi,policy-test.NSD5Aq,db-state.Glcuo8}`。 [固定 Kodi 更新路径](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/pvr/epg/EpgContainer.cpp#L684)
+
 用户要求重切，回中央 4K 并确认正常后，在同 boot `b9e158be`、Kodi PID 3788，于 1953.011 秒再次切北京 4K HDR，1953.533 秒返回 OK。用户确认起播正常。无 ptrace 的 18 秒共 72 个样本，HDMI 始终 1080p50、HPD／ready 为 1，目标 RTP inode 58626 在 1955.309 秒的队列峰值为 8,572,480 字节，1955.809 秒采到新解码帧，末次计数 575 且三项错误计数为 0。目标 socket 丢包和系统接收溢出增量均为 0。队列峰值高于按 16 MiB 目标计算的半容量阈值，仍缺该 socket 实收容量，不能判定余量通过。设备留在北京 4K HDR。原始采样为本地 `52440686862/sd-buffer-reference.9x2sdL/recheck-beijing.NwvuBu`。
 
 固定 Kodi `acc0fc66bc` 的 `ff_avutil_log()` 在普通日志级别及以下直接返回，包括 FFmpeg 0002 发出的接收容量告警；告警在通用分支还会映射到 DEBUG。现机 `debug.showloginfo` 与额外组件日志均关闭，与实测缺失一致。Kodi 0015 在通用分支之前按原始格式串和告警级别精准匹配这一条，将原参数经 INFO 写入 Kodi 默认日志，仍由观察器按 inode 和端口匹配。主机在固定文件验证补丁，执行实际分支检查四个字段和其它日志走原路径，观察器主机回归通过。修正补齐日志路径，仍待新版确认实际 PVR 请求是否触发 FFmpeg 0002 并与目标 socket 匹配。本轮未重切或改变日志配置。 [固定 Kodi 回调](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/FFmpeg.cpp#L83)
