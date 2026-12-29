@@ -10,6 +10,12 @@ GitHub Actions `50646967931`（`712f491d4ae5989260ba9b40b751713fc93a9002`）已�
 
 ### SD 直播节目单导入
 
+用户确认直播仅用于测试，允许停止。boot `b9e158be` 于 2643.30 秒发一次 Stop，随后无解码器、1080p60，原 `epg.preventupdateswhileplayingtv=true` 已核对。2661.435 秒 Kodi 未在播放，EPG 库已有 2,622 条、27 个导视表和 27 条覆盖当时的节目。五个正控频道分别返回 112、81、71、57、80 条。同一 Kodi 未重启，直到取样仍只有 01:37:29 那次插件发布。结果说明停播后可消费此前已发布的导视，收敛到直播期间的更新或导入条件。15 秒关闭设置的试验没有恢复，不能用停播结果宣称该开关单独解释全部现象。取消了尚未改动设置的直播等待脚本，保持空闲。原始证据为本地 `52440686862/sd-guide-{stop.jH2zkm,idle.NGNQ4Y}`。
+
+同一缓存中，M3U 将中央 4K 和 CCTV-2 分别标为 `CCTV4K超高清`、`CCTV-2高清`，XMLTV 的 ID 和显示名分别为 `CCTV4K`、`CCTV2`。北京 4K HDR／SDR 的 M3U ID 与名称均带完整版本后缀，XMLTV 只有 `北京卫视`，两档是否共享该节目表待节目源确认。当前未更改节目源或自动套用别名。原始核对为本地 `52440686862/sd-guide-aliases.9idJcM`。
+
+盒子维持空闲，02:07:42 又自然发布一次 XMLTV。约 3.4 秒后同 boot 的数据库读到 2,619 条、27 个导视频道及 27 条当前节目。五个正控继续有节目，其中内蒙古由 71 条更新为 70 条。中央 4K 和北京 4K HDR 仍为 0。无频道在播、静音、音量 0，未改网络或节目单设置。原始记录为本地 `52440686862/sd-guide-idle-refresh.5FtmaZ`。
+
 同 SD `52440686862`、boot `b9e158be`，设备时钟已校准，节目单路由走 wlan0，Kodi 保持静音北京 4K HDR。IPTV Simple 已载入 167 台，日志记 01:37:29 从验证后的 XMLTV 载入 27 个导视频道、2,662 个条目并发布。01:58 抽查 23 台的 `PVR.GetBroadcasts` 均返回 0，`Epg16.db` 有 167 个 EPG 表记录、0 个节目条目，167 个频道均开启 EPG。用缓存的源地址头之后的实际 XMLTV 内容核对，共 35,026 条、124 个导视 ID，解析时 117 条覆盖当前时间。三沙、云南、内蒙古、厦门、四川的 M3U 标识都有当前节目，故这五台构成导入链路的正控。中央 4K、北京 4K HDR／SDR 及 CCTV-2 的 M3U 精确标识在该缓存里没有条目，另记为映射或源覆盖缺口。
 
 固定 Kodi 的 `CPVREpgContainer::InterruptUpdate()` 会在直播且 `epg.preventupdateswhileplayingtv` 为真时阻止更新。2421.70–2438.06 秒保持北京 4K HDR，仅临时关闭该选项并回读生效，15 次轮询目标和五个正控仍为 0，随后恢复原值 true 并读回复核。这个短窗没有新的已确认 XMLTV 发布，不能据此排除只有与新通知同窗时该选项才影响导入。后续应先核对插件的更新通知是否到达 Kodi，再关联按频道取节目返回及数据库写入，保持原有直播和源条件，避免用未发生的刷新当有效对照。原始记录在本地 `52440686862/sd-guide-{live.2bQ9MC,coverage.vzoWhi,policy-test.NSD5Aq,db-state.Glcuo8}`。 [固定 Kodi 更新路径](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/pvr/epg/EpgContainer.cpp#L684)
