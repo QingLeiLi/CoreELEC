@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory(prefix='e900-idle-perf-') as td:
   macro='\n'.join('\n'.join(x for x in h.splitlines() if not x.startswith('#include')) for h in headers.values())
   c=r/(label+'.c');c.write_text(common+'\n'+macro+'\n'+main)
   exe=r/label
-  subprocess.run([shutil.which('clang') or 'cc','-O2','-std=gnu99','-Wall','-Wextra','-Werror','-Wno-unused-function','-Wno-unused-const-variable',*(['-DEXPECT_FAST'] if label=='fast' else []),str(c),'-o',str(exe)],check=True)
+  subprocess.run([shutil.which('clang') or 'cc','-O2','-std=gnu99','-Wall','-Wextra','-Werror','-Wno-unused-function','-Wno-unused-const-variable','-Wno-unused-parameter',*(['-DEXPECT_FAST'] if label=='fast' else []),str(c),'-o',str(exe)],check=True)
   result=subprocess.run([str(exe)],check=True,capture_output=True,text=True)
   outputs.append(result.stdout);print(label+': '+result.stderr.strip())
   if label=='fast':
