@@ -1,0 +1,122 @@
+diff --git a/drivers/common/media_clock/switch/amports_gate.c b/drivers/common/media_clock/switch/amports_gate.c
+--- a/drivers/common/media_clock/switch/amports_gate.c
++++ b/drivers/common/media_clock/switch/amports_gate.c
+@@ -21,11 +21,13 @@
+ #include <linux/kernel.h>
+ #include <linux/spinlock.h>
+ #include <linux/clk.h>
++#include <linux/of.h>
+ #include "amports_gate.h"
+ #include <linux/amlogic/media/utils/vdec_reg.h>
+ #include "../../../stream_input/amports/amports_priv.h"
+ #include "../../../frame_provider/decoder/utils/vdec.h"
+ #include "../clk/clk.h"
++#include "../../chips/decoder_cpu_ver_info.h"
+ 
+ 
+ #define DEBUG_REF 1
+@@ -118,27 +120,56 @@
+  *};
+  */
+ 
++static void amports_clock_gate_release(void *data)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(gates); i++) {
++		struct gate_switch_node *gate = &gates[i];
++
++		mutex_lock(&gate->mutex);
++		if (gate->prepared)
++			clk_disable_unprepare(gate->clk);
++		gate->clk = NULL;
++		gate->ref_count = 0;
++		gate->prepared = false;
++		mutex_unlock(&gate->mutex);
++	}
++}
++
+ int amports_clock_gate_init(struct device *dev)
+ {
+-	int i;
+-
+-	for (i = 0; i < sizeof(gates) / sizeof(struct gate_switch_node); i++) {
+-		gates[i].clk = devm_clk_get(dev, gates[i].name);
+-		if (IS_ERR_OR_NULL(gates[i].clk)) {
+-			gates[i].clk = NULL;
+-			pr_info("get gate %s control failed %p\n",
+-				gates[i].name,
+-				gates[i].clk);
+-		} else {
+-			pr_info("get gate %s control ok %p\n",
+-				gates[i].name,
+-				gates[i].clk);
+-		}
++	struct clk *clocks[ARRAY_SIZE(gates)];
++	int i, ret;
++
++	for (i = 0; i < ARRAY_SIZE(gates); i++) {
++		const char *name = gates[i].name;
++
++		clocks[i] = devm_clk_get(dev, name);
++		if (!IS_ERR_OR_NULL(clocks[i]))
++			continue;
++
++		ret = clocks[i] ? PTR_ERR(clocks[i]) : -ENOENT;
++		if (ret == -EPROBE_DEFER)
++			return ret;
++		if (get_cpu_major_id() == AM_MESON_CPU_MAJOR_ID_GXLX2 &&
++		    of_property_match_string(dev->of_node, "clock-names", name) >= 0) {
++			dev_err(dev, "Failed to get clock %s: %d\n", name, ret);
++			return ret;
++		}
++		clocks[i] = NULL;
++	}
++
++	ret = devm_add_action(dev, amports_clock_gate_release, NULL);
++	if (ret)
++		return ret;
++
++	for (i = 0; i < ARRAY_SIZE(gates); i++) {
++		mutex_init(&gates[i].mutex);
+ 		gates[i].ref_count = 0;
+ 		gates[i].prepared = false;
+-		mutex_init(&gates[i].mutex);
+-	}
+-
++		gates[i].clk = clocks[i];
++	}
+ 	set_clock_gate(gates, ARRAY_SIZE(gates));
+ 
+ 	return 0;
+@@ -151,7 +182,7 @@
+ 	int ret;
+ 
+ 	mutex_lock(&gate->mutex);
+-	ret = amports_gate_update_locked(gate, enable, checked);
++	ret = gate->clk ? amports_gate_update_locked(gate, enable, checked) : 0;
+ 	mutex_unlock(&gate->mutex);
+ 
+ 	return ret;
+diff --git a/drivers/stream_input/amports/amstream.c b/drivers/stream_input/amports/amstream.c
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -4732,6 +4732,10 @@
+  *		return r;
+  *	}
+  */
++	r = amports_clock_gate_init(&pdev->dev);
++	if (r)
++		return r;
++
+ 	r = class_register(&amstream_class);
+ 	if (r) {
+ 		pr_err("amstream class create fail.\n");
+@@ -4767,7 +4771,6 @@
+ 	init_waitqueue_head(&amstream_userdata_wait);
+ 	reset_canuse_buferlevel(10000);
+ 	amstream_pdev = pdev;
+-	amports_clock_gate_init(&amstream_pdev->dev);
+ 
+ 	/*prealloc fetch buf to avoid no continue buffer later...*/
+ 	stbuf_fetch_init();

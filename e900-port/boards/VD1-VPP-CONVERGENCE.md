@@ -487,6 +487,8 @@ media 0022 新增可检查的核心引用入口，并让 V4L2 在 PM domain 返�
 
 media 0023 将供电错误传播接到 amstream。MPTS 打开先尝试 HEVC 再尝试 VDEC，后者失败时归还前者本次所取得的引用，再释放时钟和解码实例。H.264 4K 的独立 HEVC 引用仅在成功后记账，失败时在初始化解码器之前返回。主机编译实际打开、供电和视频初始化函数，验证两核分别失败、另一持有者引用保留、双实例清理、H.264 4K 失败后重试，以及仅音频入口。夹具在 `e900-port/local/whitebox/media-gate/amstream/check-power.py`。ARM、实机和 legacy 后端的错误传播待验。
 
+复核 `52045982509` 实际 DTB，E900 解码核心匹配 `amlogic, vdec` 的 legacy 后端，`mesonstream` 声明三路 stream gate 及 VDEC、HCODEC、HEVC 前端 mux，未声明 HEVC 后端。原共享时钟查找会把 provider 延迟和缺钟合并为空指针并继续发布。media 0024 保留 `-EPROBE_DEFER`，GXLX2 已声明时钟的其他错误也直接返回，未声明的允许为空。查找完整后才发布表，amstream 在注册对外设备前检查。主机覆盖延迟、声明项失败、可选缺失、devres 注册失败和清理后重探，固定内核头确认提供 `devm_add_action()`。夹具在 `e900-port/local/whitebox/media-gate/lookup/check.py`。ARM、实机及 legacy 上电阶段的错误回滚待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。
