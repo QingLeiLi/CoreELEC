@@ -19,7 +19,8 @@ FIELDS = 'index generation stamp source kind session phase batch handle reg valu
 PHASES = {'first': 1, 'stop': 2, 'replay': 3}
 FLASH_WATCH_SECONDS = 20
 FLASH_ROLL_SECONDS = 180
-SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write', 5: 'safe_read'}
+SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write',
+           5: 'safe_read', 6: 'osd_completion_table'}
 EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
           9: 'hdr_submitted', 10: 'hdr_disabled', 11: 'dcu_entry', 12: 'dcu_exit',
@@ -79,7 +80,9 @@ def decode(pages, expected):
                 raise ValueError('Invalid source/kind/phase')
             if rows and row['stamp'] < rows[-1]['stamp']:
                 raise ValueError('Reversed kernel timestamps')
-            if row['source'] in (2, 3) and row['kind'] in (3, 4, 5, 6):
+            if row['source'] == 6 and row['kind'] not in (3, 4):
+                raise ValueError('Invalid OSD completion table event')
+            if row['source'] in (2, 3, 6) and row['kind'] in (3, 4, 5, 6):
                 key = (row['source'], row['handle'], row['batch'])
                 if not row['batch']:
                     raise ValueError('Writer table missing batch identity')
@@ -95,6 +98,8 @@ def decode(pages, expected):
                     if row['kind'] == 4:
                         if not (0 <= row['aux'] < batch['total']) or (not batch['mutable'] and row['aux'] <= batch['last_item']):
                             raise ValueError('Out-of-order/invalid table word')
+                        if row['source'] == 6 and (row['aux'] != batch['last_item']+1 or row['aux'] >= 32):
+                            raise ValueError('Invalid OSD completion table prefix')
                         batch['last_item'] = row['aux']
                     else:
                         batch['terminal'] = True
@@ -582,6 +587,7 @@ def submissions(doc, hz=None):
     boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
     batches = {}
     timeline = []
+    osd_tables = {}
     for row in rows:
         source, kind = row['source'], row['kind']
         if source in (2, 3) and kind in (3, 4, 5, 6):
@@ -598,6 +604,14 @@ def submissions(doc, hz=None):
                 timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
         elif source == 4 and kind in (4, 6):
             timeline.append(dict(row, writer=SOURCES[source], operation=KINDS[kind]))
+        elif source == 6:
+            key = row['handle'], row['batch']
+            if kind == 3:
+                osd_tables[key] = {'observed': row, 'words': []}
+            else:
+                osd_tables[key]['words'].append(row)
+    for table in osd_tables.values():
+        table['complete'] = len(table['words']) == table['observed']['aux']
     alignment = clock_alignment(anchor, freeze_anchor, hz)
     if alignment['status'] == 'compatible_anchors':
         for entry in timeline:
@@ -608,8 +622,10 @@ def submissions(doc, hz=None):
             'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
             'visual_report': doc.get('visual_report'),
             'timeline': timeline,
+            'osd_completion_tables': list(osd_tables.values()),
             'limitations': ['This is the selected submission timeline, in recorder index order.',
                             'Word values and later in-place OSD edits remain in the frozen export.',
+                            'OSD completion tables are the CPU view at the IRQ hook, not proof of the DMA stream or pixels.',
                             'A missing terminal means none was recorded in this window.',
                             'Time estimates assume regular jiffies progression between both anchors.',
                             'Preparation, IRQ and endpoint state do not establish latch time or displayed pixels.']}

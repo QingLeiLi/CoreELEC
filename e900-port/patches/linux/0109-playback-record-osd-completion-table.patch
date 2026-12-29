@@ -1,0 +1,56 @@
+--- a/drivers/amlogic/media/osd/osd_rdma.c
++++ b/drivers/amlogic/media/osd/osd_rdma.c
+@@ -146,6 +146,35 @@
+ 	WRITE_ONCE(e900_osd_batch, batch);
+ }
+ 
++static bool gxlx2_playback_osd_table;
++module_param_named(gxlx2_playback_osd_table, gxlx2_playback_osd_table, bool, 0600);
++MODULE_PARM_DESC(gxlx2_playback_osd_table,
++	"Record the bounded CPU table at OSD completion during playback capture");
++
++static void e900_osd_trace_table(u32 status)
++{
++	unsigned long flags;
++	unsigned int i, count;
++	u32 batch;
++
++	if (!READ_ONCE(gxlx2_playback_osd_table) || !e900_playback_active())
++		return;
++	spin_lock_irqsave(&rdma_lock, flags);
++	count = item_count;
++	/* CPU view of the private table at completion. This is not the
++	 * executed DMA stream. Retain the full count if the prefix is clipped.
++	 */
++	if (rdma_table && count) {
++		batch = e900_playback_begin(E900_PB_OSD_TABLE,
++			OSD_RDMA_CHANNEL_INDEX, status, count);
++		for (i = 0; batch && i < count && i < 32; i++)
++			e900_playback_note(E900_PB_OSD_TABLE, E900_PB_WORD, 0,
++				batch, OSD_RDMA_CHANNEL_INDEX, rdma_table[i].addr,
++				rdma_table[i].val, i);
++	}
++	spin_unlock_irqrestore(&rdma_lock, flags);
++}
++
+ static void e900_osd_trace_irq(u32 status)
+ {
+ 	u32 batch = xchg(&e900_osd_batch, 0);
+@@ -154,6 +183,7 @@
+ 		e900_playback_note(E900_PB_OSD_RDMA, E900_PB_IRQ, 0,
+ 			batch, OSD_RDMA_CHANNEL_INDEX, 0,
+ 			status, item_count);
++	e900_osd_trace_table(status);
+ }
+ 
+ static inline void reset_rdma_table(void)
+--- a/include/linux/amlogic/media/registers/e900_debug.h
++++ b/include/linux/amlogic/media/registers/e900_debug.h
+@@ -73,6 +73,7 @@
+ #define E900_PB_OSD_RDMA 3
+ #define E900_PB_DIRECT 4
+ #define E900_PB_SAFE_READ 5
++#define E900_PB_OSD_TABLE 6
+ #define E900_PB_MARKER 1
+ #define E900_PB_STATE 2
+ #define E900_PB_PREPARE 3

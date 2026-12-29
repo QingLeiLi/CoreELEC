@@ -516,6 +516,10 @@ USB `52045982509` 的构建清单包含 Kodi 0009，补丁 SHA-256 与源码一�
 
 当前 SD 的 `tvin_vdin` 回环诊断参数存在且为 N。按既有取点校准记录，硬解回环曾返回旧底图，无法把该取点直接当成当前合成帧。后续核对 OSD 私有表未覆盖的表项和 GUI 缓冲翻页，优先对比首次异常前的合成状态。若要分辨盒子输出与电视侧，需有可对齐的外部 HDMI 实际画面及电视画面对照。现有实拍已足以确定本轮目视类型，暂不要求再拍同样的现象。这轮保持播放，未开启 VDIN。
 
+固定源码确认，私有表首尾两条来自 `reset_rdma_table()` 的开始及完成标记。中间表项可由重建、后续写入或恢复路径产生，不能从旧记录推算值。普通 framebuffer 翻页入口 `osd_pan_display_hw()` 在偏移改变时请求 `DISP_GEOMETRY`，实际几何写入由后续显示更新处理；目前没有这次闪屏时翻页是否发生的证据。
+
+Linux 0109 可随下一次 decoder 构建一起验证。它在 OSD 完成回调内、重建表前按现有锁取软件表快照，记录最多 32 项及实际项数。`/sys/module/fb/parameters/gxlx2_playback_osd_table` 默认关闭，须与 playback recorder 同时开启才采集。沿用已有 IRQ 状态，只读驱动内存。离线报告独立标出完整或截断的软件表。主机用固定源码验证关闭、空表、14 项及超过上限的行为，同时复跑原有播放分析及会话检查。待 ARM 和实机，先确认正常参考里能够识别几何项和有意翻页产生的更新，再维持同配置捕获同类目视闪屏。若项数超过上限、录制溢出或翻页对照未命中，保留数据并停止归因。软件表不能证明 DMA 已执行其中的具体值，也不包含最终扫描像素。
+
 #### 双网络开机对照
 
 固定 ConnMan 1.43 的 `auto_connect_service()` 处理按有线优先排列的服务。如果当前已连接或正在连接的技术不在 `AlwaysConnectedTechnologies` 内且没有活动连接会话，过程可以提前结束；正在连接其它技术时，也会跳过未标记 always-connected 的候选。这条源码路径与本机开机有线在线而已保存 Wi-Fi 留在 idle 的现象吻合，需通过配置对照验证。候选在 `[General]` 只设 `AlwaysConnectedTechnologies = ethernet,wifi`，包含两种技术以覆盖已先连接的有线和后续 Wi-Fi。已从设备实际 `/etc/connman/main.conf` 生成本地 `52440686862/sd-connman-dual.wO3YOG/connman-main.trial.conf`，核对仅此一项不同。当前无 `/storage/.config/connman_main.conf` 覆盖，尚未安装候选。

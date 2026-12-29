@@ -84,6 +84,23 @@ else:
     raise AssertionError('Overflowed submission timeline accepted')
 print('PASS: steady capture retains ordered video and OSD submissions without a size transition')
 
+for total, captured in ((14, 14), (40, 32), (14, 4)):
+    observed = dict(row(0, 1, 0, 0, 3), source=6, handle=3, aux=total)
+    words = [dict(observed, index=i+1, stamp=101+i, kind=4, reg=0x1a3a+i, aux=i)
+             for i in range(captured)]
+    view = dict(doc(1, []), schema=1, records=[observed, *words], pages=pages([observed, *words]))
+    view['state']['count'] = captured+1
+    table, = M['submissions'](view)['osd_completion_tables']
+    assert table == {'observed': observed, 'words': words, 'complete': captured == total}
+    words[0]['aux'] = 1
+    try:
+        M['decode'](pages([observed, *words]), view['state'])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Missing leading OSD completion table word accepted')
+print('PASS: OSD CPU table, truncation and interrupted export are reported separately')
+
 # Audited TX reads never run config/AVMUTE on an inactive or disconnected output.
 context = {'global':'1','disable':'0','decoder':'ammvdec_h264','mode':'1080p60hz'}
 calls=[]
