@@ -35,4 +35,8 @@
 
 ## 共享媒体时钟的请求归属
 
+固定媒体源码全树调用点包括 amstream 文件会话及缓冲状态读取、V4L2 适配层、TS parser、DVB、JPEG/H.264/H.265 编码器、旧平台解码调试读取及解码器电源的 mux 操作。amstream 和 TS parser 各自取得 `demux` 引用。`tsdemux_init()` 失败的调用方直接返回初始化错误，正常释放留给成功初始化的 parser。因此该函数自身必须在失败分支归还自己的引用。
+
+media 0011 将无 `fetchbuf` 的拒绝提前到启钟和寄存器操作之前，并在既有 PTS/IRQ 失败清理后归还 TS parser 的 `demux` 引用。主机编译固定源码实际 init/release 函数，保留另一调用方持有的 1 个引用。原版在无缓冲、视频 PTS、音频 PTS、parser IRQ、demux IRQ 五种失败后都遗留第二个引用。修复后均回到 1，无缓冲时寄存器操作由 22 次降到 0，正常初始化、失败后重试和释放对照通过。模拟仅替换时钟、IRQ、PTS 和寄存器操作，未验证硬件。测试在 `e900-port/local/whitebox/media-gate/tsdemux/`。共享 helper 的失败传播及其余调用者仍待分别验证。
+
 固定媒体源码 `60561618` 的 `amports_switch_gate` 丢弃内部返回，现行 amstream 和 V4L2 启动分支也未逐个保存 gate 是否成功。`52045982509` 的实际 `/mesonstream` 绑定包括 `parser_top`、`demux`、`vdec`，此问题与 DI 的可选时钟分开。主机执行固定源码的真实 gate 函数：首个 prepare 失败后，第二个请求不再启钟。另对照只在共享 helper 返回错误且不记失败引用的候选：第二个请求成功启钟，但第一个调用者仍按现有行为执行 release，会把第二个使用者的时钟关掉。原始对照 `e900-port/local/whitebox/media-gate/check.py`。因此错误传播须与调用者的逐 gate 持有记录和失败回滚一同验证，覆盖失败后重试、两使用者交错、缺失可选时钟、Stop/replay。仅改 helper 的候选保留为反例，未纳入 decoder。 [固定媒体 gate 实现](https://github.com/CoreELEC/media_modules-aml/blob/60561618f2bf154c1438d3c790b625ff01f215c3/drivers/common/media_clock/switch/amports_gate.c)

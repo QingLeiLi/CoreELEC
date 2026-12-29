@@ -1,0 +1,36 @@
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -466,6 +466,12 @@
+ 	u32 parser_sub_start_ptr;
+ 	u32 parser_sub_end_ptr;
+ 	u32 parser_sub_rp;
++
++	if (!fetchbuf) {
++		pr_info("%s: no fetchbuf\n", __func__);
++		return -ENOMEM;
++	}
++
+ 	pcrvideo_valid = 0;
+ 	pcraudio_valid = 0;
+ 	pcr_init_flag = 0;
+@@ -547,11 +553,6 @@
+ 		WRITE_DEMUX_REG(DEMUX_CONTROL,
+ 				(1 << STB_DEMUX_ENABLE) |
+ 				(1 << KEEP_DUPLICATE_PACKAGE));
+-	}
+-
+-	if (fetchbuf == 0) {
+-		pr_info("%s: no fetchbuf\n", __func__);
+-		return -ENOMEM;
+ 	}
+ 
+ 	/* hook stream buffer with PARSER */
+@@ -718,6 +719,7 @@
+ 		/* #endif */
+ 		pts_stop(PTS_TYPE_VIDEO);
+ err1:
++	amports_switch_gate("demux", 0);
+ 	pr_info("TS Demux init failed.\n");
+ 	return -ENOENT;
+ }
