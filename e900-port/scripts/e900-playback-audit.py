@@ -104,9 +104,12 @@ def decode(pages, expected):
     return rows
 
 
-def new_json(path, value):
+def new_json(path, value, compact=False):
     with path.open('x') as stream:
-        json.dump(value, stream, indent=2)
+        if compact:
+            stream.write(json.dumps(value, separators=(',', ':')))
+        else:
+            json.dump(value, stream, indent=2)
         stream.write('\n')
 
 
@@ -177,7 +180,7 @@ def arm(run, phase):
     print(json.dumps({'phase': phase, 'generation': armed['generation'], 'action': 'armed; perform only the separately authorized media action, then freeze promptly'}))
 
 
-def freeze(run, phase, hdmi=False, visual_report_ns=None):
+def freeze(run, phase, hdmi=False, visual_report_ns=None, prefix_pages=None):
     owner = json.loads((run/(phase+'.owner.json')).read_text())
     if owner['boot_id'] != BOOT.read_text().strip():
         raise RuntimeError('Boot changed; do not touch this recorder')
@@ -205,19 +208,24 @@ def freeze(run, phase, hdmi=False, visual_report_ns=None):
         except (OSError, subprocess.SubprocessError) as error:
             visual.update(observer_status='signal_failed', detail=str(error))
         visual['signal_boottime_ns'] = [signal_start, time.clock_gettime_ns(time.CLOCK_BOOTTIME)]
-    pages = []
+    pages = prefix_pages if prefix_pages is not None else []
     # Kernel page size is 8 rows, matching the existing selected-table exporter.
-    for page in range((before['count']+7)//8):
+    for page in range(len(pages), (before['count']+7)//8):
         write('page', page)
         pages.append(read('data'))
     if state(read('scan')) != before:
         raise RuntimeError('State changed during export')
-    rows = decode(pages, before)
     after = snapshot()
     if after['boot_id'] != owner['boot_id']:
         raise RuntimeError('Boot changed during export')
     report = {'schema': 1, 'boot_id': owner['boot_id'], 'phase': phase,
-              'state': before, 'pages': pages, 'records': rows, 'after': after}
+              'state': before, 'pages': pages, 'after': after}
+    if prefix_pages is None:
+        report['records'] = decode(pages, before)
+    else:
+        # Let the offline reports decode and validate the rolling raw export.
+        # Parsing every row on the box would extend the gap before re-arm.
+        report['raw_only'] = True
     if 'arm_boottime_ns' in owner:
         report['arm_boottime_ns'] = owner['arm_boottime_ns']
     if freeze_ns is not None:
@@ -228,10 +236,37 @@ def freeze(run, phase, hdmi=False, visual_report_ns=None):
         report['hdmi'] = hdmi_snapshot(after) if phase != 'stop' else {'status': 'skipped_real_stop'}
     if state(read('scan')) != before:
         raise RuntimeError('State changed during endpoint collection')
-    new_json(run/(phase+'.json'), report)
-    print(json.dumps({'phase': phase, 'rows': len(rows), 'overflow': before['overflow']}))
+    new_json(run/(phase+'.json'), report, compact=prefix_pages is not None)
+    print(json.dumps({'phase': phase, 'rows': before['count'], 'overflow': before['overflow']}))
     return {'recorder': before, 'arm_boottime_ns': report.get('arm_boottime_ns'),
             'freeze_boottime_ns': freeze_ns}
+
+
+def await_flash(deadline, generation, prefix_pages):
+    while True:
+        remaining = deadline - time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+        if remaining <= 0:
+            return 'time_limit', None
+        timeout = remaining / 10**9
+        if prefix_pages is not None:
+            timeout = min(timeout, 0.025)
+        if select.select([sys.stdin], [], [], timeout)[0]:
+            if not sys.stdin.readline():
+                return 'input_closed', None
+            return 'visual_report', time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+        if prefix_pages is None:
+            return 'time_limit', None
+        live = state(read('scan'))
+        if live['generation'] != generation or live['status'] != 1:
+            return 'recorder_inactive', None
+        # Full pages are immutable within this generation. Bound each read
+        # batch so terminal input gets another chance before the next batch.
+        stop = min(deadline, time.clock_gettime_ns(time.CLOCK_BOOTTIME) + 50_000_000)
+        while len(prefix_pages) < live['count'] // 8:
+            if time.clock_gettime_ns(time.CLOCK_BOOTTIME) >= stop:
+                break
+            write('page', len(prefix_pages))
+            prefix_pages.append(read('data'))
 
 
 def watch_flash_window(run, seconds, stop_ns=None):
@@ -239,25 +274,18 @@ def watch_flash_window(run, seconds, stop_ns=None):
     arm(run, 'first')
     outcome = 'interrupted'
     visual_report_ns = None
+    prefix_pages = [] if stop_ns is not None else None
     try:
         owner = json.loads((run/'first.owner.json').read_text())
         deadline = owner['arm_boottime_ns'][1] + seconds * 10**9
         if stop_ns is not None:
             deadline = min(deadline, stop_ns)
         print('Watching for a visible flash. Press Enter to freeze.', flush=True)
-        remaining = max(0, deadline - time.clock_gettime_ns(time.CLOCK_BOOTTIME))
-        if remaining and select.select([sys.stdin], [], [], remaining / 10**9)[0]:
-            if sys.stdin.readline():
-                visual_report_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
-                outcome = 'visual_report'
-            else:
-                outcome = 'input_closed'
-        else:
-            outcome = 'time_limit'
+        outcome, visual_report_ns = await_flash(deadline, owner['generation'], prefix_pages)
     except KeyboardInterrupt:
         pass
     finally:
-        capture = freeze(run, 'first', visual_report_ns=visual_report_ns)
+        capture = freeze(run, 'first', visual_report_ns=visual_report_ns, prefix_pages=prefix_pages)
     return outcome, capture
 
 
@@ -492,7 +520,7 @@ def frozen_capture(doc):
             or scan['status'] != 2 or scan['overflow']):
         raise ValueError('Expected a single boot and a complete frozen export')
     rows = decode(doc['pages'], scan)
-    if rows != doc['records']:
+    if ('records' in doc or doc.get('raw_only') is not True) and rows != doc.get('records'):
         raise ValueError('Altered derived records')
     anchor = None
     if 'arm_boottime_ns' in doc:

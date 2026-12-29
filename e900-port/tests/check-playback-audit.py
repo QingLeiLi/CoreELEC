@@ -350,6 +350,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert frozen['visual_report']['report_boottime_ns'] == 97500000
     assert frozen['visual_report']['observer_status'] == 'signal_failed'
     assert frozen['visual_report']['signal_boottime_ns'] == [98600000, 99500000]
+    (root/'first.json').unlink()
+
+    def no_page_read(name):
+        assert name == 'scan'
+        return read_capture(name)
+
+    with patch.dict(freeze.__globals__, BOOT=boot_file, read=no_page_read,
+                    snapshot=lambda: {'boot_id': 'boot'}):
+        freeze(root, 'first', prefix_pages=list(export['pages']))
+    raw_only = json.loads((root/'first.json').read_text())
+    assert raw_only['raw_only'] and 'records' not in raw_only
+    assert M['frozen_capture'](raw_only)[2] == export['records']
 print('PASS: freeze rejects recorder replacement during endpoint collection')
 
 with tempfile.TemporaryDirectory() as folder:
@@ -358,7 +370,7 @@ with tempfile.TemporaryDirectory() as folder:
                                  ('input_closed', True, '')):
         root = Path(folder)/outcome
         root.mkdir()
-        (root/'first.owner.json').write_text(json.dumps({'arm_boottime_ns': [500, 600]}))
+        (root/'first.owner.json').write_text(json.dumps({'generation': 4, 'arm_boottime_ns': [500, 600]}))
         clock = iter([1000, 1100])
         with patch.dict(watch.__globals__) as namespace, \
                 patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
@@ -372,7 +384,8 @@ with tempfile.TemporaryDirectory() as folder:
             watch(root, 20)
             poll.assert_called_once_with([M['sys'].stdin], [], [], (20 * 10**9 - 400) / 10**9)
         assert called == [(root, 'first'), ((root, 'first'),
-                          {'visual_report_ns': 1100 if outcome == 'visual_report' else None})]
+                          {'visual_report_ns': 1100 if outcome == 'visual_report' else None,
+                           'prefix_pages': None})]
         assert json.loads((root/'watch.json').read_text())['outcome'] == outcome
 print('PASS: mark/freeze ordering, observer failure, watch deadline and closed input')
 
@@ -403,3 +416,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert windows[1]['gap_bounds_ns'] == [220, 301]
     assert windows[1]['outcome'] == 'visual_report'
 print('PASS: rolling flash capture retains the last two generations and reports switch gaps')
+
+poll_flash = M['await_flash']
+prefix = []
+written = []
+with patch.dict(poll_flash.__globals__, read=lambda name:
+                'generation=4 status=1 count=9 capacity=65536 overflow=0 phase=1'
+                if name == 'scan' else 'full page',
+                write=lambda *args: written.append(args)), \
+        patch.object(M['select'], 'select', side_effect=[([], [], []), ([1], [], [])]), \
+        patch.object(M['sys'], 'stdin', io.StringIO('\n')), \
+        patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
+        patch.object(M['time'], 'clock_gettime_ns', return_value=1):
+    assert poll_flash(100_000_000, 4, prefix) == ('visual_report', 1)
+assert prefix == ['full page'] and written == [('page', 0)]
+print('PASS: live drain prefetches only complete pages and freeze reuses them')
