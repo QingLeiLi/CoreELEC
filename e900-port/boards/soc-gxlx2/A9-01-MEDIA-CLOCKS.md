@@ -35,6 +35,8 @@
 
 ## 共享媒体时钟的请求归属
 
+`vdec_init()` 的 TS stream buffer 初始化失败后，amstream 的 `video_port_init()` 会执行 `vdec_release()`。它根据 `vbuf.ops` 调用 TS 释放回调，即使初始化从未成功。在 media 0011–0012 上，失败路径已归还本次取得的 `demux` 引用，原回调再次归还，可能减掉 amstream 或另一持有者的引用。media 0013 用成功路径最后设置的 `BUF_FLAG_IN_USE` 判断是否应停 PCR 和释放 TS parser。失败时仍释放已分配的本地缓冲。固定源码主机注入缓冲分配失败与 demux 初始化失败，验证另一持有者的引用保持 1，PCR 未被误停，内部缓冲释放一次，外部缓冲保持。正常释放和重复释放对照通过。主机夹具位于 `e900-port/local/whitebox/media-gate/tsdemux/check-release.py`，ARM 与实机待验。
+
 media 0012 补齐 TS parser 在内建 demux IRQ 注册失败后的清理。固定源码主机对照在 0011 基线上复现 demux 中断掩码已打开、parser 回调摘除时中断仍打开。修复后仅在 demux 注册成功后开其掩码，失败则先关闭 parser 中断、清除两个 hole 寄存器，再摘除已注册的 parser 回调。主机覆盖失败后重试、正常释放及 0011 的时钟引用保持。外部 DVB 回调走独立分支，仍需单独核对。原始对照在 `e900-port/local/whitebox/media-gate/tsdemux/check-irq.py`。ARM 与实机待验。
 
 固定媒体源码全树调用点包括 amstream 文件会话及缓冲状态读取、V4L2 适配层、TS parser、DVB、JPEG/H.264/H.265 编码器、旧平台解码调试读取及解码器电源的 mux 操作。amstream 和 TS parser 各自取得 `demux` 引用。`tsdemux_init()` 失败的调用方直接返回初始化错误，正常释放留给成功初始化的 parser。因此该函数自身必须在失败分支归还自己的引用。

@@ -1,0 +1,22 @@
+diff --git a/drivers/stream_input/parser/tsdemux.c b/drivers/stream_input/parser/tsdemux.c
+--- a/drivers/stream_input/parser/tsdemux.c
++++ b/drivers/stream_input/parser/tsdemux.c
+@@ -1294,11 +1294,13 @@
+ 
+ static void tsparser_stbuf_release(struct stream_buf_s *stbuf)
+ {
+-	tsync_pcr_stop();
+-
+-	tsdemux_release();
+-
+-	stbuf_release(stbuf);
++	if (stbuf->flag & BUF_FLAG_IN_USE) {
++		tsync_pcr_stop();
++		tsdemux_release();
++		stbuf_release(stbuf);
++	} else if ((stbuf->flag & BUF_FLAG_ALLOC) && stbuf->buf_start) {
++		stbuf_release(stbuf);
++	}
+ }
+ 
+ static struct stream_buf_ops tsparser_stbuf_ops = {
