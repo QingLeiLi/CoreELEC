@@ -1,0 +1,148 @@
+diff --git a/drivers/frame_provider/decoder/h264/vh264.c b/drivers/frame_provider/decoder/h264/vh264.c
+--- a/drivers/frame_provider/decoder/h264/vh264.c
++++ b/drivers/frame_provider/decoder/h264/vh264.c
+@@ -4035,6 +4035,8 @@
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
+ 
++	cancel_work_sync(&set_clk_work);
++
+ 	if (stat & STAT_VF_HOOK) {
+ 		if (mode == MODE_FULL) {
+ 			if (fr_hint_status == VDEC_HINTED)
+@@ -4325,6 +4327,7 @@
+ 
+ 	is_reset = 0;
+ 	clk_adj_frame_count = 0;
++	INIT_WORK(&set_clk_work, vh264_set_clk);
+ 	if (vh264_init() < 0) {
+ 		pr_info("\namvdec_h264 init failed.\n");
+ 		kfree(gvs);
+@@ -4346,7 +4349,6 @@
+ 	INIT_WORK(&stream_switching_work, stream_switching_do);
+ 	INIT_WORK(&set_parameter_work, vh264_set_params);
+ 	INIT_WORK(&notify_work, vh264_notify_work);
+-	INIT_WORK(&set_clk_work, vh264_set_clk);
+ 	INIT_WORK(&userdata_push_work, userdata_push_do_work);
+ 	INIT_WORK(&qos_work, qos_do_work);
+ 
+@@ -4388,7 +4390,6 @@
+ #endif
+ 	kfree(gvs);
+ 	gvs = NULL;
+-	cancel_work_sync(&set_clk_work);
+ 	mutex_unlock(&vh264_mutex);
+ 	return 0;
+ }
+diff --git a/drivers/frame_provider/decoder/h264/vh264_4k2k.c b/drivers/frame_provider/decoder/h264/vh264_4k2k.c
+--- a/drivers/frame_provider/decoder/h264/vh264_4k2k.c
++++ b/drivers/frame_provider/decoder/h264/vh264_4k2k.c
+@@ -1583,6 +1583,8 @@
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
+ 
++	cancel_work_sync(&set_clk_work);
++
+ 	if (stat & STAT_VF_HOOK) {
+ 		vf_notify_receiver(PROVIDER_NAME,
+ 				VFRAME_EVENT_PROVIDER_FR_END_HINT, NULL);
+@@ -1682,6 +1684,7 @@
+ 	if (H264_4K2K_SINGLE_CORE)
+ 		pdata->set_trickmode = vh264_4k2k_set_trickmode;
+ 
++	INIT_WORK(&set_clk_work, vh264_4k2k_set_clk);
+ 	if (vh264_4k2k_init() < 0) {
+ 		pr_info("\namvdec_h264_4k2k init failed.\n");
+ 		mutex_unlock(&vh264_4k2k_mutex);
+@@ -1699,7 +1702,6 @@
+ 	/*set the max clk for smooth playing...*/
+ 		vdec_source_changed(VFORMAT_H264_4K2K,
+ 				4096, 2048, 30);
+-	INIT_WORK(&set_clk_work, vh264_4k2k_set_clk);
+ 
+ 	atomic_set(&vh264_4k2k_active, 1);
+ 	mutex_unlock(&vh264_4k2k_mutex);
+@@ -1710,7 +1712,6 @@
+ static int amvdec_h264_4k2k_remove(struct platform_device *pdev)
+ {
+ 	cancel_work_sync(&alloc_work);
+-	cancel_work_sync(&set_clk_work);
+ 	mutex_lock(&vh264_4k2k_mutex);
+ 	atomic_set(&vh264_4k2k_active, 0);
+ 
+diff --git a/drivers/frame_provider/decoder/h264/vh264_mvc.c b/drivers/frame_provider/decoder/h264/vh264_mvc.c
+--- a/drivers/frame_provider/decoder/h264/vh264_mvc.c
++++ b/drivers/frame_provider/decoder/h264/vh264_mvc.c
+@@ -1650,6 +1650,8 @@
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
+ 
++	cancel_work_sync(&set_clk_work);
++
+ 	if (stat & STAT_VF_HOOK) {
+ 		ulong flags;
+ 
+@@ -1728,6 +1730,7 @@
+ 		return -ENOMEM;
+ 	buffer_spec1 = &buffer_spec0[MAX_BMMU_BUFFER_NUM];
+ 
++	INIT_WORK(&set_clk_work, vh264_mvc_set_clk);
+ 	if (vh264mvc_init() < 0) {
+ 		pr_info("\namvdec_h264mvc init failed.\n");
+ 		kfree(gvs);
+@@ -1739,7 +1742,6 @@
+ 	}
+ 
+ 	INIT_WORK(&error_wd_work, error_do_work);
+-	INIT_WORK(&set_clk_work, vh264_mvc_set_clk);
+ 	spin_lock_init(&mvc_rp_lock);
+ 
+ 	vdec = pdata;
+@@ -1758,7 +1760,6 @@
+ 	pr_info("amvdec_h264mvc_remove\n");
+ 	cancel_work_sync(&alloc_work);
+ 	cancel_work_sync(&error_wd_work);
+-	cancel_work_sync(&set_clk_work);
+ 	vh264mvc_stop();
+ 	frame_width = 0;
+ 	frame_height = 0;
+diff --git a/drivers/frame_provider/decoder/real/vreal.c b/drivers/frame_provider/decoder/real/vreal.c
+--- a/drivers/frame_provider/decoder/real/vreal.c
++++ b/drivers/frame_provider/decoder/real/vreal.c
+@@ -957,7 +957,6 @@
+ 
+ static int amvdec_real_remove(struct platform_device *pdev)
+ {
+-	cancel_work_sync(&set_clk_work);
+ 	if (stat & STAT_VDEC_RUN) {
+ 		amvdec_stop();
+ 		stat &= ~STAT_VDEC_RUN;
+@@ -972,6 +971,8 @@
+ 		del_timer_sync(&recycle_timer);
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
++
++	cancel_work_sync(&set_clk_work);
+ 
+ 	if (stat & STAT_VF_HOOK) {
+ 		if (!is_reset)
+diff --git a/drivers/frame_provider/decoder/avs/avs.c b/drivers/frame_provider/decoder/avs/avs.c
+--- a/drivers/frame_provider/decoder/avs/avs.c
++++ b/drivers/frame_provider/decoder/avs/avs.c
+@@ -1755,6 +1755,8 @@
+ 		del_timer_sync(&recycle_timer);
+ 		stat &= ~STAT_TIMER_ARM;
+ 	}
++
++	cancel_work_sync(&set_clk_work);
+ 	cancel_work_sync(&fatal_error_wd_work);
+ 	atomic_set(&error_handler_run, 0);
+ 
+@@ -1846,7 +1848,6 @@
+ 	gvs = NULL;
+ 	vdec = NULL;
+ 
+-	cancel_work_sync(&set_clk_work);
+ 	return 0;
+ }
+ 
