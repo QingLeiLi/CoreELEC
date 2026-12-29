@@ -497,6 +497,8 @@ media 0027 将 GXLX2 的 VDEC 和 HEVC 前端 DOS 内部 gate 写入移到 CCF �
 
 Linux 0103 修复 Meson 双路径 mux 在候选父时钟调频失败后仍返回成功并推荐切换到该路径的问题。固定 GXL provider 的 VDEC、HEVC 前端使用这一路径。主机对实际 `determine_rate` 注入拒绝，验证两个方向均保留原请求的父时钟与频率字段，同请求重试可选到正确候选。缺失候选直接报错。固定 CCF 在调频规划拒绝后返回 `-EINVAL`，不会进入此次外层提交。测试使用桩模拟候选 provider，未验证其内部部分写入或 prepare/enable。夹具为 `e900-port/local/whitebox/media-gate/legacy/check-provider.py`，ARM 与实机待验。 [Meson mux](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/clk/clk-mux.c#L129) · [CCF 调频](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/clk/clk.c#L1561)
 
+Linux 0104 处理 Meson mux 回读时尚未解析硬件所选父时钟的情况。固定 CCF 的索引查询可以返回 NULL，而 `clk_hw_get_rate()` 会直接解引用参数。旧双路径调频也会对无效选择值取模并向任意候选发出请求。主机从实际函数复现两个分支，修复后未解析的频率返回 0，无效选择返回 `-EINVAL`，正常读回和 0103 重试对照通过。GXL 的两路解码 mux 选择字段本身只有一位，未解析父时钟仍可能出现在 provider 注册阶段。夹具在 `e900-port/local/whitebox/media-gate/legacy/check-provider-parent.py`。候选 prepare/enable、提交及 ARM 实机待验。
+
 按 `7a03f1be62` 重跑五项播放取证检查、HDMI 监控和两项 Canvas 主机对照，均通过。固定 CoreELEC checkout 两次安装得到相同清单，135 个补丁落盘摘要与清单逐项一致。相对本地 `52045982509` 的清单，重编包为 ffmpeg、gpu-aml、kodi、linux、media_modules-aml、pvr.iptvsimple、uwe5631-aml。完整 ARM 构建和实机复验仍待执行。
 
 0094 白盒复核固定内核 `50c8e815` 的 HDMI 和 amlvideo。主机用同一个 amlvideo 实例及连续 QBUF，第一帧在显式启用且 HPD=0 时归还给上游，下一帧在 HPD=1 时进入原显示队列并发出通知。两帧各处理一次。复核时发现主机脚本按 `diff --git` 寻找补丁，漏应用只有 `--- a/` 文件头的 0056、0061、0062；改按实际旧文件头识别后，完整相关补丁链和 QBUF 对照均通过。HPD 读回及 QBUF 行为仍不能证明无 VSYNC 时持续出图或真实接屏恢复。

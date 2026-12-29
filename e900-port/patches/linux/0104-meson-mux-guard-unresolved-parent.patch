@@ -1,0 +1,22 @@
+diff --git a/drivers/amlogic/clk/clk-mux.c b/drivers/amlogic/clk/clk-mux.c
+--- a/drivers/amlogic/clk/clk-mux.c
++++ b/drivers/amlogic/clk/clk-mux.c
+@@ -119,6 +119,9 @@
+ 	index = meson_clk_mux_get_parent(hw);
+ 
+ 	parent_hw = clk_hw_get_parent_by_index(hw, index);
++	if (!parent_hw)
++		return 0;
++
+ 	new_parent_rate = clk_hw_get_rate(parent_hw);
+ 	if (new_parent_rate != parent_rate)
+ 		clk_set_parent(hw->clk, parent_hw->clk);
+@@ -139,6 +142,8 @@
+ 
+ 	if ((num_parents == 2) && (mux->flags == CLK_PARENT_ALTERNATE)) {
+ 		i = meson_clk_mux_get_parent(hw);
++		if (i >= num_parents)
++			return -EINVAL;
+ 		i = (i + 1) % 2;
+ 
+ 		best_parent = clk_hw_get_parent_by_index(hw, i);
