@@ -56,13 +56,24 @@ int video_decoder_release(struct aml_vdec_adapt *adapt);
 static struct stream_buf_s bufs[2] = {{BUF_TYPE_VIDEO, 0}, {BUF_TYPE_HEVC, 0}};
 static struct sysinfo size = {3840, 2160};
 static struct vdec_s decoder;
+enum {
+    FAIL_NONE, FAIL_CREATE, FAIL_BUFFER, FAIL_DECODER, FAIL_PARSER,
+    FAIL_UNSUPPORTED_CPU, FAIL_VDEC_POWER, FAIL_HEVC_POWER, FAIL_VDEC_GATE
+};
 static int cpu = 42, fail_at, live, gates, refs[2], buffers, parser, connects;
 static int destroys, releases;
 
 static int get_cpu_type(void) { return cpu; }
 static bool has_hevc_vdec(void) { return true; }
 static bool vdec_dual(struct vdec_s *d) { return !!d->slave; }
-static void vdec_poweron(enum vdec_type_e core) { refs[core]++; }
+static int vdec_power_get(enum vdec_type_e core)
+{
+    if ((fail_at == FAIL_VDEC_POWER && core == VDEC_1) ||
+        (fail_at == FAIL_HEVC_POWER && core == VDEC_HEVC))
+        return -ENODEV;
+    refs[core]++;
+    return 0;
+}
 static void vdec_poweroff(enum vdec_type_e core) { assert(refs[core] > 0); refs[core]--; }
 static void amports_switch_gate(const char *gate, int on)
 {
@@ -70,10 +81,17 @@ static void amports_switch_gate(const char *gate, int on)
     gates += on ? 1 : -1;
     assert(gates >= 0);
 }
+static int amports_enable_stream_gate(const char *gate)
+{
+    if (fail_at == FAIL_VDEC_GATE && !strcmp(gate, "vdec"))
+        return -EIO;
+    amports_switch_gate(gate, 1);
+    return 0;
+}
 static struct vdec_s *vdec_create(struct stream_port_s *port, struct vdec_s *master)
 {
     (void)master;
-    if (fail_at == 1)
+    if (fail_at == FAIL_CREATE)
         return NULL;
     assert(!live);
     live++;
@@ -96,7 +114,7 @@ static void set_vdec_properity(struct vdec_s *d, struct aml_vdec_adapt *a)
 static int stbuf_init(struct stream_buf_s *b, struct vdec_s *d)
 {
     assert(b && d && gates);
-    if (fail_at == 2)
+    if (fail_at == FAIL_BUFFER)
         return -EIO;
     buffers++;
     return 0;
@@ -105,12 +123,12 @@ static void stbuf_release(struct stream_buf_s *b) { assert(b && buffers-- == 1);
 static int vdec_init(struct vdec_s *d, int is_4k)
 {
     assert(d && is_4k && refs[VDEC_HEVC]);
-    return fail_at == 3 ? -EIO : 0;
+    return fail_at == FAIL_DECODER ? -EIO : 0;
 }
 static int esparser_init(struct stream_buf_s *b, struct vdec_s *d)
 {
     assert(b && d && buffers);
-    if (fail_at == 4)
+    if (fail_at == FAIL_PARSER)
         return -EIO;
     parser++;
     return 0;
@@ -121,28 +139,39 @@ static void esparser_release(struct stream_buf_s *b) { assert(b && parser-- == 1
 CASES = r"""
 int main(void)
 {
-    for (int failure = 1; failure <= 5; ++failure) {
+    const int expected_errors[] = {
+        [FAIL_CREATE] = -1,
+        [FAIL_BUFFER] = -EIO,
+        [FAIL_DECODER] = -EIO,
+        [FAIL_PARSER] = -EIO,
+        [FAIL_UNSUPPORTED_CPU] = -1,
+        [FAIL_VDEC_POWER] = -ENODEV,
+        [FAIL_HEVC_POWER] = -ENODEV,
+        [FAIL_VDEC_GATE] = -EIO,
+    };
+
+    for (int failure = FAIL_CREATE; failure <= FAIL_VDEC_GATE; ++failure) {
         struct aml_vdec_adapt adapt = {
             .port = {.type = PORT_TYPE_VIDEO | PORT_TYPE_ES, .vformat = VFORMAT_H264, .flag = 4}
         };
         fail_at = failure;
-        cpu = failure == 5 ? 5 : 42;
+        cpu = failure == FAIL_UNSUPPORTED_CPU ? 5 : 42;
         refs[VDEC_HEVC] = 1;  /* An unrelated owner stays powered. */
-        assert(video_decoder_init(&adapt) < 0);
+        assert(video_decoder_init(&adapt) == expected_errors[failure]);
         assert(adapt.port.flag == 4);
         assert(!adapt.vdec && !adapt.active_stream_buf && !adapt.decoder_power_mask);
         assert(!adapt.hardware_enabled && !adapt.decoder_init_started && !adapt.parser_ready);
         assert(!live && !gates && !buffers && !parser && !connects);
         assert(!refs[VDEC_1] && refs[VDEC_HEVC] == 1);
     }
-    assert(destroys == 2 && releases == 2);
+    assert(destroys == 5 && releases == 2);
 
     for (int frame = 0; frame <= 1; ++frame) {
         struct aml_vdec_adapt adapt = {
             .port = {.type = PORT_TYPE_VIDEO | (frame ? PORT_TYPE_FRAME : PORT_TYPE_ES),
                      .vformat = VFORMAT_H264}
         };
-        fail_at = 0;
+        fail_at = FAIL_NONE;
         cpu = 42;
         connects = 0;
         assert(!video_decoder_init(&adapt));
@@ -191,4 +220,4 @@ with tempfile.TemporaryDirectory(prefix="e900-v4l2-rollback-") as temporary:
                     str(test), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
 
-print("PASS: V4L2 allocation, hardware admission, buffer, decoder and parser failures unwind owned resources")
+print("PASS: V4L2 allocation, admission, clock, power, buffer, decoder and parser failures unwind owned resources")
