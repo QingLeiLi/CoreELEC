@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject incomplete/raw-tampered replay evidence; preserve repeated writes."""
 import copy
+import io
 import json
 from pathlib import Path
 import runpy
@@ -330,4 +331,46 @@ with tempfile.TemporaryDirectory() as folder:
             patch.object(M['time'], 'clock_gettime_ns', side_effect=lambda _: next(clock)):
         freeze(root, 'first')
     assert json.loads((root/'first.json').read_text())['freeze_boottime_ns'] == [98000000, 98500000]
+    (root/'first.json').unlink()
+    scan['status'] = 1
+
+    def signal_observer(command, **options):
+        assert scan['status'] == 2 and scan['generation'] == 1
+        assert command[-2:] == ['--signal=SIGUSR1', 'e900-iptv-events.service']
+        raise M['subprocess'].TimeoutExpired(command, options['timeout'])
+
+    clock = iter([98000000, 98500000, 98600000, 99500000])
+    with patch.dict(freeze.__globals__, BOOT=boot_file, read=read_capture, write=freeze_write,
+                    snapshot=lambda: {'boot_id': 'boot'}), patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
+            patch.object(M['time'], 'clock_gettime_ns', side_effect=lambda _: next(clock)), \
+            patch.object(M['subprocess'], 'run', side_effect=signal_observer):
+        freeze(root, 'first', visual_report_ns=97500000)
+    frozen = json.loads((root/'first.json').read_text())
+    assert frozen['records'] == export['records']
+    assert frozen['visual_report']['report_boottime_ns'] == 97500000
+    assert frozen['visual_report']['observer_status'] == 'signal_failed'
+    assert frozen['visual_report']['signal_boottime_ns'] == [98600000, 99500000]
 print('PASS: freeze rejects recorder replacement during endpoint collection')
+
+with tempfile.TemporaryDirectory() as folder:
+    watch = M['watch_flash']
+    for outcome, ready, line in (('visual_report', True, '\n'), ('time_limit', False, ''),
+                                 ('input_closed', True, '')):
+        root = Path(folder)/outcome
+        root.mkdir()
+        (root/'first.owner.json').write_text(json.dumps({'arm_boottime_ns': [500, 600]}))
+        clock = iter([1000, 1100])
+        with patch.dict(watch.__globals__) as namespace, \
+                patch.object(M['time'], 'CLOCK_BOOTTIME', 7, create=True), \
+                patch.object(M['time'], 'clock_gettime_ns', side_effect=lambda _: next(clock)), \
+                patch.object(M['select'], 'select', return_value=([1] if ready else [], [], [])), \
+                patch.object(M['sys'], 'stdin', io.StringIO(line)), \
+                patch.object(M['sys'], 'stdout', io.StringIO()):
+            called = []
+            namespace.update(arm=lambda *args: called.append(args),
+                             freeze=lambda *args, **kwargs: called.append((args, kwargs)))
+            watch(root, 10)
+        assert called == [(root, 'first'), ((root, 'first'),
+                          {'visual_report_ns': 1100 if outcome == 'visual_report' else None})]
+        assert json.loads((root/'watch.json').read_text())['outcome'] == outcome
+print('PASS: mark/freeze ordering, observer failure, watch deadline and closed input')

@@ -6,7 +6,9 @@ import collections
 import fcntl
 import hashlib
 import json
+import select
 import subprocess
+import sys
 from pathlib import Path
 import time
 
@@ -172,7 +174,7 @@ def arm(run, phase):
     print(json.dumps({'phase': phase, 'generation': armed['generation'], 'action': 'armed; perform only the separately authorized media action, then freeze promptly'}))
 
 
-def freeze(run, phase, hdmi=False):
+def freeze(run, phase, hdmi=False, visual_report_ns=None):
     owner = json.loads((run/(phase+'.owner.json')).read_text())
     if owner['boot_id'] != BOOT.read_text().strip():
         raise RuntimeError('Boot changed; do not touch this recorder')
@@ -187,6 +189,19 @@ def freeze(run, phase, hdmi=False):
     before = state(read('scan'))
     if before['status'] != 2 or before['generation'] != owner['generation']:
         raise RuntimeError('Recorder not frozen or replaced')
+    visual = None
+    if visual_report_ns is not None:
+        visual = {'report_boottime_ns': visual_report_ns,
+                  'service': 'e900-iptv-events.service'}
+        signal_start = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+        try:
+            subprocess.run(['systemctl', 'kill', '--kill-who=main', '--signal=SIGUSR1',
+                            visual['service']], capture_output=True, text=True,
+                           check=True, timeout=2)
+            visual['observer_status'] = 'signal_sent'
+        except (OSError, subprocess.SubprocessError) as error:
+            visual.update(observer_status='signal_failed', detail=str(error))
+        visual['signal_boottime_ns'] = [signal_start, time.clock_gettime_ns(time.CLOCK_BOOTTIME)]
     pages = []
     # Kernel page size is 8 rows, matching the existing selected-table exporter.
     for page in range((before['count']+7)//8):
@@ -204,12 +219,39 @@ def freeze(run, phase, hdmi=False):
         report['arm_boottime_ns'] = owner['arm_boottime_ns']
     if freeze_ns is not None:
         report['freeze_boottime_ns'] = freeze_ns
+    if visual is not None:
+        report['visual_report'] = visual
     if hdmi:
         report['hdmi'] = hdmi_snapshot(after) if phase != 'stop' else {'status': 'skipped_real_stop'}
     if state(read('scan')) != before:
         raise RuntimeError('State changed during endpoint collection')
     new_json(run/(phase+'.json'), report)
     print(json.dumps({'phase': phase, 'rows': len(rows), 'overflow': before['overflow']}))
+
+
+def watch_flash(run, seconds):
+    """Freeze a short steady-play window on operator input or timeout."""
+    arm(run, 'first')
+    outcome = 'interrupted'
+    visual_report_ns = None
+    try:
+        owner = json.loads((run/'first.owner.json').read_text())
+        deadline = owner['arm_boottime_ns'][1] + seconds * 10**9
+        print('Press Enter immediately after a visible flash.', flush=True)
+        remaining = max(0, deadline - time.clock_gettime_ns(time.CLOCK_BOOTTIME))
+        if remaining and select.select([sys.stdin], [], [], remaining / 10**9)[0]:
+            if sys.stdin.readline():
+                visual_report_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                outcome = 'visual_report'
+            else:
+                outcome = 'input_closed'
+        else:
+            outcome = 'time_limit'
+    except KeyboardInterrupt:
+        pass
+    finally:
+        freeze(run, 'first', visual_report_ns=visual_report_ns)
+        new_json(run/'watch.json', {'outcome': outcome, 'window_seconds': seconds})
 
 
 
@@ -502,6 +544,7 @@ def submissions(doc, hz=None):
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
             'clock_alignment': alignment,
             'endpoint_status': doc.get('hdmi', {'status': 'not_requested'}),
+            'visual_report': doc.get('visual_report'),
             'timeline': timeline,
             'limitations': ['This is the selected submission timeline, in recorder index order.',
                             'Word values and later in-place OSD edits remain in the frozen export.',
@@ -620,13 +663,16 @@ def geometry(doc, hz=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('arm', 'freeze', 'compare', 'geometry', 'submissions'))
+    parser.add_argument('command', choices=('arm', 'freeze', 'watch-flash', 'compare', 'geometry', 'submissions'))
     parser.add_argument('--run', type=Path)
     parser.add_argument('--capture', type=Path, help='Frozen JSON export for geometry or submissions')
     parser.add_argument('--jiffies-hz', type=int, help='Verified CONFIG_HZ of the captured kernel')
     parser.add_argument('--phase', choices=PHASES)
+    parser.add_argument('--watch-seconds', type=int, help='Steady flash window length, 1–12 seconds (default 10)')
     parser.add_argument('--hdmi-status', action='store_true', help='Freeze only: audited TX getters on active H264; never read on Stop')
     args = parser.parse_args()
+    if args.command != 'watch-flash' and args.watch_seconds is not None:
+        parser.error('--watch-seconds is for watch-flash')
     if args.command in ('geometry', 'submissions'):
         if not args.capture or args.run or args.phase or args.hdmi_status:
             parser.error(args.command+' requires --capture and accepts --jiffies-hz')
@@ -638,13 +684,20 @@ def main():
     if args.jiffies_hz is not None:
         parser.error('--jiffies-hz is for geometry or submissions')
     if not args.run or args.capture:
-        parser.error('arm, freeze and compare require --run')
+        parser.error(args.command+' requires --run')
     if args.command == 'compare':
         print(json.dumps(compare(args.run), indent=2)); return
-    if not args.phase: parser.error('--phase required')
+    if args.command == 'watch-flash':
+        if args.phase or args.hdmi_status or not sys.stdin.isatty():
+            parser.error('watch-flash uses an interactive terminal and accepts --run and --watch-seconds')
+        if args.watch_seconds is not None and not 1 <= args.watch_seconds <= 12:
+            parser.error('--watch-seconds must be 1–12')
+    elif not args.phase:
+        parser.error('--phase required')
     with open('/run/e900-playback.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.command == 'arm': arm(args.run, args.phase)
+        elif args.command == 'watch-flash': watch_flash(args.run, args.watch_seconds or 10)
         else: freeze(args.run, args.phase, args.hdmi_status)
 
 
