@@ -1,0 +1,203 @@
+Subject: [E900] observe video decoder and render configuration handoff
+
+Opt-in boottime markers for the existing startup path. Preserve rendering and codec behavior.
+
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -24,6 +24,7 @@
+ #include "settings/SettingsComponent.h"
+ #include "threads/SingleLock.h"
+ #include "utils/AMLUtils.h"
++#include "utils/E900VideoHandoff.h"
+ #include "utils/StreamDetails.h"
+ #include "utils/StringUtils.h"
+ #include "utils/XTimeUtils.h"
+@@ -125,8 +126,10 @@
+     m_forceNext = false;
+   }
+ 
++  const auto request = E900VideoHandoffStart();
+   {
+     std::unique_lock<CCriticalSection> lock(m_statelock);
++    m_e900ConfigureRequest = request;
+     m_picture.SetParams(picture);
+     m_fps = fps;
+     m_orientation = orientation;
+@@ -140,12 +143,18 @@
+ 
+     std::unique_lock<CCriticalSection> lock2(m_presentlock);
+     m_presentstep = PRESENT_READY;
++    if (request)
++      CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=queued size={}x{}",
++                request, E900VideoHandoffTime(), picture.iWidth, picture.iHeight);
+     m_presentevent.notifyAll();
+   }
+ 
+   if (!m_stateEvent.Wait(1000ms))
+   {
+     CLog::Log(LOGWARNING, "CRenderManager::Configure - timeout waiting for configure");
++    if (request)
++      CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=wait_timeout",
++                request, E900VideoHandoffTime());
+     std::unique_lock<CCriticalSection> lock(m_statelock);
+     return false;
+   }
+@@ -167,6 +176,11 @@
+   std::unique_lock<CCriticalSection> lock2(m_presentlock);
+   std::unique_lock<CCriticalSection> lock3(m_datalock);
+ 
++  const auto request = m_e900ConfigureRequest;
++  if (request)
++    CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=replace",
++              request, E900VideoHandoffTime());
++
+   if (m_pRenderer)
+   {
+     DeleteRenderer();
+@@ -174,13 +188,27 @@
+ 
+   if (!m_pRenderer)
+   {
++    if (request)
++      CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=factory_enter",
++                request, E900VideoHandoffTime());
+     CreateRenderer();
+     if (!m_pRenderer)
++    {
++      if (request)
++        CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=factory_failed",
++                  request, E900VideoHandoffTime());
+       return false;
+-  }
+-
++    }
++  }
++
++  if (request)
++    CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=configure_enter",
++              request, E900VideoHandoffTime());
+   m_pRenderer->SetVideoSettings(m_playerPort->GetVideoSettings());
+   bool result = m_pRenderer->Configure(*m_pConfigPicture, m_fps, m_orientation);
++  if (request)
++    CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=configure_return ok={}",
++              request, E900VideoHandoffTime(), result);
+   if (result)
+   {
+     CRenderInfo info = m_pRenderer->GetRenderInfo();
+@@ -235,6 +263,9 @@
+   m_pConfigPicture.reset();
+ 
+   m_stateEvent.Set();
++  if (request)
++    CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=signaled ok={}",
++              request, E900VideoHandoffTime(), result);
+   m_playerPort->VideoParamsChange();
+   return result;
+ }
+@@ -287,6 +318,9 @@
+       return;
+     else if (m_renderState == STATE_CONFIGURING)
+     {
++      if (m_e900ConfigureRequest)
++        CLog::Log(LOGINFO, "E900 renderer request={} at={} phase=gui_enter",
++                  m_e900ConfigureRequest, E900VideoHandoffTime());
+       lock.unlock();
+       if (!Configure())
+         return;
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
+@@ -21,6 +21,7 @@
+ #include "windowing/Resolution.h"
+ 
+ #include <atomic>
++#include <cstdint>
+ #include <deque>
+ #include <list>
+ #include <map>
+@@ -181,6 +182,7 @@
+   };
+   ERENDERSTATE m_renderState = STATE_UNCONFIGURED;
+   CEvent m_stateEvent;
++  uint64_t m_e900ConfigureRequest{0}; // Protected by m_statelock.
+ 
+   /// Display latency tweak value from AdvancedSettings for the current refresh rate
+   /// in milliseconds
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/AMLCodec.cpp
+@@ -21,6 +21,7 @@
+ #include "settings/Settings.h"
+ #include "settings/SettingsComponent.h"
+ #include "utils/AMLUtils.h"
++#include "utils/E900VideoHandoff.h"
+ #include "utils/log.h"
+ #include "utils/StreamDetails.h"
+ #include "utils/StringUtils.h"
+@@ -2169,7 +2170,14 @@
+   if (am_private->vcodec.dec_mode == STREAM_TYPE_SINGLE)
+     SetVfmMap("default", "decoder ppmgr amlvideo deinterlace amvideo");
+ 
++  const auto handoff = E900VideoHandoffStart();
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} phase=init_enter format={} size={}x{}",
++              handoff, static_cast<int>(am_private->gcodec.video_type), hints.width, hints.height);
+   int ret = m_dll->codec_init(&am_private->vcodec);
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} at={} phase=init_return result={}",
++              handoff, E900VideoHandoffTime(), ret);
+   if (ret != CODEC_ERROR_NONE)
+   {
+     CLog::Log(LOGDEBUG, "CAMLCodec::OpenDecoder codec init failed, ret=0x{:x}", -ret);
+@@ -2316,7 +2324,14 @@
+     //m_dll->codec_resume(&am_private->vcodec);
+     m_dll->codec_set_cntl_mode(&am_private->vcodec, TRICKMODE_NONE);
+   }
+-  m_dll->codec_close(&am_private->vcodec);
++  const auto handoff = E900VideoHandoffStart();
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} phase=close_enter format={}",
++              handoff, static_cast<int>(am_private->gcodec.video_type));
++  const int result = m_dll->codec_close(&am_private->vcodec);
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} at={} phase=close_return result={}",
++              handoff, E900VideoHandoffTime(), result);
+   dumpfile_close(am_private);
+   m_opened = false;
+ 
+@@ -2385,7 +2400,14 @@
+   m_dll->codec_pause(&am_private->vcodec);
+ 
+   // reset the decoder
+-  m_dll->codec_reset(&am_private->vcodec);
++  const auto handoff = E900VideoHandoffStart();
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} phase=reset_enter format={}",
++              handoff, static_cast<int>(am_private->gcodec.video_type));
++  const int result = m_dll->codec_reset(&am_private->vcodec);
++  if (handoff)
++    CLog::Log(LOGINFO, "E900 decoder request={} at={} phase=reset_return result={}",
++              handoff, E900VideoHandoffTime(), result);
+   m_dll->codec_set_video_delay_limited_ms(&am_private->vcodec, 1000);
+ 
+   dumpfile_close(am_private);
+--- /dev/null
++++ b/xbmc/utils/E900VideoHandoff.h
+@@ -0,0 +1,19 @@
++#pragma once
++
++#include <cstdint>
++#include <time.h>
++#include <unistd.h>
++
++inline uint64_t E900VideoHandoffTime()
++{
++  timespec now{};
++  if (clock_gettime(CLOCK_BOOTTIME, &now) != 0)
++    return 0;
++  return static_cast<uint64_t>(now.tv_sec) * 1000000000ULL + now.tv_nsec;
++}
++
++inline uint64_t E900VideoHandoffStart()
++{
++  // Opt in for a bounded cut or replay on the diagnostic image.
++  return access("/run/e900-video-handoff-log", F_OK) == 0 ? E900VideoHandoffTime() : 0;
++}

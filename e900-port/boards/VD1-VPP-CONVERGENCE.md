@@ -42,6 +42,10 @@ OSD 正控采用同 boot、同频道、静音、HDMI 1080p50 和持续推进的 
 
 半屏日志复查，09:33:32.876 的候缓冲超时早于新 HEVC codec id 173 的创建（09:33:33.788），09:33:34.874 才是 HEVC 起播附近的 renderer 配置超时。固定源码显示，视频线程先设置 `STATE_CONFIGURING`，等待 GUI 的 `CRenderManager::FrameMove()` 消费请求并发送完成信号，等待上限 1 秒。日志无法区分 GUI 未进入配置、配置中阻滞、或 `CreateRenderer()` 无结果直接返回而未发送完成信号。此时 `OutputPicture` 返回 `OUTPUT_ABORT`，在将该图送入渲染队列之前退出。内核曾建中间 H.264 实例，同窗的 Kodi 默认日志从新流只确认了显式创建 HEVC，不能把中间实例认定为新频道被 Kodi 识别成 H.264。下一轮对齐 `codec_init`／reset、渲染请求／GUI 进入配置／完成及 VD1 首帧几个边界，若无法定位具体分支则保留缺口。原始过滤日志 `kodi-codec-handoff.1oPfL3`。 [固定渲染源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp#L128) · [固定出帧源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp#L949)
 
+Kodi 0016 增加受 `/run/e900-video-handoff-log` 控制的 boottime 日志。解码侧只在 init、reset、close 调用前后记格式和返回码，init 额外记输入提示尺寸；渲染侧按同一请求记排队、GUI 进入、替换、工厂入口及失败、配置进出和完成信号。保留原来的超时、返回和显示行为。固定 Kodi 文件按 0010、0011、0013、0016 顺序应用，主机编译计时助手验证默认关闭，合并安装核对 176 个候选补丁和实际 0016 文件摘要。主机用单调时钟替代 Linux boottime 做编译冒烟；ARM 构建和设备日志待验。
+
+后续实机仍用静音 CCTV-2 高清正常参考和单次北京 4K HDR 切台，保持 HDMI、缓存和旧观测方法。只有测试窗开启新标记文件，完成或无有效参考时移除。正常轮应看到请求排队到完成信号，并核对新 4K VD1 帧；异常轮按超时前最后一个同请求阶段区分 GUI 尚未到配置入口、进入后等待锁／替换、工厂失败和配置调用迟滞。同 boot 的解码器重建与用户报半屏分别记录；错代、窗口溢出、没有目视对照或日志未命中均不据此判定根因。没有因此另行触发构建。
+
 | 合并镜像回归 | 对应改动 | 通过条件及证据范围 |
 |---|---|---|
 | 启动与服务 | DI 早期资源检查、解码器 probe、时钟 provider | 核对产物及 boot 身份、模块注册、默认 DI mode 2、Kodi 启动、可用解码节点和启动错误。故障注入覆盖仍沿用主机测试。 |
