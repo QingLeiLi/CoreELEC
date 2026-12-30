@@ -36,6 +36,12 @@ Actions `52591468404` 已成功，产物为 `e900-decoder-image-52591468404`，�
 
 用户确认北京 4K 恢复正常后，保持同 boot、频道及原输出，开启 0109 快照，取 1169.737–1189.739 秒参考窗。用户反馈未看到闪屏。代 3 冻结 46,258 行、无溢出，250 Hz 首尾锚点相容，20 次 HDMI 模式读数均为 1080p50，HEVC 帧计数 9,634→10,586。1,001 个 OSD 完成快照均有完整的 14 项，按位置比较表项和值全相同；本轮未做有意翻页。已读回开关恢复 N。正常静态软件表覆盖已实证，翻页正控和闪屏同窗仍待采集。原始记录 `flash-reference.EximTs` 和 `flash-normal.json`，离线报告 `flash-normal-submissions.json`。
 
+OSD 正控采用同 boot、同频道、静音、HDMI 1080p50 和持续推进的 HEVC。菜单应起初关闭。约 10 秒内唯一变化是打开播放进度菜单一次再关闭，记录 Kodi 可见状态、fb0 普通 `pan` 只读状态、完成表和电视目视。以代 3 静态表为参考。判据是已确认的显示或隐藏时点附近，完整且未溢出的表显示可重复的画面几何或源偏移变化；若只有 UI 可见状态或普通提交变化，则按实际覆盖记录，不能用它证明物理翻页。正常结束或出错均关闭本轮打开的菜单、冻结采样并恢复快照为 N。保留此操作以外的播放条件。
+
+同 boot 代 4，用户确认进度菜单出现且未自动关闭。脚本打开和关闭均未收到 Kodi 回执，约 5.3 秒窗口提前冻结，保留 12,785 行、无溢出，快照恢复 N。267 张 OSD 表均完整，231 张与正常参考的 14 项完全一致。约 1737.731 秒起另有 36 张 19 项表，交替把 OSD1 垂直源窗 `0x1a1d` 的末次表内写值设置为 `0x04370000` 或 `0x086f0438`，分别对应 0–1079、1080–2159 两个同高源窗；同一表可保留该寄存器的早一笔值。采到的 fb0 起点为 `0,1080`，冻结后的只读复查为 `0,0`，没有逐次对齐。该轮命中菜单打开时的 OSD 源偏移更新，关闭动作未进入有效采集。随后直接发送 `Dialog.Close(videoosd)`，1824.295 秒 Kodi 回读菜单不可见，频道未切换。正控证明软件表能看到正常页偏移变化，仍需同窗捕获真实闪屏，按每次表内最终值比较。原始记录 `osd-control-g4.json`、`osd-control-g4-submissions.json`、`osd-control.*` 和 `osd-close.tyHfGM`。
+
+半屏日志复查，09:33:32.876 的候缓冲超时早于新 HEVC codec id 173 的创建（09:33:33.788），09:33:34.874 才是 HEVC 起播附近的 renderer 配置超时。固定源码显示，视频线程先设置 `STATE_CONFIGURING`，等待 GUI 的 `CRenderManager::FrameMove()` 消费请求并发送完成信号，等待上限 1 秒。日志无法区分 GUI 未进入配置、配置中阻滞、或 `CreateRenderer()` 无结果直接返回而未发送完成信号。此时 `OutputPicture` 返回 `OUTPUT_ABORT`，在将该图送入渲染队列之前退出。内核曾建中间 H.264 实例，同窗的 Kodi 默认日志从新流只确认了显式创建 HEVC，不能把中间实例认定为新频道被 Kodi 识别成 H.264。下一轮对齐 `codec_init`／reset、渲染请求／GUI 进入配置／完成及 VD1 首帧几个边界，若无法定位具体分支则保留缺口。原始过滤日志 `kodi-codec-handoff.1oPfL3`。 [固定渲染源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp#L128) · [固定出帧源码](https://github.com/CoreELEC/xbmc/blob/acc0fc66bc6af69c31a93c5d17e36900343263b7/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp#L949)
+
 | 合并镜像回归 | 对应改动 | 通过条件及证据范围 |
 |---|---|---|
 | 启动与服务 | DI 早期资源检查、解码器 probe、时钟 provider | 核对产物及 boot 身份、模块注册、默认 DI mode 2、Kodi 启动、可用解码节点和启动错误。故障注入覆盖仍沿用主机测试。 |
