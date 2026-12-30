@@ -1,0 +1,14 @@
+--- a/include/linux/amlogic/media/registers/e900_debug.h
++++ b/include/linux/amlogic/media/registers/e900_debug.h
+@@ -101,6 +101,10 @@
+ static inline bool e900_playback_selected(u32 reg)
+ {
+ 	return (reg >= 0x1a00 && reg <= 0x1aff) ||
+ 		(reg >= 0x1d00 && reg <= 0x1dff) ||
++		/* DI_POST_CTRL, DI_POST_SIZE and DI_IF1_GEN_REG from di_regs.h.
++		 * Capture existing writes alongside VD1; do not read DI here.
++		 */
++		reg == 0x1701 || reg == 0x1702 || reg == 0x17e8 ||
+ 		(reg >= 0x3800 && reg <= 0x38ff) ||
+ 		(reg >= 0x3d60 && reg <= 0x3d6f);
+ }
