@@ -26,7 +26,7 @@ EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           9: 'hdr_submitted', 10: 'hdr_disabled', 11: 'dcu_entry', 12: 'dcu_exit',
           13: 'pps_entry', 14: 'pps_exit', 15: 'pps_unsupported', 16: 'dcu_skipped', 17: 'pps_skipped',
           18: 'csc_return', 19: 'frame_geometry', 20: 'dcu_geometry', 21: 'mif_source_geometry',
-          22: 'safe_read_skipped'}
+          22: 'safe_read_skipped', 23: 'kept_di_post', 24: 'di_if0_submit'}
 READ_SKIP_REASONS = {1: 'legacy_layout_unavailable', 2: 'no_frame',
                      4: 'layer_disabled', 8: 'compressed_frame',
                      16: 'vcbus_unready', 32: 'unexpected_register_bank',
@@ -381,6 +381,10 @@ def event_detail(row):
     if row['reg'] == 22:
         result.update(frame_index=row['handle'], frame_type=row['aux'],
                       reasons=[name for bit, name in READ_SKIP_REASONS.items() if row['value'] & bit])
+    if row['reg'] == 23:
+        result.update(frame_index=row['handle'], y_start=row['value'], y_end=row['aux'])
+    if row['reg'] == 24:
+        result.update(canvas=row['handle'], y_start=row['value'], y_end=row['aux'])
     return result
 
 
@@ -736,7 +740,7 @@ def geometry(doc, hz=None):
             'last_blend_observation_before_window': (
                 event_detail(rows[blend_indices[prior_blend]]) if prior_blend >= 0 else None),
             'video_events': [event_detail(r) for r in window if r['source'] == 1 and r['kind'] == 2
-                             and r['reg'] in (1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22)],
+                             and r['reg'] in (1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24)],
             'geometry_writes': writes,
             'normal_rdma_batches': geometry_batches,
             'safe_readbacks': [r for r in window if r['source'] == 5 and r['kind'] == 7
@@ -769,6 +773,7 @@ def geometry(doc, hz=None):
             'classification': outcome, 'frame_geometry_count': len(frames),
             'mif_source_geometry_count': len(mif_sources),
             'safe_read_rejections': [event_detail(r) for r in calls if r['reg'] == 22],
+            'di_post_events': [event_detail(r) for r in calls if r['reg'] in (23, 24)],
             'compressed_pps_samples': compressed_pps,
             'first_4k_handoff': first_4k_handoff(mif_sources, batches, compressed_pps, alignment),
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,

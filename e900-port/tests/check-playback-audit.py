@@ -232,6 +232,17 @@ assert at_irq['ticks_after_mif'] == 5 and at_irq['indices'][1] < candidate['term
 assert after['indices'][0] > candidate['terminal']['index']
 assert all(s['complete'] and s['same_frame_index_as_mif'] for s in (before, at_irq, after))
 
+kept_post = dict(rows[0], index=0, stamp=500, reg=23, handle=262, value=0, aux=1079)
+di_if0 = dict(kept_post, index=1, reg=24, session=0, handle=0xd5, aux=539)
+post_rows = [kept_post, di_if0]
+report = M['geometry'](dict(capture, pages=pages(post_rows), records=post_rows,
+                            state=dict(capture['state'], count=len(post_rows))))
+assert not report['transitions']
+post, if0 = report['di_post_events']
+assert (post['frame_index'], post['y_start'], post['y_end']) == (262, 0, 1079)
+assert (if0['canvas'], if0['y_start'], if0['y_end']) == (0xd5, 0, 539)
+assert post['index'] < if0['index'] and if0['session'] == 0
+
 # The geometry was queued before several old frames. Its completion can
 # still fall at the dimension boundary and must pull in those older words.
 selected = dict(rows[5], reg=21, handle=1, value=4096, aux=2304)

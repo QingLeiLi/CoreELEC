@@ -1,0 +1,52 @@
+Subject: [E900] correlate retained video frames with legacy DI IF0 writes
+
+--- a/include/linux/amlogic/media/registers/e900_debug.h
++++ b/include/linux/amlogic/media/registers/e900_debug.h
+@@ -95,6 +95,8 @@
+ #define E900_PB_DCU_GEOMETRY 20
+ #define E900_PB_MIF_SOURCE_GEOMETRY 21
+ #define E900_PB_READ_SKIPPED 22
++#define E900_PB_KEPT_DI_POST 23
++#define E900_PB_DI_IF0_SUBMIT 24
+ /* Source 5 prepare reg discriminator; read rows keep the actual address. */
+ #define E900_PB_READ_COMPRESSED_PPS 1
+ #define E900_PB_SKIP_LAYOUT 0x01
+--- a/drivers/amlogic/media/video_sink/video.c
++++ b/drivers/amlogic/media/video_sink/video.c
+@@ -6633,6 +6633,13 @@
+ 				pr_info("call process_fun\n");
+ 		}
+ #endif
++		if (cur_frame_par && is_local_vf(di_post_vf) &&
++		    e900_playback_active())
++			e900_playback_note(E900_PB_LIFE, E900_PB_STATE,
++				e900_hdr_recovery_video_session(), 0,
++				di_post_vf->index, E900_PB_KEPT_DI_POST,
++				vd_layer[0].start_y_lines,
++				vd_layer[0].end_y_lines);
+ 		if (cur_frame_par)
+ 			di_post_vf->process_fun(
+ 				di_post_vf->private_data,
+--- a/drivers/amlogic/media/deinterlace/deinterlace_hw.c
++++ b/drivers/amlogic/media/deinterlace/deinterlace_hw.c
+@@ -16,6 +16,7 @@
+  */
+ 
+ #include "e900_di_cpu.h"
++#include <linux/amlogic/media/registers/e900_debug.h>
+ #include <linux/string.h>
+ #include <linux/types.h>
+ #include <linux/timer.h>
+@@ -2129,6 +2130,12 @@
+ 	/* ---------------------- */
+ 	/* Canvas */
+ 	/* ---------------------- */
++	if (e900_playback_active())
++		e900_playback_note(E900_PB_LIFE, E900_PB_STATE, 0, 0,
++			(mif->canvas0_addr2 << 16) |
++			(mif->canvas0_addr1 << 8) | mif->canvas0_addr0,
++			E900_PB_DI_IF0_SUBMIT, mif->luma_y_start0,
++			mif->luma_y_end0);
+ 	DI_VSYNC_WR_MPEG_REG(VD1_IF0_CANVAS0, (mif->canvas0_addr2 << 16)|
+ (mif->canvas0_addr1 << 8)|(mif->canvas0_addr0 << 0));
+ 
