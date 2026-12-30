@@ -202,6 +202,36 @@ for samples, complete in ((pps, True), (pps[:-1], False)):
     assert entry['complete'] is complete and entry['reads'] == samples[1:]
     assert (entry['frame_index'], entry['pts'], entry['prepare']['session']) == (42, 90000, 9)
 
+# A cut can be armed after the old 1080p frame went away. Preserve the
+# observed 4K handoff, distinguishing the two reads at the IRQ's tick.
+def pps_set(batch, stamp, width, height):
+    result = [dict(pps[0], batch=batch, stamp=stamp)]
+    result.extend(dict(r, batch=batch, stamp=stamp,
+                       value={0x1d01: width, 0x1d02: height}.get(r['reg'], 0))
+                  for r in pps[1:])
+    return result
+
+
+handoff_rows = [dict(rows[5], reg=21, handle=42, stamp=300),
+                *pps_set(88, 300, 1920, 1080),
+                dict(rows[1], stamp=300, aux=2),
+                dict(rows[3], stamp=300, reg=0x1d01, value=3840, aux=0),
+                dict(rows[3], stamp=300, reg=0x1d02, value=2160, aux=1),
+                *pps_set(89, 305, 3840, 2160), dict(rows[-1], stamp=305),
+                *pps_set(90, 310, 3840, 2160)]
+handoff_rows = [dict(r, index=i) for i, r in enumerate(handoff_rows)]
+report = M['geometry'](dict(capture, pages=pages(handoff_rows), records=handoff_rows,
+                            state=dict(capture['state'], count=len(handoff_rows))))
+assert report['classification'] == 'NO_DIMENSION_TRANSITION_RECORDED'
+handoff = report['first_4k_handoff']
+candidate, = handoff['same_tick_rdma_candidates']
+before, at_irq, after = handoff['pps_readbacks']
+assert [s['pps_input'] for s in (before, at_irq, after)] == [[1920, 1080], [3840, 2160], [3840, 2160]]
+assert before['indices'][1] < candidate['prepare']['index']
+assert at_irq['ticks_after_mif'] == 5 and at_irq['indices'][1] < candidate['terminal']['index']
+assert after['indices'][0] > candidate['terminal']['index']
+assert all(s['complete'] and s['same_frame_index_as_mif'] for s in (before, at_irq, after))
+
 # The geometry was queued before several old frames. Its completion can
 # still fall at the dimension boundary and must pull in those older words.
 selected = dict(rows[5], reg=21, handle=1, value=4096, aux=2304)

@@ -35,6 +35,7 @@ COMPRESSED_PPS_REGS = (0x1d01, 0x1d02, 0x1da6, 0x1da5, 0x1d19, 0x1d13,
                        0x1d08, 0x1d1a, 0x1d1b, 0x1d1c, 0x1d1d, 0x1d26)
 KINDS = {1: 'marker', 2: 'state', 3: 'prepare', 4: 'word', 5: 'irq', 6: 'cancel', 7: 'read'}
 GEOMETRY_REGS = {0x1a53, 0x1a54, 0x1a55, 0x1a56, 0x1a68, 0x1a69, 0x1a6a,
+                 0x1ae0, 0x1ae2, 0x1ae6, 0x1ae7, 0x1ae8,  # VD1 AFBC enable, size and buffer
                  0x1d01, 0x1d02,  # PPS input length and height
                  0x1d05, 0x1d06, 0x1d07, 0x1d08, 0x1d0d, 0x1d0e,  # Vertical PPS
                  0x1d10, 0x1d11, 0x1d12, 0x1d13, 0x1d15, 0x1d16, 0x1d18,  # Horizontal PPS
@@ -633,6 +634,46 @@ def submissions(doc, hz=None):
                             'Preparation, IRQ and endpoint state do not establish latch time or displayed pixels.']}
 
 
+def first_4k_handoff(mif_sources, batches, compressed_pps, alignment):
+    # A capture armed near a cut can miss the last old frame and still record
+    # the first 4K MIF, its selected writes and the initial PPS readbacks.
+    mif = next((r for r in mif_sources if (r['value'], r['aux']) == (3840, 2160)), None)
+    if mif is None:
+        return None
+
+    event = event_detail(mif)
+    if alignment['status'] == 'compatible_anchors':
+        event['estimated_boottime_ns'] = estimated_boottime(mif, alignment)
+    samples = [s for s in compressed_pps if s['prepare']['index'] > mif['index']
+               and s['prepare']['session'] == mif['session']
+               and s['prepare']['phase'] == mif['phase']]
+    candidates = []
+    for events in batches.values():
+        prepare = events[0]
+        if not (prepare['kind'] == 3 and prepare['phase'] == mif['phase']
+                and prepare['stamp'] == mif['stamp'] and prepare['index'] > mif['index']):
+            continue
+        geometry_words = [r for r in events if r['kind'] == 4]
+        words = {r['reg']: r['value'] for r in geometry_words}
+        if (words.get(0x1d01), words.get(0x1d02)) != (3840, 2160):
+            continue
+        terminal = events[-1] if events[-1]['kind'] in (5, 6) else None
+        candidates.append({'prepare': prepare, 'geometry_words': geometry_words, 'terminal': terminal})
+
+    readbacks = []
+    for sample in samples:
+        prepare = sample['prepare']
+        reads = sample['reads']
+        values = {r['reg']: r['value'] for r in reads}
+        readbacks.append({'batch': prepare['batch'],
+                          'indices': [prepare['index'], (reads or [prepare])[-1]['index']],
+                          'ticks_after_mif': prepare['stamp'] - mif['stamp'],
+                          'same_frame_index_as_mif': sample['frame_index'] == mif['handle'],
+                          'complete': sample['complete'],
+                          'pps_input': [values.get(0x1d01), values.get(0x1d02)]})
+    return {'mif': event, 'same_tick_rdma_candidates': candidates, 'pps_readbacks': readbacks}
+
+
 def geometry(doc, hz=None):
     boot, generation, rows, anchor, freeze_anchor = frozen_capture(doc)
     alignment = clock_alignment(anchor, freeze_anchor, hz)
@@ -728,6 +769,7 @@ def geometry(doc, hz=None):
             'mif_source_geometry_count': len(mif_sources),
             'safe_read_rejections': [event_detail(r) for r in calls if r['reg'] == 22],
             'compressed_pps_samples': compressed_pps,
+            'first_4k_handoff': first_4k_handoff(mif_sources, batches, compressed_pps, alignment),
             'arm_clock_anchor': anchor, 'freeze_clock_anchor': freeze_anchor,
             'clock_alignment': alignment, 'transitions': transitions,
             'limitations': ['Order is the recorder index; timestamps are raw kernel jiffies.',
