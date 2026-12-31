@@ -1,0 +1,154 @@
+Subject: [E900] publish decoder IRQ only after kernel registration succeeds
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -2869,8 +2869,10 @@
+ 
+ 	/* IRQ handlers may have cached the old route before it was cleared. */
+ 	for (i = 0; i < VDEC_IRQ_MAX; i++) {
+-		if (core->isr_context[i].irq >= 0)
+-			synchronize_irq(core->isr_context[i].irq);
++		int irq = READ_ONCE(core->isr_context[i].irq);
++
++		if (irq >= 0)
++			synchronize_irq(irq);
+ 	}
+ }
+ 
+@@ -3321,6 +3323,7 @@
+ 	up(&core->sem);
+ }
+ 
++static DEFINE_MUTEX(vdec_irq_registration_mutex);
+ static DEFINE_SPINLOCK(vdec_irq_callback_lock);
+ 
+ static irq_handler_t vdec_get_irq_callback(struct vdec_isr_context_s *c,
+@@ -3359,9 +3362,9 @@
+ 	void *owner;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+-		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
++		if (c == &vdec_core->isr_context[VDEC_IRQ_0])
+ 			vdec = READ_ONCE(vdec_core->active_hevc);
+-		else if (irq == vdec_core->isr_context[VDEC_IRQ_1].irq)
++		else if (c == &vdec_core->isr_context[VDEC_IRQ_1])
+ 			vdec = READ_ONCE(vdec_core->active_vdec);
+ 		else
+ 			vdec = NULL;
+@@ -3415,9 +3418,9 @@
+ 	void *owner;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+-		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
++		if (c == &vdec_core->isr_context[VDEC_IRQ_0])
+ 			vdec = READ_ONCE(vdec_core->active_hevc);
+-		else if (irq == vdec_core->isr_context[VDEC_IRQ_1].irq)
++		else if (c == &vdec_core->isr_context[VDEC_IRQ_1])
+ 			vdec = READ_ONCE(vdec_core->active_vdec);
+ 		else
+ 			vdec = NULL;
+@@ -4809,46 +4812,44 @@
+ 			unsigned long irqflags,
+ 			const char *devname, void *dev)
+ {
+-	s32 res_irq;
++	struct vdec_isr_context_s *c;
++	s32 irq;
+ 	s32 ret = 0;
+ 
+-	if (num >= VDEC_IRQ_MAX) {
+-		pr_err("[%s] request irq error, irq num too big!", __func__);
++	if ((unsigned int)num >= VDEC_IRQ_MAX) {
++		pr_err("[%s] request irq error, irq num out of range!", __func__);
+ 		return -EINVAL;
+ 	}
+ 
+-	if (vdec_core->isr_context[num].irq < 0) {
+-		res_irq = platform_get_irq(
+-			vdec_core->vdec_core_platform_device, num);
+-		if (res_irq < 0) {
+-			pr_err("[%s] get irq error!", __func__);
+-			return -EINVAL;
+-		}
+-
+-		vdec_core->isr_context[num].irq = res_irq;
+-		vdec_set_irq_callbacks(&vdec_core->isr_context[num], handler,
+-				       thread_fn, dev);
+-
+-		ret = request_threaded_irq(res_irq,
+-			vdec_isr,
+-			vdec_thread_isr,
+-			(thread_fn) ? IRQF_ONESHOT : irqflags,
+-			devname,
+-			&vdec_core->isr_context[num]);
+-
+-		if (ret) {
+-			vdec_core->isr_context[num].irq = -1;
+-			vdec_set_irq_callbacks(&vdec_core->isr_context[num], NULL,
+-					       NULL, NULL);
+-
+-			pr_err("vdec irq register error for %s.\n", devname);
+-			return -EIO;
+-		}
++	mutex_lock(&vdec_irq_registration_mutex);
++	c = &vdec_core->isr_context[num];
++	if (c->irq >= 0) {
++		vdec_set_irq_callbacks(c, handler, thread_fn, dev);
++		goto out;
++	}
++
++	irq = platform_get_irq(vdec_core->vdec_core_platform_device, num);
++	if (irq < 0) {
++		pr_err("[%s] get irq error!", __func__);
++		ret = -EINVAL;
++		goto out;
++	}
++
++	/* The handler may run before request_threaded_irq() returns. */
++	vdec_set_irq_callbacks(c, handler, thread_fn, dev);
++	ret = request_threaded_irq(irq, vdec_isr, vdec_thread_isr,
++				   thread_fn ? IRQF_ONESHOT : irqflags,
++				   devname, c);
++	if (ret) {
++		vdec_set_irq_callbacks(c, NULL, NULL, NULL);
++		pr_err("vdec irq register error for %s.\n", devname);
++		ret = -EIO;
+ 	} else {
+-		vdec_set_irq_callbacks(&vdec_core->isr_context[num], handler,
+-				       thread_fn, dev);
+-	}
+-
++		WRITE_ONCE(c->irq, irq);
++	}
++
++out:
++	mutex_unlock(&vdec_irq_registration_mutex);
+ 	return ret;
+ }
+ EXPORT_SYMBOL(vdec_request_threaded_irq);
+@@ -4873,11 +4874,12 @@
+ 	unsigned long flags;
+ 	int irq;
+ 
+-	if (num >= VDEC_IRQ_MAX) {
++	if ((unsigned int)num >= VDEC_IRQ_MAX) {
+ 		pr_err("[%s] request irq error, irq num too big!", __func__);
+ 		return;
+ 	}
+ 
++	mutex_lock(&vdec_irq_registration_mutex);
+ 	c = &vdec_core->isr_context[num];
+ 	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
+ 	if (c->dev_id == dev) {
+@@ -4887,8 +4889,10 @@
+ 	}
+ 	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
+ 
++	irq = c->irq;
++	mutex_unlock(&vdec_irq_registration_mutex);
++
+ 	/* Scheduler-routed callers still need to drain an in-flight handler. */
+-	irq = READ_ONCE(c->irq);
+ 	if (irq >= 0)
+ 		synchronize_irq(irq);
+ }

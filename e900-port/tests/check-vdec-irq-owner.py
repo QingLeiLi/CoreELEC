@@ -28,13 +28,13 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
         if any(f'+++ b/{name}\n' in patch.read_text() for name in files):
             subprocess.run(['git', 'apply', *(f'--include={name}' for name in files), str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0050-'):
+        if patch.name.startswith('0051-'):
             break
     source = (root / SOURCE).read_text()
     avs = (root / AVS).read_text()
     assert 'vdec_request_irq(VDEC_IRQ_1, vavs_isr,\n\t\t\t"vavs-irq", (void *)hw)' in avs
     assert 'vavs_dec_id' not in avs
-    callbacks = source[source.index('static DEFINE_SPINLOCK(vdec_irq_callback_lock);'):
+    callbacks = source[source.index('static DEFINE_MUTEX(vdec_irq_registration_mutex);'):
                        source.index('int vdec_check_rec_num_enough(')]
     request = source[source.index('s32 vdec_request_threaded_irq('):
                      source.index('EXPORT_SYMBOL(vdec_request_threaded_irq);')]
@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
     test.write_text(r'''
 #include <assert.h>
 #include <errno.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -74,21 +75,52 @@ struct core {
 static struct core core;
 static struct core *vdec_core = &core;
 static int fail, requests, synced, old_calls, new_calls, thread_calls;
+static int racing, first_entered, second_waiting, second_done, release_first;
+static int first_result, second_result;
+static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t progress = PTHREAD_COND_INITIALIZER;
+static _Thread_local bool is_second;
 
+#define DEFINE_MUTEX(name) pthread_mutex_t name = PTHREAD_MUTEX_INITIALIZER
 #define DEFINE_SPINLOCK(name) int name
 static int callback_locked;
 #define spin_lock_irqsave(lock, flags) do { (flags) = 0; assert(!(*(lock))++); ++callback_locked; } while (0)
 #define spin_unlock_irqrestore(lock, flags) do { assert(!(flags) && !--(*(lock))); --callback_locked; } while (0)
 #define READ_ONCE(x) (x)
+#define WRITE_ONCE(x, value) ((x) = (value))
 #define pr_err(...) ((void)0)
 
+static void mutex_lock(pthread_mutex_t *lock)
+{
+    if (racing && is_second) {
+        pthread_mutex_lock(&gate);
+        second_waiting = 1;
+        pthread_cond_broadcast(&progress);
+        pthread_mutex_unlock(&gate);
+    }
+    assert(!pthread_mutex_lock(lock));
+}
+static void mutex_unlock(pthread_mutex_t *lock) { assert(!pthread_mutex_unlock(lock)); }
 static int platform_get_irq(void *dev, int num) { (void)dev; return 20 + num; }
 static int request_threaded_irq(int irq, irq_handler_t hard, irq_handler_t thread,
                                 int flags, const char *name, void *cookie)
 {
     (void)flags;
     assert(irq >= 20 && hard && thread && name && cookie && !callback_locked);
-    ++requests;
+    if (++requests == 1 && racing) {
+        pthread_mutex_lock(&gate);
+        first_entered = 1;
+        pthread_cond_broadcast(&progress);
+        while (!release_first)
+            pthread_cond_wait(&progress, &gate);
+        pthread_mutex_unlock(&gate);
+        return -EBUSY;
+    }
+    if (racing) {
+        struct vdec_isr_context_s *c = cookie;
+        assert(c->irq == -1 && "IRQ number was published before registration returned");
+        assert(hard(irq, cookie) == IRQ_WAKE_THREAD);
+    }
     return fail;
 }
 static void synchronize_irq(int irq) { assert(irq >= 20 && !callback_locked); ++synced; }
@@ -117,6 +149,57 @@ static int scheduled_handler(struct vdec_s *vdec, int index)
     return IRQ_WAKE_THREAD;
 }
 
+static void *first_request(void *unused)
+{
+    (void)unused;
+    first_result = vdec_request_threaded_irq(VDEC_IRQ_0, old_handler, NULL, 0, "first", &old_calls);
+    return NULL;
+}
+
+static void *second_request(void *unused)
+{
+    (void)unused;
+    is_second = true;
+    second_result = vdec_request_threaded_irq(VDEC_IRQ_0, new_handler, new_thread, 0, "second", &new_calls);
+    pthread_mutex_lock(&gate);
+    second_done = 1;
+    pthread_cond_broadcast(&progress);
+    pthread_mutex_unlock(&gate);
+    return NULL;
+}
+
+static void test_first_registration(void)
+{
+    pthread_t first, second;
+    struct vdec_isr_context_s *c = &core.isr_context[VDEC_IRQ_0];
+    struct vdec_s scheduled = { .irq_handler = scheduled_handler };
+    racing = 1;
+    requests = 0;
+    c->irq = -1;
+    core.parallel_dec = 1;
+    core.last_vdec = core.active_hevc = &scheduled;
+    assert(!pthread_create(&first, NULL, first_request, NULL));
+    pthread_mutex_lock(&gate);
+    while (!first_entered)
+        pthread_cond_wait(&progress, &gate);
+    pthread_mutex_unlock(&gate);
+
+    assert(!pthread_create(&second, NULL, second_request, NULL));
+    pthread_mutex_lock(&gate);
+    while (!second_waiting && !second_done)
+        pthread_cond_wait(&progress, &gate);
+    release_first = 1;
+    pthread_cond_broadcast(&progress);
+    pthread_mutex_unlock(&gate);
+    assert(!pthread_join(first, NULL));
+    assert(!pthread_join(second, NULL));
+
+    assert(first_result == -EIO && second_result == 0);
+    assert(requests == 2 && c->irq == 20 && c->dev_id == &new_calls
+           && "concurrent registration succeeded without a registered IRQ");
+    assert(scheduled.irq_cnt == 1);
+}
+
 int main(void)
 {
     struct vdec_isr_context_s *c = &core.isr_context[VDEC_IRQ_0];
@@ -143,10 +226,12 @@ int main(void)
     assert(!c->dev_isr && !c->dev_threaded_isr && !c->dev_id && synced == 3);
     core.last_vdec = &scheduled;
     assert(vdec_isr(20, c) == IRQ_WAKE_THREAD && scheduled.irq_cnt == 1);
+    test_first_registration();
+    puts("PASS: a concurrent requester retries after the first IRQ registration fails");
     puts("PASS: IRQ cleanup preserves a different registration, drains in-flight delivery, and retains scheduler routing");
 }
 ''')
     binary = root / 'test'
-    subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', str(test),
+    subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-pthread', str(test),
                     '-o', str(binary)], check=True)
-    subprocess.run([str(binary)], check=True)
+    subprocess.run([str(binary)], check=True, timeout=15)
