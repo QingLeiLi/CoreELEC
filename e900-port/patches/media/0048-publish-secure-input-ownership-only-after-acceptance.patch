@@ -1,0 +1,493 @@
+Subject: [E900] return rejected secure V4L2 input to its queue owner
+
+--- a/drivers/frame_provider/decoder/utils/vdec_input.c
++++ b/drivers/frame_provider/decoder/utils/vdec_input.c
+@@ -789,17 +789,11 @@
+ 	unsigned long flags;
+ 	struct vframe_chunk_s *chunk;
+ 	struct vdec_s *vdec = input->vdec;
+-	struct vframe_block_list_s *block;
++	struct vframe_block_list_s *block = NULL;
++	bool secure = vdec_secure(vdec);
+ 	int need_pading_size = MIN_FRAME_PADDING_SIZE;
+ 
+-	if (vdec_secure(vdec)) {
+-		block = vdec_input_alloc_new_block(input, (ulong)buf,
+-			PAGE_ALIGN(count + HEVC_PADDING_SIZE + 1),
+-			free, priv); /*Add padding large than HEVC_PADDING_SIZE */
+-		if (!block)
+-			return -ENOMEM;
+-		block->handle = handle;
+-	} else {
++	if (!secure) {
+ #if 0
+ 		if (add_count == 0) {
+ 			add_count++;
+@@ -890,6 +884,17 @@
+ 		return -ENOMEM;
+ 	}
+ 
++	if (secure) {
++		block = vdec_input_alloc_new_block(input, (ulong)buf,
++			PAGE_ALIGN(count + HEVC_PADDING_SIZE + 1),
++			free, priv); /*Add padding large than HEVC_PADDING_SIZE */
++		if (!block) {
++			kfree(chunk);
++			return -ENOMEM;
++		}
++		block->handle = handle;
++	}
++
+ 	if ((vdec->hdr10p_data_valid == true) &&
+ 		(vdec->hdr10p_data_size != 0)) {
+ 		char *new_buf;
+@@ -934,7 +939,7 @@
+ 	vdec->pts_valid = false;
+ 	INIT_LIST_HEAD(&chunk->list);
+ 
+-	if (vdec_secure(vdec)) {
++	if (secure) {
+ 		chunk->offset = 0;
+ 		chunk->size = count;
+ 		chunk->pading_size = PAGE_ALIGN(chunk->size + need_pading_size) -
+@@ -1025,6 +1030,9 @@
+ 	size_t count, u32 handle, chunk_free free, void* priv)
+ {
+ 	struct vdec_s *vdec = input->vdec;
++
++	if (!addr || !count)
++		return -EINVAL;
+ 
+ 	return vdec_secure(vdec) ?
+ 		vdec_input_add_chunk(input,
+--- a/drivers/amvdec_ports/aml_vcodec_adapt.c
++++ b/drivers/amvdec_ports/aml_vcodec_adapt.c
+@@ -570,7 +570,7 @@
+ 	return ret;
+ }
+ 
+-void vdec_vframe_input_free(void *priv, u32 handle)
++static void vdec_vframe_input_free(void *priv, u32 handle)
+ {
+ 	struct aml_vcodec_ctx *ctx = priv;
+ 
+@@ -578,17 +578,17 @@
+ }
+ 
+ int vdec_vframe_write_with_dma(struct aml_vdec_adapt *ada_ctx,
+-	ulong addr, u32 count, u64 timestamp, u32 handle,
+-	chunk_free free, void* priv)
++	struct aml_vcodec_mem *bs, u32 count)
+ {
+ 	int ret = -1;
+ 	struct vdec_s *vdec = ada_ctx->vdec;
+ 
+ 	/* set timestamp */
+-	vdec_set_timestamp(vdec, timestamp);
+-
+-	ret = vdec_write_vframe_with_dma(vdec, addr, count,
+-		handle, free, priv);
++	vdec_set_timestamp(vdec, bs->timestamp);
++
++	ret = vdec_write_vframe_with_dma(vdec, bs->addr, count,
++		BUFF_IDX(bs, bs->index), vdec_vframe_input_free, ada_ctx->ctx);
++	bs->dma_submitted = ret > 0;
+ 
+ 	if (slow_input) {
+ 		v4l_dbg(ada_ctx->ctx, V4L_DEBUG_CODEC_PRINFO,
+@@ -598,7 +598,7 @@
+ 
+ 	v4l_dbg(ada_ctx->ctx, V4L_DEBUG_CODEC_INPUT,
+ 		"write frames, vbuf: %lx, size: %u, ret: %d, ts: %llu\n",
+-		addr, count, ret, timestamp);
++		bs->addr, count, ret, bs->timestamp);
+ 
+ 	return ret;
+ }
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -773,7 +773,7 @@
+ 		container_of(work, struct aml_vcodec_ctx, decode_work);
+ 	struct aml_vcodec_dev *dev = ctx->dev;
+ 	struct vb2_buffer *src_buf;
+-	struct aml_vcodec_mem buf;
++	struct aml_vcodec_mem buf = { 0 };
+ 	bool res_chg = false;
+ 	int ret;
+ 	struct aml_video_dec_buf *src_buf_info;
+@@ -862,6 +862,7 @@
+ 	/*v4l_dbg(ctx, V4L_DEBUG_CODEC_EXINFO,
+ 		"timestamp: 0x%llx\n", src_buf->timestamp);*/
+ 
++	src_buf_info->error = false;
+ 	ret = vdec_if_decode(ctx, &buf, &res_chg);
+ 	if (ret > 0) {
+ 		/*
+@@ -869,13 +870,13 @@
+ 		 * when decode success without resolution change.
+ 		 */
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+-		if (!(ctx->is_drm_mode && buf.model == VB2_MEMORY_DMABUF))
++		if (!buf.dma_submitted)
+ 			v4l2_m2m_buf_done(&src_buf_info->vb, VB2_BUF_STATE_DONE);
+ 	} else if (ret && ret != -EAGAIN) {
+ 		src_buf_info->error = (ret == -EIO ? true : false);
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 
+-		if (!(ctx->is_drm_mode && buf.model == VB2_MEMORY_DMABUF))
++		if (!buf.dma_submitted)
+ 			v4l2_m2m_buf_done(&src_buf_info->vb, VB2_BUF_STATE_ERROR);
+ 
+ 		v4l_dbg(ctx, V4L_DEBUG_CODEC_ERROR,
+@@ -2100,7 +2101,7 @@
+ 	struct aml_vcodec_ctx *ctx = vb2_get_drv_priv(vb->vb2_queue);
+ 	struct vb2_v4l2_buffer *vb2_v4l2 = NULL;
+ 	struct aml_video_dec_buf *buf = NULL;
+-	struct aml_vcodec_mem src_mem;
++	struct aml_vcodec_mem src_mem = { 0 };
+ 	unsigned int dpb = 0;
+ 
+ 	vb2_v4l2 = to_vb2_v4l2_buffer(vb);
+@@ -2170,6 +2171,7 @@
+ 		return;
+ 	}
+ 
++	buf->error = false;
+ 	src_mem.index	= vb->index;
+ 	src_mem.vaddr	= vb2_plane_vaddr(vb, 0);
+ 	src_mem.addr	= vb2_dma_contig_plane_dma_addr(vb, 0);
+@@ -2180,17 +2182,22 @@
+ 	if (vdec_if_probe(ctx, &src_mem, NULL)) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 
+-		if (!(ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF))
+-			v4l2_m2m_buf_done(to_vb2_v4l2_buffer(vb), VB2_BUF_STATE_DONE);
++		if (!src_mem.dma_submitted) {
++			enum vb2_buffer_state state = VB2_BUF_STATE_DONE;
++
++			if (ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF)
++				state = VB2_BUF_STATE_ERROR;
++			v4l2_m2m_buf_done(to_vb2_v4l2_buffer(vb), state);
++		}
+ 		return;
+ 	}
+ 
+-	/*
+-	 * If on model dmabuf must remove the buffer
+-	 * because this data has been consumed by hw.
+-	 */
+-	if (ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF) {
++	/* A submitted DMA buffer is completed by the input release callback. */
++	if (src_mem.dma_submitted) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
++	} else if (ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF) {
++		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
++		v4l2_m2m_buf_done(to_vb2_v4l2_buffer(vb), VB2_BUF_STATE_ERROR);
+ 	} else if (ctx->param_sets_from_ucode) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 		v4l2_m2m_buf_done(to_vb2_v4l2_buffer(vb),
+--- a/drivers/amvdec_ports/aml_vcodec_adapt.h
++++ b/drivers/amvdec_ports/aml_vcodec_adapt.h
+@@ -60,11 +60,8 @@
+ int vdec_vframe_write(struct aml_vdec_adapt *ada_ctx,
+ 	const char *buf, unsigned int count, u64 timestamp);
+ 
+-void vdec_vframe_input_free(void *priv, u32 handle);
+-
+ int vdec_vframe_write_with_dma(struct aml_vdec_adapt *ada_ctx,
+-	ulong addr, u32 count, u64 timestamp, u32 handle,
+-	chunk_free free, void *priv);
++	struct aml_vcodec_mem *bs, u32 count);
+ 
+ bool vdec_input_full(struct aml_vdec_adapt *ada_ctx);
+ 
+--- a/drivers/amvdec_ports/aml_vcodec_util.h
++++ b/drivers/amvdec_ports/aml_vcodec_util.h
+@@ -47,6 +47,7 @@
+ 	u64	timestamp;
+ 	dma_addr_t dma_addr;
+ 	u32	model;
++	bool	dma_submitted;
+ };
+ 
+ struct aml_vcodec_ctx;
+--- a/drivers/amvdec_ports/decoder/vdec_av1_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_av1_if.c
+@@ -432,13 +432,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_av1_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -486,8 +485,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -1124,10 +1122,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		/*checked whether the resolution changes.*/
+--- a/drivers/amvdec_ports/decoder/vdec_h264_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_h264_if.c
+@@ -586,13 +586,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_h264_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -669,8 +668,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -912,10 +910,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+--- a/drivers/amvdec_ports/decoder/vdec_hevc_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_hevc_if.c
+@@ -436,13 +436,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_hevc_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -508,8 +507,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -678,10 +676,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		if (!inst->ctx->param_sets_from_ucode) {
+--- a/drivers/amvdec_ports/decoder/vdec_mjpeg_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_mjpeg_if.c
+@@ -334,13 +334,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_mjpeg_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -406,8 +405,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -523,10 +521,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		ret = vdec_write_nalu(inst, buf, size, bs->timestamp);
+--- a/drivers/amvdec_ports/decoder/vdec_mpeg12_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_mpeg12_if.c
+@@ -321,13 +321,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_mpeg12_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -393,8 +392,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -510,10 +508,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		ret = vdec_write_nalu(inst, buf, size, bs->timestamp);
+--- a/drivers/amvdec_ports/decoder/vdec_mpeg4_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_mpeg4_if.c
+@@ -331,13 +331,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_mpeg4_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -403,8 +402,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -520,10 +518,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		ret = vdec_write_nalu(inst, buf, size, bs->timestamp);
+--- a/drivers/amvdec_ports/decoder/vdec_vp9_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_vp9_if.c
+@@ -462,13 +462,12 @@
+ }
+ 
+ static int parse_stream_ucode_dma(struct vdec_vp9_inst *inst,
+-	ulong buf, u32 size, u64 timestamp, u32 handle)
++	struct aml_vcodec_mem *bs, u32 size)
+ {
+ 	int ret = 0;
+ 	struct aml_vdec_adapt *vdec = &inst->vdec;
+ 
+-	ret = vdec_vframe_write_with_dma(vdec, buf, size, timestamp, handle,
+-		vdec_vframe_input_free, inst->ctx);
++	ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 	if (ret < 0) {
+ 		v4l_dbg(inst->ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"write frame data failed. err: %d\n", ret);
+@@ -534,8 +533,7 @@
+ 			}
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = parse_stream_ucode_dma(inst, bs->addr, size,
+-				bs->timestamp, BUFF_IDX(bs, bs->index));
++			ret = parse_stream_ucode_dma(inst, bs, size);
+ 		}
+ 	} else {
+ 		if (inst->ctx->param_sets_from_ucode) {
+@@ -881,10 +879,7 @@
+ 				bs->timestamp);
+ 		} else if (bs->model == VB2_MEMORY_DMABUF ||
+ 			bs->model == VB2_MEMORY_USERPTR) {
+-			ret = vdec_vframe_write_with_dma(vdec,
+-				bs->addr, size, bs->timestamp,
+-				BUFF_IDX(bs, bs->index),
+-				vdec_vframe_input_free, inst->ctx);
++			ret = vdec_vframe_write_with_dma(vdec, bs, size);
+ 		}
+ 	} else {
+ 		/*checked whether the resolution changes.*/
