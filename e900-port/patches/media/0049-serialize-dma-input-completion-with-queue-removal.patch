@@ -1,0 +1,143 @@
+Subject: [E900] complete DMA input after source queue removal
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -738,6 +738,33 @@
+ 	}
+ }
+ 
++enum aml_dma_input_state {
++	AML_DMA_INPUT_IDLE,
++	AML_DMA_INPUT_SUBMITTING,
++	AML_DMA_INPUT_RELEASED,
++	AML_DMA_INPUT_DETACHED,
++};
++
++static void aml_dma_input_done(struct aml_vcodec_ctx *ctx,
++				struct aml_video_dec_buf *buf)
++{
++	if (!READ_ONCE(ctx->is_out_stream_off) &&
++	    buf->vb.vb2_buf.state == VB2_BUF_STATE_ACTIVE)
++		v4l2_m2m_buf_done(&buf->vb, buf->error ? VB2_BUF_STATE_ERROR :
++				 VB2_BUF_STATE_DONE);
++}
++
++/* Return the buffer only after both the queue and the decoder let go. */
++static void aml_dma_input_detached(struct aml_vcodec_ctx *ctx,
++				    struct aml_video_dec_buf *buf)
++{
++	if (atomic_cmpxchg(&buf->dma_state, AML_DMA_INPUT_SUBMITTING,
++			   AML_DMA_INPUT_DETACHED) == AML_DMA_INPUT_RELEASED &&
++	    atomic_cmpxchg(&buf->dma_state, AML_DMA_INPUT_RELEASED,
++			   AML_DMA_INPUT_IDLE) == AML_DMA_INPUT_RELEASED)
++		aml_dma_input_done(ctx, buf);
++}
++
+ void aml_recycle_dma_buffers(struct aml_vcodec_ctx *ctx, u32 handle)
+ {
+ 	struct vb2_v4l2_buffer *vb;
+@@ -756,15 +783,15 @@
+ 		return;
+ 
+ 	vb = to_vb2_v4l2_buffer(q->bufs[index]);
+-	if (vb->vb2_buf.state != VB2_BUF_STATE_ACTIVE)
+-		return;
+-
+ 	buf = container_of(vb, struct aml_video_dec_buf, vb);
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_INPUT,
+ 		"recycle buff idx: %u, vbuf: %lx\n", index,
+ 		(ulong)vb2_dma_contig_plane_dma_addr(q->bufs[index], 0));
+-	v4l2_m2m_buf_done(vb, buf->error ? VB2_BUF_STATE_ERROR :
+-		VB2_BUF_STATE_DONE);
++	if (atomic_cmpxchg(&buf->dma_state, AML_DMA_INPUT_SUBMITTING,
++			   AML_DMA_INPUT_RELEASED) == AML_DMA_INPUT_DETACHED &&
++	    atomic_cmpxchg(&buf->dma_state, AML_DMA_INPUT_DETACHED,
++			   AML_DMA_INPUT_IDLE) == AML_DMA_INPUT_DETACHED)
++		aml_dma_input_done(ctx, buf);
+ }
+ 
+ static void aml_vdec_worker(struct work_struct *work)
+@@ -863,20 +890,27 @@
+ 		"timestamp: 0x%llx\n", src_buf->timestamp);*/
+ 
+ 	src_buf_info->error = false;
++	atomic_set(&src_buf_info->dma_state, AML_DMA_INPUT_SUBMITTING);
+ 	ret = vdec_if_decode(ctx, &buf, &res_chg);
++	if (!buf.dma_submitted)
++		atomic_set(&src_buf_info->dma_state, AML_DMA_INPUT_IDLE);
+ 	if (ret > 0) {
+ 		/*
+ 		 * we only return src buffer with VB2_BUF_STATE_DONE
+ 		 * when decode success without resolution change.
+ 		 */
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+-		if (!buf.dma_submitted)
++		if (buf.dma_submitted)
++			aml_dma_input_detached(ctx, src_buf_info);
++		else
+ 			v4l2_m2m_buf_done(&src_buf_info->vb, VB2_BUF_STATE_DONE);
+ 	} else if (ret && ret != -EAGAIN) {
+ 		src_buf_info->error = (ret == -EIO ? true : false);
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 
+-		if (!buf.dma_submitted)
++		if (buf.dma_submitted)
++			aml_dma_input_detached(ctx, src_buf_info);
++		else
+ 			v4l2_m2m_buf_done(&src_buf_info->vb, VB2_BUF_STATE_ERROR);
+ 
+ 		v4l_dbg(ctx, V4L_DEBUG_CODEC_ERROR,
+@@ -2103,6 +2137,7 @@
+ 	struct aml_video_dec_buf *buf = NULL;
+ 	struct aml_vcodec_mem src_mem = { 0 };
+ 	unsigned int dpb = 0;
++	int ret;
+ 
+ 	vb2_v4l2 = to_vb2_v4l2_buffer(vb);
+ 	buf = container_of(vb2_v4l2, struct aml_video_dec_buf, vb);
+@@ -2179,10 +2214,17 @@
+ 	src_mem.model	= vb->memory;
+ 	src_mem.timestamp = vb->timestamp;
+ 
+-	if (vdec_if_probe(ctx, &src_mem, NULL)) {
++	atomic_set(&buf->dma_state, AML_DMA_INPUT_SUBMITTING);
++	ret = vdec_if_probe(ctx, &src_mem, NULL);
++	if (!src_mem.dma_submitted)
++		atomic_set(&buf->dma_state, AML_DMA_INPUT_IDLE);
++
++	if (ret) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 
+-		if (!src_mem.dma_submitted) {
++		if (src_mem.dma_submitted) {
++			aml_dma_input_detached(ctx, buf);
++		} else {
+ 			enum vb2_buffer_state state = VB2_BUF_STATE_DONE;
+ 
+ 			if (ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF)
+@@ -2195,6 +2237,7 @@
+ 	/* A submitted DMA buffer is completed by the input release callback. */
+ 	if (src_mem.dma_submitted) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
++		aml_dma_input_detached(ctx, buf);
+ 	} else if (ctx->is_drm_mode && src_mem.model == VB2_MEMORY_DMABUF) {
+ 		v4l2_m2m_src_buf_remove(ctx->m2m_ctx);
+ 		v4l2_m2m_buf_done(to_vb2_v4l2_buffer(vb), VB2_BUF_STATE_ERROR);
+--- a/drivers/amvdec_ports/aml_vcodec_dec.h
++++ b/drivers/amvdec_ports/aml_vcodec_dec.h
+@@ -20,6 +20,7 @@
+ #ifndef _AML_VCODEC_DEC_H_
+ #define _AML_VCODEC_DEC_H_
+ 
++#include <linux/atomic.h>
+ #include <media/videobuf2-core.h>
+ #include <media/videobuf2-v4l2.h>
+ #include <linux/amlogic/media/codec_mm/codec_mm.h>
+@@ -93,6 +94,7 @@
+ 	bool queued_in_v4l2;
+ 	bool lastframe;
+ 	bool error;
++	atomic_t dma_state;
+ };
+ 
+ extern const struct v4l2_ioctl_ops aml_vdec_ioctl_ops;

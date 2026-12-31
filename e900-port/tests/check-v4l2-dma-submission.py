@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-dma-submit-') as folder:
         if any(f'+++ b/{name}\n' in patch.read_text() for name in SOURCES):
             subprocess.run(['git', 'apply', *[f'--include={name}' for name in SOURCES],
                             str(patch)], cwd=root, check=True)
-        if patch.name.startswith('0048-'):
+        if patch.name.startswith('0049-'):
             break
 
     source = (root / INPUT).read_text()
@@ -50,10 +50,12 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-dma-submit-') as folder:
     parse = hevc[hevc.index('static int parse_stream_ucode_dma('):
                  hevc.index('static int parse_stream_cpu(')]
     v4l = (root / V4L2).read_text()
-    worker = v4l[v4l.index('\tret = vdec_if_decode(ctx, &buf, &res_chg);'):
+    worker = v4l[v4l.index('\tsrc_buf_info->error = false;'):
                  v4l.index('\t} else if (res_chg) {')]
-    probe = v4l[v4l.index('\tif (vdec_if_probe(ctx, &src_mem, NULL)) {'):
+    probe = v4l[v4l.index('\tatomic_set(&buf->dma_state, AML_DMA_INPUT_SUBMITTING);'):
                 v4l.index('\tif (vdec_if_get_param(ctx, GET_PARAM_PIC_INFO, &ctx->picinfo))')]
+    completion = v4l[v4l.index('enum aml_dma_input_state {'):
+                     v4l.index('static void aml_vdec_worker(')]
     util = (root / UTIL).read_text()
     handle = util[util.index('#define BUFF_IDX('):util.index('struct aml_vcodec_mem {')]
 
@@ -62,6 +64,7 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-dma-submit-') as folder:
 #include <assert.h>
 #include <errno.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,7 +79,7 @@ struct vdec_input_s { struct vdec_s *vdec; };
 struct vframe_chunk_s { int unused; };
 struct vframe_block_list_s { u32 handle; };
 struct aml_vcodec_mem { ulong addr; u64 timestamp; u32 model; int index; bool dma_submitted; };
-struct aml_vcodec_ctx { bool is_drm_mode, param_sets_from_ucode; void *m2m_ctx; };
+struct aml_vcodec_ctx { bool is_drm_mode, param_sets_from_ucode, is_out_stream_off; void *m2m_ctx; };
 struct aml_vdec_adapt { struct vdec_s *vdec; struct aml_vcodec_ctx *ctx; };
 struct vdec_hevc_inst {
     struct aml_vdec_adapt vdec;
@@ -84,9 +87,11 @@ struct vdec_hevc_inst {
     int comp;
 };
 enum { VB2_MEMORY_DMABUF = 1 };
-enum vb2_buffer_state { VB2_BUF_STATE_DONE = 1, VB2_BUF_STATE_ERROR };
-struct vb2_v4l2_buffer { int done; };
-struct aml_video_dec_buf { bool error; struct vb2_v4l2_buffer vb; };
+enum vb2_buffer_state { VB2_BUF_STATE_ACTIVE, VB2_BUF_STATE_DONE, VB2_BUF_STATE_ERROR };
+struct vb2_v4l2_buffer { struct { int state; } vb2_buf; };
+struct aml_video_dec_buf { bool error; int dma_state; struct vb2_v4l2_buffer vb; };
+struct vb2_queue { unsigned int num_buffers; struct vb2_v4l2_buffer *bufs[18]; };
+static struct vb2_queue queue = { .num_buffers = 18 };
 static struct vdec_s decoder = { .secure = 1 };
 static struct vdec_input_s input = { &decoder };
 static struct aml_vcodec_ctx context = { .is_drm_mode = true };
@@ -96,12 +101,24 @@ static struct vdec_hevc_inst inst = { .vdec = { &decoder, &context }, .vsi = &se
 static struct vframe_block_list_s block;
 static int fail_chunk, fail_block, force_decode_error, fail_parse, blocks, waits, removes;
 static int slow_input;
+static bool early_callback, in_source_queue;
 #define GFP_KERNEL 0
 #define HEVC_PADDING_SIZE 32
 #define MIN_FRAME_PADDING_SIZE 8
 #define PAGE_ALIGN(size) (((size) + 4095) & ~4095UL)
 #define pr_err(...) ((void)0)
 #define v4l_dbg(...) ((void)0)
+#define READ_ONCE(x) (x)
+#define V4L2_BUF_TYPE_VIDEO_OUTPUT 0
+#define container_of(p, type, member) ((type *)((char *)(p) - offsetof(type, member)))
+static void atomic_set(int *state, int to) { *state = to; }
+static int atomic_cmpxchg(int *state, int from, int to)
+{
+    int before = *state;
+    if (before == from)
+        *state = to;
+    return before;
+}
 static bool vdec_secure(struct vdec_s *v) { return v->secure; }
 static void *kzalloc(size_t size, int flags) { (void)flags; return fail_chunk ? NULL : calloc(1, size); }
 static void kfree(void *p) { free(p); }
@@ -122,12 +139,16 @@ static struct vframe_block_list_s *vdec_input_alloc_new_block(struct vdec_input_
 }
 ''' + dma_entry + handle + r'''
 static void vdec_set_timestamp(struct vdec_s *v, u64 timestamp) { v->timestamp = timestamp; }
-static void vdec_vframe_input_free(void *priv, u32 handle) { (void)priv; (void)handle; }
+void aml_recycle_dma_buffers(struct aml_vcodec_ctx *ctx, u32 handle);
+static void vdec_vframe_input_free(void *priv, u32 handle) { aml_recycle_dma_buffers(priv, handle); }
 static int vdec_write_vframe_with_dma(struct vdec_s *v, ulong addr, u32 count, u32 id,
                                      chunk_free cb, void *priv)
 {
     assert(v == &decoder);
-    return vdec_input_add_frame_with_dma(&input, addr, count, id, cb, priv);
+    int ret = vdec_input_add_frame_with_dma(&input, addr, count, id, cb, priv);
+    if (early_callback && ret > 0)
+        cb(priv, id);
+    return ret;
 }
 static void msleep(int ms) { (void)ms; }
 #define msecs_to_jiffies(ms) (ms)
@@ -138,13 +159,16 @@ static void wait_for_completion_timeout(int *comp, int timeout)
     seq.dec.dpb_sz = !fail_parse;
 }
 ''' + fwrite + parse + r'''
-static void v4l2_m2m_src_buf_remove(void *q) { (void)q; ++removes; }
+static void v4l2_m2m_src_buf_remove(void *q) { (void)q; in_source_queue = false; ++removes; }
+static struct vb2_queue *v4l2_m2m_get_vq(void *q, int type) { (void)q; (void)type; return &queue; }
 static struct vb2_v4l2_buffer *to_vb2_v4l2_buffer(struct vb2_v4l2_buffer *vb) { return vb; }
 static void v4l2_m2m_buf_done(struct vb2_v4l2_buffer *vb, int state)
 {
-    assert(!vb->done);
-    vb->done = state;
+    assert(!in_source_queue && "DMA completed before source queue removal");
+    assert(vb->vb2_buf.state == VB2_BUF_STATE_ACTIVE);
+    vb->vb2_buf.state = state;
 }
+''' + completion + r'''
 static int vdec_if_decode(struct aml_vcodec_ctx *ctx, struct aml_vcodec_mem *bs, bool *changed)
 {
     assert(ctx == &context && !*changed);
@@ -159,12 +183,16 @@ static int submit(struct aml_vcodec_ctx *ctx, struct aml_vcodec_mem buf, struct 
 {
     bool res_chg = false;
     int ret;
+    in_source_queue = true;
 ''' + worker + r'''
     }
     return ret;
 }
 static void probe_input(struct aml_vcodec_ctx *ctx, struct aml_vcodec_mem src_mem, struct vb2_v4l2_buffer *vb)
 {
+    struct aml_video_dec_buf *buf = container_of(vb, struct aml_video_dec_buf, vb);
+    int ret;
+    in_source_queue = true;
 ''' + probe + r'''
 }
 
@@ -172,32 +200,42 @@ int main(void)
 {
     struct aml_vcodec_mem buffer = { .addr = 4096, .model = VB2_MEMORY_DMABUF, .index = 17 };
     struct aml_video_dec_buf src = {0};
+    queue.bufs[17] = &src.vb;
     fail_chunk = 1;
     assert(submit(&context, buffer, &src) == -ENOMEM);
-    assert(!blocks && src.vb.done == VB2_BUF_STATE_ERROR && removes == 1);
+    assert(!blocks && src.vb.vb2_buf.state == VB2_BUF_STATE_ERROR && removes == 1);
     fail_chunk = 0;
     fail_block = 1;
-    src.vb.done = 0;
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
     probe_input(&context, buffer, &src.vb);
-    assert(!blocks && !waits && src.vb.done == VB2_BUF_STATE_ERROR && removes == 2);
+    assert(!blocks && !waits && src.vb.vb2_buf.state == VB2_BUF_STATE_ERROR && removes == 2);
     fail_block = 0;
     force_decode_error = -EAGAIN;
-    src.vb.done = 0;
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
     assert(submit(&context, buffer, &src) == -EAGAIN);
-    assert(!blocks && !src.vb.done && removes == 2);
+    assert(!blocks && src.vb.vb2_buf.state == VB2_BUF_STATE_ACTIVE && removes == 2);
     force_decode_error = 0;
     assert(submit(&context, buffer, &src) == 128);
-    assert(blocks == 1 && (u8)block.handle == 17 && !src.vb.done && removes == 3);
+    assert(blocks == 1 && (u8)block.handle == 17 && src.vb.vb2_buf.state == VB2_BUF_STATE_ACTIVE && removes == 3);
+    vdec_vframe_input_free(&context, block.handle);
+    assert(src.vb.vb2_buf.state == VB2_BUF_STATE_DONE);
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
+    early_callback = true;
     fail_parse = 1;
     probe_input(&context, buffer, &src.vb);
-    assert(blocks == 2 && waits == 1 && !src.vb.done && removes == 4);
+    assert(blocks == 2 && waits == 1 && src.vb.vb2_buf.state == VB2_BUF_STATE_DONE && removes == 4);
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
     fail_parse = 0;
     probe_input(&context, buffer, &src.vb);
-    assert(blocks == 3 && waits == 2 && !src.vb.done && removes == 5);
+    assert(blocks == 3 && waits == 2 && src.vb.vb2_buf.state == VB2_BUF_STATE_DONE && removes == 5);
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
+    assert(submit(&context, buffer, &src) == 128);
+    assert(blocks == 4 && src.vb.vb2_buf.state == VB2_BUF_STATE_DONE && removes == 6);
+    src.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
     buffer.addr = 0;
     assert(submit(&context, buffer, &src) == -EINVAL);
-    assert(blocks == 3 && src.vb.done == VB2_BUF_STATE_ERROR && removes == 6);
-    puts("PASS: secure DMA submission failure returns the queue buffer; accepted probe keeps callback ownership");
+    assert(blocks == 4 && src.vb.vb2_buf.state == VB2_BUF_STATE_ERROR && removes == 7);
+    puts("PASS: DMA rejection returns the buffer; accepted input completes after queue removal in either order");
 }
 ''')
     binary = root / 'test'

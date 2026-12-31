@@ -1430,5 +1430,13 @@
     "git_blob_sha1": "6704350b3b60cec2f0769185b36beee9446b1455",
     "sha256": "72fd04a5c7fbdba06378020318946447338b50b81d2183d1648d9a00fa2eda69",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/amvdec_ports/aml_vcodec_dec.h",
+    "git_blob_sha1": "3653ff0781545ef86025c6029f2e90aea56c91cd",
+    "sha256": "dd6a97ca75d4b8b60841c1b13634ba3c1bd7f204fb1141e90292476d596d23e1",
+    "verified": true
   }
 ]

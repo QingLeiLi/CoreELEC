@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-stop-') as folder:
     for patch in sorted((PORT / 'patches/media').glob('*.patch')):
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)], cwd=root, check=True)
-        if patch.name.startswith('0047-'):
+        if patch.name.startswith('0049-'):
             break
     source = driver.read_text()
     reset_start = source.index(' aml_vdec_reset(struct aml_vcodec_ctx *ctx)\n{')
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-stop-') as folder:
     reset = source[reset_start:source.index('void try_to_capture(', reset_start)]
     streamon = source[source.index('static int vidioc_decoder_streamon('):
                       source.index('static int vidioc_decoder_streamoff(')]
-    recycle = source[source.index('void aml_recycle_dma_buffers('):
+    recycle = source[source.index('enum aml_dma_input_state {'):
                      source.index('static void aml_vdec_worker(')]
     stop = source[source.index('static void aml_vdec_stop_input('):
                   source.index('void vdec_device_vf_run(')]
@@ -60,6 +60,7 @@ struct aml_video_dec_buf {
     struct { int status; } frame_buffer;
     bool que_in_m2m;
     bool error;
+    int dma_state;
 };
 struct vb2_queue {
     enum v4l2_buf_type type;
@@ -101,6 +102,13 @@ static int borrowed, recycled_index;
 #define V4L2_TYPE_IS_OUTPUT(type) ((type) == OUTPUT)
 #define READ_ONCE(x) (x)
 #define WRITE_ONCE(x, val) ((x) = (val))
+static int atomic_cmpxchg(int *state, int from, int to)
+{
+    int prior = *state;
+    if (prior == from)
+        *state = to;
+    return prior;
+}
 #define container_of(p, type, member) ((type *)((char *)(p) - offsetof(type, member)))
 
 static int aml_codec_reset(struct aml_vdec_adapt *a, int *mode)
@@ -299,8 +307,16 @@ int main(void)
     queue.num_buffers = 18;
     queue.bufs[17] = &frame.vb.vb2_buf;
     frame.vb.flags = 17;
+    frame.dma_state = AML_DMA_INPUT_DETACHED;
     aml_recycle_dma_buffers(&context, 0x497511);
     assert(recycled_index == 17);
+    frame.vb.vb2_buf.state = VB2_BUF_STATE_ACTIVE;
+    frame.dma_state = AML_DMA_INPUT_SUBMITTING;
+    recycled_index = -1;
+    aml_recycle_dma_buffers(&context, 0x497511);
+    assert(recycled_index == -1 && frame.dma_state == AML_DMA_INPUT_RELEASED);
+    aml_dma_input_detached(&context, &frame);
+    assert(recycled_index == 17 && frame.dma_state == AML_DMA_INPUT_IDLE);
     aml_recycle_dma_buffers(&context, 0x497512);
     aml_recycle_dma_buffers(&context, 0x497510);
     aml_recycle_dma_buffers(&context, 0x497511);
