@@ -1,0 +1,129 @@
+Subject: [E900] record DMC drain samples without changing the idle condition
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -698,6 +698,42 @@
+ 	return 1U << 13;
+ }
+ 
++static bool dmc_wait_trace;
++module_param_named(e900_dmc_wait_trace, dmc_wait_trace, bool, 0644);
++
++static void vdec_dmc_wait_idle(const char *op, unsigned int mask)
++{
++	unsigned long start = jiffies;
++	unsigned int reg, status, previous = 0;
++	bool warned = false;
++	bool saw_busy = false;
++	bool trace = READ_ONCE(dmc_wait_trace);
++
++	reg = (is_cpu_tm2_revb() ||
++	       get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SC2) ?
++	      TM2_REVB_DMC_CHAN_STS : DMC_CHAN_STS;
++
++	for (;;) {
++		status = codec_dmcbus_read(reg);
++		if (status & mask)
++			break;
++		previous = status;
++		saw_busy = true;
++		if (!warned && time_after(jiffies, start + HZ)) {
++			/* A diagnostic deadline never authorizes releasing buffers. */
++			pr_warn_ratelimited("%s: DMC still busy reg=%#x mask=%#x status=%#x\n",
++					    op, reg, mask, status);
++			warned = true;
++		}
++		cpu_relax();
++	}
++
++	if (trace)
++		pr_info_ratelimited("%s: DMC wait complete reg=%#x mask=%#x status=%#x busy_seen=%u previous=%#x ticks=%lu\n",
++				    op, reg, mask, status, saw_busy, previous,
++				    jiffies - start);
++}
++
+ static void vdec_disable_DMC(struct vdec_s *vdec)
+ {
+ 	/*close first,then wait pedding end,timing suggestion from vlsi*/
+@@ -718,6 +754,9 @@
+ 			mask |= (1 << 8); /*hevcb */
+ 	}
+ 
++	if (!mask)
++		return;
++
+ 	/* need to stop armrisc. */
+ 	if (!IS_ERR_OR_NULL(vdec->dev))
+ 		vdec_stop_armrisc(input->target);
+@@ -727,16 +766,7 @@
+ 		codec_dmcbus_read(DMC_REQ_CTRL) & ~mask);
+ 	spin_unlock_irqrestore(&vdec_spin_lock, flags);
+ 
+-	if (is_cpu_tm2_revb() ||
+-		(get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SC2)) {
+-		while (!(codec_dmcbus_read(TM2_REVB_DMC_CHAN_STS)
+-			& mask))
+-			;
+-	} else {
+-		while (!(codec_dmcbus_read(DMC_CHAN_STS)
+-				& mask))
+-				;
+-	}
++	vdec_dmc_wait_idle(__func__, mask);
+ 
+ 	pr_debug("%s input->target= 0x%x\n", __func__,  input->target);
+ }
+@@ -1978,16 +2008,7 @@
+ 		codec_dmcbus_read(DMC_REQ_CTRL) & ~mask);
+ 	spin_unlock_irqrestore(&vdec_spin_lock, flags);
+ 
+-	if (is_cpu_tm2_revb() ||
+-		(get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SC2)) {
+-		while (!(codec_dmcbus_read(TM2_REVB_DMC_CHAN_STS)
+-			& mask))
+-			;
+-	} else {
+-		while (!(codec_dmcbus_read(DMC_CHAN_STS)
+-			& mask))
+-			;
+-	}
++	vdec_dmc_wait_idle(__func__, mask);
+ }
+ 
+ void vdec_save_input_context(struct vdec_s *vdec)
+@@ -4181,16 +4202,7 @@
+ 		codec_dmcbus_read(DMC_REQ_CTRL) & ~mask);
+ 	spin_unlock_irqrestore(&vdec_spin_lock, flags);
+ 
+-	if (is_cpu_tm2_revb() ||
+-		(get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SC2)) {
+-		while (!(codec_dmcbus_read(TM2_REVB_DMC_CHAN_STS)
+-			& mask))
+-			;
+-	} else {
+-		while (!(codec_dmcbus_read(DMC_CHAN_STS)
+-			& mask))
+-			;
+-	}
++	vdec_dmc_wait_idle(__func__, mask);
+ 	/*
+ 	 * 2: assist
+ 	 * 3: vld_reset
+@@ -4267,16 +4279,7 @@
+ 			codec_dmcbus_read(DMC_REQ_CTRL) & ~mask);
+ 		spin_unlock_irqrestore(&vdec_spin_lock, flags);
+ 
+-		if (is_cpu_tm2_revb()  ||
+-			(get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SC2)) {
+-			while (!(codec_dmcbus_read(TM2_REVB_DMC_CHAN_STS)
+-				& mask))
+-				;
+-		} else {
+-			while (!(codec_dmcbus_read(DMC_CHAN_STS)
+-				& mask))
+-				;
+-		}
++		vdec_dmc_wait_idle(__func__, mask);
+ 	}
+ 	if (vdec == NULL || input_frame_based(vdec))
+ 		WRITE_VREG(HEVC_STREAM_CONTROL, 0);

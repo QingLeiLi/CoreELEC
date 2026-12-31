@@ -1873,6 +1873,15 @@
       "reviewed": "2026-12-29",
       "reason": "Invalidate the source cache for both members of the existing M8 VDEC pair after a direct change. No clock routing change.",
       "evidence": "boards/VD1-VPP-CONVERGENCE.md"
+    },
+    {
+      "patch": "media/0056-report-dmc-drain-without-releasing-busy-buffers.patch",
+      "path": "drivers/frame_provider/decoder/utils/vdec.c",
+      "code": "get_cpu_major_id()>=AM_MESON_CPU_MAJOR_ID_SC2)?",
+      "count": 1,
+      "reviewed": "2027-01-01",
+      "reason": "The four existing waits used TM2 revision B or SC2 and later for the alternate DMC status register. Factor that selector into the observation helper while preserving the request mask and bit test.",
+      "evidence": "boards/VD1-VPP-CONVERGENCE.md"
     }
   ]
 }
