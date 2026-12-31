@@ -1,0 +1,211 @@
+Subject: [E900] retain frame MMU pages when SAO DMA stop times out
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -4228,37 +4228,38 @@
+ }
+ EXPORT_SYMBOL(vdec_reset_core);
+ 
+-void hevc_mmu_dma_check(struct vdec_s *vdec)
++int hevc_mmu_dma_check(struct vdec_s *vdec)
+ {
+ 	ulong timeout;
+ 	u32 data;
++	int ret = 0;
++	int id = vdec ? vdec->id : -1;
++
+ 	if (get_cpu_major_id() < AM_MESON_CPU_MAJOR_ID_G12A)
+-		return;
+-	timeout = jiffies + HZ/100;
+-	while (1) {
+-		data  = READ_VREG(HEVC_CM_CORE_STATUS);
+-		if ((data & 0x1) == 0)
++		return 0;
++
++	timeout = jiffies + HZ / 100;
++	while ((data = READ_VREG(HEVC_CM_CORE_STATUS)) & 0x1) {
++		if (time_after(jiffies, timeout)) {
++			pr_warn_ratelimited("HEVC decoder %d: SAO core still busy (0x%x)\n",
++					    id, data);
++			ret = -ETIMEDOUT;
+ 			break;
++		}
++	}
++
++	/* Keep the DMA stop request even when the core wait has timed out. */
++	CLEAR_VREG_MASK(HEVC_SAO_MMU_DMA_CTRL, 1 << 0);
++	timeout = jiffies + HZ / 100;
++	while (!((data = READ_VREG(HEVC_SAO_MMU_DMA_STATUS)) & 0x1)) {
+ 		if (time_after(jiffies, timeout)) {
+-			if (debug & 0x10)
+-				pr_info(" %s sao mmu dma idle\n", __func__);
++			pr_warn_ratelimited("HEVC decoder %d: SAO MMU DMA stop timed out (0x%x)\n",
++					    id, data);
++			ret = -ETIMEDOUT;
+ 			break;
+ 		}
+ 	}
+-	/*disable sao mmu dma */
+-	CLEAR_VREG_MASK(HEVC_SAO_MMU_DMA_CTRL, 1 << 0);
+-	timeout = jiffies + HZ/100;
+-	while (1) {
+-		data  = READ_VREG(HEVC_SAO_MMU_DMA_STATUS);
+-		if ((data & 0x1))
+-			break;
+-		if (time_after(jiffies, timeout)) {
+-			if (debug & 0x10)
+-				pr_err("%s sao mmu dma timeout, num_buf_used = 0x%x\n",
+-				__func__, (READ_VREG(HEVC_SAO_MMU_STATUS) >> 16));
+-			break;
+-		}
+-	}
++	return ret;
+ }
+ EXPORT_SYMBOL(hevc_mmu_dma_check);
+ 
+--- a/drivers/frame_provider/decoder/utils/vdec.h
++++ b/drivers/frame_provider/decoder/utils/vdec.h
+@@ -579,7 +579,7 @@
+ #ifdef VDEC_DEBUG_SUPPORT
+ extern void vdec_set_step_mode(void);
+ #endif
+-extern void hevc_mmu_dma_check(struct vdec_s *vdec);
++extern int hevc_mmu_dma_check(struct vdec_s *vdec);
+ int vdec_read_user_data(struct vdec_s *vdec,
+ 				struct userdata_param_t *p_userdata_param);
+ 
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -9615,11 +9615,11 @@
+ 					PRINT_FLAG_MMU_DETAIL,
+ 					"release unused buf , used_4k_num %ld index %d\n",
+ 					used_4k_num, hw->hevc_cur_buf_idx);
+-				hevc_mmu_dma_check(hw_to_vdec(hw));
+-				decoder_mmu_box_free_idx_tail(
+-					hw->mmu_box,
+-					hw->hevc_cur_buf_idx,
+-					used_4k_num);
++				if (!hevc_mmu_dma_check(hw_to_vdec(hw)))
++					decoder_mmu_box_free_idx_tail(
++						hw->mmu_box,
++						hw->hevc_cur_buf_idx,
++						used_4k_num);
+ 					hw->hevc_cur_buf_idx = 0xffff;
+ 				}
+ 			}
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -6833,11 +6833,12 @@
+ 						hevc->cur_pic->index,
+ 						hevc->cur_pic->scatter_alloc,
+ 						hevc->used_4k_num);
+-						hevc_mmu_dma_check(hw_to_vdec(hevc));
+-						decoder_mmu_box_free_idx_tail(
+-						hevc->mmu_box,
+-						hevc->cur_pic->index,
+-						hevc->used_4k_num);
++						if (!hevc_mmu_dma_check(hw_to_vdec(hevc)))
++							decoder_mmu_box_free_idx_tail(
++								hevc->mmu_box,
++								hevc->cur_pic->index,
++								hevc->used_4k_num);
++						/* Do not reuse this frame's page count. */
+ 						hevc->cur_pic->scatter_alloc
+ 							= 2;
+ 					}
+@@ -13905,12 +13906,13 @@
+ 				hevc->cur_pic->index,
+ 				hevc->cur_pic->scatter_alloc,
+ 				hevc->used_4k_num);
+-				if (hevc->m_ins_flag)
+-					hevc_mmu_dma_check(hw_to_vdec(hevc));
+-				decoder_mmu_box_free_idx_tail(
+-				hevc->mmu_box,
+-				hevc->cur_pic->index,
+-				hevc->used_4k_num);
++				if (!hevc->m_ins_flag ||
++				    !hevc_mmu_dma_check(hw_to_vdec(hevc)))
++					decoder_mmu_box_free_idx_tail(
++						hevc->mmu_box,
++						hevc->cur_pic->index,
++						hevc->used_4k_num);
++				/* Do not reuse this frame's page count. */
+ 				hevc->cur_pic->scatter_alloc = 2;
+ 			}
+ 		}
+--- a/drivers/frame_provider/decoder/vp9/vvp9.c
++++ b/drivers/frame_provider/decoder/vp9/vvp9.c
+@@ -8231,6 +8231,7 @@
+ static void vp9_recycle_mmu_buf_tail(struct VP9Decoder_s *pbi)
+ {
+ 	struct VP9_Common_s *const cm = &pbi->common;
++	int dma_ret = 0;
+ 	if (pbi->double_write_mode & 0x10)
+ 		return;
+ 	if (cm->cur_fb_idx_mmu != INVALID_IDX) {
+@@ -8238,10 +8239,11 @@
+ 			pbi->used_4k_num =
+ 			(READ_VREG(HEVC_SAO_MMU_STATUS) >> 16);
+ 			if (pbi->m_ins_flag)
+-				hevc_mmu_dma_check(hw_to_vdec(pbi));
+-		}
+-		decoder_mmu_box_free_idx_tail(pbi->mmu_box,
+-			cm->cur_fb_idx_mmu, pbi->used_4k_num);
++				dma_ret = hevc_mmu_dma_check(hw_to_vdec(pbi));
++		}
++		if (!dma_ret)
++			decoder_mmu_box_free_idx_tail(pbi->mmu_box,
++				cm->cur_fb_idx_mmu, pbi->used_4k_num);
+ 		cm->cur_fb_idx_mmu = INVALID_IDX;
+ 		pbi->used_4k_num = -1;
+ 	}
+--- a/drivers/frame_provider/decoder/avs2/vavs2.c
++++ b/drivers/frame_provider/decoder/avs2/vavs2.c
+@@ -5130,10 +5130,10 @@
+ 		if (dec->used_4k_num == -1) {
+ 			dec->used_4k_num =
+ 			(READ_VREG(HEVC_SAO_MMU_STATUS) >> 16);
+-			if (dec->m_ins_flag)
+-				hevc_mmu_dma_check(hw_to_vdec(dec));
+-			decoder_mmu_box_free_idx_tail(dec->mmu_box,
+-			dec->cur_fb_idx_mmu, dec->used_4k_num);
++			if (!dec->m_ins_flag ||
++			    !hevc_mmu_dma_check(hw_to_vdec(dec)))
++				decoder_mmu_box_free_idx_tail(dec->mmu_box,
++					dec->cur_fb_idx_mmu, dec->used_4k_num);
+ 		}
+ 		dec->cur_fb_idx_mmu = INVALID_IDX;
+ 		dec->used_4k_num = -1;
+--- a/drivers/frame_provider/decoder/vav1/vav1.c
++++ b/drivers/frame_provider/decoder/vav1/vav1.c
+@@ -6762,13 +6762,11 @@
+ 	av1_print(hw, 0, "pic index %d page_start %d\n",
+ 		cm->cur_fb_idx_mmu, hw->used_4k_num);
+ 
+-	if (check_dma)
+-		hevc_mmu_dma_check(hw_to_vdec(hw));
+-
+-	decoder_mmu_box_free_idx_tail(
+-			hw->mmu_box,
+-			hw->buffer_wrap[cm->cur_fb_idx_mmu],
+-			hw->used_4k_num);
++	if (!check_dma || !hevc_mmu_dma_check(hw_to_vdec(hw)))
++		decoder_mmu_box_free_idx_tail(
++				hw->mmu_box,
++				hw->buffer_wrap[cm->cur_fb_idx_mmu],
++				hw->used_4k_num);
+ 
+ 	cm->cur_fb_idx_mmu = INVALID_IDX;
+ 	hw->used_4k_num = -1;
+@@ -8354,9 +8352,8 @@
+ 				(debug & AOM_DEBUG_DIS_RECYCLE_MMU_TAIL) == 0) {
+ 				long used_4k_num =
+ 				(READ_VREG(HEVC_SAO_MMU_STATUS) >> 16);
+-				if (cm->cur_frame != NULL) {
+-					hevc_mmu_dma_check(hw_to_vdec(hw));
+-
++				if (cm->cur_frame != NULL &&
++				    !hevc_mmu_dma_check(hw_to_vdec(hw))) {
+ 					av1_print(hw, AOM_DEBUG_HW_MORE, "mmu free tail, index %d used_num 0x%lx\n",
+ 						cm->cur_frame->buf.index, used_4k_num);
+ 					decoder_mmu_box_free_idx_tail(hw->mmu_box,
