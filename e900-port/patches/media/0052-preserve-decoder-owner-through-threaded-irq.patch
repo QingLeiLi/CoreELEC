@@ -1,0 +1,241 @@
+Subject: [E900] preserve decoder owner through threaded IRQ delivery
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -185,6 +185,12 @@
+ 	int offset;
+ };
+ 
++struct vdec_irq_work {
++	struct vdec_s *vdec;
++	irq_handler_t callback;
++	void *owner;
++};
++
+ struct vdec_isr_context_s {
+ 	int index;
+ 	int irq;
+@@ -192,6 +198,7 @@
+ 	irq_handler_t dev_threaded_isr;
+ 	void *dev_id;
+ 	struct vdec_s *vdec;
++	struct vdec_irq_work thread_work;
+ };
+ 
+ struct decode_fps_s {
+@@ -3119,6 +3126,7 @@
+ 			__func__, vdec->id);
+ 		return ret;
+ 	}
++	vdec_sync_routed_irqs(vdec_core);
+ 
+ 	if (vdec->vframe_provider.name)
+ 		vf_unreg_provider(&vdec->vframe_provider);
+@@ -3166,6 +3174,7 @@
+ 			__func__, vdec->id);
+ 		return ret;
+ 	}
++	vdec_sync_routed_irqs(vdec_core);
+ 	if (flag != 2) {
+ 		if (vdec->vframe_provider.name)
+ 			vf_unreg_provider(&vdec->vframe_provider);
+@@ -3326,19 +3335,6 @@
+ static DEFINE_MUTEX(vdec_irq_registration_mutex);
+ static DEFINE_SPINLOCK(vdec_irq_callback_lock);
+ 
+-static irq_handler_t vdec_get_irq_callback(struct vdec_isr_context_s *c,
+-					   bool threaded, void **owner)
+-{
+-	unsigned long flags;
+-	irq_handler_t callback;
+-
+-	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
+-	callback = threaded ? c->dev_threaded_isr : c->dev_isr;
+-	*owner = c->dev_id;
+-	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
+-	return callback;
+-}
+-
+ static void vdec_set_irq_callbacks(struct vdec_isr_context_s *c,
+ 				   irq_handler_t handler, irq_handler_t thread_fn,
+ 				   void *owner)
+@@ -3354,92 +3350,80 @@
+ 
+ static irqreturn_t vdec_isr(int irq, void *dev_id)
+ {
+-	struct vdec_isr_context_s *c =
+-		(struct vdec_isr_context_s *)dev_id;
+-	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
++	struct vdec_isr_context_s *c = dev_id;
++	struct vdec_irq_work work = { 0 };
++	struct vdec_s *vdec;
++	irq_handler_t callback;
++	unsigned long flags;
++	irqreturn_t ret;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	callback = c->dev_isr;
++	work.callback = c->dev_threaded_isr;
++	work.owner = c->dev_id;
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	if (callback) {
++		ret = callback(irq, work.owner);
++		if (ret != IRQ_WAKE_THREAD)
++			return ret;
++		if (!work.callback)
++			return IRQ_HANDLED;
++	} else {
++		if ((c != &vdec_core->isr_context[VDEC_IRQ_0]) &&
++		    (c != &vdec_core->isr_context[VDEC_IRQ_1]) &&
++		    (c != &vdec_core->isr_context[VDEC_IRQ_HEVC_BACK]))
++			return IRQ_HANDLED;
++
++		vdec = READ_ONCE(vdec_core->last_vdec);
++		if (vdec_core->parallel_dec == 1) {
++			if (c == &vdec_core->isr_context[VDEC_IRQ_0])
++				vdec = READ_ONCE(vdec_core->active_hevc);
++			else if (c == &vdec_core->isr_context[VDEC_IRQ_1])
++				vdec = READ_ONCE(vdec_core->active_vdec);
++			else
++				vdec = NULL;
++		}
++		if (!vdec || !vdec->irq_handler)
++			return IRQ_HANDLED;
++
++		ret = vdec->irq_handler(vdec, c->index);
++		if (ret != IRQ_WAKE_THREAD)
++			return ret;
++
++		vdec->irq_cnt++;
++		work.vdec = vdec;
++		work.callback = NULL;
++		work.owner = NULL;
++	}
++
++	/* IRQF_ONESHOT keeps this delivery pending until its thread returns. */
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	c->thread_work = work;
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	return IRQ_WAKE_THREAD;
++}
++
++static irqreturn_t vdec_thread_isr(int irq, void *dev_id)
++{
++	struct vdec_isr_context_s *c = dev_id;
++	struct vdec_irq_work work;
++	unsigned long flags;
+ 	irqreturn_t ret = IRQ_HANDLED;
+-	irq_handler_t callback;
+-	void *owner;
+-
+-	if (vdec_core->parallel_dec == 1) {
+-		if (c == &vdec_core->isr_context[VDEC_IRQ_0])
+-			vdec = READ_ONCE(vdec_core->active_hevc);
+-		else if (c == &vdec_core->isr_context[VDEC_IRQ_1])
+-			vdec = READ_ONCE(vdec_core->active_vdec);
+-		else
+-			vdec = NULL;
+-	}
+-
+-	callback = vdec_get_irq_callback(c, false, &owner);
+-	if (callback) {
+-		ret = callback(irq, owner);
+-		goto isr_done;
+-	}
+-
+-	if ((c != &vdec_core->isr_context[VDEC_IRQ_0]) &&
+-	    (c != &vdec_core->isr_context[VDEC_IRQ_1]) &&
+-	    (c != &vdec_core->isr_context[VDEC_IRQ_HEVC_BACK])) {
+-#if 0
+-		pr_warn("vdec interrupt w/o a valid receiver\n");
+-#endif
+-		goto isr_done;
+-	}
+-
+-	if (!vdec) {
+-#if 0
+-		pr_warn("vdec interrupt w/o an active instance running. core = %p\n",
+-			core);
+-#endif
+-		goto isr_done;
+-	}
+-
+-	if (!vdec->irq_handler) {
+-#if 0
+-		pr_warn("vdec instance has no irq handle.\n");
+-#endif
+-		goto  isr_done;
+-	}
+-
+-	ret = vdec->irq_handler(vdec, c->index);
+-isr_done:
+-	if (vdec && ret == IRQ_WAKE_THREAD)
+-		vdec->irq_cnt++;
+-
+-	return ret;
+-}
+-
+-static irqreturn_t vdec_thread_isr(int irq, void *dev_id)
+-{
+-	struct vdec_isr_context_s *c =
+-		(struct vdec_isr_context_s *)dev_id;
+-	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
+-	irqreturn_t ret = IRQ_HANDLED;
+-	irq_handler_t callback;
+-	void *owner;
+-
+-	if (vdec_core->parallel_dec == 1) {
+-		if (c == &vdec_core->isr_context[VDEC_IRQ_0])
+-			vdec = READ_ONCE(vdec_core->active_hevc);
+-		else if (c == &vdec_core->isr_context[VDEC_IRQ_1])
+-			vdec = READ_ONCE(vdec_core->active_vdec);
+-		else
+-			vdec = NULL;
+-	}
+-
+-	callback = vdec_get_irq_callback(c, true, &owner);
+-	if (callback) {
+-		ret = callback(irq, owner);
+-		goto thread_isr_done;
+-	}
+-	if (!vdec)
+-		goto thread_isr_done;
+-
+-	if (!vdec->threaded_irq_handler)
+-		goto thread_isr_done;
+-	ret = vdec->threaded_irq_handler(vdec, c->index);
+-thread_isr_done:
+-	if (vdec)
+-		vdec->irq_thread_cnt++;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	work = c->thread_work;
++	c->thread_work = (struct vdec_irq_work){ 0 };
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	if (work.callback)
++		return work.callback(irq, work.owner);
++	if (work.vdec) {
++		if (work.vdec->threaded_irq_handler)
++			ret = work.vdec->threaded_irq_handler(work.vdec, c->index);
++		work.vdec->irq_thread_cnt++;
++	}
+ 	return ret;
+ }
+ 
+@@ -4837,9 +4821,11 @@
+ 
+ 	/* The handler may run before request_threaded_irq() returns. */
+ 	vdec_set_irq_callbacks(c, handler, thread_fn, dev);
++	if (thread_fn || num == VDEC_IRQ_0 || num == VDEC_IRQ_1 ||
++	    num == VDEC_IRQ_HEVC_BACK)
++		irqflags |= IRQF_ONESHOT;
+ 	ret = request_threaded_irq(irq, vdec_isr, vdec_thread_isr,
+-				   thread_fn ? IRQF_ONESHOT : irqflags,
+-				   devname, c);
++				   irqflags, devname, c);
+ 	if (ret) {
+ 		vdec_set_irq_callbacks(c, NULL, NULL, NULL);
+ 		pr_err("vdec irq register error for %s.\n", devname);

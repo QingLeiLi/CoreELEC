@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
         if any(f'+++ b/{name}\n' in patch.read_text() for name in files):
             subprocess.run(['git', 'apply', *(f'--include={name}' for name in files), str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0051-'):
+        if patch.name.startswith('0052-'):
             break
     source = (root / SOURCE).read_text()
     avs = (root / AVS).read_text()
@@ -36,6 +36,8 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
     assert 'vavs_dec_id' not in avs
     callbacks = source[source.index('static DEFINE_MUTEX(vdec_irq_registration_mutex);'):
                        source.index('int vdec_check_rec_num_enough(')]
+    work = source[source.index('struct vdec_irq_work {'):
+                  source.index('struct decode_fps_s {')]
     request = source[source.index('s32 vdec_request_threaded_irq('):
                      source.index('EXPORT_SYMBOL(vdec_request_threaded_irq);')]
     release = source[source.index('void vdec_free_irq('):source.index('EXPORT_SYMBOL(vdec_free_irq);')]
@@ -60,12 +62,7 @@ struct vdec_s {
     irqreturn_t (*threaded_irq_handler)(struct vdec_s *, int);
     int irq_cnt, irq_thread_cnt;
 };
-struct vdec_isr_context_s {
-    int index, irq;
-    irq_handler_t dev_isr, dev_threaded_isr;
-    void *dev_id;
-    struct vdec_s *vdec;
-};
+''' + work + r'''
 struct core {
     int parallel_dec;
     struct vdec_s *last_vdec, *active_hevc, *active_vdec;
@@ -75,6 +72,7 @@ struct core {
 static struct core core;
 static struct core *vdec_core = &core;
 static int fail, requests, synced, old_calls, new_calls, thread_calls;
+static struct vdec_s *last_thread;
 static int racing, first_entered, second_waiting, second_done, release_first;
 static int first_result, second_result;
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
@@ -105,8 +103,8 @@ static int platform_get_irq(void *dev, int num) { (void)dev; return 20 + num; }
 static int request_threaded_irq(int irq, irq_handler_t hard, irq_handler_t thread,
                                 int flags, const char *name, void *cookie)
 {
-    (void)flags;
     assert(irq >= 20 && hard && thread && name && cookie && !callback_locked);
+    assert(flags & IRQF_ONESHOT);
     if (++requests == 1 && racing) {
         pthread_mutex_lock(&gate);
         first_entered = 1;
@@ -129,7 +127,7 @@ static int old_handler(int irq, void *owner)
 {
     assert(!callback_locked && irq == 20 && owner == &old_calls);
     ++old_calls;
-    return IRQ_WAKE_THREAD;
+    return IRQ_HANDLED;
 }
 static int new_handler(int irq, void *owner)
 {
@@ -147,6 +145,13 @@ static int scheduled_handler(struct vdec_s *vdec, int index)
 {
     assert(!callback_locked && vdec == core.last_vdec && index == VDEC_IRQ_0);
     return IRQ_WAKE_THREAD;
+}
+
+static int scheduled_thread(struct vdec_s *vdec, int index)
+{
+    assert(!callback_locked && index == VDEC_IRQ_0);
+    last_thread = vdec;
+    return IRQ_HANDLED;
 }
 
 static void *first_request(void *unused)
@@ -197,13 +202,17 @@ static void test_first_registration(void)
     assert(first_result == -EIO && second_result == 0);
     assert(requests == 2 && c->irq == 20 && c->dev_id == &new_calls
            && "concurrent registration succeeded without a registered IRQ");
-    assert(scheduled.irq_cnt == 1);
+    assert(scheduled.irq_cnt == 0);
+    assert(vdec_thread_isr(20, c) == IRQ_HANDLED && thread_calls == 2);
+    assert(!scheduled.irq_thread_cnt);
+    core.last_vdec = core.active_hevc = NULL;
 }
 
 int main(void)
 {
     struct vdec_isr_context_s *c = &core.isr_context[VDEC_IRQ_0];
-    struct vdec_s scheduled = { .irq_handler = scheduled_handler };
+    struct vdec_s scheduled = { .irq_handler = scheduled_handler, .threaded_irq_handler = scheduled_thread };
+    struct vdec_s next = { .threaded_irq_handler = scheduled_thread };
     c->irq = -1;
     fail = 1;
     assert(vdec_request_threaded_irq(VDEC_IRQ_0, old_handler, NULL, 0, "old", &old_calls) == -EIO);
@@ -212,21 +221,28 @@ int main(void)
     assert(!synced);
     fail = 0;
     assert(!vdec_request_threaded_irq(VDEC_IRQ_0, old_handler, NULL, 0, "old", &old_calls));
-    assert(vdec_isr(20, c) == IRQ_WAKE_THREAD && old_calls == 1);
+    assert(vdec_isr(20, c) == IRQ_HANDLED && old_calls == 1);
     assert(!vdec_request_threaded_irq(VDEC_IRQ_0, new_handler, new_thread, 0, "new", &new_calls));
     assert(requests == 2 && c->irq == 20);
     vdec_free_irq(VDEC_IRQ_0, &old_calls);
     assert(c->dev_id == &new_calls && "stale release removed the registered IRQ callback");
     vdec_free_irq(VDEC_IRQ_0, NULL);
     assert(vdec_isr(20, c) == IRQ_WAKE_THREAD && new_calls == 1);
+    /* Registration changes after the hard handler, before the queued thread. */
+    assert(!vdec_request_threaded_irq(VDEC_IRQ_0, old_handler, NULL, 0, "old", &old_calls));
+    assert(vdec_thread_isr(20, c) == IRQ_HANDLED && thread_calls == 1);
     assert(vdec_thread_isr(20, c) == IRQ_HANDLED && thread_calls == 1);
     assert(synced == 2);
 
-    vdec_free_irq(VDEC_IRQ_0, &new_calls);
+    vdec_free_irq(VDEC_IRQ_0, &old_calls);
     assert(!c->dev_isr && !c->dev_threaded_isr && !c->dev_id && synced == 3);
     core.last_vdec = &scheduled;
     assert(vdec_isr(20, c) == IRQ_WAKE_THREAD && scheduled.irq_cnt == 1);
+    core.last_vdec = &next;
+    assert(vdec_thread_isr(20, c) == IRQ_HANDLED && last_thread == &scheduled);
+    assert(scheduled.irq_thread_cnt == 1 && !next.irq_thread_cnt);
     test_first_registration();
+    puts("PASS: threaded IRQ follows the original legacy callback or scheduled decoder");
     puts("PASS: a concurrent requester retries after the first IRQ registration fails");
     puts("PASS: IRQ cleanup preserves a different registration, drains in-flight delivery, and retains scheduler routing");
 }

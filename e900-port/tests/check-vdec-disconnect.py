@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0044-'):
+        if patch.name.startswith('0052-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -119,6 +119,7 @@ static int unpublished, drained, unbound, destroyed, shared_released, release_ev
 #define vdec_core_unlock(c, flags) ((void)(flags))
 #define WRITE_VREG(reg, value) assert((value) == 0)
 #define WRITE_ONCE(target, value) ((target) = (value))
+#define READ_ONCE(target) (target)
 
 static void amvdec_stop(void) { ++forced_stops; }
 static void amhevc_stop(void) { ++forced_stops; }
@@ -381,6 +382,9 @@ int main(void)
         .vframe_provider = { "peer" }, .vf_provider_name = "peer",
         .mc_loaded = 1, .sys_info = &size, .reset = decoder_reset,
     };
+    core.isr_context[0].irq = 42;
+    core.isr_context[1].irq = -1;
+    core.isr_context[2].irq = -1;
     complete_all(&primary.inactive_done);
     complete_all(&peer.inactive_done);
     assert(!vdec_wait_disconnected(&primary));
@@ -400,8 +404,10 @@ int main(void)
     assert(!primary.list && peer.list && timeouts == 2 && waits == 3);
     assert(completion_done(&primary.inactive_done));
     assert_unmodified(&primary);
+    assert(!sync_count);
     retire(&peer);
     assert(!vdec_reset(&primary));
+    assert(sync_count == 1);
     assert(primary.list && peer.list && waits == 3);
     assert(unregistrations == 2 && registrations == 2 && notifications == 2 && resets == 2);
     assert(input_releases == 1 && input_inits == 1 && input_prepares == 1);
@@ -412,11 +418,13 @@ int main(void)
     retire(&primary);
     retire(&peer);
     assert(!vdec_v4l2_reset(&primary, 2));
+    assert(sync_count == 2);
     assert(primary.list && peer.list && frame_checks == 1 && resets == 4);
     assert(input_releases == 1 && registrations == 2);
     check_close_after_disengagement(1);
     check_close_after_disengagement(0);
     check_retirement_order();
+    sync_count = 0;
     check_timed_out_close();
     check_pair_release(true, true, true);
     check_pair_release(true, false, true);
