@@ -1,0 +1,126 @@
+Subject: [E900] keep HEVC field HDR10+ buffers independently owned
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -6364,7 +6364,7 @@
+ 		new_pic->losless_comp_body_size = hevc->losless_comp_body_size;
+ 		new_pic->POC = hevc->curr_POC;
+ 		new_pic->pic_struct = hevc->curr_pic_struct;
+-		if (new_pic->aux_data_buf)
++		if (new_pic->aux_data_buf || new_pic->hdr10p_data_buf)
+ 			release_aux_data(hevc, new_pic);
+ 		new_pic->mem_saving_mode =
+ 			hevc->mem_saving_mode;
+@@ -6500,7 +6500,7 @@
+ 	new_pic->POC = hevc->curr_POC;
+ 	new_pic->pic_struct = hevc->curr_pic_struct;
+ 
+-	if (new_pic->aux_data_buf)
++	if (new_pic->aux_data_buf || new_pic->hdr10p_data_buf)
+ 		release_aux_data(hevc, new_pic);
+ 	new_pic->mem_saving_mode =
+ 		hevc->mem_saving_mode;
+@@ -6813,6 +6813,14 @@
+ 
+ }
+ 
++static void release_pic_hdr10plus(struct PIC_s *pic)
++{
++	if (pic->hdr10p_data_buf)
++		vfree(pic->hdr10p_data_buf);
++	pic->hdr10p_data_buf = NULL;
++	pic->hdr10p_data_size = 0;
++}
++
+ static void release_aux_data(struct hevc_state_s *hevc,
+ 	struct PIC_s *pic)
+ {
+@@ -6823,6 +6831,7 @@
+ 	}
+ 	pic->aux_data_buf = NULL;
+ 	pic->aux_data_size = 0;
++	release_pic_hdr10plus(pic);
+ }
+ 
+ static inline void hevc_pre_pic(struct hevc_state_s *hevc,
+@@ -8698,6 +8707,7 @@
+ 					&& p_sei[5] == 0x04) {
+ 					char *new_buf;
+ 					hevc->sei_present_flag |= SEI_HDR10PLUS_MASK;
++					release_pic_hdr10plus(pic);
+ 					new_buf = vzalloc(payload_size);
+ 					if (new_buf) {
+ 						memcpy(new_buf, p_sei, payload_size);
+@@ -8707,8 +8717,6 @@
+ 						hevc_print(hevc, 0,
+ 							"%s:hdr10p data vzalloc size(%d) fail\n",
+ 							__func__, payload_size);
+-						pic->hdr10p_data_buf = NULL;
+-						pic->hdr10p_data_size = 0;
+ 					}
+ 				} else if (p_sei[0] == 0x26
+ 					&& p_sei[1] == 0x00
+@@ -9146,9 +9154,7 @@
+ 			vf->hdr10p_data_size = 0;
+ 		}
+ 
+-		vfree(pic->hdr10p_data_buf);
+-		pic->hdr10p_data_buf = NULL;
+-		pic->hdr10p_data_size = 0;
++		release_pic_hdr10plus(pic);
+ 	}
+ 
+ 	vf->sidebind_type = hevc->sidebind_type;
+@@ -9950,6 +9956,26 @@
+ 	return 0;
+ }
+ 
++#ifdef HEVC_PIC_STRUCT_SUPPORT
++static void clone_field_vframe(struct vframe_s *dst, const struct vframe_s *src)
++{
++	memcpy(dst, src, sizeof(*dst));
++	if (dst->fence)
++		fence_get(dst->fence);
++
++	dst->hdr10p_data_buf = NULL;
++	dst->hdr10p_data_size = 0;
++	if (src->hdr10p_data_buf && src->hdr10p_data_size) {
++		dst->hdr10p_data_buf = vzalloc(src->hdr10p_data_size);
++		if (dst->hdr10p_data_buf) {
++			memcpy(dst->hdr10p_data_buf, src->hdr10p_data_buf,
++				src->hdr10p_data_size);
++			dst->hdr10p_data_size = src->hdr10p_data_size;
++		}
++	}
++}
++#endif
++
+ static int post_video_frame(struct vdec_s *vdec, struct PIC_s *pic, bool early)
+ {
+ 	struct hevc_state_s *hevc = (struct hevc_state_s *)vdec->private;
+@@ -10278,9 +10304,7 @@
+ 
+ 			pic->vf_ref = 2;
+ 			vf->duration = vf->duration>>1;
+-			memcpy(vf2, vf, sizeof(struct vframe_s));
+-			if (vf2->fence)
+-				fence_get(vf2->fence);
++			clone_field_vframe(vf2, vf);
+ 
+ 			if (pic->pic_struct == 3) {
+ 				vf->type = VIDTYPE_INTERLACE_TOP
+@@ -10320,12 +10344,8 @@
+ 
+ 			pic->vf_ref = 3;
+ 			vf->duration = vf->duration/3;
+-			memcpy(vf2, vf, sizeof(struct vframe_s));
+-			if (vf2->fence)
+-				fence_get(vf2->fence);
+-			memcpy(vf3, vf, sizeof(struct vframe_s));
+-			if (vf3->fence)
+-				fence_get(vf3->fence);
++			clone_field_vframe(vf2, vf);
++			clone_field_vframe(vf3, vf);
+ 
+ 			if (pic->pic_struct == 5) {
+ 				vf->type = VIDTYPE_INTERLACE_TOP
