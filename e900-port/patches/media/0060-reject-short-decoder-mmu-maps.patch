@@ -1,0 +1,66 @@
+Subject: [E900] reject incomplete decoder MMU maps
+
+--- a/drivers/frame_provider/decoder/utils/decoder_mmu_box.c
++++ b/drivers/frame_provider/decoder/utils/decoder_mmu_box.c
+@@ -174,7 +174,7 @@
+ {
+ 	struct decoder_mmu_box *box = handle;
+ 	struct codec_mm_scatter *sc;
+-	int ret;
++	int ret = 0;
+ 	int i;
+ 
+ 	if (!box || idx < 0 || idx >= box->max_sc_num) {
+@@ -185,10 +185,16 @@
+ 	mutex_lock(&box->mutex);
+ 	sc = box->sc_list[idx];
+ 	if (sc) {
+-		if (sc->page_max_cnt >= num_pages)
+-			ret = codec_mm_scatter_alloc_want_pages(sc,
+-				num_pages);
+-		else {
++		if (sc->page_max_cnt >= num_pages) {
++			ret = codec_mm_scatter_alloc_want_pages(sc, num_pages);
++			if (ret < 0)
++				goto unlock;
++			/* The scatter allocator can return success after a short allocation. */
++			if (sc->page_cnt < num_pages) {
++				ret = -ENOMEM;
++				goto unlock;
++			}
++		} else {
+ 			box->box_ref_cnt--;
+ 			codec_mm_scatter_dec_owner_user(sc, 0);
+ 			box->sc_list[idx] = NULL;
+@@ -199,11 +205,13 @@
+ 	if (!sc) {
+ 		sc = codec_mm_scatter_alloc(num_pages + 64, num_pages,
+ 			box->tvp_mode);
+-		if (!sc) {
+-			mutex_unlock(&box->mutex);
++		if (!sc || sc->page_cnt < num_pages) {
++			if (sc)
++				codec_mm_scatter_dec_owner_user(sc, 0);
+ 			pr_err("alloc mmu failed, need pages=%d\n",
+ 				num_pages);
+-			return -1;
++			ret = -ENOMEM;
++			goto unlock;
+ 		}
+ 		box->sc_list[idx] = sc;
+ 		box->box_ref_cnt++;
+@@ -211,10 +219,11 @@
+ 
+ 	for (i = 0; i < num_pages; i++)
+ 		mmu_index_adr[i] = PAGE_INDEX(sc->pages_list[i]);
+-
++	ret = 0;
++
++unlock:
+ 	mutex_unlock(&box->mutex);
+-
+-	return 0;
++	return ret;
+ }
+ EXPORT_SYMBOL(decoder_mmu_box_alloc_idx);
+ 

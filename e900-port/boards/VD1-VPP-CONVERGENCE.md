@@ -92,6 +92,10 @@ media 0059 从固定源码的 H.264 SAO map 分配、Canvas／MMU 配置分支�
 
 共享 `decoder_mmu_box_alloc_idx()` 的已有 scatter 扩容分支另有问题。它接收 `codec_mm_scatter_alloc_want_pages()` 的返回值却不处理，随后按请求页数填表。0059 覆盖实际传到 H.264 的分配错误。下一项核对共享分配器在扩容失败时的返回值、已持有的页与输出表，再复跑各 codec 的错误分支。
 
+media 0060 核对固定内核 `50c8e815` 和媒体源码 `60561618` 的分配边界。底层当次分到零页会返回 0，部分分配计入 `page_cnt` 后也返回 0。共享 MMU box 现在检查底层错误和实际页数。复用槽位失败时保留原 scatter 及其持有的页供重试，新取到的短 scatter 释放本次引用，只有取得完整页表才写调用方的输出。旧槽容量不足时沿用既有替换策略。主机执行固定内核扩容函数及媒体层函数，注入零页、部分页和负返回，旧版对照写出不完整表，新版保持输出且后续可重试。decoder 安装 203 个候选补丁，60 个媒体补丁对 49 个固定文件零模糊通过。结果在本地 `e900-port/local/whitebox/decoder-mmu-map/`。ARM 和真实内存压力仍待验。 [固定内核扩容函数](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/amlogic/media/common/codec_mm/codec_mm_scatter.c#L1895)
+
+下游源码核对确认 H.264 的 0059、原生 HEVC、VP9 和 AVS2 有各自的失败分支。AV1 主提交分支仍可先记录主 MMU 分配失败，再由双写分配覆盖状态并发送解码命令，且 MV 分配失败可被后续条件的 `else` 清为成功。下一项注入 AV1 的 MV、主 MMU、双写 MMU 失败并核对回收及解码命令。上述下游结果目前限于源码路径。
+
 ### 白盒修正的实机验收批次
 
 12 月 31 日硬解阶段构建以 `02e27c2f3c` 为代码基线，包含 media 0036–0051。USB 验证使用 `decoder / image`。51 个媒体补丁在固定源码上零模糊应用，构建前复跑 IRQ 登记、调度器退场、fence、HEVC 收尾、V4L2 停流与 DMA 归属等八项主机检查均通过。ARM 编译及实机待验，同一次 IRQ 的硬中断与线程处理归属留待后续审查。

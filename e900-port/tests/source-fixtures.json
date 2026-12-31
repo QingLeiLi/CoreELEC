@@ -1462,5 +1462,21 @@
     "git_blob_sha1": "91e059f6e754fad707f7ab8b501f634f66e2c2f7",
     "sha256": "bf7f6c814eed7a89e5863939c34c0549c73fe9dfc4e950fcbb2dbbb759452ce2",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/utils/decoder_mmu_box.c",
+    "git_blob_sha1": "75862eceb0cf8fbf28b36825e1004590bb6d19a9",
+    "sha256": "f2774cdd436f27f325ce0cd1f6c9023dfa2220a850f2eb279c4958ee9fa775eb",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/linux-amlogic",
+    "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
+    "path": "drivers/amlogic/media/common/codec_mm/codec_mm_scatter.c",
+    "git_blob_sha1": "072d2f88fff51efbc7ac2a58608e6648b3d34029",
+    "sha256": "5c6c13f31eb1ebaa94dc98c76c9d1efb15ee07f4575427effe5238871955c107",
+    "verified": true
   }
 ]
