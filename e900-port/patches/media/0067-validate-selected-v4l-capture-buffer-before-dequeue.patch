@@ -1,0 +1,160 @@
+Subject: [E900] verify the selected capture slot before HEVC and VP9 dequeue
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -390,7 +390,8 @@
+ 	kfree(data);
+ }
+ 
+-int get_fb_from_queue(struct aml_vcodec_ctx *ctx, struct vdec_v4l2_buffer **out_fb)
++static int dequeue_capture_buffer(struct aml_vcodec_ctx *ctx,
++	const unsigned int *expected, struct vdec_v4l2_buffer **out_fb)
+ {
+ 	ulong flags;
+ 	struct vb2_buffer *dst_buf = NULL;
+@@ -409,6 +410,12 @@
+ 	if (!dst_buf) {
+ 		aml_vcodec_ctx_unlock(ctx, flags);
+ 		return -1;
++	}
++
++	/* The slot chosen from a snapshot may no longer be at the queue head. */
++	if (expected && dst_buf->index != *expected) {
++		aml_vcodec_ctx_unlock(ctx, flags);
++		return -EAGAIN;
+ 	}
+ 
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_BUFMGR,
+@@ -484,6 +491,16 @@
+ 	aml_vcodec_ctx_unlock(ctx, flags);
+ 
+ 	return 0;
++}
++int get_fb_from_queue_index(struct aml_vcodec_ctx *ctx, unsigned int expected,
++	struct vdec_v4l2_buffer **out_fb)
++{
++	return dequeue_capture_buffer(ctx, &expected, out_fb);
++}
++
++int get_fb_from_queue(struct aml_vcodec_ctx *ctx, struct vdec_v4l2_buffer **out_fb)
++{
++	return dequeue_capture_buffer(ctx, NULL, out_fb);
+ }
+ EXPORT_SYMBOL(get_fb_from_queue);
+ 
+--- a/drivers/amvdec_ports/aml_vcodec_vfm.h
++++ b/drivers/amvdec_ports/aml_vcodec_vfm.h
+@@ -53,6 +53,8 @@
+ struct vframe_s *get_video_frame(struct vcodec_vfm_s *vfm);
+ 
+ int get_fb_from_queue(struct aml_vcodec_ctx *ctx, struct vdec_v4l2_buffer **out_fb);
++int get_fb_from_queue_index(struct aml_vcodec_ctx *ctx, unsigned int expected,
++	struct vdec_v4l2_buffer **out_fb);
+ int put_fb_to_queue(struct aml_vcodec_ctx *ctx, struct vdec_v4l2_buffer *in_fb);
+ 
+ void video_vf_put(char *receiver, struct vdec_v4l2_buffer *fb, int id);
+--- a/drivers/amvdec_ports/vdec_drv_if.h
++++ b/drivers/amvdec_ports/vdec_drv_if.h
+@@ -76,7 +76,13 @@
+ 	GET_PARAM_PIC_INFO,
+ 	GET_PARAM_CROP_INFO,
+ 	GET_PARAM_DPB_SIZE,
+-	GET_PARAM_CONFIG_INFO
++	GET_PARAM_CONFIG_INFO,
++	GET_PARAM_FREE_FRAME_BUFFER_INDEX
++};
++
++struct vdec_capture_request {
++	unsigned int index;
++	struct vdec_v4l2_buffer **out;
+ };
+ 
+ /*
+--- a/drivers/amvdec_ports/decoder/vdec_hevc_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_hevc_if.c
+@@ -729,6 +729,13 @@
+ 		ret = vdec_hevc_get_fb(inst, out);
+ 		break;
+ 
++	case GET_PARAM_FREE_FRAME_BUFFER_INDEX: {
++		struct vdec_capture_request *request = out;
++
++		ret = get_fb_from_queue_index(inst->ctx, request->index, request->out);
++		break;
++	}
++
+ 	case GET_PARAM_PIC_INFO:
+ 		get_pic_info(inst, out);
+ 		break;
+--- a/drivers/amvdec_ports/decoder/vdec_vp9_if.c
++++ b/drivers/amvdec_ports/decoder/vdec_vp9_if.c
+@@ -933,6 +933,13 @@
+ 		ret = vdec_vp9_get_fb(inst, out);
+ 		break;
+ 
++	case GET_PARAM_FREE_FRAME_BUFFER_INDEX: {
++		struct vdec_capture_request *request = out;
++
++		ret = get_fb_from_queue_index(inst->ctx, request->index, request->out);
++		break;
++	}
++
+ 	case GET_PARAM_PIC_INFO:
+ 		get_pic_info(inst, out);
+ 		break;
+--- a/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.c
++++ b/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.c
+@@ -35,6 +35,19 @@
+ 	return ret;
+ }
+ EXPORT_SYMBOL(vdec_v4l_get_buffer);
++
++int vdec_v4l_get_buffer_index(struct aml_vcodec_ctx *ctx, unsigned int index,
++	struct vdec_v4l2_buffer **out)
++{
++	struct vdec_capture_request request = { .index = index, .out = out };
++
++	if (ctx->drv_handle == 0)
++		return -EIO;
++
++	return ctx->dec_if->get_param(ctx->drv_handle,
++		GET_PARAM_FREE_FRAME_BUFFER_INDEX, &request);
++}
++EXPORT_SYMBOL(vdec_v4l_get_buffer_index);
+ 
+ int vdec_v4l_get_pic_info(struct aml_vcodec_ctx *ctx,
+ 	struct vdec_pic_info *pic)
+--- a/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.h
++++ b/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.h
+@@ -27,6 +27,9 @@
+ 	struct aml_vcodec_ctx *ctx,
+ 	struct vdec_v4l2_buffer **out);
+ 
++int vdec_v4l_get_buffer_index(struct aml_vcodec_ctx *ctx, unsigned int index,
++	struct vdec_v4l2_buffer **out);
++
+ int vdec_v4l_get_pic_info(
+ 	struct aml_vcodec_ctx *ctx,
+ 	struct vdec_pic_info *pic);
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -3652,7 +3652,7 @@
+ 	}
+ 
+ 	/* A header allocation failure must leave the capture buffer queued. */
+-	ret = vdec_v4l_get_buffer(hevc->v4l2_ctx, &fb);
++	ret = vdec_v4l_get_buffer_index(hevc->v4l2_ctx, i, &fb);
+ 	if (ret < 0) {
+ 		if (header_addr && header_addr != old_header_addr) {
+ 			decoder_bmmu_box_free_idx(hevc->bmmu_box, VF_BUFFER_IDX(i));
+--- a/drivers/frame_provider/decoder/vp9/vvp9.c
++++ b/drivers/frame_provider/decoder/vp9/vvp9.c
+@@ -5341,7 +5341,7 @@
+ 	if (i < 0)
+ 		return ret;
+ 
+-	ret = vdec_v4l_get_buffer(pbi->v4l2_ctx, &fb);
++	ret = vdec_v4l_get_buffer_index(pbi->v4l2_ctx, i, &fb);
+ 	if (ret < 0) {
+ 		vp9_print(pbi, 0, "[%d] VP9 get buffer fail.\n",
+ 			((struct aml_vcodec_ctx *) (pbi->v4l2_ctx))->id);

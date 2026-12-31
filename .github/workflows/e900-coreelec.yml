@@ -211,6 +211,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-v4l-capture-slot.py"
           python3 "$PORT_ROOT/tests/check-v4l-capture-publication.py"
           python3 "$PORT_ROOT/tests/check-v4l-capture-snapshot.py"
+          python3 "$PORT_ROOT/tests/check-v4l-capture-index.py"
           python3 "$PORT_ROOT/tests/check-av1-picture-rollback.py"
           python3 "$PORT_ROOT/tests/check-hevc-back-clock.py"
           python3 "$PORT_ROOT/tests/check-vdec-fence-pool.py"
