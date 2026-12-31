@@ -1,0 +1,34 @@
+Subject: [E900] acknowledge decoder retirement before dispatching another codec
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3571,6 +3571,14 @@
+ 		}
+ 		vdec_core_unlock(vdec_core, flags);
+ 		mutex_unlock(&vdec_mutex);
++
++		/* Acknowledge retired instances before invoking the next codec. */
++		list_for_each_entry_safe(vdec, tmp, &disconnecting_list, list) {
++			list_del(&vdec->list);
++			vdec_set_status(vdec, VDEC_STATUS_DISCONNECTED);
++			complete_all(&vdec->inactive_done);
++		}
++
+ 		/* elect next vdec to be scheduled */
+ 		vdec = core->last_vdec;
+ 		if (vdec) {
+@@ -3684,14 +3692,6 @@
+ 				up(&core->sem);
+ 		} else {
+ 			mutex_unlock(&vdec_mutex);
+-		}
+-
+-		/* remove disconnected decoder from active list */
+-		list_for_each_entry_safe(vdec, tmp, &disconnecting_list, list) {
+-			list_del(&vdec->list);
+-			vdec_set_status(vdec, VDEC_STATUS_DISCONNECTED);
+-			/*core->last_vdec = NULL;*/
+-			complete_all(&vdec->inactive_done);
+ 		}
+ 
+ 		/* if there is no new work scheduled and nothing

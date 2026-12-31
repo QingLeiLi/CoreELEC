@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0040-'):
+        if patch.name.startswith('0041-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -40,8 +40,11 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
     create = source[source.index('struct vdec_s *vdec_create('):
                     source.index('EXPORT_SYMBOL(vdec_create);')]
     assert 'init_completion(&vdec->inactive_done);\n\tcomplete_all(&vdec->inactive_done);' in create
-    retire = source.split('/* remove disconnected decoder from active list */', 1)[1]
-    retire = retire[retire.index('list_del('):retire.index('\n\t\t}')]
+    retire_at = source.index('list_del(', source.index('&disconnecting_list, list)'))
+    retire = source[retire_at:source.index('\n\t\t}', retire_at)]
+    dispatch_at = source.index('vdec->run(vdec, mask, vdec_callback, core);')
+    dispatch = 'dispatch_next(vdec);'
+    dispatch_order = (retire, dispatch) if retire_at < dispatch_at else (dispatch, retire)
     assert retire.index('list_del(') < retire.index('VDEC_STATUS_DISCONNECTED') < retire.index('complete_all(')
     claim = source.split('/* A disconnect can arrive while the codec checks readiness. */', 1)[1]
     claim = claim[:claim.index('#ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC')]
@@ -98,7 +101,11 @@ static void up(int *sem) { (void)sem; ++wakes; }
 static void list_add_tail(int *entry, int *list) { (void)list; assert((*entry)++ == 0); }
 static void list_del(int *entry) { assert(--(*entry) == 0); }
 static void reinit_completion(struct completion *c) { c->done = 0; }
-static void complete_all(struct completion *c) { c->done = UINT_MAX; }
+static void complete_all(struct completion *c)
+{
+    assert(!c->released && "scheduler confirmed a decoder after it was released");
+    c->done = UINT_MAX;
+}
 static int completion_done(struct completion *c)
 {
     assert(!c->released && "checked the completion of a released decoder");
@@ -149,6 +156,26 @@ static void retire(struct vdec_s *vdec)
 {
     assert(vdec->next_status == VDEC_STATUS_DISCONNECTED);
     ''' + retire + '''
+}
+
+/* With the next codec blocked in run(), close has time to finish or time out. */
+static void dispatch_next(struct vdec_s *retiring)
+{
+    assert(!vdec_disconnect(retiring));
+    retiring->inactive_done.released = 1;
+}
+
+static void check_retirement_order(void)
+{
+    /* Model the instance after list_move() into the scheduler's private list. */
+    struct vdec_s retired = {
+        .status = VDEC_STATUS_CONNECTED, .next_status = VDEC_STATUS_DISCONNECTED, .list = 1,
+    };
+    struct vdec_s *vdec = &retired;
+    int last_wakes = wakes, last_waits = waits, last_timeouts = timeouts;
+    ''' + '\n    '.join(dispatch_order) + '''
+    assert(retired.status == VDEC_STATUS_DISCONNECTED && !retired.list);
+    assert(wakes == last_wakes && waits == last_waits && timeouts == last_timeouts);
 }
 ''' + r'''
 static void assert_unmodified(struct vdec_s *vdec)
@@ -224,8 +251,10 @@ int main(void)
     assert(input_releases == 1 && registrations == 2);
     check_close_after_disengagement(1);
     check_close_after_disengagement(0);
+    check_retirement_order();
     puts("PASS: reset waits for scheduler and peer, preserves buffers on timeout, and retries");
     puts("PASS: acknowledged close does not touch its released peer in either order");
+    puts("PASS: scheduler confirms retirement before the next codec run");
 }
 ''')
     subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', str(test),
