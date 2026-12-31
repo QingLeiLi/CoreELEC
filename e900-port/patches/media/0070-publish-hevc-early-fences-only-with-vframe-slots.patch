@@ -1,0 +1,238 @@
+Subject: [E900] tie early HEVC fences to reserved display vframes
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -1783,7 +1783,7 @@
+ 	bool ip_mode;
+ 	u32 hdr10p_data_size;
+ 	char *hdr10p_data_buf;
+-	struct fence *fence;
++	bool early_fence_pending;
+ 	bool show_frame;
+ } /*PIC_t */;
+ 
+@@ -6355,6 +6355,7 @@
+ 		new_pic->recon_mark = 0;
+ 		new_pic->error_mark = 0;
+ 		new_pic->dis_mark = 0;
++		new_pic->early_fence_pending = false;
+ 		/* new_pic->output_ready = 0; */
+ 		new_pic->num_reorder_pic = rpm_param->p.sps_num_reorder_pics_0;
+ 		new_pic->ip_mode = (!new_pic->num_reorder_pic &&
+@@ -6488,6 +6489,7 @@
+ 	new_pic->recon_mark = 0;
+ 	new_pic->error_mark = 0;
+ 	new_pic->dis_mark = 0;
++	new_pic->early_fence_pending = false;
+ 	/* new_pic->output_ready = 0; */
+ 	new_pic->num_reorder_pic = rpm_param->p.sps_num_reorder_pics_0;
+ 	new_pic->ip_mode = (!new_pic->num_reorder_pic &&
+@@ -9906,12 +9908,9 @@
+ 	return 0;
+ }
+ 
+-static bool reserve_display_vframes(struct hevc_state_s *hevc,
+-	int pic_struct, struct vframe_s **frames)
+-{
+-	unsigned long flags;
++static unsigned int display_vframe_count(int pic_struct)
++{
+ 	unsigned int count = 1;
+-	bool reserved = false;
+ 
+ #ifdef HEVC_PIC_STRUCT_SUPPORT
+ 	if (pic_struct == 3 || pic_struct == 4)
+@@ -9922,6 +9921,15 @@
+ 	(void)pic_struct;
+ #endif
+ 
++	return count;
++}
++
++static bool reserve_display_vframes(struct hevc_state_s *hevc,
++	unsigned int count, struct vframe_s **frames)
++{
++	unsigned long flags;
++	bool reserved = false;
++
+ 	/* Keep the free queue intact when a whole picture cannot fit. */
+ 	spin_lock_irqsave(&lock, flags);
+ 	if (kfifo_len(&hevc->newframe_q) >= count)
+@@ -9931,10 +9939,45 @@
+ 	return reserved;
+ }
+ 
+-static int post_video_frame(struct vdec_s *vdec, struct PIC_s *pic)
++static void release_reserved_display_vframes(struct hevc_state_s *hevc,
++	unsigned int count, struct vframe_s **frames)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&lock, flags);
++	kfifo_in(&hevc->newframe_q, frames, count);
++	spin_unlock_irqrestore(&lock, flags);
++}
++
++static int create_early_picture_fence(struct vdec_s *vdec, struct PIC_s *pic,
++	struct fence **fence)
++{
++	struct hevc_state_s *hevc = vdec->private;
++	int ret;
++
++	ret = vdec_timeline_create_fence(vdec->sync);
++	if (ret)
++		return ret;
++
++	pic->early_fence_pending = true;
++	if (hevc->fence_usage == FENCE_USE_FOR_DRIVER)
++		*fence = vdec->sync->fence;
++	pic->stream_offset = READ_VREG(HEVC_SHIFT_BYTE_COUNT);
++
++	if (hevc->chunk) {
++		pic->pts = hevc->chunk->pts;
++		pic->pts64 = hevc->chunk->pts64;
++		pic->timestamp = hevc->chunk->timestamp;
++	}
++	return 0;
++}
++
++static int post_video_frame(struct vdec_s *vdec, struct PIC_s *pic, bool early)
+ {
+ 	struct hevc_state_s *hevc = (struct hevc_state_s *)vdec->private;
+ 	struct vframe_s *frames[3];
++	struct fence *fence = NULL;
++	unsigned int count = display_vframe_count(pic->pic_struct);
+ 	struct vframe_s *vf;
+ 	int stream_offset = pic->stream_offset;
+ 	unsigned short slice_type = pic->slice_type;
+@@ -9951,10 +9994,19 @@
+ 			nv_order = VIDTYPE_VIU_NV12;
+ 	}
+ 
+-	if (!reserve_display_vframes(hevc, pic->pic_struct, frames)) {
+-		hevc_print(hevc, 0,
+-			"fatal error, no available buffer slot.");
+-		return -1;
++	if (!reserve_display_vframes(hevc, count, frames)) {
++		hevc_print(hevc, 0, "no available vframe slots for output\n");
++		return -ENOSPC;
++	}
++
++	if (early) {
++		int ret = create_early_picture_fence(vdec, pic, &fence);
++
++		if (ret) {
++			release_reserved_display_vframes(hevc, count, frames);
++			return ret;
++		}
++		stream_offset = pic->stream_offset;
+ 	}
+ 
+ 	vf = frames[0];
+@@ -9974,11 +10026,7 @@
+ 			}
+ 		}
+ 
+-		if (hevc->enable_fence) {
+-			/* fill fence information. */
+-			if (hevc->fence_usage == FENCE_USE_FOR_DRIVER)
+-				vf->fence	= pic->fence;
+-		}
++		vf->fence = fence;
+ 
+ #ifdef MULTI_INSTANCE_SUPPORT
+ 		if (vdec_frame_based(vdec)) {
+@@ -10253,6 +10301,8 @@
+ 			pic->vf_ref = 2;
+ 			vf->duration = vf->duration>>1;
+ 			memcpy(vf2, vf, sizeof(struct vframe_s));
++			if (vf2->fence)
++				fence_get(vf2->fence);
+ 
+ 			if (pic->pic_struct == 3) {
+ 				vf->type = VIDTYPE_INTERLACE_TOP
+@@ -10293,7 +10343,11 @@
+ 			pic->vf_ref = 3;
+ 			vf->duration = vf->duration/3;
+ 			memcpy(vf2, vf, sizeof(struct vframe_s));
++			if (vf2->fence)
++				fence_get(vf2->fence);
+ 			memcpy(vf3, vf, sizeof(struct vframe_s));
++			if (vf3->fence)
++				fence_get(vf3->fence);
+ 
+ 			if (pic->pic_struct == 5) {
+ 				vf->type = VIDTYPE_INTERLACE_TOP
+@@ -10542,29 +10596,20 @@
+ 
+ static int post_picture_early(struct vdec_s *vdec, int index)
+ {
+-	struct hevc_state_s *hevc = (struct hevc_state_s *)vdec->private;
++	struct hevc_state_s *hevc = vdec->private;
+ 	struct PIC_s *pic = hevc->m_PIC[index];
+-
+-	if (!hevc->enable_fence)
++	int ret;
++
++	if (!hevc->enable_fence || pic->early_fence_pending)
+ 		return 0;
+ 
+-	/* create fence for each buffers. */
+-	if (vdec_timeline_create_fence(vdec->sync))
+-		return -1;
+-
+-	pic->fence		= vdec->sync->fence;
+-	pic->stream_offset	= READ_VREG(HEVC_SHIFT_BYTE_COUNT);
+-
+-	if (hevc->chunk) {
+-		pic->pts	= hevc->chunk->pts;
+-		pic->pts64	= hevc->chunk->pts64;
+-		pic->timestamp	= hevc->chunk->timestamp;
+-	}
+-
+-	post_video_frame(vdec, pic);
++	ret = post_video_frame(vdec, pic, true);
++	if (ret == -ENOSPC)
++		return 0; /* Try the ordinary output path when decoding finishes. */
++	if (ret)
++		return ret;
+ 
+ 	display_frame_count[hevc->index]++;
+-
+ 	return 0;
+ }
+ 
+@@ -10573,9 +10618,10 @@
+ 	struct hevc_state_s *hevc =
+ 		(struct hevc_state_s *)vdec->private;
+ 
+-	if (hevc->enable_fence) {
++	if (hevc->enable_fence && frame->early_fence_pending) {
+ 		int i, j, used_size, ret;
+ 		int signed_count = 0;
++		unsigned long flags;
+ 		struct vframe_s *signed_fence[VF_POOL_SIZE];
+ 
+ 		post_prepare_process(vdec, frame);
+@@ -10583,7 +10629,11 @@
+ 		if (!frame->show_frame)
+ 			pr_info("do not display.\n");
+ 
+-		hevc->m_PIC[frame->index]->vf_ref = 1;
++		frame->early_fence_pending = false;
++		spin_lock_irqsave(&lock, flags);
++		if (!frame->vf_ref)
++			frame->output_ready = 0;
++		spin_unlock_irqrestore(&lock, flags);
+ 
+ 		/* notify signal to wake up wq of fence. */
+ 		vdec_timeline_increase(vdec->sync, 1);
+@@ -10614,7 +10664,7 @@
+ 	if (post_prepare_process(vdec, frame))
+ 		return -1;
+ 
+-	if (post_video_frame(vdec, frame)) {
++	if (post_video_frame(vdec, frame, false)) {
+ 		unsigned long flags;
+ 
+ 		/* No vframe was published. Drop the unowned output claim. */
