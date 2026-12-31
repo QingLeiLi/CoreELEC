@@ -1,0 +1,15 @@
+Subject: [E900] avoid looking up a released peer during decoder close
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -2278,6 +2278,10 @@
+ /* Legacy teardown still owns its forced-stop path after a timeout. */
+ int vdec_disconnect(struct vdec_s *vdec)
+ {
++	/* The caller may already have released the other half of the pair. */
++	if (completion_done(&vdec->inactive_done))
++		return 0;
++
+ 	if (!vdec_wait_disconnected(vdec))
+ 		return 0;
+ 

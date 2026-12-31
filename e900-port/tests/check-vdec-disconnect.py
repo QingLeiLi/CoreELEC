@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0039-'):
+        if patch.name.startswith('0040-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -59,9 +59,11 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
 
 enum { VDEC_STATUS_DISCONNECTED, VDEC_STATUS_CONNECTED, VDEC_STATUS_ACTIVE };
 enum { VFRAME_EVENT_PROVIDER_START };
-struct completion { unsigned int done; };
+enum { VDEC_INPUT_TARGET_VLD, VDEC_INPUT_TARGET_HEVC };
+enum { ASSIST_MBOX1_MASK, HEVC_ASSIST_MBOX0_IRQ_REG, VDEC_IRQ_0, VDEC_IRQ_1 };
+struct completion { unsigned int done; int released; };
 struct provider { const char *name; };
-struct input { int unused; };
+struct input { int target; };
 struct dimensions { unsigned int width, height; };
 struct vdec_s {
     int id, status, next_status, mc_loaded, list;
@@ -78,13 +80,18 @@ static struct core core;
 static struct core *vdec_core = &core;
 static int vdec_mutex, wakes, waits, unregistrations, registrations, notifications;
 static int resets, input_releases, input_inits, input_prepares, frame_checks, timeouts;
+static int forced_stops;
 
 #define pr_debug(...) ((void)0)
 #define pr_err(...) (++timeouts)
 #define msecs_to_jiffies(ms) (ms)
 #define vdec_core_lock(c) (0UL)
 #define vdec_core_unlock(c, flags) ((void)(flags))
+#define WRITE_VREG(reg, value) assert((value) == 0)
 
+static void amvdec_stop(void) { ++forced_stops; }
+static void amhevc_stop(void) { ++forced_stops; }
+static void vdec_free_irq(int irq, void *dev) { (void)irq; assert(dev == NULL); }
 static void mutex_lock(int *lock) { assert((*lock)++ == 0); }
 static void mutex_unlock(int *lock) { assert(--(*lock) == 0); }
 static void up(int *sem) { (void)sem; ++wakes; }
@@ -92,10 +99,15 @@ static void list_add_tail(int *entry, int *list) { (void)list; assert((*entry)++
 static void list_del(int *entry) { assert(--(*entry) == 0); }
 static void reinit_completion(struct completion *c) { c->done = 0; }
 static void complete_all(struct completion *c) { c->done = UINT_MAX; }
-static int completion_done(struct completion *c) { return c->done != 0; }
+static int completion_done(struct completion *c)
+{
+    assert(!c->released && "checked the completion of a released decoder");
+    return c->done != 0;
+}
 static int wait_for_completion_timeout(struct completion *c, int delay)
 {
     assert(!vdec_mutex && delay == 2000);
+    assert(!c->released);
     ++waits;
     if (!c->done)
         return 0;
@@ -131,7 +143,7 @@ static void vdec_input_prepare_bufs(struct input *input, unsigned int width, uns
     ++input_prepares;
 }
 static void vdec_frame_check_init(struct vdec_s *vdec) { assert(vdec->list); ++frame_checks; }
-''' + function(source, 'vdec_connect') + helper +
+''' + function(source, 'vdec_connect') + helper + function(source, 'vdec_disconnect') +
         function(source, 'vdec_reset') + function(source, 'vdec_v4l2_reset') + '''
 static void retire(struct vdec_s *vdec)
 {
@@ -144,6 +156,26 @@ static void assert_unmodified(struct vdec_s *vdec)
     assert(vdec->mc_loaded == 1);
     assert(!unregistrations && !registrations && !notifications && !resets);
     assert(!input_releases && !input_inits && !input_prepares && !frame_checks);
+}
+
+static void check_close_after_disengagement(int master_first)
+{
+    struct vdec_s primary = { 0 };
+    struct vdec_s peer = { 0 };
+    struct vdec_s *first = master_first ? &primary : &peer;
+    struct vdec_s *second = master_first ? &peer : &primary;
+    int last_wakes = wakes, last_waits = waits, last_timeouts = timeouts;
+
+    primary.slave = &peer;
+    peer.master = &primary;
+    complete_all(&primary.inactive_done);
+    complete_all(&peer.inactive_done);
+    assert(!vdec_disconnect(first));
+    /* vdec_release destroys one instance before its caller closes the other. */
+    first->inactive_done.released = 1;
+    assert(!vdec_disconnect(second));
+    assert(wakes == last_wakes && waits == last_waits && timeouts == last_timeouts);
+    assert(!forced_stops);
 }
 
 int main(void)
@@ -190,7 +222,10 @@ int main(void)
     assert(!vdec_v4l2_reset(&primary, 2));
     assert(primary.list && peer.list && frame_checks == 1 && resets == 4);
     assert(input_releases == 1 && registrations == 2);
+    check_close_after_disengagement(1);
+    check_close_after_disengagement(0);
     puts("PASS: reset waits for scheduler and peer, preserves buffers on timeout, and retries");
+    puts("PASS: acknowledged close does not touch its released peer in either order");
 }
 ''')
     subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', str(test),
