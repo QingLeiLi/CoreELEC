@@ -1,0 +1,67 @@
+Subject: [E900] initialize the decoder fence pool before slot acquisition
+
+--- a/drivers/frame_provider/decoder/utils/vdec_sync.c
++++ b/drivers/frame_provider/decoder/utils/vdec_sync.c
+@@ -19,6 +19,7 @@
+ */
+ #include <linux/file.h>
+ #include <linux/fs.h>
++#include <linux/mutex.h>
+ #include <linux/uaccess.h>
+ #include <linux/slab.h>
+ #include <linux/sync_file.h>
+@@ -33,7 +34,25 @@
+ 	spinlock_t vdec_sync_lock;
+ };
+ 
+-static struct vdec_sync_core_s *vdec_sync_core = NULL;
++static struct vdec_sync_core_s *vdec_sync_core;
++static DEFINE_MUTEX(vdec_sync_init_lock);
++
++static struct vdec_sync_core_s *vdec_sync_get_core(void)
++{
++	struct vdec_sync_core_s *core;
++
++	mutex_lock(&vdec_sync_init_lock);
++	core = vdec_sync_core;
++	if (!core) {
++		core = vzalloc(sizeof(*core));
++		if (core) {
++			spin_lock_init(&core->vdec_sync_lock);
++			vdec_sync_core = core;
++		}
++	}
++	mutex_unlock(&vdec_sync_init_lock);
++	return core;
++}
+ 
+ extern u32 debug;
+ 
+@@ -328,14 +347,10 @@
+ {
+ 	int i;
+ 	ulong flags;
+-	struct vdec_sync_core_s *core;
+-
+-	if (!vdec_sync_core) {
+-		vdec_sync_core = (struct vdec_sync_core_s *)vzalloc(sizeof(struct vdec_sync_core_s));
+-		if (IS_ERR_OR_NULL(vdec_sync_core))
+-			return NULL;
+-		core = vdec_sync_core;
+-	}
++	struct vdec_sync_core_s *core = vdec_sync_get_core();
++
++	if (!core)
++		return NULL;
+ 
+ 	spin_lock_irqsave(&core->vdec_sync_lock, flags);
+ 
+@@ -514,7 +529,7 @@
+ 
+ void vdec_sync_core_init(void)
+ {
+-	spin_lock_init(&vdec_sync_core->vdec_sync_lock);
++	vdec_sync_get_core();
+ }
+ EXPORT_SYMBOL(vdec_sync_core_init);
+ 

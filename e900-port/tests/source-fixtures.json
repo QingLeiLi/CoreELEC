@@ -26,6 +26,14 @@
   {
     "repo": "CoreELEC/media_modules-aml",
     "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/utils/vdec_sync.c",
+    "git_blob_sha1": "35fec6214d6f374d59edbaf09e074b069fe1378a",
+    "sha256": "2a472d84201e6dd57879c110d1561420d5e3b779fc5e2c5fde052a2602f91eb8",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
     "path": "drivers/frame_provider/decoder/utils/vdec_power_ctrl.h",
     "git_blob_sha1": "e7ab77ed7213a49f15904eddd8de1af5cfc8264f",
     "sha256": "11208874e723d1d9aa37c58ff1b64304cdbfc7a73093a0417f79fcc7ecf283ac",
