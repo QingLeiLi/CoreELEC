@@ -48,6 +48,10 @@ media 0045 复核固定媒体源码 `60561618` 的 V4L2 `buf_init` 与停流清�
 
 停流的 DMA／队列所有权待续审。固定 `vb2ops_vdec_stop_streaming()` 在 CAPTURE 重置前调用 codec-mm 清理。随后 `aml_vdec_reset()` 若收到 `-ETIMEDOUT` 只置 ABORT，停流仍继续归还 CAPTURE 缓冲。最终文件关闭会先释放 mem2mem 队列，再经 `vdec_if_deinit()` 进入驱动注销。上述源码顺序足以确认缺少失败交接，尚未证明实机在超时后仍访问某个具体缓冲。下一轮区分常规和轻量重置，验证失败时硬解与 CAPTURE 回调先排空，并处理最终 close 的重复释放。OUTPUT 停流仍需单独对照 MMAP 和 DRM DMABUF 输入。
 
+media 0046 调整 V4L2 停流的失败交接。CAPTURE 先重置再清理 codec-mm 登记和归还队列。重置失败或进入停流时已经 ABORT，则停止 CAPTURE 线程、排空本实例 decode work，调用原有 `video_decoder_release()`，保留 adapter 与 vb2 队列至正常文件关闭。提前释放后，最终 close 按原路径注销上层上下文，底层释放可重复调用。CAPTURE STREAMON 返回实际重置错误，已 ABORT 的解码器拒绝重新启动和解码命令。
+
+固定源码主机注入 `-ETIMEDOUT`，旧停流在硬解仍存活时触发 VB2 归还断言。修复后覆盖常规与轻量重置、CAPTURE STREAMON 超时、已 ABORT 的 OUTPUT 停流、关闭时超时和随后重复清理。另复跑实际 adapter 两次 release 的对照。decoder 安装 189 个候选补丁，46 个落盘媒体补丁对 33 个固定文件零模糊通过。结果在 `e900-port/local/whitebox/v4l2-stop-order/`。正常 OUTPUT 停流的 MMAP／安全 DMABUF 所有权、ARM 编译、真实 DMA／线程交错和实机停播重播仍待验。
+
 ### 白盒修正的实机验收批次
 
 Actions `52591468404` 已成功，产物为 `e900-decoder-image-52591468404`，源码 `96139a4ab1`。用户报告盒子开机后只读确认新 boot `ecc1c3dd` 仍从旧 SD 镜像 `52440686862` 启动，未见 0109 的 OSD 表参数。三秒基线中 720×576 H.264 帧计数 3637→3712，三项错误计数为 0，输出 1080p50、HPD／ready 为 1。SD 系统分区可用 52,847 KiB，数据分区可用 1,028,148 KiB。采用新产物部署前，以其实际启动文件大小重新核算；本次未写设备。原始读回在本地 `52440686862/sd-before-52591468404.36t5lP`。 [新构建](https://github.com/QingLeiLi/CoreELEC/actions/runs/52591468404)

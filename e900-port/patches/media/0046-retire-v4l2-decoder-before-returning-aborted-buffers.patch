@@ -1,0 +1,135 @@
+Subject: [E900] retire aborted V4L2 decoder before returning queue buffers
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -914,15 +914,19 @@
+ 	return;
+ }
+ 
+-static void aml_vdec_reset(struct aml_vcodec_ctx *ctx)
+-{
++static int aml_vdec_reset(struct aml_vcodec_ctx *ctx)
++{
++	int ret;
++
+ 	if (ctx->state == AML_STATE_ABORT) {
++		ret = -EIO;
+ 		v4l_dbg(ctx, V4L_DEBUG_CODEC_ERROR,
+ 			"the decoder will be exited.\n");
+ 		goto out;
+ 	}
+ 
+-	if (aml_codec_reset(ctx->ada_ctx, &ctx->reset_flag)) {
++	ret = aml_codec_reset(ctx->ada_ctx, &ctx->reset_flag);
++	if (ret) {
+ 		ctx->state = AML_STATE_ABORT;
+ 		ATRACE_COUNTER("v4l2_state", ctx->state);
+ 		v4l_dbg(ctx, V4L_DEBUG_CODEC_STATE,
+@@ -948,7 +952,19 @@
+ 
+ out:
+ 	complete(&ctx->comp);
+-	return;
++	return ret;
++}
++
++/* Keep the adapter and vb2 queues alive until decoder callbacks are drained. */
++static void aml_vdec_abort_hardware(struct aml_vcodec_ctx *ctx)
++{
++	if (!ctx->ada_ctx || !ctx->ada_ctx->vdec)
++		return;
++
++	WRITE_ONCE(ctx->output_thread_ready, false);
++	aml_thread_stop(ctx);
++	flush_work(&ctx->decode_work);
++	video_decoder_release(ctx->ada_ctx);
+ }
+ 
+ void wait_vcodec_ending(struct aml_vcodec_ctx *ctx)
+@@ -956,7 +972,7 @@
+ 	struct aml_vcodec_dev *dev = ctx->dev;
+ 
+ 	/* disable queue output item to worker. */
+-	ctx->output_thread_ready = false;
++	WRITE_ONCE(ctx->output_thread_ready, false);
+ 
+ 	/* flush output buffer worker. */
+ 	flush_workqueue(dev->decode_workqueue);
+@@ -970,6 +986,8 @@
+ 		v4l2_m2m_job_pause(ctx->dev->m2m_dev_dec, ctx->m2m_ctx);
+ 	}
+ 
++	if (ctx->state == AML_STATE_ABORT)
++		aml_vdec_abort_hardware(ctx);
+ 	ctx->v4l_codec_dpb_ready = false;
+ }
+ 
+@@ -1127,6 +1145,9 @@
+ 
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_PROT,
+ 		"%s, cmd: %u\n", __func__, cmd->cmd);
++
++	if (ctx->state == AML_STATE_ABORT)
++		return -EIO;
+ 
+ 	ret = vidioc_try_decoder_cmd(file, priv, cmd);
+ 	if (ret)
+@@ -1182,6 +1203,10 @@
+ 	struct v4l2_fh *fh = file->private_data;
+ 	struct aml_vcodec_ctx *ctx = fh_to_ctx(fh);
+ 	struct vb2_queue *q;
++	int ret = 0;
++
++	if (ctx->state == AML_STATE_ABORT)
++		return -EIO;
+ 
+ 	q = v4l2_m2m_get_vq(fh->m2m_ctx, i);
+ 	if (!V4L2_TYPE_IS_OUTPUT(q->type)) {
+@@ -1197,9 +1222,14 @@
+ 
+ 				v4l_dbg(ctx, V4L_DEBUG_CODEC_STATE,
+ 					"vcodec state (AML_STATE_RESET)\n");
+-				aml_vdec_reset(ctx);
++				ret = aml_vdec_reset(ctx);
+ 			}
+ 			mutex_unlock(&ctx->state_lock);
++
++			if (ret) {
++				aml_vdec_abort_hardware(ctx);
++				return ret;
++			}
+ 
+ 			ctx->is_stream_off = false;
+ 			ctx->v4l_resolution_change = false;
+@@ -2352,6 +2382,11 @@
+ 		"%s, type: %d, state: %x, frame_cnt: %d\n",
+ 		__func__, q->type, ctx->state, ctx->decoded_frame_cnt);
+ 
++	if (!V4L2_TYPE_IS_OUTPUT(q->type) && ctx->state > AML_STATE_INIT)
++		aml_vdec_reset(ctx);
++	if (ctx->state == AML_STATE_ABORT)
++		aml_vdec_abort_hardware(ctx);
++
+ 	codec_mm_bufs_cnt_clean(q);
+ 
+ 	if (V4L2_TYPE_IS_OUTPUT(q->type)) {
+@@ -2364,10 +2399,6 @@
+ 				v4l2_m2m_buf_done(vb2_v4l2, VB2_BUF_STATE_ERROR);
+ 		}
+ 	} else {
+-		/* clean output cache and decoder status . */
+-		if (ctx->state > AML_STATE_INIT)
+-			aml_vdec_reset(ctx);
+-
+ 		while ((vb2_v4l2 = v4l2_m2m_dst_buf_remove(ctx->m2m_ctx)))
+ 			v4l2_m2m_buf_done(vb2_v4l2, VB2_BUF_STATE_ERROR);
+ 
+@@ -2399,7 +2430,7 @@
+ 	struct aml_vcodec_ctx *ctx = priv;
+ 	struct aml_vcodec_dev *dev = ctx->dev;
+ 
+-	if (ctx->output_thread_ready)
++	if (READ_ONCE(ctx->output_thread_ready))
+ 		queue_work(dev->decode_workqueue, &ctx->decode_work);
+ }
+ 
