@@ -204,6 +204,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-hevc-back-clock.py"
           python3 "$PORT_ROOT/tests/check-vdec-fence-pool.py"
           python3 "$PORT_ROOT/tests/check-vdec-disconnect.py"
+          python3 "$PORT_ROOT/tests/check-hevc-stop-work.py"
           python3 "$PORT_ROOT/tests/check-amstream-power-ownership.py"
           python3 "$PORT_ROOT/tests/check-v4l2-decoder-rollback.py"
           python3 "$PORT_ROOT/tests/check-post2.py"

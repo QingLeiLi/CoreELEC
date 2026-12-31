@@ -1,0 +1,28 @@
+Subject: [E900] drain HEVC decode workers before freeing local buffers
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -13591,6 +13591,12 @@
+ 		hevc->stat &= ~STAT_VF_HOOK;
+ 	}
+ 
++	/* The timeout worker can queue decode work before it exits. */
++	cancel_work_sync(&hevc->timeout_work);
++	cancel_work_sync(&hevc->work);
++	cancel_work_sync(&hevc->notify_work);
++	cancel_work_sync(&hevc->set_clk_work);
++
+ 	hevc_local_uninit(hevc);
+ 
+ 	if (hevc->gvs)
+@@ -13614,10 +13620,6 @@
+ 	}
+ 	hevc->init_flag = 0;
+ 	hevc->first_sc_checked = 0;
+-	cancel_work_sync(&hevc->notify_work);
+-	cancel_work_sync(&hevc->set_clk_work);
+-	cancel_work_sync(&hevc->timeout_work);
+-	cancel_work_sync(&hevc->work);
+ 	uninit_mmu_buffers(hevc);
+ 
+ 	vfree(hevc->fw);
