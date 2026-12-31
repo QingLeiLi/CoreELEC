@@ -1,0 +1,135 @@
+Subject: [E900] snapshot capture slots before choosing a decode frame
+
+--- a/drivers/amvdec_ports/aml_vcodec_drv.h
++++ b/drivers/amvdec_ports/aml_vcodec_drv.h
+@@ -21,6 +21,8 @@
+ #define _AML_VCODEC_DRV_H_
+ 
+ #include <linux/platform_device.h>
++#include <linux/spinlock.h>
++#include <linux/string.h>
+ #include <linux/videodev2.h>
+ #include <media/v4l2-ctrls.h>
+ #include <media/v4l2-device.h>
+@@ -557,6 +559,22 @@
+ 	unsigned int enc_capability;
+ };
+ 
++/* Read state and buffer index together without holding slock across allocation. */
++static inline int aml_vdec_capture_snapshot(struct aml_vcodec_ctx *ctx, u32 *seq)
++{
++	unsigned long flags;
++	int count = 0;
++
++	spin_lock_irqsave(&ctx->slock, flags);
++	if (!ctx->capture_stopped) {
++		count = min_t(u32, ctx->cap_pool.in, V4L_CAP_BUFF_MAX);
++		memcpy(seq, ctx->cap_pool.seq, count * sizeof(*seq));
++	}
++	spin_unlock_irqrestore(&ctx->slock, flags);
++
++	return count;
++}
++
+ static inline struct aml_vcodec_ctx *fh_to_ctx(struct v4l2_fh *fh)
+ {
+ 	return container_of(fh, struct aml_vcodec_ctx, fh);
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -2218,16 +2218,18 @@
+ {
+ 	struct vdec_h264_hw_s *hw = (struct vdec_h264_hw_s *)vdec->private;
+ 	struct aml_vcodec_ctx * v4l = hw->v4l2_ctx;
+-	struct v4l_buff_pool *pool = &v4l->cap_pool;
++	u32 seq[V4L_CAP_BUFF_MAX];
++	int count;
+ 	struct buffer_spec_s *pic = NULL;
+ 	int i, rt, idx = INVALID_IDX;
+ 	ulong flags;
+ 	u32 state, index;
+ 
+ 	spin_lock_irqsave(&hw->bufspec_lock, flags);
+-	for (i = 0; i < pool->in; ++i) {
+-		state = (pool->seq[i] >> 16);
+-		index = (pool->seq[i] & 0xffff);
++	count = aml_vdec_capture_snapshot(v4l, seq);
++	for (i = 0; i < count; ++i) {
++		state = (seq[i] >> 16);
++		index = (seq[i] & 0xffff);
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -6389,14 +6389,16 @@
+ 	struct vdec_s *vdec = hw_to_vdec(hevc);
+ 	int ret;
+ 	struct aml_vcodec_ctx * v4l = hevc->v4l2_ctx;
+-	struct v4l_buff_pool *pool = &v4l->cap_pool;
++	u32 seq[V4L_CAP_BUFF_MAX];
++	int count;
+ 	struct PIC_s *new_pic = NULL;
+ 	struct PIC_s *pic = NULL;
+ 	int i;
+ 
+-	for (i = 0; i < pool->in; ++i) {
+-		u32 state = (pool->seq[i] >> 16);
+-		u32 index = (pool->seq[i] & 0xffff);
++	count = aml_vdec_capture_snapshot(v4l, seq);
++	for (i = 0; i < count; ++i) {
++		u32 state = (seq[i] >> 16);
++		u32 index = (seq[i] & 0xffff);
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+--- a/drivers/frame_provider/decoder/vp9/vvp9.c
++++ b/drivers/frame_provider/decoder/vp9/vvp9.c
+@@ -2376,16 +2376,18 @@
+ 	struct VP9_Common_s *const cm = &pbi->common;
+ 	struct RefCntBuffer_s *const frame_bufs = cm->buffer_pool->frame_bufs;
+ 	struct aml_vcodec_ctx * v4l = pbi->v4l2_ctx;
+-	struct v4l_buff_pool *pool = &v4l->cap_pool;
++	u32 seq[V4L_CAP_BUFF_MAX];
++	int count;
+ 	struct PIC_BUFFER_CONFIG_s *pic = NULL;
+ 	int i, idx = INVALID_IDX;
+ 	ulong flags;
+ 
+ 	lock_buffer_pool(cm->buffer_pool, flags);
+ 
+-	for (i = 0; i < pool->in; ++i) {
+-		u32 state = (pool->seq[i] >> 16);
+-		u32 index = (pool->seq[i] & 0xffff);
++	count = aml_vdec_capture_snapshot(v4l, seq);
++	for (i = 0; i < count; ++i) {
++		u32 state = (seq[i] >> 16);
++		u32 index = (seq[i] & 0xffff);
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+--- a/drivers/frame_provider/decoder/vav1/vav1.c
++++ b/drivers/frame_provider/decoder/vav1/vav1.c
+@@ -1525,7 +1525,8 @@
+ 	struct AV1_Common_s *const cm = &hw->common;
+ 	struct RefCntBuffer_s *const frame_bufs = cm->buffer_pool->frame_bufs;
+ 	struct aml_vcodec_ctx * v4l = hw->v4l2_ctx;
+-	struct v4l_buff_pool *pool = &v4l->cap_pool;
++	u32 seq[V4L_CAP_BUFF_MAX];
++	int count;
+ 	struct PIC_BUFFER_CONFIG_s *pic = NULL;
+ 	struct PIC_BUFFER_CONFIG_s *free_pic = NULL;
+ 	ulong flags;
+@@ -1533,9 +1534,10 @@
+ 
+ 	lock_buffer_pool(cm->buffer_pool, flags);
+ 
+-	for (i = 0; i < pool->in; ++i) {
+-		u32 state = (pool->seq[i] >> 16);
+-		u32 index = (pool->seq[i] & 0xffff);
++	count = aml_vdec_capture_snapshot(v4l, seq);
++	for (i = 0; i < count; ++i) {
++		u32 state = (seq[i] >> 16);
++		u32 index = (seq[i] & 0xffff);
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
