@@ -1,0 +1,127 @@
+Subject: [E900] abort H.264 decode when the SAO map cannot be allocated
+
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -1031,6 +1031,7 @@
+ 	int bit_depth_10 = (bit_depth != 0x00);
+ 	int picture_size;
+ 	u32 cur_mmu_4k_number;
++	int ret;
+ 
+ 	WRITE_VREG(CURR_CANVAS_CTRL, pic_idx<<24);
+ 	cur_buf_idx = READ_VREG(CURR_CANVAS_CTRL)&0xff;
+@@ -1045,14 +1046,15 @@
+ 	if (cur_mmu_4k_number > MAX_FRAME_4K_NUM) {
+ 		pr_err("hevc_alloc_mmu cur_mmu_4k_number %d unsupport\n",
+ 		cur_mmu_4k_number);
+-		return -1;
+-	}
+-
+-	return decoder_mmu_box_alloc_idx(
++		return -EOVERFLOW;
++	}
++
++	ret = decoder_mmu_box_alloc_idx(
+ 		hw->mmu_box,
+ 		cur_buf_idx,
+ 		cur_mmu_4k_number,
+ 		mmu_index_adr);
++	return ret ? -ENOMEM : 0;
+ }
+ 
+ static int  compute_losless_comp_body_size(int width,
+@@ -1526,7 +1528,7 @@
+ 	return;
+ }
+ 
+-static void  hevc_sao_set_pic_buffer(struct vdec_h264_hw_s *hw,
++static int hevc_sao_set_pic_buffer(struct vdec_h264_hw_s *hw,
+ 			struct StorablePicture *pic) {
+ 	u32 mc_y_adr;
+ 	u32 mc_u_v_adr;
+@@ -1536,11 +1538,22 @@
+ 	int ret;
+ 	int  dw_mode = hw->double_write_mode;
+ 	if (hw->is_new_pic != 1)
+-		return;
++		return 0;
+ 
+ 	if (hw->is_idr_frame) {
+ 		/* William TBD */
+ 		memset(hw->frame_mmu_map_addr, 0, FRAME_MMU_MAP_SIZE);
++	}
++
++	ret = hevc_alloc_mmu(hw, pic->buf_spec_num,
++			(hw->mb_width << 4), (hw->mb_height << 4), 0x0,
++			hw->frame_mmu_map_addr);
++	if (ret != 0) {
++		dpb_print(DECODE_ID(hw),
++		PRINT_FLAG_MMU_DETAIL, "can't alloc need mmu1,idx %d ret =%d\n",
++		pic->buf_spec_num,
++		ret);
++		return ret;
+ 	}
+ 
+ 	WRITE_VREG(CURR_CANVAS_CTRL, pic->buf_spec_num << 24);
+@@ -1592,17 +1605,6 @@
+ 	WRITE_VREG(HEVC_SAO_C_WPTR, dw_u_v_adr);
+ #endif
+ 
+-	ret = hevc_alloc_mmu(hw, pic->buf_spec_num,
+-			(hw->mb_width << 4), (hw->mb_height << 4), 0x0,
+-			hw->frame_mmu_map_addr);
+-	if (ret != 0) {
+-		dpb_print(DECODE_ID(hw),
+-		PRINT_FLAG_MMU_DETAIL, "can't alloc need mmu1,idx %d ret =%d\n",
+-		pic->buf_spec_num,
+-		ret);
+-		return;
+-	}
+-
+ 	/*Reset SAO + Enable SAO slice_start*/
+ 	if (hw->mmu_enable  && get_cpu_major_id() >= MESON_CPU_MAJOR_ID_G12A)
+ 		WRITE_VREG(HEVC_DBLK_CFG0, 0x1); // reset buffer32x4 in lpf for every picture
+@@ -1620,7 +1622,7 @@
+ 		WRITE_VREG(HEVC_ASSIST_MMU_MAP_ADDR, (u32)hw->frame_mmu_map_phy_addr);
+ 	WRITE_VREG(SYS_COMMAND, H265_PUT_SAO_4K_SET);
+ 	hw->frame_busy = 1;
+-	return;
++	return 0;
+ }
+ 
+ 
+@@ -3759,8 +3761,11 @@
+ 			(hw->buffer_spec[canvas_pos].vdec_dw_y_canvas_index
+ 			| (hw->buffer_spec[canvas_pos].vdec_dw_u_canvas_index << 8)));
+ #endif
+-	} else
+-		hevc_sao_set_pic_buffer(hw, pic);
++	} else {
++		ret = hevc_sao_set_pic_buffer(hw, pic);
++		if (ret)
++			return ret;
++	}
+ 
+ 	if (pic->mb_aff_frame_flag)
+ 		hw->buffer_spec[pic->buf_spec_num].info0 = 0xf4c0;
+@@ -7146,6 +7151,20 @@
+ 				dpb_print(DECODE_ID(hw), PRINT_FLAG_ERROR,
+ 					"config_decode_buf fail (%d)\n",
+ 					cfg_ret);
++				if (cfg_ret == -ENOMEM || cfg_ret == -EOVERFLOW) {
++					/* No SAO map was submitted for this picture. */
++					amvdec_stop();
++					amhevc_stop();
++					vdec->mc_loaded = 0;
++					hw->frame_busy = 0;
++					hw->frame_done = 0;
++					hw->hevc_cur_buf_idx = 0xffff;
++					release_cur_decoding_buf(hw, false);
++					hw->reset_bufmgr_flag = 1;
++					hw->dec_result = DEC_RESULT_DISCARD_DATA;
++					vdec_schedule_work(&hw->work);
++					return IRQ_HANDLED;
++				}
+ 				if (error_proc_policy & 0x2) {
+ 					release_cur_decoding_buf(hw, true);
+ 					/*hw->data_flag |= ERROR_FLAG;*/

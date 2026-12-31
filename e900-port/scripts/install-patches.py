@@ -87,6 +87,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "media/0056-report-dmc-drain-without-releasing-busy-buffers.patch",
                                          "media/0057-retain-sao-mmu-pages-after-dma-timeout.patch",
                                          "media/0058-skip-h264-sao-completion-after-timeout-stop.patch",
+                                         "media/0059-abort-h264-decode-on-sao-map-allocation-failure.patch",
                                          "linux/0007-gxlx2-post2-matrix-guard.patch",
                                          "linux/0008-gxlx2-legacy-video-pipeline.patch",
                                          "linux/0009-gxlx2-mif-selection-probe.patch",
