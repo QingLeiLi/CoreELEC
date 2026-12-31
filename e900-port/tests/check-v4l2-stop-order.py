@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-stop-') as folder:
     for patch in sorted((PORT / 'patches/media').glob('*.patch')):
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)], cwd=root, check=True)
-        if patch.name.startswith('0046-'):
+        if patch.name.startswith('0047-'):
             break
     source = driver.read_text()
     reset_start = source.index(' aml_vdec_reset(struct aml_vcodec_ctx *ctx)\n{')
@@ -31,7 +31,9 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-stop-') as folder:
     reset = source[reset_start:source.index('void try_to_capture(', reset_start)]
     streamon = source[source.index('static int vidioc_decoder_streamon('):
                       source.index('static int vidioc_decoder_streamoff(')]
-    stop = source[source.index('static void vb2ops_vdec_stop_streaming('):
+    recycle = source[source.index('void aml_recycle_dma_buffers('):
+                     source.index('static void aml_vdec_worker(')]
+    stop = source[source.index('static void aml_vdec_stop_input('):
                   source.index('void vdec_device_vf_run(')]
     program = root / 'test.c'
     program.write_text(r'''
@@ -44,17 +46,26 @@ with tempfile.TemporaryDirectory(prefix='e900-v4l2-stop-') as folder:
 
 enum { AML_STATE_INIT, AML_STATE_PROBE, AML_STATE_RESET, AML_STATE_ACTIVE,
        AML_STATE_FLUSHING, AML_STATE_FLUSHED, AML_STATE_ABORT };
-enum { AML_Q_DATA_SRC, TRANS_RUNNING = 1, V4L_RESET_MODE_LIGHT = 2 };
-enum { FB_ST_NORMAL, VB2_BUF_STATE_ACTIVE, VB2_BUF_STATE_ERROR };
+enum { AML_Q_DATA_SRC, TRANS_RUNNING = 1, V4L_RESET_MODE_LIGHT = 2, V4L_RESET_MODE_DROP_INPUT = 4 };
+enum { FB_ST_NORMAL, VB2_BUF_STATE_ACTIVE, VB2_BUF_STATE_ERROR, VB2_BUF_STATE_DONE };
+enum { VB2_MEMORY_MMAP, VB2_MEMORY_DMABUF };
 enum v4l2_buf_type { OUTPUT = 1, CAPTURE };
+typedef unsigned int u32;
+typedef unsigned char u8;
+#define V4L2_BUF_TYPE_VIDEO_OUTPUT OUTPUT
 struct vb2_buffer { int state; };
 struct vb2_v4l2_buffer { struct vb2_buffer vb2_buf; int flags; };
 struct aml_video_dec_buf {
     struct vb2_v4l2_buffer vb;
     struct { int status; } frame_buffer;
     bool que_in_m2m;
+    bool error;
 };
-struct vb2_queue { enum v4l2_buf_type type; int num_buffers; struct vb2_buffer *bufs[1]; };
+struct vb2_queue {
+    enum v4l2_buf_type type;
+    unsigned int memory, num_buffers;
+    struct vb2_buffer *bufs[32];
+};
 struct m2m_ctx {
     unsigned int job_flags;
     struct vb2_queue *queue;
@@ -69,7 +80,7 @@ struct aml_vcodec_ctx {
     struct m2m_ctx *m2m_ctx;
     struct { bool resolution_changed; } q_data[1];
     bool v4l_codec_dpb_ready, is_stream_off, is_out_stream_off, v4l_resolution_change;
-    bool output_thread_ready;
+    bool output_thread_ready, is_drm_mode;
     int buf_used_count;
     struct { int seq[1], in, out, dec, vpp; } cap_pool;
 };
@@ -83,6 +94,7 @@ static struct aml_video_dec_buf frame;
 static struct vb2_queue queue;
 static int reset_error, reset_calls, last_mode, resume_calls, release_calls, streamon_calls;
 static int thread_stops, work_drains, return_calls, clean_calls, job_queues;
+static int borrowed, recycled_index;
 
 #define v4l_dbg(...) ((void)0)
 #define ATRACE_COUNTER(...) ((void)0)
@@ -97,6 +109,8 @@ static int aml_codec_reset(struct aml_vdec_adapt *a, int *mode)
     ++reset_calls;
     last_mode = *mode;
     *mode = 0;
+    if (!reset_error && last_mode == V4L_RESET_MODE_DROP_INPUT)
+        borrowed = 0;
     return reset_error;
 }
 static void v4l2_m2m_job_resume(void *d, struct m2m_ctx *q)
@@ -112,7 +126,11 @@ static void aml_thread_stop(struct aml_vcodec_ctx *ctx)
     assert(!ctx->state_lock);
     ++thread_stops;
 }
-static void flush_work(int *work) { assert(work == &context.decode_work && thread_stops); ++work_drains; }
+static void flush_work(int *work)
+{
+    assert(work == &context.decode_work && (thread_stops || context.is_out_stream_off));
+    ++work_drains;
+}
 static void flush_workqueue(void *q) { (void)q; assert(!context.output_thread_ready); }
 static void v4l2_m2m_job_pause(void *d, struct m2m_ctx *q) { (void)d; q->job_flags = 0; }
 static int video_decoder_release(struct aml_vdec_adapt *a)
@@ -120,6 +138,7 @@ static int video_decoder_release(struct aml_vdec_adapt *a)
     assert(a == &adapter && a->vdec && thread_stops && work_drains);
     assert(!clean_calls && !return_calls && "queue was returned before hardware teardown");
     a->vdec = NULL;
+    borrowed = 0;
     ++release_calls;
     return 0;
 }
@@ -162,7 +181,14 @@ static struct vb2_v4l2_buffer *v4l2_m2m_src_buf_remove(struct m2m_ctx *q)
 }
 static void v4l2_m2m_buf_done(struct vb2_v4l2_buffer *vb, int state)
 {
+    if (state == VB2_BUF_STATE_DONE && !clean_calls) {
+        assert(vb->vb2_buf.state == VB2_BUF_STATE_ACTIVE);
+        vb->vb2_buf.state = state;
+        recycled_index = vb->flags;
+        return;
+    }
     assert(clean_calls && vb->vb2_buf.state == VB2_BUF_STATE_ACTIVE && state == VB2_BUF_STATE_ERROR);
+    assert(!borrowed && "OUTPUT returned a buffer still borrowed by the decoder");
     if (context.state == AML_STATE_ABORT)
         assert(!adapter.vdec && "aborted V4L2 queue returned a buffer before decoder teardown");
     vb->vb2_buf.state = state;
@@ -173,13 +199,15 @@ static struct vb2_v4l2_buffer *to_vb2_v4l2_buffer(struct vb2_buffer *vb)
     return container_of(vb, struct vb2_v4l2_buffer, vb2_buf);
 }
 static void queue_work(void *q, int *work) { (void)q; (void)work; ++job_queues; }
-''' + reset + streamon + stop + r'''
+''' + recycle + reset + streamon + stop + r'''
 static void setup(enum v4l2_buf_type type, int mode, int err)
 {
     memset(&context, 0, sizeof(context));
     reset_calls = last_mode = resume_calls = release_calls = streamon_calls = 0;
     thread_stops = work_drains = return_calls = clean_calls = job_queues = 0;
     reset_error = err;
+    borrowed = 0;
+    recycled_index = -1;
     adapter.vdec = &dev;
     context.ada_ctx = &adapter;
     context.dev = &dev;
@@ -188,6 +216,7 @@ static void setup(enum v4l2_buf_type type, int mode, int err)
     context.reset_flag = mode;
     context.output_thread_ready = true;
     queue.type = type;
+    queue.memory = VB2_MEMORY_MMAP;
     queue.num_buffers = 1;
     queue.bufs[0] = &frame.vb.vb2_buf;
     queues.queue = &queue;
@@ -197,6 +226,22 @@ static void setup(enum v4l2_buf_type type, int mode, int err)
     frame.que_in_m2m = true;
     frame.frame_buffer.status = 5;
 }
+
+static void test_secure_output(int error)
+{
+    setup(OUTPUT, V4L_RESET_MODE_LIGHT, error);
+    context.is_drm_mode = true;
+    context.q_data[AML_Q_DATA_SRC].resolution_changed = true;
+    queue.memory = VB2_MEMORY_DMABUF;
+    borrowed = 1;
+    vb2ops_vdec_stop_streaming(&queue);
+    assert(last_mode == V4L_RESET_MODE_DROP_INPUT && reset_calls == 1 && return_calls == 1);
+    assert(context.is_out_stream_off && !borrowed);
+    assert(release_calls == !!error);
+    m2mops_vdec_device_run(&context);
+    assert(!job_queues);
+}
+
 int main(void)
 {
     struct v4l2_fh fh = { &queues, &context };
@@ -242,7 +287,27 @@ int main(void)
     vb2ops_vdec_stop_streaming(&queue);
     assert(release_calls == 1 && return_calls == 1);
 
+    test_secure_output(0);
+    test_secure_output(-ETIMEDOUT);
+
+    setup(OUTPUT, 0, 0);
+    context.is_drm_mode = true;
+    vb2ops_vdec_stop_streaming(&queue);
+    assert(!reset_calls && !release_calls && return_calls == 1);
+
+    setup(OUTPUT, 0, 0);
+    queue.num_buffers = 18;
+    queue.bufs[17] = &frame.vb.vb2_buf;
+    frame.vb.flags = 17;
+    aml_recycle_dma_buffers(&context, 0x497511);
+    assert(recycled_index == 17);
+    aml_recycle_dma_buffers(&context, 0x497512);
+    aml_recycle_dma_buffers(&context, 0x497510);
+    aml_recycle_dma_buffers(&context, 0x497511);
+    assert(recycled_index == 17);
+
     puts("PASS: V4L2 retires aborted hardware before returning buffers and preserves healthy reset");
+    puts("PASS: secure OUTPUT drains borrowed DMA during streamoff and recycles the full index");
 }
 ''')
     binary = root / 'test'

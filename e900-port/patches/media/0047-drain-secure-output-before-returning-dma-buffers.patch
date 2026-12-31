@@ -1,0 +1,135 @@
+Subject: [E900] drain secure OUTPUT input before returning DMA buffers
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -743,24 +743,28 @@
+ 	struct vb2_v4l2_buffer *vb;
+ 	struct aml_video_dec_buf *buf;
+ 	struct vb2_queue *q;
+-	int index = handle & 0xf;
+-
+-	if (ctx->is_out_stream_off) {
++	unsigned int index = (u8)handle;
++
++	if (READ_ONCE(ctx->is_out_stream_off)) {
+ 		v4l_dbg(ctx, V4L_DEBUG_CODEC_INPUT,
+-			"ignore buff idx: %d streamoff\n", index);
++			"ignore buff idx: %u streamoff\n", index);
+ 		return;
+ 	}
+ 	q = v4l2_m2m_get_vq(ctx->m2m_ctx,
+ 		V4L2_BUF_TYPE_VIDEO_OUTPUT);
++	if (!q || index >= q->num_buffers || !q->bufs[index])
++		return;
+ 
+ 	vb = to_vb2_v4l2_buffer(q->bufs[index]);
++	if (vb->vb2_buf.state != VB2_BUF_STATE_ACTIVE)
++		return;
++
+ 	buf = container_of(vb, struct aml_video_dec_buf, vb);
++	v4l_dbg(ctx, V4L_DEBUG_CODEC_INPUT,
++		"recycle buff idx: %u, vbuf: %lx\n", index,
++		(ulong)vb2_dma_contig_plane_dma_addr(q->bufs[index], 0));
+ 	v4l2_m2m_buf_done(vb, buf->error ? VB2_BUF_STATE_ERROR :
+ 		VB2_BUF_STATE_DONE);
+-
+-	v4l_dbg(ctx, V4L_DEBUG_CODEC_INPUT,
+-		"recycle buff idx: %d, vbuf: %lx\n", index,
+-		(ulong)vb2_dma_contig_plane_dma_addr(q->bufs[index], 0));
+ }
+ 
+ static void aml_vdec_worker(struct work_struct *work)
+@@ -775,7 +779,8 @@
+ 	struct aml_video_dec_buf *src_buf_info;
+ 	struct vb2_v4l2_buffer *src_vb2_v4l2;
+ 
+-	if (ctx->state < AML_STATE_INIT ||
++	if (READ_ONCE(ctx->is_out_stream_off) ||
++		ctx->state < AML_STATE_INIT ||
+ 		ctx->state > AML_STATE_FLUSHED) {
+ 		v4l2_m2m_job_finish(dev->m2m_dev_dec, ctx->m2m_ctx);
+ 		goto out;
+@@ -1235,7 +1240,7 @@
+ 			ctx->v4l_resolution_change = false;
+ 		}
+ 	} else
+-		ctx->is_out_stream_off = false;
++		WRITE_ONCE(ctx->is_out_stream_off, false);
+ 
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_PROT,
+ 		"%s, type: %d\n", __func__, q->type);
+@@ -1254,7 +1259,7 @@
+ 	if (!V4L2_TYPE_IS_OUTPUT(q->type))
+ 		ctx->is_stream_off = true;
+ 	else
+-		ctx->is_out_stream_off = true;
++		WRITE_ONCE(ctx->is_out_stream_off, true);
+ 
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_PROT,
+ 		"%s, type: %d\n", __func__, q->type);
+@@ -2371,18 +2376,33 @@
+ 	return 0;
+ }
+ 
++static void aml_vdec_stop_input(struct aml_vcodec_ctx *ctx, struct vb2_queue *q)
++{
++	WRITE_ONCE(ctx->is_out_stream_off, true);
++	flush_work(&ctx->decode_work);
++
++	/* Secure input holds a borrowed DMA address until the input is drained. */
++	if (ctx->is_drm_mode && q->memory == VB2_MEMORY_DMABUF &&
++	    ctx->state != AML_STATE_ABORT && ctx->ada_ctx && ctx->ada_ctx->vdec) {
++		ctx->reset_flag = V4L_RESET_MODE_DROP_INPUT;
++		aml_vdec_reset(ctx);
++	}
++}
++
+ static void vb2ops_vdec_stop_streaming(struct vb2_queue *q)
+ {
+ 	struct aml_video_dec_buf *buf = NULL;
+ 	struct vb2_v4l2_buffer *vb2_v4l2 = NULL;
+ 	struct aml_vcodec_ctx *ctx = vb2_get_drv_priv(q);
+-	int i;
++	unsigned int i;
+ 
+ 	v4l_dbg(ctx, V4L_DEBUG_CODEC_PROT,
+ 		"%s, type: %d, state: %x, frame_cnt: %d\n",
+ 		__func__, q->type, ctx->state, ctx->decoded_frame_cnt);
+ 
+-	if (!V4L2_TYPE_IS_OUTPUT(q->type) && ctx->state > AML_STATE_INIT)
++	if (V4L2_TYPE_IS_OUTPUT(q->type))
++		aml_vdec_stop_input(ctx, q);
++	else if (ctx->state > AML_STATE_INIT)
+ 		aml_vdec_reset(ctx);
+ 	if (ctx->state == AML_STATE_ABORT)
+ 		aml_vdec_abort_hardware(ctx);
+@@ -2430,7 +2450,7 @@
+ 	struct aml_vcodec_ctx *ctx = priv;
+ 	struct aml_vcodec_dev *dev = ctx->dev;
+ 
+-	if (READ_ONCE(ctx->output_thread_ready))
++	if (READ_ONCE(ctx->output_thread_ready) && !READ_ONCE(ctx->is_out_stream_off))
+ 		queue_work(dev->decode_workqueue, &ctx->decode_work);
+ }
+ 
+@@ -2447,7 +2467,8 @@
+ {
+ 	struct aml_vcodec_ctx *ctx = m2m_priv;
+ 
+-	if (ctx->state < AML_STATE_PROBE ||
++	if (READ_ONCE(ctx->is_out_stream_off) ||
++		ctx->state < AML_STATE_PROBE ||
+ 		ctx->state > AML_STATE_FLUSHED)
+ 		return 0;
+ 
+--- a/drivers/amvdec_ports/aml_vcodec_drv.h
++++ b/drivers/amvdec_ports/aml_vcodec_drv.h
+@@ -70,6 +70,8 @@
+ /* v4l reset mode */
+ #define V4L_RESET_MODE_NORMAL		(1 << 0) /* reset vdec_input and decoder. */
+ #define V4L_RESET_MODE_LIGHT		(1 << 1) /* just only reset decoder. */
++/* Keep the full reset even if CAPTURE is changing resolution. */
++#define V4L_RESET_MODE_DROP_INPUT	(1 << 2)
+ 
+ /* m2m job queue's status */
+ /* Instance is already queued on the job_queue */

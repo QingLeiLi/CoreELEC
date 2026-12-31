@@ -179,7 +179,8 @@
   - media 0044 修复双实例关闭的共享输入归属。amstream 和 V4L2 先让两端退出调度、排空回调并注销，再由主实例归还共享输入。主机覆盖双方已确认、任一端超时、双方超时和部分初始化。ARM、真实 IRQ 和实机停播重播待验。下一项核对 V4L2 停流与重置失败后的缓冲归属，以及旧邮箱回调释放检测是否匹配实际注册者。
   - media 0043 让 HEVC 多实例 remove 在释放本地缓冲前排空 timeout、decode、通知和调频工作。主机覆盖 timeout 最后一轮再排队以及 CMA canvas 收尾，ARM 和实机待验。
   - media 0045 修复 V4L2 停流时 codec-mm 登记回收遇空提前结束的问题。主机覆盖稀疏缓冲、单平面 CAPTURE、部分登记、重复清理和 DMABUF。ARM 与实机待验。
-  - media 0046 修复 V4L2 CAPTURE 重置失败后过早归还缓冲的问题。主机覆盖常规与轻量重置、超时、已 ABORT 的 OUTPUT 和后续 close。下一项核对正常 OUTPUT 停流时 MMAP／安全 DMABUF 的输入归属，并核对旧邮箱 IRQ 回调的释放归属。ARM、真实 DMA 和实机待验。
+  - media 0046 修复 V4L2 CAPTURE 重置失败后过早归还缓冲的问题。主机覆盖常规与轻量重置、超时、已 ABORT 的 OUTPUT 和后续 close。ARM、真实 DMA 和实机待验。
+  - media 0047 修复安全 DMABUF 的 OUTPUT 停流先归还后排空，以及延迟回收索引被截为 4 位的问题。主机覆盖输入强制排空、超时、MMAP 及索引 17。下一项核对安全输入提交失败时的 DMA 块与 VB2 归属，并核对旧邮箱 IRQ 回调的释放归属。ARM、真实 DMA 和实机待验。
 - [ ] **交付 AML。** 用同一提交和工作流产物出包，现场完成 Windows 完整线刷、纯 eMMC 冷启动、救援回退、第二台同板复验后再标正式可用。 [打包](../firmware/aml/README.md) · [同型号刷机](../device-guides/E900V21C-GXLX2/交付与构建/04-同型号刷机流程.md)
   - 自动打包已按构建提交归档配套源码，缺少该提交时提前停止。主机覆盖构建提交与打包器 `HEAD` 不同的情况。
 

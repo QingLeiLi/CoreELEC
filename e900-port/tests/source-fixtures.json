@@ -1216,6 +1216,14 @@
     "verified": true
   },
   {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/amvdec_ports/aml_vcodec_drv.h",
+    "git_blob_sha1": "2e9e576d9c20700650da42699c68cc5d99774dfb",
+    "sha256": "bc0e786a8e7dee578d4e735a40750ef5852902ea306504953709f0772dbec650",
+    "verified": true
+  },
+  {
     "repo": "CoreELEC/linux-amlogic",
     "revision": "50c8e8154c5aba3c7cd8438d04dd5fdd51733e41",
     "path": "drivers/amlogic/media/video_processor/video_dev/amlvideo.c",
