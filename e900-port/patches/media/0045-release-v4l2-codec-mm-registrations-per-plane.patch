@@ -1,0 +1,64 @@
+Subject: [E900] release V4L2 codec-mm registrations independently
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -2298,38 +2298,31 @@
+ static void codec_mm_bufs_cnt_clean(struct vb2_queue *q)
+ {
+ 	struct aml_vcodec_ctx *ctx = vb2_get_drv_priv(q);
+-	struct vb2_v4l2_buffer *vb2_v4l2 = NULL;
+-	struct aml_video_dec_buf *buf = NULL;
+ 	int i;
+ 
++	if (q->memory != VB2_MEMORY_MMAP)
++		return;
++
+ 	for (i = 0; i < q->num_buffers; ++i) {
+-		vb2_v4l2 = to_vb2_v4l2_buffer(q->bufs[i]);
+-		buf = container_of(vb2_v4l2, struct aml_video_dec_buf, vb);
+-		if (IS_ERR_OR_NULL(buf->mem[0]))
+-			return;
+-
+-		if (V4L2_TYPE_IS_OUTPUT(q->bufs[i]->type)) {
+-			v4l_freebufs_back_to_codec_mm(buf->mem_onwer, buf->mem[0]);
+-
++		struct vb2_v4l2_buffer *vb;
++		struct aml_video_dec_buf *buf;
++		unsigned int plane;
++
++		if (!q->bufs[i])
++			continue;
++		vb = to_vb2_v4l2_buffer(q->bufs[i]);
++		buf = container_of(vb, struct aml_video_dec_buf, vb);
++
++		for (plane = 0; plane < ARRAY_SIZE(buf->mem); ++plane) {
++			struct codec_mm_s *mem = buf->mem[plane];
++
++			if (IS_ERR_OR_NULL(mem))
++				continue;
+ 			v4l_dbg(ctx, V4L_DEBUG_CODEC_BUFMGR,
+-				"IN clean, addr: %lx, size: %u, idx: %u\n",
+-				buf->mem[0]->phy_addr, buf->mem[0]->buffer_size, i);
+-			buf->mem[0] = NULL;
+-			continue;
+-		}
+-
+-		if (q->memory == VB2_MEMORY_MMAP) {
+-			v4l_freebufs_back_to_codec_mm(buf->mem_onwer, buf->mem[0]);
+-			v4l_freebufs_back_to_codec_mm(buf->mem_onwer, buf->mem[1]);
+-
+-			v4l_dbg(ctx, V4L_DEBUG_CODEC_BUFMGR,
+-				"OUT Y clean, addr: %lx, size: %u, idx: %u\n",
+-				buf->mem[0]->phy_addr, buf->mem[0]->buffer_size, i);
+-			v4l_dbg(ctx, V4L_DEBUG_CODEC_BUFMGR,
+-				"OUT C clean, addr: %lx, size: %u, idx: %u\n",
+-				buf->mem[1]->phy_addr, buf->mem[1]->buffer_size, i);
+-			buf->mem[0] = NULL;
+-			buf->mem[1] = NULL;
++				"clean, type: %u, addr: %lx, size: %u, idx: %d, plane: %u\n",
++				q->type, mem->phy_addr, mem->buffer_size, i, plane);
++			buf->mem[plane] = NULL;
++			v4l_freebufs_back_to_codec_mm(buf->mem_onwer, mem);
+ 		}
+ 	}
+ }

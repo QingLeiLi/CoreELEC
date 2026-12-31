@@ -44,6 +44,10 @@ media 0044 将 amstream 和 V4L2 的配对关闭和初始化回滚接到同一�
 
 当前证据限于固定源码和主机模型。真实 IRQ、ARM 编译及单双实例停播重播仍待验证。下一轮核对 V4L2 停流及重置失败后的缓冲归属，同时对照旧 `vdec_free_irq()` 的调用者参数和登记者，确认共享邮箱回调是否存在释放错归属。
 
+media 0045 复核固定媒体源码 `60561618` 的 V4L2 `buf_init` 与停流清理。同一队列的 codec-mm 登记可出现空项，且 CAPTURE MMAP 支持只登记 Y 的单平面格式。旧 `codec_mm_bufs_cnt_clean()` 遇第一个空项就退出，CAPTURE 分支又无条件使用第二个平面，并在归还登记后读取调试字段。现在逐个检查各缓冲和平面，只归还有效的 MMAP 登记，并在归还前记录调试字段。主机编译实际清理函数，旧版在稀疏 OUTPUT 队列触发漏还断言，修正后覆盖单平面 CAPTURE、缺失缓冲、仅另一平面登记、重复清理及 DMABUF。fixture 从固定媒体归档取原文件，记录 Git Blob SHA-1 与 SHA-256。decoder 安装 188 个候选补丁，45 个落盘媒体补丁对 33 个固定文件零模糊通过。原始输出在 `e900-port/local/whitebox/v4l2-codec-mm-cleanup/`。ARM 与实机待验。
+
+停流的 DMA／队列所有权待续审。固定 `vb2ops_vdec_stop_streaming()` 在 CAPTURE 重置前调用 codec-mm 清理。随后 `aml_vdec_reset()` 若收到 `-ETIMEDOUT` 只置 ABORT，停流仍继续归还 CAPTURE 缓冲。最终文件关闭会先释放 mem2mem 队列，再经 `vdec_if_deinit()` 进入驱动注销。上述源码顺序足以确认缺少失败交接，尚未证明实机在超时后仍访问某个具体缓冲。下一轮区分常规和轻量重置，验证失败时硬解与 CAPTURE 回调先排空，并处理最终 close 的重复释放。OUTPUT 停流仍需单独对照 MMAP 和 DRM DMABUF 输入。
+
 ### 白盒修正的实机验收批次
 
 Actions `52591468404` 已成功，产物为 `e900-decoder-image-52591468404`，源码 `96139a4ab1`。用户报告盒子开机后只读确认新 boot `ecc1c3dd` 仍从旧 SD 镜像 `52440686862` 启动，未见 0109 的 OSD 表参数。三秒基线中 720×576 H.264 帧计数 3637→3712，三项错误计数为 0，输出 1080p50、HPD／ready 为 1。SD 系统分区可用 52,847 KiB，数据分区可用 1,028,148 KiB。采用新产物部署前，以其实际启动文件大小重新核算；本次未写设备。原始读回在本地 `52440686862/sd-before-52591468404.36t5lP`。 [新构建](https://github.com/QingLeiLi/CoreELEC/actions/runs/52591468404)
