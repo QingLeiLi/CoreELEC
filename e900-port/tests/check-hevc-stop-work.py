@@ -129,6 +129,7 @@ int main(void)
     check_stop(1, 1, 0);
     check_stop(1, 1, 1);
     puts("PASS: HEVC retires timers, IRQs and playback work before freeing buffers; CMA canvas cleanup still runs");
+    return 0;
 }
 ''')
     for config in ([], ['-DUSE_UNINIT_SEMA']):
