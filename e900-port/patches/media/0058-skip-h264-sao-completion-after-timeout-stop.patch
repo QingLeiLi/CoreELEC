@@ -1,0 +1,91 @@
+Subject: [E900] avoid repeating H.264 SAO completion after timeout stop
+
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -1660,7 +1660,8 @@
+ 	return;
+ }
+ 
+-static void release_cur_decoding_buf(struct vdec_h264_hw_s *hw)
++static void release_cur_decoding_buf(struct vdec_h264_hw_s *hw,
++		bool complete_sao)
+ {
+ 	struct h264_dpb_stru *p_H264_Dpb = &hw->dpb;
+ 	if (p_H264_Dpb->mVideo.dec_picture) {
+@@ -1668,7 +1669,7 @@
+ 			p_H264_Dpb->mVideo.dec_picture);
+ 		p_H264_Dpb->mVideo.dec_picture->data_flag &= ~ERROR_FLAG;
+ 		p_H264_Dpb->mVideo.dec_picture = NULL;
+-		if (hw->mmu_enable)
++		if (complete_sao && hw->mmu_enable)
+ 			hevc_set_frame_done(hw);
+ 	}
+ }
+@@ -6387,7 +6388,7 @@
+ #ifdef ERROR_HANDLE_TEST
+ 			if ((hw->data_flag & ERROR_FLAG)
+ 				&& (error_proc_policy & 0x80)) {
+-				release_cur_decoding_buf(hw);
++				release_cur_decoding_buf(hw, true);
+ 				h264_clear_dpb(hw);
+ 				hw->dec_flag = 0;
+ 				hw->data_flag = 0;
+@@ -6433,10 +6434,10 @@
+ 
+ 
+ 			if (ret == -1) {
+-				release_cur_decoding_buf(hw);
++				release_cur_decoding_buf(hw, true);
+ 				bufmgr_force_recover(p_H264_Dpb);
+ 			} else if (ret == -2) {
+-				release_cur_decoding_buf(hw);
++				release_cur_decoding_buf(hw, true);
+ 			} else {
+ 			if (hw->data_flag & ERROR_FLAG) {
+ 				hw->no_error_count = 0;
+@@ -6818,7 +6819,7 @@
+ 						p_H264_Dpb->mVideo.dec_picture->colocated_buf_index = -1;
+ 					}
+ 				}
+-				release_cur_decoding_buf(hw);
++				release_cur_decoding_buf(hw, true);
+ 			}
+ 		}
+ #endif
+@@ -7146,7 +7147,7 @@
+ 					"config_decode_buf fail (%d)\n",
+ 					cfg_ret);
+ 				if (error_proc_policy & 0x2) {
+-					release_cur_decoding_buf(hw);
++					release_cur_decoding_buf(hw, true);
+ 					/*hw->data_flag |= ERROR_FLAG;*/
+ 					hw->reset_bufmgr_flag = 1;
+ 					hw->dec_result = DEC_RESULT_DONE;
+@@ -7315,7 +7316,7 @@
+ 			dec_dpb_status == H264_DECODE_TIMEOUT)
+ 			goto pic_done_proc;
+ 		if (!hw->frmbase_cont_flag)
+-			release_cur_decoding_buf(hw);
++			release_cur_decoding_buf(hw, true);
+ 
+ 		if (input_frame_based(vdec) ||
+ 			(READ_VREG(VLD_MEM_VIFIFO_LEVEL) > 0x200)) {
+@@ -7397,7 +7398,7 @@
+ 	} else if (dec_dpb_status == H264_DECODE_OVER_SIZE) {
+ 		dpb_print(DECODE_ID(hw), 0,
+ 			"vmh264 decode oversize !!\n");
+-		release_cur_decoding_buf(hw);
++		release_cur_decoding_buf(hw, true);
+ 		hw->data_flag |= ERROR_FLAG;
+ 		hw->stat |= DECODER_FATAL_ERROR_SIZE_OVERFLOW;
+ 		reset_process_time(hw);
+@@ -7605,7 +7606,8 @@
+ 	}
+ 	dpb_print(DECODE_ID(hw),
+ 		PRINT_FLAG_ERROR, "%s decoder timeout, DPB_STATUS_REG 0x%x\n", __func__, READ_VREG(DPB_STATUS_REG));
+-	release_cur_decoding_buf(hw);
++	/* SAO completion and stop were handled above. */
++	release_cur_decoding_buf(hw, false);
+ 	hw->dec_result = DEC_RESULT_TIMEOUT;
+ 	hw->data_flag |= ERROR_FLAG;
+ 

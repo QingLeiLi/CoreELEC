@@ -203,6 +203,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-hevc-dmc-isolation.py"
           python3 "$PORT_ROOT/tests/check-vdec-dmc-wait.py"
           python3 "$PORT_ROOT/tests/check-hevc-mmu-dma.py"
+          python3 "$PORT_ROOT/tests/check-h264-sao-timeout.py"
           python3 "$PORT_ROOT/tests/check-hevc-back-clock.py"
           python3 "$PORT_ROOT/tests/check-vdec-fence-pool.py"
           python3 "$PORT_ROOT/tests/check-vdec-disconnect.py"
