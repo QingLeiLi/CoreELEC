@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Exercise decoder reset against scheduler acknowledgements in the pinned driver."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+PORT = Path(__file__).resolve().parents[1]
+AUDIT = Path(os.environ.get('E900_AUDIT_ROOT', PORT.parent / 'coreelec-audit'))
+SOURCE = 'drivers/frame_provider/decoder/utils/vdec.c'
+manifest = json.loads((PORT / 'tests/source-fixtures.json').read_text())
+fixture = next(item for item in manifest
+               if item['repo'] == 'CoreELEC/media_modules-aml' and item['path'] == SOURCE)
+data = (AUDIT / 'sources' / SOURCE.replace('/', '__')).read_bytes()
+assert hashlib.sha256(data).hexdigest() == fixture['sha256']
+
+
+def function(source, name):
+    end = source.index(f'EXPORT_SYMBOL({name});')
+    start = source.rindex(f'\nint {name}(', 0, end)
+    return source[start:end]
+
+
+with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
+    root = Path(folder)
+    driver = root / SOURCE
+    driver.parent.mkdir(parents=True)
+    driver.write_bytes(data)
+    for patch in sorted((PORT / 'patches/media').glob('*.patch')):
+        if f'+++ b/{SOURCE}\n' in patch.read_text():
+            subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
+                           cwd=root, check=True)
+        if patch.name.startswith('0039-'):
+            break
+    source = driver.read_text()
+    helper = source[source.index('static int vdec_wait_disconnected('):
+                    source.index('/* Legacy teardown')]
+    create = source[source.index('struct vdec_s *vdec_create('):
+                    source.index('EXPORT_SYMBOL(vdec_create);')]
+    assert 'init_completion(&vdec->inactive_done);\n\tcomplete_all(&vdec->inactive_done);' in create
+    retire = source.split('/* remove disconnected decoder from active list */', 1)[1]
+    retire = retire[retire.index('list_del('):retire.index('\n\t\t}')]
+    assert retire.index('list_del(') < retire.index('VDEC_STATUS_DISCONNECTED') < retire.index('complete_all(')
+    claim = source.split('/* A disconnect can arrive while the codec checks readiness. */', 1)[1]
+    claim = claim[:claim.index('#ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC')]
+    assert claim.index('mutex_lock(') < claim.index('next_status == VDEC_STATUS_DISCONNECTED')
+    assert claim.index('vdec = NULL;') < claim.index('worker = vdec;')
+    assert claim.index('worker = vdec;') < claim.index('VDEC_STATUS_ACTIVE') < claim.index('mutex_unlock(')
+    assert 'READ_ONCE(vdec->next_status) == VDEC_STATUS_DISCONNECTED' in source
+
+    test = root / 'test.c'
+    test.write_text(r'''
+#include <assert.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+
+enum { VDEC_STATUS_DISCONNECTED, VDEC_STATUS_CONNECTED, VDEC_STATUS_ACTIVE };
+enum { VFRAME_EVENT_PROVIDER_START };
+struct completion { unsigned int done; };
+struct provider { const char *name; };
+struct input { int unused; };
+struct dimensions { unsigned int width, height; };
+struct vdec_s {
+    int id, status, next_status, mc_loaded, list;
+    struct completion inactive_done;
+    struct vdec_s *master, *slave;
+    struct provider vframe_provider;
+    const char *vf_provider_name;
+    struct dimensions *sys_info;
+    struct input input;
+    void (*reset)(struct vdec_s *);
+};
+struct core { int sem, connected_vdec_list; };
+static struct core core;
+static struct core *vdec_core = &core;
+static int vdec_mutex, wakes, waits, unregistrations, registrations, notifications;
+static int resets, input_releases, input_inits, input_prepares, frame_checks, timeouts;
+
+#define pr_debug(...) ((void)0)
+#define pr_err(...) (++timeouts)
+#define msecs_to_jiffies(ms) (ms)
+#define vdec_core_lock(c) (0UL)
+#define vdec_core_unlock(c, flags) ((void)(flags))
+
+static void mutex_lock(int *lock) { assert((*lock)++ == 0); }
+static void mutex_unlock(int *lock) { assert(--(*lock) == 0); }
+static void up(int *sem) { (void)sem; ++wakes; }
+static void list_add_tail(int *entry, int *list) { (void)list; assert((*entry)++ == 0); }
+static void list_del(int *entry) { assert(--(*entry) == 0); }
+static void reinit_completion(struct completion *c) { c->done = 0; }
+static void complete_all(struct completion *c) { c->done = UINT_MAX; }
+static int completion_done(struct completion *c) { return c->done != 0; }
+static int wait_for_completion_timeout(struct completion *c, int delay)
+{
+    assert(!vdec_mutex && delay == 2000);
+    ++waits;
+    if (!c->done)
+        return 0;
+    if (c->done != UINT_MAX)
+        --c->done;
+    return 1;
+}
+static void vdec_set_status(struct vdec_s *vdec, int status) { vdec->status = status; }
+static void vdec_set_next_status(struct vdec_s *vdec, int status)
+{
+    if (status == VDEC_STATUS_DISCONNECTED)
+        assert(vdec_mutex);
+    vdec->next_status = status;
+}
+static void vf_unreg_provider(struct provider *p) { assert(p->name); ++unregistrations; }
+static void vf_reg_provider(struct provider *p) { assert(p->name); ++registrations; }
+static void vf_notify_receiver(const char *name, int event, struct vdec_s *vdec)
+{
+    assert(name && event == VFRAME_EVENT_PROVIDER_START && !vdec->list);
+    ++notifications;
+}
+static void decoder_reset(struct vdec_s *vdec) { assert(!vdec->list); ++resets; }
+static void vdec_input_release(struct input *input) { (void)input; ++input_releases; }
+static void vdec_input_init(struct input *input, struct vdec_s *vdec)
+{
+    assert(input == &vdec->input);
+    ++input_inits;
+}
+static void vdec_input_prepare_bufs(struct input *input, unsigned int width, unsigned int height)
+{
+    (void)input;
+    assert(width == 3840 && height == 2160);
+    ++input_prepares;
+}
+static void vdec_frame_check_init(struct vdec_s *vdec) { assert(vdec->list); ++frame_checks; }
+''' + function(source, 'vdec_connect') + helper +
+        function(source, 'vdec_reset') + function(source, 'vdec_v4l2_reset') + '''
+static void retire(struct vdec_s *vdec)
+{
+    assert(vdec->next_status == VDEC_STATUS_DISCONNECTED);
+    ''' + retire + '''
+}
+''' + r'''
+static void assert_unmodified(struct vdec_s *vdec)
+{
+    assert(vdec->mc_loaded == 1);
+    assert(!unregistrations && !registrations && !notifications && !resets);
+    assert(!input_releases && !input_inits && !input_prepares && !frame_checks);
+}
+
+int main(void)
+{
+    struct dimensions size = { 3840, 2160 };
+    struct vdec_s primary = {
+        .vframe_provider = { "primary" }, .vf_provider_name = "primary",
+        .mc_loaded = 1, .sys_info = &size, .reset = decoder_reset,
+    };
+    struct vdec_s peer = {
+        .vframe_provider = { "peer" }, .vf_provider_name = "peer",
+        .mc_loaded = 1, .sys_info = &size, .reset = decoder_reset,
+    };
+    complete_all(&primary.inactive_done);
+    complete_all(&peer.inactive_done);
+    assert(!vdec_wait_disconnected(&primary));
+    assert(!wakes && !waits);
+    primary.slave = &peer;
+    peer.master = &primary;
+    assert(!vdec_connect(&primary));
+    assert(!completion_done(&primary.inactive_done) && !completion_done(&peer.inactive_done));
+    primary.status = peer.status = VDEC_STATUS_ACTIVE;
+    assert(vdec_reset(&primary) == -ETIMEDOUT);
+    assert(primary.list && peer.list && timeouts == 1 && waits == 1);
+    assert(primary.status == VDEC_STATUS_ACTIVE && peer.status == VDEC_STATUS_ACTIVE);
+    assert(peer.next_status == VDEC_STATUS_DISCONNECTED);
+    assert_unmodified(&primary);
+    retire(&primary);
+    assert(vdec_v4l2_reset(&primary, 2) == -ETIMEDOUT);
+    assert(!primary.list && peer.list && timeouts == 2 && waits == 3);
+    assert(completion_done(&primary.inactive_done));
+    assert_unmodified(&primary);
+    retire(&peer);
+    assert(!vdec_reset(&primary));
+    assert(primary.list && peer.list && waits == 3);
+    assert(unregistrations == 2 && registrations == 2 && notifications == 2 && resets == 2);
+    assert(input_releases == 1 && input_inits == 1 && input_prepares == 1);
+    assert(!primary.mc_loaded && !peer.mc_loaded);
+
+    assert(vdec_wait_disconnected(&peer) == -ETIMEDOUT);
+    assert(primary.next_status == VDEC_STATUS_DISCONNECTED);
+    retire(&primary);
+    retire(&peer);
+    assert(!vdec_v4l2_reset(&primary, 2));
+    assert(primary.list && peer.list && frame_checks == 1 && resets == 4);
+    assert(input_releases == 1 && registrations == 2);
+    puts("PASS: reset waits for scheduler and peer, preserves buffers on timeout, and retries");
+}
+''')
+    subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', str(test),
+                    '-o', str(root / 'test')], check=True)
+    subprocess.run([str(root / 'test')], check=True)

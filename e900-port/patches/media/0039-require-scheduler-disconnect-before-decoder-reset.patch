@@ -1,0 +1,191 @@
+Subject: [E900] require scheduler acknowledgement before decoder reset
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -1167,6 +1167,8 @@
+ 	vdec->sys_info = &vdec->sys_info_store;
+ 
+ 	INIT_LIST_HEAD(&vdec->list);
++	init_completion(&vdec->inactive_done);
++	complete_all(&vdec->inactive_done);
+ 
+ 	atomic_inc(&vdec_core->vdec_nr);
+ #ifdef CONFIG_AMLOGIC_V4L_VIDEO3
+@@ -2216,16 +2218,14 @@
+ 	if (vdec->status != VDEC_STATUS_DISCONNECTED)
+ 		return 0;
+ 
++	reinit_completion(&vdec->inactive_done);
+ 	vdec_set_status(vdec, VDEC_STATUS_CONNECTED);
+ 	vdec_set_next_status(vdec, VDEC_STATUS_CONNECTED);
+ 
+-	init_completion(&vdec->inactive_done);
+-
+ 	if (vdec->slave) {
++		reinit_completion(&vdec->slave->inactive_done);
+ 		vdec_set_status(vdec->slave, VDEC_STATUS_CONNECTED);
+ 		vdec_set_next_status(vdec->slave, VDEC_STATUS_CONNECTED);
+-
+-		init_completion(&vdec->slave->inactive_done);
+ 	}
+ 
+ 	flags = vdec_core_lock(vdec_core);
+@@ -2245,48 +2245,42 @@
+ }
+ EXPORT_SYMBOL(vdec_connect);
+ 
+-/* remove vdec from vdec_core scheduling */
+-int vdec_disconnect(struct vdec_s *vdec)
+-{
++/* Keep the acknowledgement available until the next connection. */
++static int vdec_wait_disconnected(struct vdec_s *vdec)
++{
++	struct vdec_s *peer = vdec->slave ? vdec->slave : vdec->master;
++
+ #ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+ 	vdec_profile(vdec, VDEC_PROFILE_EVENT_DISCONNECT);
+ #endif
+-	//trace_vdec_disconnect(vdec);/*DEBUG_TMP*/
+-
+-	if ((vdec->status != VDEC_STATUS_CONNECTED) &&
+-		(vdec->status != VDEC_STATUS_ACTIVE)) {
++	mutex_lock(&vdec_mutex);
++	if (!completion_done(&vdec->inactive_done))
++		vdec_set_next_status(vdec, VDEC_STATUS_DISCONNECTED);
++	if (peer && !completion_done(&peer->inactive_done))
++		vdec_set_next_status(peer, VDEC_STATUS_DISCONNECTED);
++	mutex_unlock(&vdec_mutex);
++
++	if (completion_done(&vdec->inactive_done) &&
++	    (!peer || completion_done(&peer->inactive_done)))
+ 		return 0;
+-	}
+-	mutex_lock(&vdec_mutex);
+-	/*
+-	 *when a vdec is under the management of scheduler
+-	 * the status change will only be from vdec_core_thread
+-	 */
+-	vdec_set_next_status(vdec, VDEC_STATUS_DISCONNECTED);
+-
+-	if (vdec->slave)
+-		vdec_set_next_status(vdec->slave, VDEC_STATUS_DISCONNECTED);
+-	else if (vdec->master)
+-		vdec_set_next_status(vdec->master, VDEC_STATUS_DISCONNECTED);
+-	mutex_unlock(&vdec_mutex);
++
+ 	up(&vdec_core->sem);
+-
+-	if(!wait_for_completion_timeout(&vdec->inactive_done,
+-		msecs_to_jiffies(2000)))
+-		goto discon_timeout;
+-
+-	if (vdec->slave) {
+-		if(!wait_for_completion_timeout(&vdec->slave->inactive_done,
+-			msecs_to_jiffies(2000)))
+-			goto discon_timeout;
+-	} else if (vdec->master) {
+-		if(!wait_for_completion_timeout(&vdec->master->inactive_done,
+-			msecs_to_jiffies(2000)))
+-			goto discon_timeout;
+-	}
++	if (!wait_for_completion_timeout(&vdec->inactive_done,
++					 msecs_to_jiffies(2000)))
++		return -ETIMEDOUT;
++	if (peer && !wait_for_completion_timeout(&peer->inactive_done,
++						 msecs_to_jiffies(2000)))
++		return -ETIMEDOUT;
+ 
+ 	return 0;
+-discon_timeout:
++}
++
++/* Legacy teardown still owns its forced-stop path after a timeout. */
++int vdec_disconnect(struct vdec_s *vdec)
++{
++	if (!vdec_wait_disconnected(vdec))
++		return 0;
++
+ 	pr_err("%s timeout!!! status: 0x%x\n", __func__, vdec->status);
+ 	if (vdec->status == VDEC_STATUS_ACTIVE) {
+ 		if (vdec->input.target == VDEC_INPUT_TARGET_VLD) {
+@@ -2996,9 +2990,13 @@
+  */
+ int vdec_reset(struct vdec_s *vdec)
+ {
+-	//trace_vdec_reset(vdec); /*DEBUG_TMP*/
+-
+-	vdec_disconnect(vdec);
++	int ret = vdec_wait_disconnected(vdec);
++
++	if (ret) {
++		pr_err("%s: decoder %d scheduler disconnect timed out\n",
++			__func__, vdec->id);
++		return ret;
++	}
+ 
+ 	if (vdec->vframe_provider.name)
+ 		vf_unreg_provider(&vdec->vframe_provider);
+@@ -3038,9 +3036,14 @@
+ 
+ int vdec_v4l2_reset(struct vdec_s *vdec, int flag)
+ {
+-	//trace_vdec_reset(vdec); /*DEBUG_TMP*/
++	int ret = vdec_wait_disconnected(vdec);
++
+ 	pr_debug("vdec_v4l2_reset %d\n", flag);
+-	vdec_disconnect(vdec);
++	if (ret) {
++		pr_err("%s: decoder %d scheduler disconnect timed out\n",
++			__func__, vdec->id);
++		return ret;
++	}
+ 	if (flag != 2) {
+ 		if (vdec->vframe_provider.name)
+ 			vf_unreg_provider(&vdec->vframe_provider);
+@@ -3318,6 +3321,9 @@
+ 
+ 	if ((vdec->status != VDEC_STATUS_CONNECTED) &&
+ 	    (vdec->status != VDEC_STATUS_ACTIVE))
++		return false;
++
++	if (READ_ONCE(vdec->next_status) == VDEC_STATUS_DISCONNECTED)
+ 		return false;
+ 
+ 	if (!vdec->run_ready)
+@@ -3616,6 +3622,10 @@
+ 				vdec = NULL;
+ 		}
+ 
++		/* A disconnect can arrive while the codec checks readiness. */
++		mutex_lock(&vdec_mutex);
++		if (vdec && vdec->next_status == VDEC_STATUS_DISCONNECTED)
++			vdec = NULL;
+ 		worker = vdec;
+ 
+ 		if (vdec) {
+@@ -3647,6 +3657,7 @@
+ 			core->sched_mask |= mask;
+ 			if (core->parallel_dec == 1)
+ 				vdec_save_active_hw(vdec);
++			mutex_unlock(&vdec_mutex);
+ #ifdef CONFIG_AMLOGIC_MEDIA_MULTI_DEC
+ 			vdec_profile(vdec, VDEC_PROFILE_EVENT_RUN);
+ #endif
+@@ -3667,6 +3678,8 @@
+ 					up(&core->sem);
+ 			} else
+ 				up(&core->sem);
++		} else {
++			mutex_unlock(&vdec_mutex);
+ 		}
+ 
+ 		/* remove disconnected decoder from active list */
+@@ -3674,7 +3687,7 @@
+ 			list_del(&vdec->list);
+ 			vdec_set_status(vdec, VDEC_STATUS_DISCONNECTED);
+ 			/*core->last_vdec = NULL;*/
+-			complete(&vdec->inactive_done);
++			complete_all(&vdec->inactive_done);
+ 		}
+ 
+ 		/* if there is no new work scheduled and nothing
