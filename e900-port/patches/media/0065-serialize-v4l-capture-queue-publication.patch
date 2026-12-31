@@ -1,0 +1,79 @@
+Subject: [E900] serialize V4L2 capture queue publication and disable dequeue during stop
+
+--- a/drivers/amvdec_ports/aml_vcodec_dec.c
++++ b/drivers/amvdec_ports/aml_vcodec_dec.c
+@@ -400,7 +400,7 @@
+ 
+ 	flags = aml_vcodec_ctx_lock(ctx);
+ 
+-	if (ctx->state == AML_STATE_ABORT) {
++	if (ctx->state == AML_STATE_ABORT || ctx->capture_stopped) {
+ 		aml_vcodec_ctx_unlock(ctx, flags);
+ 		return -1;
+ 	}
+@@ -2137,6 +2137,7 @@
+ 	struct aml_video_dec_buf *buf = NULL;
+ 	struct aml_vcodec_mem src_mem = { 0 };
+ 	unsigned int dpb = 0;
++	ulong flags;
+ 	int ret;
+ 
+ 	vb2_v4l2 = to_vb2_v4l2_buffer(vb);
+@@ -2168,6 +2169,8 @@
+ 				"enque capture buf idx %d, vf: %lx\n",
+ 				vb->index, (ulong) v4l_get_vf_handle(vb2_v4l2->private));
+ 
++			/* Publish the queue entry and its slot under the dequeue lock. */
++			flags = aml_vcodec_ctx_lock(ctx);
+ 			v4l2_m2m_buf_queue(ctx->m2m_ctx, vb2_v4l2);
+ 			buf->que_in_m2m = true;
+ 			buf->queued_in_vb2 = true;
+@@ -2175,6 +2178,7 @@
+ 			buf->ready_to_display = false;
+ 			ctx->cap_pool.seq[ctx->cap_pool.in++] =
+ 				(V4L_CAP_BUFF_IN_M2M << 16 | vb->index);
++			aml_vcodec_ctx_unlock(ctx, flags);
+ 
+ 			/* check dpb ready */
+ 			aml_check_dpb_ready(ctx);
+@@ -2416,6 +2420,13 @@
+ {
+ 	struct aml_vcodec_ctx *ctx = vb2_get_drv_priv(q);
+ 
++	if (!V4L2_TYPE_IS_OUTPUT(q->type)) {
++		ulong flags = aml_vcodec_ctx_lock(ctx);
++
++		ctx->capture_stopped = false;
++		aml_vcodec_ctx_unlock(ctx, flags);
++	}
++
+ 	ctx->has_receive_eos = false;
+ 
+ 	v4l2_m2m_set_dst_buffered(ctx->fh.m2m_ctx, true);
+@@ -2452,8 +2463,14 @@
+ 
+ 	if (V4L2_TYPE_IS_OUTPUT(q->type))
+ 		aml_vdec_stop_input(ctx, q);
+-	else if (ctx->state > AML_STATE_INIT)
+-		aml_vdec_reset(ctx);
++	else {
++		ulong flags = aml_vcodec_ctx_lock(ctx);
++
++		ctx->capture_stopped = true;
++		aml_vcodec_ctx_unlock(ctx, flags);
++		if (ctx->state > AML_STATE_INIT)
++			aml_vdec_reset(ctx);
++	}
+ 	if (ctx->state == AML_STATE_ABORT)
+ 		aml_vdec_abort_hardware(ctx);
+ 
+--- a/drivers/amvdec_ports/aml_vcodec_drv.h
++++ b/drivers/amvdec_ports/aml_vcodec_drv.h
+@@ -475,6 +475,7 @@
+ 	bool				output_dma_mode;
+ 	bool				is_stream_off;
+ 	bool				is_out_stream_off;
++	bool				capture_stopped; /* Protected by slock. */
+ 	bool				receive_cmd_stop;
+ 	int				reset_flag;
+ 	int				decoded_frame_cnt;

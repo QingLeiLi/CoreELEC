@@ -112,6 +112,10 @@ media 0064 修正 HEVC、VP9 和 AV1 的 V4L2 capture 帧槽选择。HEVC／VP9 
 
 下一项核对 capture 记录与 M2M 队列在 streamoff／重启交界的发布次序。固定源码中 QBUF 先把缓冲放进 M2M 队列，再写 `cap_pool.seq[]` 并推进 `in`。出队端在上下文锁内更新 `out` 和归属。需要核对这些写者及 codec 读者是否共享足够的同步，先复现可确定的交错再修改。
 
+media 0065 将 V4L2 capture 初次入队和 `seq[]` 发布放在出队使用的同一把上下文锁内。固定内核 M2M 入队在内部只使用就绪队列自旋锁。capture stop 在重置前关闭新出队，并由 capture 的 start 回调重新开放。主机插入两种交错，旧版分别将已出队记录重新标回 M2M、在重置期间取走缓冲。修正后通过入队交接、停流、OUTPUT 单独重启与 capture 重启对照。decoder 安装 208 个候选补丁，65 个媒体补丁对 51 个固定文件零模糊通过。原始输出在本地 `e900-port/local/whitebox/v4l-capture-publication/`。ARM、真实 VB2 并发和实机待验。 [固定内核 M2M 入队](https://github.com/CoreELEC/linux-amlogic/blob/50c8e8154c5aba3c7cd8438d04dd5fdd51733e41/drivers/media/v4l2-core/v4l2-mem2mem.c#L679)
+
+下一项核对 codec 侧读取 `seq[]`。目前四个读取者仍分别读取状态与编号，也没有在整个帧槽选择期间持有队列锁。先逐一确认读者的调度隔离、重置约束及是否存在同一条记录读到两代的交错。
+
 ### 白盒修正的实机验收批次
 
 12 月 31 日硬解阶段构建以 `02e27c2f3c` 为代码基线，包含 media 0036–0051。USB 验证使用 `decoder / image`。51 个媒体补丁在固定源码上零模糊应用，构建前复跑 IRQ 登记、调度器退场、fence、HEVC 收尾、V4L2 停流与 DMA 归属等八项主机检查均通过。ARM 编译及实机待验，同一次 IRQ 的硬中断与线程处理归属留待后续审查。
