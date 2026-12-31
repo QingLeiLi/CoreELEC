@@ -11,6 +11,9 @@ import time
 
 PROC = Path("/proc")
 DECODER = Path("/sys/class/vdec/vdec_status")
+HEVC_PARAMETERS = Path("/sys/module/amvdec_h265/parameters")
+HEVC_COUNTERS = ("run_count", "input_empty", "not_run_ready",
+                 "decode_frame_count", "display_frame_count")
 KODI_LOG = Path("/storage/.kodi/temp/kodi.log")
 DISPLAY_MODE = Path("/sys/class/display/mode")
 HDMI = Path("/sys/class/amhdmitx/amhdmitx0")
@@ -79,6 +82,17 @@ def decoder_counters(text):
                 key: int(fields[key]) for key in (*DECODER_FIELDS, "frame width", "frame height")
                 if key in fields}
     return instances
+
+
+def hevc_module_counters(parameters):
+    counters = {}
+    for name in HEVC_COUNTERS:
+        try:
+            values = tuple(map(int, (parameters / name).read_text().strip().split(",")))
+        except (OSError, ValueError):
+            continue
+        counters[name] = values
+    return counters
 
 
 class LogCursor:
@@ -250,7 +264,7 @@ def main():
 
     signal.signal(signal.SIGUSR1, mark_visual_event)
     while True:
-        sockets = logs = av_queue = buffers = decoders = None
+        sockets = logs = av_queue = buffers = decoders = hevc = None
         try:
             pid, = subprocess.check_output(["pidof", "kodi.bin"], text=True,
                                            stderr=subprocess.DEVNULL).split()
@@ -271,6 +285,14 @@ def main():
                     decoders = decoder_counters(DECODER.read_text())
                 except OSError:
                     pass
+                if decoders and any(name.startswith(("amvdec_h265", "ammvdec_h265"))
+                                    for name in decoders):
+                    begin = time.clock_gettime(time.CLOCK_BOOTTIME)
+                    counters = hevc_module_counters(HEVC_PARAMETERS)
+                    if counters:
+                        hevc = dict(from_boottime=round(begin, 3),
+                                    to_boottime=round(time.clock_gettime(time.CLOCK_BOOTTIME), 3),
+                                    counters=counters)
         except (OSError, ValueError, subprocess.CalledProcessError):
             identity = None
         now = time.clock_gettime(time.CLOCK_BOOTTIME)
@@ -279,12 +301,22 @@ def main():
         pid, start_ticks = identity or (None, None)
         if identity is not None:
             report = events.sample(now, sockets, decoders, logs, av_queue, display, buffers)
-            if report:
-                print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
-                      process_start_ticks=start_ticks, **report)), flush=True)
         history.append(dict(boottime=round(now, 3), kodi_pid=pid, process_start_ticks=start_ticks,
                             sockets=sockets, decoders=decoders, display=display, kodi_events=logs,
+                            hevc=hevc,
                             receive_buffer=events.buffers if identity is not None else None))
+        if report:
+            video_events = report.get("kodi_events", {})
+            if "decoder_no_progress_seconds" in report or any(
+                name in video_events for name in
+                ("decoder_frame_timeout", "renderer_config_failed", "player_output_stall")
+            ):
+                samples = [dict(decoders=row["decoders"], **row["hevc"]) for row in history
+                           if row["hevc"] and (row["kodi_pid"], row["process_start_ticks"]) == identity]
+                if samples:
+                    report["hevc_progress_samples"] = samples
+            print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,
+                  process_start_ticks=start_ticks, **report)), flush=True)
         if visual_markers:
             marker = visual_markers.popleft()
             print("E900 IPTV " + json.dumps(dict(boot=boot, kodi_pid=pid,

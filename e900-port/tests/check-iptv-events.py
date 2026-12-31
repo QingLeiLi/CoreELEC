@@ -169,3 +169,56 @@ with tempfile.TemporaryDirectory() as directory:
     assert restarted['visual_report_boottime'] == 16 and restarted['process_start_ticks'] == '87'
     assert [sample['process_start_ticks'] for sample in restarted['context'][-3:]] == ['42', None, '87']
 print('PASS: idle menu flash markers preserve HDMI context through log rotation and Kodi restart')
+
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    boot = root / 'sys/kernel/random/boot_id'
+    boot.parent.mkdir(parents=True)
+    boot.write_text('hevc-boot\n')
+    process = root / '123'
+    process.mkdir()
+    stat = process / 'stat'
+    stat.write_text('123 (kodi.bin) S ' + '0 ' * 18 + '42\n')
+    status = root / 'vdec_status'
+    status.write_text('device name : amvdec_h265\nframe count : 8\ndrop count : 0\n'
+                      'fra err count : 0\nhw err count : 0\n')
+    params = root / 'parameters'
+    params.mkdir()
+    (params / 'run_count').write_text('15,0\n')
+    (params / 'decode_frame_count').write_text('8,0\n')
+    (params / 'display_frame_count').write_text('7,0\n')
+    (params / 'not_run_ready').write_text('invalid\n')
+    now = 0
+
+    def advance(_seconds):
+        global now
+        now += 1
+        if now == 3:
+            stat.write_text('123 (kodi.bin) S ' + '0 ' * 18 + '84\n')
+            (params / 'decode_frame_count').write_text('10,0\n')
+        if now == 9:
+            raise StopIteration
+
+    main = observer['main']
+    mocks = dict(PROC=root, DECODER=status, HEVC_PARAMETERS=params,
+                 kodi_sockets=lambda _: {'1234': socket}, display_state=lambda: {},
+                 signal=SimpleNamespace(SIGUSR1=10, signal=lambda *_: None),
+                 time=SimpleNamespace(CLOCK_BOOTTIME=7, clock_gettime=lambda _: now, sleep=advance),
+                 subprocess=SimpleNamespace(check_output=lambda *_, **__: '123',
+                                            DEVNULL=None, CalledProcessError=RuntimeError))
+    output = StringIO()
+    with patch.dict(main.__globals__, mocks), patch.object(observer['LogCursor'], 'read',
+            return_value=({}, None, {})), redirect_stdout(output):
+        try:
+            main()
+        except StopIteration:
+            pass
+    records = [json.loads(line.removeprefix('E900 IPTV ')) for line in output.getvalue().splitlines()]
+    report, = records
+    assert report['process_start_ticks'] == '84'
+    samples = report['hevc_progress_samples']
+    assert [sample['from_boottime'] for sample in samples] == list(range(3, 9))
+    assert all(sample['decoders']['amvdec_h265']['frame count'] == 8 for sample in samples)
+    assert all(sample['counters'] == dict(run_count=[15, 0], decode_frame_count=[10, 0],
+                                          display_frame_count=[7, 0]) for sample in samples)
+print('PASS: HEVC progress samples accompany a stall and exclude the prior Kodi process')
