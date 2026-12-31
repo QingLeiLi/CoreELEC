@@ -1,0 +1,19 @@
+Subject: [E900] track HEVC scatter ownership after a map allocation failure
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -8238,7 +8238,13 @@
+ 		cur_mmu_4k_number,
+ 		mmu_index_adr);
+ 	ATRACE_COUNTER(hevc->trace.decode_header_memory_time_name, TRACE_HEADER_MEMORY_END);
+-	new_pic->scatter_alloc = 1;
++	if (!ret) {
++		new_pic->scatter_alloc = 1;
++	} else {
++		/* Retain ownership of reused pages without allowing a tail trim. */
++		new_pic->scatter_alloc = decoder_mmu_box_get_mem_handle(
++			hevc->mmu_box, cur_buf_idx) ? 2 : 0;
++	}
+ 
+ 	hevc_print(hevc, H265_DEBUG_BUFMGR_MORE,
+ 		"%s pic index %d page count(%d) ret =%d\n",

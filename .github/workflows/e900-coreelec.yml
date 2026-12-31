@@ -206,6 +206,7 @@ jobs:
           python3 "$PORT_ROOT/tests/check-h264-sao-timeout.py"
           python3 "$PORT_ROOT/tests/check-h264-sao-map.py"
           python3 "$PORT_ROOT/tests/check-decoder-mmu-map.py"
+          python3 "$PORT_ROOT/tests/check-hevc-scatter-ownership.py"
           python3 "$PORT_ROOT/tests/check-av1-picture-rollback.py"
           python3 "$PORT_ROOT/tests/check-hevc-back-clock.py"
           python3 "$PORT_ROOT/tests/check-vdec-fence-pool.py"
