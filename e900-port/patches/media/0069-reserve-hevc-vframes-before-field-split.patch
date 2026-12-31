@@ -1,0 +1,123 @@
+Subject: [E900] reserve all HEVC vframes before splitting a picture
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -9906,10 +9906,36 @@
+ 	return 0;
+ }
+ 
++static bool reserve_display_vframes(struct hevc_state_s *hevc,
++	int pic_struct, struct vframe_s **frames)
++{
++	unsigned long flags;
++	unsigned int count = 1;
++	bool reserved = false;
++
++#ifdef HEVC_PIC_STRUCT_SUPPORT
++	if (pic_struct == 3 || pic_struct == 4)
++		count = 2;
++	else if (pic_struct == 5 || pic_struct == 6)
++		count = 3;
++#else
++	(void)pic_struct;
++#endif
++
++	/* Keep the free queue intact when a whole picture cannot fit. */
++	spin_lock_irqsave(&lock, flags);
++	if (kfifo_len(&hevc->newframe_q) >= count)
++		reserved = kfifo_out(&hevc->newframe_q, frames, count) == count;
++	spin_unlock_irqrestore(&lock, flags);
++
++	return reserved;
++}
++
+ static int post_video_frame(struct vdec_s *vdec, struct PIC_s *pic)
+ {
+ 	struct hevc_state_s *hevc = (struct hevc_state_s *)vdec->private;
+-	struct vframe_s *vf = NULL;
++	struct vframe_s *frames[3];
++	struct vframe_s *vf;
+ 	int stream_offset = pic->stream_offset;
+ 	unsigned short slice_type = pic->slice_type;
+ 	ulong nv_order = VIDTYPE_VIU_NV21;
+@@ -9925,12 +9951,13 @@
+ 			nv_order = VIDTYPE_VIU_NV12;
+ 	}
+ 
+-	if (kfifo_get(&hevc->newframe_q, &vf) == 0) {
++	if (!reserve_display_vframes(hevc, pic->pic_struct, frames)) {
+ 		hevc_print(hevc, 0,
+ 			"fatal error, no available buffer slot.");
+ 		return -1;
+ 	}
+ 
++	vf = frames[0];
+ 	if (vf) {
+ 		/*hevc_print(hevc, PRINT_FLAG_VDEC_STATUS,
+ 			"%s: pic index 0x%x\n",
+@@ -10215,7 +10242,7 @@
+ 			get_double_write_ratio(hevc, pic->double_write_mode);
+ #ifdef HEVC_PIC_STRUCT_SUPPORT
+ 		if (pic->pic_struct == 3 || pic->pic_struct == 4) {
+-			struct vframe_s *vf2;
++			struct vframe_s *vf2 = frames[1];
+ 
+ 			if (get_dbg_flag(hevc) & H265_DEBUG_PIC_STRUCT)
+ 				hevc_print(hevc, 0,
+@@ -10223,11 +10250,6 @@
+ 					pic->pic_struct,
+ 					pic->index);
+ 
+-			if (kfifo_get(&hevc->newframe_q, &vf2) == 0) {
+-				hevc_print(hevc, 0,
+-					"fatal error, no available buffer slot.");
+-				return -1;
+-			}
+ 			pic->vf_ref = 2;
+ 			vf->duration = vf->duration>>1;
+ 			memcpy(vf2, vf, sizeof(struct vframe_s));
+@@ -10259,7 +10281,8 @@
+ 			}
+ 		} else if (pic->pic_struct == 5
+ 			|| pic->pic_struct == 6) {
+-			struct vframe_s *vf2, *vf3;
++			struct vframe_s *vf2 = frames[1];
++			struct vframe_s *vf3 = frames[2];
+ 
+ 			if (get_dbg_flag(hevc) & H265_DEBUG_PIC_STRUCT)
+ 				hevc_print(hevc, 0,
+@@ -10267,16 +10290,6 @@
+ 					pic->pic_struct,
+ 					pic->index);
+ 
+-			if (kfifo_get(&hevc->newframe_q, &vf2) == 0) {
+-				hevc_print(hevc, 0,
+-				"fatal error, no available buffer slot.");
+-				return -1;
+-			}
+-			if (kfifo_get(&hevc->newframe_q, &vf3) == 0) {
+-				hevc_print(hevc, 0,
+-				"fatal error, no available buffer slot.");
+-				return -1;
+-			}
+ 			pic->vf_ref = 3;
+ 			vf->duration = vf->duration/3;
+ 			memcpy(vf2, vf, sizeof(struct vframe_s));
+@@ -10601,8 +10614,16 @@
+ 	if (post_prepare_process(vdec, frame))
+ 		return -1;
+ 
+-	if (post_video_frame(vdec, frame))
++	if (post_video_frame(vdec, frame)) {
++		unsigned long flags;
++
++		/* No vframe was published. Drop the unowned output claim. */
++		spin_lock_irqsave(&lock, flags);
++		if (!frame->vf_ref)
++			frame->output_ready = 0;
++		spin_unlock_irqrestore(&lock, flags);
+ 		return -1;
++	}
+ 
+ 	display_frame_count[hevc->index]++;
+ 	return 0;
