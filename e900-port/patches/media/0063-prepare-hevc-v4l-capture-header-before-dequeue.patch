@@ -1,0 +1,87 @@
+Subject: [E900] prepare the HEVC capture header before dequeuing its buffer
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -3618,37 +3618,57 @@ static int v4l_alloc_buf(struct hevc_state_s *hevc, struct PIC_s *pic)
+ 	int ret = -1;
+ 	int i = pic->index;
+ 	struct vdec_v4l2_buffer *fb = NULL;
++	unsigned long old_header_addr = 0, header_addr = 0;
++	u32 header_size = 0;
+ 
+ 	if (hevc->fatal_error & DECODER_FATAL_ERROR_NO_MEM)
+ 		return ret;
+ 
+-	ret = vdec_v4l_get_buffer(hevc->v4l2_ctx, &fb);
+-	if (ret < 0) {
+-		hevc_print(hevc, 0, "[%d] H265 get buffer fail.\n",
+-			((struct aml_vcodec_ctx *)(hevc->v4l2_ctx))->id);
+-		return ret;
+-	}
+-
+ 	if (hevc->mmu_enable) {
++		old_header_addr = decoder_bmmu_box_get_phy_addr(
++			hevc->bmmu_box, VF_BUFFER_IDX(i));
+ 		if ((get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_SM1) &&
+ 			(IS_8K_SIZE(hevc->pic_w, hevc->pic_h)))
+-			hevc->m_BUF[i].header_size =
++			header_size =
+ 				ALIGN(MMU_COMPRESS_HEADER_SIZE_8K, 0x10000);
+ 		else
+-			hevc->m_BUF[i].header_size =
++			header_size =
+ 				ALIGN(MMU_COMPRESS_HEADER_SIZE_4K, 0x10000);
+ 
+ 		ret = decoder_bmmu_box_alloc_buf_phy(hevc->bmmu_box,
+-			VF_BUFFER_IDX(i), hevc->m_BUF[i].header_size,
+-			DRIVER_NAME, &hevc->m_BUF[i].header_addr);
++			VF_BUFFER_IDX(i), header_size,
++			DRIVER_NAME, &header_addr);
+ 		if (ret < 0) {
+ 			hevc_print(hevc, PRINT_FLAG_ERROR,
+ 				"%s[%d], header size: %d, no mem fatal err\n",
+-				__func__, i, hevc->m_BUF[i].header_size);
++				__func__, i, header_size);
++			if (!decoder_bmmu_box_get_phy_addr(hevc->bmmu_box,
++					VF_BUFFER_IDX(i))) {
++				hevc->m_BUF[i].header_addr = 0;
++				hevc->m_BUF[i].header_size = 0;
++			}
+ 			return ret;
+ 		}
+ 	}
+ 
++	/* A header allocation failure must leave the capture buffer queued. */
++	ret = vdec_v4l_get_buffer(hevc->v4l2_ctx, &fb);
++	if (ret < 0) {
++		if (header_addr && header_addr != old_header_addr) {
++			decoder_bmmu_box_free_idx(hevc->bmmu_box, VF_BUFFER_IDX(i));
++			hevc->m_BUF[i].header_addr = 0;
++			hevc->m_BUF[i].header_size = 0;
++		}
++		hevc_print(hevc, 0, "[%d] H265 get buffer fail.\n",
++			((struct aml_vcodec_ctx *)(hevc->v4l2_ctx))->id);
++		return ret;
++	}
++
++	if (hevc->mmu_enable) {
++		hevc->m_BUF[i].header_addr = header_addr;
++		hevc->m_BUF[i].header_size = header_size;
++	}
++
+ 	hevc->m_BUF[i].used_flag	= 0;
+ 	hevc->m_BUF[i].v4l_ref_buf_addr	= (ulong)fb;
+ 	pic->cma_alloc_addr		= hevc->m_BUF[i].v4l_ref_buf_addr;
+@@ -6396,8 +6416,10 @@ static struct PIC_s *v4l_get_new_pic(struct hevc_state_s *hevc,
+ 			pic = hevc->m_PIC[index];
+ 			pic->width = hevc->pic_w;
+ 			pic->height = hevc->pic_h;
+-			if ((pic->index != -1) &&
+-				!v4l_alloc_buf(hevc, pic)) {
++			if (pic->index != -1) {
++				/* Do not advance to the next slot without a dequeue. */
++				if (v4l_alloc_buf(hevc, pic))
++					return NULL;
+ 				v4l_config_pic(hevc, pic);
+ 				init_pic_list_hw(hevc);
+ 				new_pic = pic;
