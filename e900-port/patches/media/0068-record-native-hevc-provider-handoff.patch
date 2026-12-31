@@ -1,0 +1,210 @@
+Subject: [E900] record native HEVC completion and provider handoff
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -104,6 +104,7 @@
+ #define MEM_NAME "codec_265"
+ /* #include <mach/am_regs.h> */
+ #include <linux/amlogic/media/utils/vdec_reg.h>
++#include <linux/amlogic/media/registers/e900_debug.h>
+ 
+ #include "../utils/vdec.h"
+ #include "../utils/amvdec.h"
+@@ -157,6 +158,8 @@
+ static struct vframe_s *vh265_vf_peek(void *);
+ static struct vframe_s *vh265_vf_get(void *);
+ static void vh265_vf_put(struct vframe_s *, void *);
++static struct vframe_s *vh265_provider_get(void *);
++static void vh265_provider_put(struct vframe_s *, void *);
+ static int vh265_event_cb(int type, void *data, void *private_data);
+ 
+ static int vh265_stop(struct hevc_state_s *hevc);
+@@ -184,8 +187,8 @@
+ 
+ static const struct vframe_operations_s vh265_vf_provider = {
+ 	.peek = vh265_vf_peek,
+-	.get = vh265_vf_get,
+-	.put = vh265_vf_put,
++	.get = vh265_provider_get,
++	.put = vh265_provider_put,
+ 	.event_cb = vh265_event_cb,
+ 	.vf_states = vh265_vf_states,
+ };
+@@ -528,6 +531,21 @@
+ static unsigned int max_decode_instance_num
+ 				= MAX_DECODE_INSTANCE_NUM;
+ static unsigned int decode_frame_count[MAX_DECODE_INSTANCE_NUM];
++static bool e900_hevc_handoff_trace;
++module_param(e900_hevc_handoff_trace, bool, 0644);
++static atomic_t e900_hevc_instance_serial = ATOMIC_INIT(0);
++
++#define E900_PB_HEVC 7
++enum e900_hevc_event {
++	E900_HEVC_PROBE_READY = 1,
++	E900_HEVC_DONE_WORK,
++	E900_HEVC_QUEUED,
++	E900_HEVC_QUEUE_FULL,
++	E900_HEVC_PROVIDER_GET,
++	E900_HEVC_PROVIDER_PUT,
++	E900_HEVC_RESET_REQUEST,
++	E900_HEVC_REMOVE_REQUEST,
++};
+ static unsigned int display_frame_count[MAX_DECODE_INSTANCE_NUM];
+ static unsigned int max_process_time[MAX_DECODE_INSTANCE_NUM];
+ static unsigned int max_get_frame_interval[MAX_DECODE_INSTANCE_NUM];
+@@ -1855,6 +1873,7 @@
+ 	u8 empty_flag;
+ #endif
+ 	struct vframe_s vframe_dummy;
++	u32 e900_hevc_instance;
+ 	char *provider_name;
+ 	int index;
+ 	struct device *cma_dev;
+@@ -9338,6 +9357,35 @@
+ 
+ 	return NULL;
+ }
++
++static bool e900_hevc_trace_active(const struct hevc_state_s *hevc)
++{
++	return READ_ONCE(e900_hevc_handoff_trace) && hevc->e900_hevc_instance &&
++		!hevc->is_used_v4l && e900_playback_active();
++}
++
++static void e900_hevc_note(struct hevc_state_s *hevc,
++	enum e900_hevc_event event, u32 value, u32 aux)
++{
++	e900_playback_note(E900_PB_HEVC, E900_PB_STATE, 0, 0,
++		hevc->e900_hevc_instance, event, value, aux);
++}
++
++static struct vframe_s *vh265_provider_get(void *op_arg)
++{
++	struct vframe_s *vf = vh265_vf_get(op_arg);
++#ifdef MULTI_INSTANCE_SUPPORT
++	struct vdec_s *vdec = op_arg;
++	struct hevc_state_s *hevc = vdec->private;
++#else
++	struct hevc_state_s *hevc = op_arg;
++#endif
++
++	if (vf && vf != &hevc->vframe_dummy && e900_hevc_trace_active(hevc))
++		e900_hevc_note(hevc, E900_HEVC_PROVIDER_GET, vf->index, vf->pts);
++	return vf;
++}
++
+ static bool vf_valid_check(struct vframe_s *vf, struct hevc_state_s *hevc) {
+ 	int i;
+ 	for (i = 0; i < VF_POOL_SIZE; i++) {
+@@ -9351,7 +9399,7 @@
+ 	return false;
+ }
+ 
+-static void vh265_vf_put(struct vframe_s *vf, void *op_arg)
++static void vh265_put_frame(struct vframe_s *vf, void *op_arg, bool from_provider)
+ {
+ 	unsigned long flags;
+ #ifdef MULTI_INSTANCE_SUPPORT
+@@ -9369,6 +9417,9 @@
+ 		return;
+ 	if (!vf)
+ 		return;
++
++	if (from_provider && e900_hevc_trace_active(hevc))
++		e900_hevc_note(hevc, E900_HEVC_PROVIDER_PUT, vf->index, vf->pts);
+ 
+ 	if (hevc->enable_fence && vf->fence) {
+ 		int ret, i;
+@@ -9401,7 +9452,7 @@
+ 	if (get_dbg_flag(hevc) & H265_DEBUG_PIC_STRUCT)
+ 		hevc_print(hevc, 0,
+ 			"%s(vf 0x%p type %d index 0x%x put canvas0 addr:0x%x)\n",
+-			__func__, vf, vf->type, vf->index
++			"vh265_vf_put", vf, vf->type, vf->index
+ #ifdef MULTI_INSTANCE_SUPPORT
+ 			, vf->canvas0_config[0].phy_addr
+ #else
+@@ -9462,6 +9513,16 @@
+ 		}
+ 	}
+ 	spin_unlock_irqrestore(&lock, flags);
++}
++
++static void vh265_vf_put(struct vframe_s *vf, void *op_arg)
++{
++	vh265_put_frame(vf, op_arg, false);
++}
++
++static void vh265_provider_put(struct vframe_s *vf, void *op_arg)
++{
++	vh265_put_frame(vf, op_arg, true);
+ }
+ 
+ static int vh265_event_cb(int type, void *data, void *op_arg)
+@@ -9815,7 +9876,16 @@
+ 	hevc->vf_pre_count++;
+ 	decoder_do_frame_check(hw_to_vdec(hevc), vf);
+ 	vdec_vframe_ready(hw_to_vdec(hevc), vf);
+-	kfifo_put(&hevc->display_q, (const struct vframe_s *)vf);
++	if (e900_hevc_trace_active(hevc)) {
++		u32 index = vf->index;
++		u32 pts = vf->pts;
++		bool queued = kfifo_put(&hevc->display_q, (const struct vframe_s *)vf);
++
++		e900_hevc_note(hevc, queued ? E900_HEVC_QUEUED : E900_HEVC_QUEUE_FULL,
++			index, pts);
++	} else {
++		kfifo_put(&hevc->display_q, (const struct vframe_s *)vf);
++	}
+ 	ATRACE_COUNTER(hevc->trace.pts_name, vf->pts);
+ }
+ 
+@@ -13915,6 +13985,9 @@
+ 			int i;
+ 		hevc->dec_again_cnt = 0;
+ 		decode_frame_count[hevc->index]++;
++		if (e900_hevc_trace_active(hevc))
++			e900_hevc_note(hevc, E900_HEVC_DONE_WORK,
++				decode_frame_count[hevc->index], hevc->index);
+ #ifdef DETREFILL_ENABLE
+ 	if (hevc->is_swap &&
+ 		get_cpu_major_id() <= AM_MESON_CPU_MAJOR_ID_GXM) {
+@@ -14622,6 +14695,8 @@
+ 		(struct hevc_state_s *)vdec->private;
+ 	int i;
+ 
++	if (e900_hevc_trace_active(hevc))
++		e900_hevc_note(hevc, E900_HEVC_RESET_REQUEST, hevc->index, 0);
+ 	cancel_work_sync(&hevc->work);
+ 	cancel_work_sync(&hevc->notify_work);
+ 	if (hevc->stat & STAT_VDEC_RUN) {
+@@ -15077,6 +15152,11 @@
+ #endif
+ 	hevc->index = pdev->id;
+ 	hevc->m_ins_flag = 1;
++	if (!vdec_dual(pdata)) {
++		hevc->e900_hevc_instance = atomic_inc_return(&e900_hevc_instance_serial);
++		if (!hevc->e900_hevc_instance)
++			hevc->e900_hevc_instance = atomic_inc_return(&e900_hevc_instance_serial);
++	}
+ 
+ 	if (is_rdma_enable()) {
+ 		hevc->rdma_adr = dma_alloc_coherent(amports_get_dma_device(), RDMA_SIZE, &hevc->rdma_phy_adr, GFP_KERNEL);
+@@ -15390,6 +15470,8 @@
+ 					| CORE_MASK_COMBINE);
+ 
+ 	pdata->prepare_release = vh265_prepare_release;
++	if (e900_hevc_trace_active(hevc))
++		e900_hevc_note(hevc, E900_HEVC_PROBE_READY, hevc->index, 0);
+ 	return 0;
+ 
+ release_buffers:
+@@ -15432,6 +15514,8 @@
+ 	if (hevc == NULL)
+ 		return 0;
+ 	vdec = hw_to_vdec(hevc);
++	if (e900_hevc_trace_active(hevc))
++		e900_hevc_note(hevc, E900_HEVC_REMOVE_REQUEST, hevc->index, 0);
+ 
+ #ifdef AUX_DATA_CRC
+ 	vdec_aux_data_check_exit(vdec);

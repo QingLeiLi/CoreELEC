@@ -101,6 +101,29 @@ for total, captured in ((14, 14), (40, 32), (14, 4)):
         raise AssertionError('Missing leading OSD completion table word accepted')
 print('PASS: OSD CPU table, truncation and interrupted export are reported separately')
 
+events = [dict(row(i, 1, code, value, 2), source=7, batch=0, handle=instance, aux=aux)
+          for i, (code, value, aux, instance) in enumerate(
+              [(1, 2, 0, 9), (2, 8, 2, 9), (5, 0xff03, 9000, 9), (3, 0xff03, 9000, 9),
+               (6, 0xff03, 9000, 9), (7, 2, 0, 9), (8, 2, 0, 9), (1, 2, 0, 10)])]
+view = dict(doc(1, []), schema=1, records=events, pages=pages(events))
+view['state']['count'] = len(events)
+handoff = M['submissions'](view)['hevc_handoff']
+assert [e['event'] for e in handoff] == list(M['HEVC_EVENTS'].values())[:2] + [
+    'provider_get', 'queued', 'provider_put_request', 'reset_request', 'remove_request',
+    'probe_ready']
+assert (handoff[1]['done_count'], handoff[1]['decoder_index']) == (8, 2)
+assert (handoff[2]['frame_index'], handoff[2]['pts']) == (0xff03, 9000)
+assert [e['instance'] for e in handoff] == [9] * 7 + [10]
+for change in (dict(kind=4), dict(handle=0), dict(batch=1), dict(reg=99)):
+    malformed = [dict(events[0], **change), *events[1:]]
+    try:
+        M['decode'](pages(malformed), view['state'])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Invalid HEVC event accepted')
+print('PASS: HEVC report retains provider event order, distinct instances and reset boundaries')
+
 # Audited TX reads never run config/AVMUTE on an inactive or disconnected output.
 context = {'global':'1','disable':'0','decoder':'ammvdec_h264','mode':'1080p60hz'}
 calls=[]

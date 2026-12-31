@@ -134,6 +134,12 @@ SD 构建 `52591468404`、boot `e4417bea`、Kodi PID 3792。首次切台在 124.
 
 取得同版本正常参考后，下一轮只做一次受控切台或重播，同时保存解码实例建立和释放边界。若完成工作仍推进而出帧统计停住，优先核对输出与缓冲归还；若运行次数和完成工作都停止，结合输入不足及未就绪计数区分调度、供数和输出背压。若样本缺失或跨实例，仅保留现象，停止归因。
 
+media 0068 复核固定媒体源码 `60561618`。原 `vf_get_count` 既有非展示分支的补计数，也包含解码器内部调用。原 `vf_put_count` 同样包含内部回收。`display_frame_count` 无法证明某一图实际入队。现用既有 GXLX2 playback recorder 记录原生单流 HEVC 的 probe 就绪、完成工作、展示 FIFO 入队结果、VFM provider 取帧与归还请求、reset 和 remove 入口。按同一 boot 和模块加载期的 probe 序号保留实例，原先没有 frame 事件的录像仍可解析。取帧可能先于入队记录写入 recorder，允许帧编号和 PTS 重复。归还请求可能等待 fence，完成工作计数和 provider 事件均不证明电视出图。
+
+`e900_hevc_handoff_trace` 默认关闭，仅在诊断窗口显式开启且 playback recorder 已 arm 时记事件。主机从补丁后源码执行两种 provider 参数配置，覆盖诊断关闭、未 arm、V4L2 跳过、空取帧、dummy、内部回收、FIFO 满与入队后帧已被重用。报告回归覆盖事件顺序及复用解码槽位后的实例分离。decoder 安装 211 个候选补丁，68 个媒体补丁对校验后的固定源码零模糊应用，相邻 HEVC Stop、V4L2 capture、DMC 主机回归通过。原始输出在本地 `e900-port/local/whitebox/hevc-provider-handoff/host-checks.log`。ARM 和实机均待验。
+
+待新版可用时，先核对参数默认关闭。在同 boot、同源、同显示设置下，仅为短窗口开启追踪，先确认可正常出图且 `submissions` 报告可见完成工作、入队和 provider get。随后仅做一次已经授权的同向切台或 Stop/replay。保留原始分页和观察器日志，按 probe 序号、reset／remove 边界和 recorder 时间核对首次停止推进的环节。若完成工作仍有进展，依次检查入队与 get／put 请求。若三者都停，回到同窗供数与调度记录。无正常参考、错代、溢出、实例无法区分或症状未复现时停止归因。冻结后恢复参数为 N，记录清理结果。
+
 ### 白盒修正的实机验收批次
 
 12 月 31 日硬解阶段构建以 `02e27c2f3c` 为代码基线，包含 media 0036–0051。USB 验证使用 `decoder / image`。51 个媒体补丁在固定源码上零模糊应用，构建前复跑 IRQ 登记、调度器退场、fence、HEVC 收尾、V4L2 停流与 DMA 归属等八项主机检查均通过。ARM 编译及实机待验，同一次 IRQ 的硬中断与线程处理归属留待后续审查。

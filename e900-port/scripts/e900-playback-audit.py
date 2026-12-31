@@ -20,7 +20,10 @@ PHASES = {'first': 1, 'stop': 2, 'replay': 3}
 FLASH_WATCH_SECONDS = 20
 FLASH_ROLL_SECONDS = 180
 SOURCES = {1: 'lifecycle', 2: 'normal_rdma', 3: 'osd_rdma', 4: 'direct_write',
-           5: 'safe_read', 6: 'osd_completion_table'}
+           5: 'safe_read', 6: 'osd_completion_table', 7: 'hevc_handoff'}
+HEVC_EVENTS = {1: 'probe_ready', 2: 'done_work', 3: 'queued', 4: 'queue_full',
+               5: 'provider_get', 6: 'provider_put_request', 7: 'reset_request',
+               8: 'remove_request'}
 EVENTS = {1: 'provider', 2: 'disable', 3: 'first_frame', 4: 'layer_switch',
           5: 'blend_state', 6: 'pps', 7: 'csc_post', 8: 'hdr_request',
           9: 'hdr_submitted', 10: 'hdr_disabled', 11: 'dcu_entry', 12: 'dcu_exit',
@@ -84,6 +87,9 @@ def decode(pages, expected):
                 raise ValueError('Reversed kernel timestamps')
             if row['source'] == 6 and row['kind'] not in (3, 4):
                 raise ValueError('Invalid OSD completion table event')
+            if row['source'] == 7 and (row['kind'] != 2 or not row['handle'] or
+                                       row['batch'] or row['reg'] not in HEVC_EVENTS):
+                raise ValueError('Invalid HEVC handoff event')
             if row['source'] in (2, 3, 6) and row['kind'] in (3, 4, 5, 6):
                 key = (row['source'], row['handle'], row['batch'])
                 if not row['batch']:
@@ -594,6 +600,7 @@ def submissions(doc, hz=None):
     batches = {}
     timeline = []
     osd_tables = {}
+    hevc_events = []
     for row in rows:
         source, kind = row['source'], row['kind']
         if source in (2, 3) and kind in (3, 4, 5, 6):
@@ -616,11 +623,20 @@ def submissions(doc, hz=None):
                 osd_tables[key] = {'observed': row, 'words': []}
             else:
                 osd_tables[key]['words'].append(row)
+        elif source == 7:
+            event = dict(row, event=HEVC_EVENTS[row['reg']], instance=row['handle'])
+            if row['reg'] in (3, 4, 5, 6):
+                event.update(frame_index=row['value'], pts=row['aux'])
+            elif row['reg'] == 2:
+                event.update(done_count=row['value'], decoder_index=row['aux'])
+            else:
+                event.update(decoder_index=row['value'])
+            hevc_events.append(event)
     for table in osd_tables.values():
         table['complete'] = len(table['words']) == table['observed']['aux']
     alignment = clock_alignment(anchor, freeze_anchor, hz)
     if alignment['status'] == 'compatible_anchors':
-        for entry in timeline:
+        for entry in (*timeline, *hevc_events):
             entry['estimated_boottime_ns'] = estimated_boottime(entry, alignment)
         for table in osd_tables.values():
             table['estimated_boottime_ns'] = estimated_boottime(table['observed'], alignment)
@@ -631,11 +647,16 @@ def submissions(doc, hz=None):
             'visual_report': doc.get('visual_report'),
             'timeline': timeline,
             'osd_completion_tables': list(osd_tables.values()),
+            'hevc_handoff': hevc_events,
             'limitations': ['This is the selected submission timeline, in recorder index order.',
                             'Word values and later in-place OSD edits remain in the frozen export.',
                             'OSD completion tables are the CPU view at the IRQ hook, not proof of the DMA stream or pixels.',
                             'A missing terminal means none was recorded in this window.',
                             'Time estimates assume regular jiffies progression between both anchors.',
+                            'HEVC instance identifies a probe lifetime within a boot and loaded module. '
+                            'Reset can reuse it. Session is the recorder VD1 context.',
+                            'HEVC queued is logged after insertion and may appear after a concurrent get. '
+                            'Put is a request, and frame index and PTS can repeat.',
                             'Preparation, IRQ and endpoint state do not establish latch time or displayed pixels.']}
 
 
