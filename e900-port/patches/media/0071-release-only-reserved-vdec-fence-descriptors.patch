@@ -1,0 +1,57 @@
+Subject: [E900] release only reserved application fence descriptors
+
+--- a/drivers/frame_provider/decoder/utils/vdec_sync.c
++++ b/drivers/frame_provider/decoder/utils/vdec_sync.c
+@@ -283,7 +283,8 @@
+ {
+ 	int ret;
+ 	struct sync_pt *pt;
+-	struct sync_file *sync_file;
++	struct sync_file *sync_file = NULL;
++	int app_fd = -1;
+ 	struct sync_timeline *obj = sync->timeline;
+ 
+ 	if (obj == NULL)
+@@ -295,8 +296,8 @@
+ 	}
+ 
+ 	if (usage == FENCE_USE_FOR_APP) {
+-		*fd =  get_unused_fd_flags(O_CLOEXEC);
+-		if (*fd < 0) {
++		app_fd = get_unused_fd_flags(O_CLOEXEC);
++		if (app_fd < 0) {
+ 			ret = -EBADF;
+ 			goto err;
+ 		}
+@@ -307,10 +308,7 @@
+ 			goto err;
+ 		}
+ 
+-		fd_install(*fd, sync_file->file);
+-
+-		/* decreases refcnt. */
+-		fence_put(&pt->fence);
++		*fd = app_fd;
+ 	}
+ 
+ 	*fence = &pt->fence;
+@@ -320,11 +318,16 @@
+ 	if (debug & VDEC_DBG_ENABLE_FENCE)
+ 		pr_info("[VDEC-FENCE]: create fence: %lx, fd: %d, ref: %d, usage: %d\n",
+ 			(ulong) &pt->fence, *fd, atomic_read(&pt->fence.refcount.refcount), usage);
++	if (sync_file) {
++		/* The file owns a reference before it becomes visible. */
++		fence_put(&pt->fence);
++		fd_install(app_fd, sync_file->file);
++	}
+ 	return 0;
+ err:
+-	put_unused_fd(*fd);
+-	if (pt)
+-		sync_pt_free(obj, pt);
++	if (app_fd >= 0)
++		put_unused_fd(app_fd);
++	sync_pt_free(obj, pt);
+ 
+ 	return ret;
+ }
