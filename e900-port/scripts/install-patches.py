@@ -83,6 +83,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "media/0052-preserve-decoder-owner-through-threaded-irq.patch",
                                          "media/0053-hold-decoder-core-until-mailbox-delivery-ends.patch",
                                          "media/0054-drain-decoder-mailbox-before-timeout-stop.patch",
+                                         "media/0055-drain-codec-work-before-timeout-stop.patch",
                                          "linux/0007-gxlx2-post2-matrix-guard.patch",
                                          "linux/0008-gxlx2-legacy-video-pipeline.patch",
                                          "linux/0009-gxlx2-mif-selection-probe.patch",

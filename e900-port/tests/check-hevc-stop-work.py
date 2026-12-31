@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-stop-') as folder:
     for patch in sorted((PORT / 'patches/media').glob('*.patch')):
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)], cwd=root, check=True)
-        if patch.name.startswith('0044-'):
+        if patch.name.startswith('0055-'):
             break
     source = driver.read_text()
     start = source.index('static void vmh265_stop_sources(struct hevc_state_s *hevc)\n{')
@@ -54,7 +54,11 @@ static int hw_stopped, workers_released, timed_out;
 #define down(sema) ((void)0)
 #define msleep(ms) assert(0 && "canvas cleanup never finished")
 static void del_timer_sync(int *timer) { assert(timer == &session->timer); timer_stopped = 1; }
-static void amhevc_stop(void) { hw_stopped = 1; }
+static void amhevc_stop(void)
+{
+    assert(workers_released == 4 && "firmware stopped while codec work was still pending");
+    hw_stopped = 1;
+}
 static void vdec_free_irq(int irq, void *dev) { assert(irq == VDEC_IRQ_0 && dev == session); irq_drained = 1; }
 static void vf_notify_receiver(const char *name, int event, void *data) { (void)name; (void)event; (void)data; }
 static void vf_unreg_provider(int *provider) { assert(provider == &vh265_vf_prov); }
@@ -65,7 +69,7 @@ static void dump_log(struct hevc_state_s *hevc) { assert(hevc == session); }
 
 static void cancel_work_sync(int *work)
 {
-    assert(timer_stopped && irq_drained && hw_stopped);
+    assert(timer_stopped && irq_drained);
     if (work == &session->timeout_work && *work) {
         ++timed_out;
         session->work = 1;
@@ -75,7 +79,7 @@ static void cancel_work_sync(int *work)
 }
 static void hevc_local_uninit(struct hevc_state_s *hevc)
 {
-    assert(hevc == session && timer_stopped && irq_drained);
+    assert(hevc == session && timer_stopped && irq_drained && hw_stopped);
     assert(!hevc->work && !hevc->timeout_work && !hevc->notify_work && !hevc->set_clk_work
            && "playback work still active at local buffer release");
     ++local_released;
@@ -113,7 +117,7 @@ static void check_stop(int cma, int pending, int pair)
     hw_stopped = workers_released = timed_out = 0;
     if (pair) {
         vh265_prepare_release(&vdec);
-        assert(!local_released && !canvas_released && workers_released == 4);
+        assert(!local_released && !canvas_released && !hw_stopped && workers_released == 4);
         workers_released = 0;
     }
     assert(!vmh265_stop(&state));

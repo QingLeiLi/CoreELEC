@@ -1,0 +1,172 @@
+Subject: [E900] drain codec work before timeout stop
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -2328,11 +2328,21 @@
+ 	}
+ }
+ 
+-static void vdec_stop_timed_out(struct vdec_s *vdec)
++static void vdec_drain_codec(struct vdec_s *vdec)
++{
++	if (vdec->prepare_release) {
++		vdec->prepare_release(vdec);
++		vdec->prepare_release = NULL;
++	}
++}
++
++static void vdec_stop_timed_out(struct vdec_s *vdec, bool releasing)
+ {
+ 	pr_err("%s: decoder %d timeout, status: 0x%x\n",
+ 		__func__, vdec->id, vdec->status);
+ 	vdec_drain_irq_route(vdec);
++	if (releasing)
++		vdec_drain_codec(vdec);
+ 	if (vdec->status != VDEC_STATUS_ACTIVE)
+ 		return;
+ 
+@@ -2350,7 +2360,7 @@
+ 	if (vdec_request_disconnect(vdec)) {
+ 		mutex_lock(&vdec_dispatch_mutex);
+ 		if (!completion_done(&vdec->inactive_done))
+-			vdec_stop_timed_out(vdec);
++			vdec_stop_timed_out(vdec, false);
+ 		mutex_unlock(&vdec_dispatch_mutex);
+ 	}
+ 
+@@ -2919,7 +2929,7 @@
+ 	if (completion_done(&vdec->inactive_done))
+ 		return false;
+ 
+-	vdec_stop_timed_out(vdec);
++	vdec_stop_timed_out(vdec, true);
+ 	vdec_force_unlink(vdec_core, vdec);
+ 	return true;
+ }
+@@ -3089,6 +3099,7 @@
+ 	if (initialized || dispatch_excluded)
+ 		vdec_sync_routed_irqs(vdec_core);
+ 	vdec_unpublish(vdec);
++	vdec_drain_codec(vdec);
+ 	vdec_unregister(vdec, 1);
+ 	vdec_end_release(dispatch_excluded);
+ 	vdec_release_input(vdec);
+@@ -3109,14 +3120,6 @@
+ 	if (!forced)
+ 		mutex_unlock(&vdec_dispatch_mutex);
+ 	return forced;
+-}
+-
+-static void vdec_drain_codec(struct vdec_s *vdec)
+-{
+-	if (vdec->prepare_release) {
+-		vdec->prepare_release(vdec);
+-		vdec->prepare_release = NULL;
+-	}
+ }
+ 
+ /* Both devices and the shared input belong to the same closing stream. */
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -13572,15 +13572,10 @@
+ 		del_timer_sync(&hevc->timer);
+ 		hevc->stat &= ~STAT_TIMER_ARM;
+ 	}
+-	if (hevc->stat & STAT_VDEC_RUN) {
+-		amhevc_stop();
+-		hevc->stat &= ~STAT_VDEC_RUN;
+-	}
+ 	if (hevc->stat & STAT_ISR_REG) {
+ 		vdec_free_irq(VDEC_IRQ_0, (void *)hevc);
+ 		hevc->stat &= ~STAT_ISR_REG;
+ 	}
+-
+ }
+ 
+ static void vmh265_drain_work(struct hevc_state_s *hevc)
+@@ -13615,6 +13610,10 @@
+ 	}
+ 
+ 	vmh265_drain_work(hevc);
++	if (hevc->stat & STAT_VDEC_RUN) {
++		amhevc_stop();
++		hevc->stat &= ~STAT_VDEC_RUN;
++	}
+ 	hevc_local_uninit(hevc);
+ 
+ 	if (hevc->gvs)
+--- a/drivers/frame_provider/decoder/utils/amvdec.c
++++ b/drivers/frame_provider/decoder/utils/amvdec.c
+@@ -18,6 +18,7 @@
+ #include <linux/kernel.h>
+ #include <linux/types.h>
+ #include <linux/errno.h>
++#include <linux/printk.h>
+ #include <linux/platform_device.h>
+ #include <linux/sched.h>
+ #include <linux/slab.h>
+@@ -815,23 +816,28 @@
+ }
+ EXPORT_SYMBOL(amhevc_start);
+ 
++static void amvdec_wait_stop_dma(const char *engine, const char *channel,
++				 unsigned int reg)
++{
++	unsigned long timeout = jiffies + HZ / 10;
++	unsigned int status;
++
++	while ((status = READ_VREG(reg)) & 0x8000) {
++		if (time_after(jiffies, timeout)) {
++			pr_err_ratelimited("%s stop: %s DMA still busy (0x%x)\n",
++					   engine, channel, status);
++			break;
++		}
++	}
++}
++
+ void amvdec_stop(void)
+ {
+-	ulong timeout = jiffies + HZ/10;
+-
+ 	WRITE_VREG(MPSR, 0);
+ 	WRITE_VREG(CPSR, 0);
+ 
+-	while (READ_VREG(IMEM_DMA_CTRL) & 0x8000) {
+-		if (time_after(jiffies, timeout))
+-			break;
+-	}
+-
+-	timeout = jiffies + HZ/10;
+-	while (READ_VREG(LMEM_DMA_CTRL) & 0x8000) {
+-		if (time_after(jiffies, timeout))
+-			break;
+-	}
++	amvdec_wait_stop_dma("VDEC", "IMEM", IMEM_DMA_CTRL);
++	amvdec_wait_stop_dma("VDEC", "LMEM", LMEM_DMA_CTRL);
+ 
+ 	/* #if MESON_CPU_TYPE >= MESON_CPU_TYPE_MESON6 */
+ 	if (get_cpu_major_id() >= AM_MESON_CPU_MAJOR_ID_M6) {
+@@ -896,21 +902,11 @@
+ void amhevc_stop(void)
+ {
+ 	if (has_hevc_vdec()) {
+-		ulong timeout = jiffies + HZ/10;
+-
+ 		WRITE_VREG(HEVC_MPSR, 0);
+ 		WRITE_VREG(HEVC_CPSR, 0);
+ 
+-		while (READ_VREG(HEVC_IMEM_DMA_CTRL) & 0x8000) {
+-			if (time_after(jiffies, timeout))
+-				break;
+-		}
+-
+-		timeout = jiffies + HZ/10;
+-		while (READ_VREG(HEVC_LMEM_DMA_CTRL) & 0x8000) {
+-			if (time_after(jiffies, timeout))
+-				break;
+-		}
++		amvdec_wait_stop_dma("HEVC", "IMEM", HEVC_IMEM_DMA_CTRL);
++		amvdec_wait_stop_dma("HEVC", "LMEM", HEVC_LMEM_DMA_CTRL);
+ 
+ 		READ_VREG(DOS_SW_RESET3);
+ 		READ_VREG(DOS_SW_RESET3);

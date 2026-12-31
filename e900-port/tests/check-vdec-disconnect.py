@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0054-'):
+        if patch.name.startswith('0055-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -112,9 +112,10 @@ static int sync_count, dispatch_waits;
 static struct vdec_s *dispatching;
 static struct vdec_s *irq_pending;
 static bool finish_in_irq;
+static struct vdec_s *work_pending;
 static bool finish_on_dispatch_exit;
 static struct vdec_s *pair_master, *pair_slave;
-static int unpublished, drained, unbound, destroyed, shared_released, release_events;
+static int unpublished, drained, drained_mask, unbound, destroyed, shared_released, release_events;
 
 #define pr_debug(...) ((void)0)
 #define pr_err(...) (++timeouts)
@@ -133,6 +134,7 @@ static int unpublished, drained, unbound, destroyed, shared_released, release_ev
 static void amvdec_stop(void)
 {
     assert(!irq_pending && "forced stop ran before its mailbox drained");
+    assert(!work_pending && "forced stop ran before codec work drained");
     ++forced_stops;
 }
 static void amhevc_stop(void) { amvdec_stop(); }
@@ -272,6 +274,12 @@ static void check_close_after_disengagement(int master_first)
     assert(!forced_stops);
 }
 
+static void stop_codec_work(struct vdec_s *vdec)
+{
+    assert(vdec == work_pending && !irq_pending && vdec_dispatch_mutex);
+    work_pending = NULL;
+}
+
 static void check_timed_out_close(void)
 {
     struct vdec_s target = { .status = VDEC_STATUS_CONNECTED, .list = 1 };
@@ -305,6 +313,8 @@ static void check_timed_out_close(void)
     dispatching = &target;
     core.isr_context[0].vdec = &target;
     core.isr_context[0].irq_vdec = irq_pending = &target;
+    target.prepare_release = stop_codec_work;
+    work_pending = &target;
     assert(vdec_begin_release(&target));
     assert(!target.list && dispatch_waits == 2 && forced_stops == 1 && sync_count == 4);
     mutex_unlock(&vdec_dispatch_mutex);
@@ -332,15 +342,17 @@ static void vdec_release(struct vdec_s *vdec) { assert(!vdec->slave); ++destroye
 static void vdec_unpublish(struct vdec_s *vdec)
 {
     assert(!vdec->list && !core.active_hevc && !core.active_vdec && !core.last_vdec);
-    assert(!drained && !unbound && !destroyed && !shared_released);
+    assert(!unbound && !destroyed && !shared_released);
     assert(vdec == (unpublished ? pair_slave : pair_master));
     ++unpublished;
 }
 static void drain_paired_codec(struct vdec_s *vdec)
 {
-    assert(unpublished == 2 && !unbound && !destroyed && !shared_released);
-    assert(vdec == (drained ? pair_slave : pair_master));
-    assert(vdec->master || vdec->slave);
+    int bit = vdec == pair_master ? 1 : 2;
+    assert(vdec == pair_master || vdec == pair_slave);
+    assert((unpublished == 2 || vdec_dispatch_mutex) && !unbound && !destroyed && !shared_released);
+    assert(!(drained_mask & bit));
+    drained_mask |= bit;
     ++drained;
 }
 static void vdec_unregister(struct vdec_s *vdec, int remaining)
@@ -375,7 +387,7 @@ static void check_pair_release(bool primary_done, bool peer_done, bool peer_init
     struct vdec_s primary = { .status = VDEC_STATUS_CONNECTED };
     struct vdec_s peer = { .status = VDEC_STATUS_CONNECTED };
     int last_waits = waits;
-    unpublished = drained = unbound = destroyed = shared_released = release_events = 0;
+    unpublished = drained = drained_mask = unbound = destroyed = shared_released = release_events = 0;
     core.active_hevc = core.active_vdec = core.last_vdec = NULL;
     core.sched_mask = 0;
     pair_master = &primary;
