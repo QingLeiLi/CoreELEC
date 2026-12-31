@@ -70,6 +70,7 @@ PROFILES["decoder"] = PROFILES["hdmi"] + ["media/0002-gxlx2-experimental-clock-r
                                          "media/0039-require-scheduler-disconnect-before-decoder-reset.patch",
                                          "media/0040-skip-peer-after-decoder-disconnect-ack.patch",
                                          "media/0041-acknowledge-decoder-retirement-before-next-dispatch.patch",
+                                         "media/0042-serialize-timed-out-decoder-release-with-dispatch.patch",
                                          "linux/0007-gxlx2-post2-matrix-guard.patch",
                                          "linux/0008-gxlx2-legacy-video-pipeline.patch",
                                          "linux/0009-gxlx2-mif-selection-probe.patch",

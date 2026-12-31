@@ -1,0 +1,254 @@
+Subject: [E900] serialize timed-out decoder release with dispatch
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -84,6 +84,8 @@
+ #include "vdec_power_ctrl.h"
+ 
+ static DEFINE_MUTEX(vdec_mutex);
++/* Serializes scheduler passes with teardown after a disconnect timeout. */
++static DEFINE_MUTEX(vdec_dispatch_mutex);
+ 
+ #define MC_SIZE (4096 * 4)
+ #define CMA_ALLOC_SIZE SZ_64M
+@@ -2275,29 +2277,40 @@
+ 	return 0;
+ }
+ 
+-/* Legacy teardown still owns its forced-stop path after a timeout. */
+-int vdec_disconnect(struct vdec_s *vdec)
++static int vdec_request_disconnect(struct vdec_s *vdec)
+ {
+ 	/* The caller may already have released the other half of the pair. */
+ 	if (completion_done(&vdec->inactive_done))
+ 		return 0;
+ 
+-	if (!vdec_wait_disconnected(vdec))
+-		return 0;
+-
+-	pr_err("%s timeout!!! status: 0x%x\n", __func__, vdec->status);
+-	if (vdec->status == VDEC_STATUS_ACTIVE) {
+-		if (vdec->input.target == VDEC_INPUT_TARGET_VLD) {
+-			amvdec_stop();
+-			WRITE_VREG(ASSIST_MBOX1_MASK, 0);
+-			vdec_free_irq(VDEC_IRQ_1, NULL);
+-		} else if (vdec->input.target == VDEC_INPUT_TARGET_HEVC) {
+-			amhevc_stop();
+-			WRITE_VREG(HEVC_ASSIST_MBOX0_IRQ_REG, 0);
+-			vdec_free_irq(VDEC_IRQ_0, NULL);
+-		}
+-	}
+-
++	return vdec_wait_disconnected(vdec);
++}
++
++static void vdec_stop_timed_out(struct vdec_s *vdec)
++{
++	pr_err("%s: decoder %d timeout, status: 0x%x\n",
++		__func__, vdec->id, vdec->status);
++	if (vdec->status != VDEC_STATUS_ACTIVE)
++		return;
++
++	if (vdec->input.target == VDEC_INPUT_TARGET_VLD) {
++		amvdec_stop();
++		WRITE_VREG(ASSIST_MBOX1_MASK, 0);
++	} else if (vdec->input.target == VDEC_INPUT_TARGET_HEVC) {
++		amhevc_stop();
++		WRITE_VREG(HEVC_ASSIST_MBOX0_IRQ_REG, 0);
++	}
++}
++
++int vdec_disconnect(struct vdec_s *vdec)
++{
++	if (vdec_request_disconnect(vdec)) {
++		mutex_lock(&vdec_dispatch_mutex);
++		if (!completion_done(&vdec->inactive_done))
++			vdec_stop_timed_out(vdec);
++		mutex_unlock(&vdec_dispatch_mutex);
++	}
++
+ 	return 0;
+ }
+ EXPORT_SYMBOL(vdec_disconnect);
+@@ -2827,36 +2840,55 @@
+ }
+ EXPORT_SYMBOL(vdec_init);
+ 
+-/*
+- *Remove the vdec after timeout happens both in vdec_disconnect
+- *and platform_device_unregister. Then after, we can release the vdec.
+- */
+-static void vdec_connect_list_force_clear(struct vdec_core_s *core, struct vdec_s *v_ref)
+-{
+-	struct vdec_s *vdec, *tmp;
++/* Paired with the dispatch mutex in the core thread. */
++static void vdec_force_unlink(struct vdec_core_s *core, struct vdec_s *vdec)
++{
+ 	unsigned long flags;
++	int i;
+ 
+ 	flags = vdec_core_lock(core);
+-
+-	list_for_each_entry_safe(vdec, tmp,
+-		&core->connected_vdec_list, list) {
+-		if ((vdec->status == VDEC_STATUS_DISCONNECTED) &&
+-		    (vdec == v_ref)) {
+-		    pr_err("%s, vdec = %p, active vdec = %p\n",
+-				__func__, vdec, core->active_vdec);
+-			if (v_ref->active_mask)
+-				core->sched_mask &= ~v_ref->active_mask;
+-			if (core->active_vdec == v_ref)
+-				core->active_vdec = NULL;
+-			if (core->active_hevc == v_ref)
+-				core->active_hevc = NULL;
+-			if (core->last_vdec == v_ref)
+-				core->last_vdec = NULL;
+-			list_del(&vdec->list);
+-		}
+-	}
+-
++	list_del_init(&vdec->list);
++	core->sched_mask &= ~vdec->sched_mask;
++	vdec->sched_mask = 0;
++	if (core->active_vdec == vdec)
++		WRITE_ONCE(core->active_vdec, NULL);
++	if (core->active_hevc == vdec)
++		WRITE_ONCE(core->active_hevc, NULL);
++	if (core->last_vdec == vdec)
++		WRITE_ONCE(core->last_vdec, NULL);
++	for (i = 0; i < VDEC_IRQ_MAX; i++) {
++		if (core->isr_context[i].vdec == vdec)
++			core->isr_context[i].vdec = NULL;
++	}
+ 	vdec_core_unlock(core, flags);
++}
++
++static void vdec_sync_routed_irqs(struct vdec_core_s *core)
++{
++	int i;
++
++	/* IRQ handlers may have cached the old route before it was cleared. */
++	for (i = 0; i < VDEC_IRQ_MAX; i++) {
++		if (core->isr_context[i].irq >= 0)
++			synchronize_irq(core->isr_context[i].irq);
++	}
++}
++
++/* Return with dispatch excluded only when scheduler retirement is pending. */
++static bool vdec_begin_release(struct vdec_s *vdec)
++{
++	if (!vdec_request_disconnect(vdec))
++		return false;
++
++	mutex_lock(&vdec_dispatch_mutex);
++	if (completion_done(&vdec->inactive_done)) {
++		mutex_unlock(&vdec_dispatch_mutex);
++		return false;
++	}
++
++	vdec_stop_timed_out(vdec);
++	vdec_force_unlink(vdec_core, vdec);
++	return true;
+ }
+ 
+ st_userdata *get_vdec_userdata_ctx()
+@@ -2893,6 +2925,7 @@
+  */
+ void vdec_release(struct vdec_s *vdec)
+ {
++	bool dispatch_excluded;
+ 	u32 wcount = 0;
+ 	bool initialized = vdec->status != VDEC_STATUS_UNINITIALIZED;
+ 
+@@ -2907,7 +2940,9 @@
+ #endif
+ 	/* When release, userspace systemctl need this duration 0 event */
+ 	vframe_rate_uevent(0);
+-	vdec_disconnect(vdec);
++	dispatch_excluded = vdec_begin_release(vdec);
++	if (initialized || dispatch_excluded)
++		vdec_sync_routed_irqs(vdec_core);
+ 
+ 	if (initialized && vdec->vframe_provider.name) {
+ 		if (!vdec_single(vdec)) {
+@@ -2958,8 +2993,10 @@
+ 		vdec_disable_DMC(vdec);
+ 	if (!IS_ERR_OR_NULL(vdec->dev))
+ 		platform_device_unregister(vdec->dev);
+-	/*Check if the vdec still in connected list, if yes, delete it*/
+-	vdec_connect_list_force_clear(vdec_core, vdec);
++	if (dispatch_excluded) {
++		mutex_unlock(&vdec_dispatch_mutex);
++		up(&vdec_core->sem);
++	}
+ 
+ 	if (vdec->vbuf.ops && !vdec->master)
+ 		vdec->vbuf.ops->release(&vdec->vbuf);
+@@ -3209,14 +3246,14 @@
+ {
+ 	struct vdec_isr_context_s *c =
+ 		(struct vdec_isr_context_s *)dev_id;
+-	struct vdec_s *vdec = vdec_core->last_vdec;
++	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
+ 	irqreturn_t ret = IRQ_HANDLED;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+ 		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
+-			vdec = vdec_core->active_hevc;
++			vdec = READ_ONCE(vdec_core->active_hevc);
+ 		else if (irq == vdec_core->isr_context[VDEC_IRQ_1].irq)
+-			vdec = vdec_core->active_vdec;
++			vdec = READ_ONCE(vdec_core->active_vdec);
+ 		else
+ 			vdec = NULL;
+ 	}
+@@ -3262,14 +3299,14 @@
+ {
+ 	struct vdec_isr_context_s *c =
+ 		(struct vdec_isr_context_s *)dev_id;
+-	struct vdec_s *vdec = vdec_core->last_vdec;
++	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
+ 	irqreturn_t ret = IRQ_HANDLED;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+ 		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
+-			vdec = vdec_core->active_hevc;
++			vdec = READ_ONCE(vdec_core->active_hevc);
+ 		else if (irq == vdec_core->isr_context[VDEC_IRQ_1].irq)
+-			vdec = vdec_core->active_vdec;
++			vdec = READ_ONCE(vdec_core->active_vdec);
+ 		else
+ 			vdec = NULL;
+ 	}
+@@ -3491,6 +3528,7 @@
+ 
+ 		if (kthread_should_stop())
+ 			break;
++		mutex_lock(&vdec_dispatch_mutex);
+ 		mutex_lock(&vdec_mutex);
+ 
+ 		if (core->parallel_dec == 1) {
+@@ -3560,12 +3598,12 @@
+ 			    (vdec->next_status == VDEC_STATUS_DISCONNECTED)) {
+ 				if (core->parallel_dec == 1) {
+ 					if (vdec_core->active_hevc == vdec)
+-						vdec_core->active_hevc = NULL;
++						WRITE_ONCE(vdec_core->active_hevc, NULL);
+ 					if (vdec_core->active_vdec == vdec)
+-						vdec_core->active_vdec = NULL;
++						WRITE_ONCE(vdec_core->active_vdec, NULL);
+ 				}
+ 				if (core->last_vdec == vdec)
+-					core->last_vdec = NULL;
++					WRITE_ONCE(core->last_vdec, NULL);
+ 				list_move(&vdec->list, &disconnecting_list);
+ 			}
+ 		}
+@@ -3720,6 +3758,7 @@
+ 			up(&core->sem);
+ 		}
+ 
++		mutex_unlock(&vdec_dispatch_mutex);
+ 	}
+ 
+ 	return 0;

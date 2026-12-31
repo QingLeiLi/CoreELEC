@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise decoder reset against scheduler acknowledgements in the pinned driver."""
+"""Exercise decoder reset and release ordering in the pinned driver."""
 import hashlib
 import json
 import os
@@ -32,11 +32,11 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0041-'):
+        if patch.name.startswith('0042-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
-                    source.index('/* Legacy teardown')]
+                    source.index('\nint vdec_disconnect(')]
     create = source[source.index('struct vdec_s *vdec_create('):
                     source.index('EXPORT_SYMBOL(vdec_create);')]
     assert 'init_completion(&vdec->inactive_done);\n\tcomplete_all(&vdec->inactive_done);' in create
@@ -52,24 +52,37 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
     assert claim.index('vdec = NULL;') < claim.index('worker = vdec;')
     assert claim.index('worker = vdec;') < claim.index('VDEC_STATUS_ACTIVE') < claim.index('mutex_unlock(')
     assert 'READ_ONCE(vdec->next_status) == VDEC_STATUS_DISCONNECTED' in source
+    begin_release = source[source.index('static void vdec_force_unlink('):
+                           source.index('st_userdata *get_vdec_userdata_ctx()')]
+    release = source[source.index('void vdec_release('):source.index('EXPORT_SYMBOL(vdec_release);')]
+    scheduler = source[source.index('static int vdec_core_thread('):
+                       source.index('void vdec_power_reset(', dispatch_at)]
+    assert scheduler.index('mutex_lock(&vdec_dispatch_mutex)') < scheduler.index('vdec_ready_to_run(')
+    assert scheduler.index('vdec->run(') < scheduler.index('mutex_unlock(&vdec_dispatch_mutex)')
+    assert release.index('vdec_begin_release(') < release.index('vdec_sync_routed_irqs(')
+    assert release.index('vdec_sync_routed_irqs(') < release.index('platform_device_unregister(')
+    assert release.index('platform_device_unregister(') < release.index('mutex_unlock(&vdec_dispatch_mutex)')
 
     test = root / 'test.c'
     test.write_text(r'''
 #include <assert.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 
 enum { VDEC_STATUS_DISCONNECTED, VDEC_STATUS_CONNECTED, VDEC_STATUS_ACTIVE };
 enum { VFRAME_EVENT_PROVIDER_START };
 enum { VDEC_INPUT_TARGET_VLD, VDEC_INPUT_TARGET_HEVC };
-enum { ASSIST_MBOX1_MASK, HEVC_ASSIST_MBOX0_IRQ_REG, VDEC_IRQ_0, VDEC_IRQ_1 };
+enum { ASSIST_MBOX1_MASK, HEVC_ASSIST_MBOX0_IRQ_REG };
+#define VDEC_IRQ_MAX 3
 struct completion { unsigned int done; int released; };
 struct provider { const char *name; };
 struct input { int target; };
 struct dimensions { unsigned int width, height; };
 struct vdec_s {
     int id, status, next_status, mc_loaded, list;
+    unsigned long sched_mask;
     struct completion inactive_done;
     struct vdec_s *master, *slave;
     struct provider vframe_provider;
@@ -78,12 +91,21 @@ struct vdec_s {
     struct input input;
     void (*reset)(struct vdec_s *);
 };
-struct core { int sem, connected_vdec_list; };
-static struct core core;
-static struct core *vdec_core = &core;
-static int vdec_mutex, wakes, waits, unregistrations, registrations, notifications;
+struct irq_context { struct vdec_s *vdec; int irq; };
+struct vdec_core_s {
+    int sem, connected_vdec_list;
+    unsigned long sched_mask;
+    struct vdec_s *last_vdec, *active_hevc, *active_vdec;
+    struct irq_context isr_context[VDEC_IRQ_MAX];
+};
+static struct vdec_core_s core;
+static struct vdec_core_s *vdec_core = &core;
+static int vdec_mutex, vdec_dispatch_mutex, wakes, waits, unregistrations, registrations, notifications;
 static int resets, input_releases, input_inits, input_prepares, frame_checks, timeouts;
 static int forced_stops;
+static int sync_count, dispatch_waits;
+static struct vdec_s *dispatching;
+static bool finish_on_dispatch_exit;
 
 #define pr_debug(...) ((void)0)
 #define pr_err(...) (++timeouts)
@@ -91,15 +113,33 @@ static int forced_stops;
 #define vdec_core_lock(c) (0UL)
 #define vdec_core_unlock(c, flags) ((void)(flags))
 #define WRITE_VREG(reg, value) assert((value) == 0)
+#define WRITE_ONCE(target, value) ((target) = (value))
 
 static void amvdec_stop(void) { ++forced_stops; }
 static void amhevc_stop(void) { ++forced_stops; }
-static void vdec_free_irq(int irq, void *dev) { (void)irq; assert(dev == NULL); }
-static void mutex_lock(int *lock) { assert((*lock)++ == 0); }
+static void mutex_lock(int *lock)
+{
+    if (lock == &vdec_dispatch_mutex && dispatching) {
+        ++dispatch_waits;
+        if (finish_on_dispatch_exit) {
+            dispatching->list = 0;
+            dispatching->status = VDEC_STATUS_DISCONNECTED;
+            dispatching->inactive_done.done = UINT_MAX;
+        }
+        dispatching = NULL;
+    }
+    assert((*lock)++ == 0);
+}
 static void mutex_unlock(int *lock) { assert(--(*lock) == 0); }
 static void up(int *sem) { (void)sem; ++wakes; }
 static void list_add_tail(int *entry, int *list) { (void)list; assert((*entry)++ == 0); }
 static void list_del(int *entry) { assert(--(*entry) == 0); }
+static void list_del_init(int *entry) { assert(!dispatching); *entry = 0; }
+static void synchronize_irq(int irq)
+{
+    assert(irq >= 0 && !dispatching);
+    ++sync_count;
+}
 static void reinit_completion(struct completion *c) { c->done = 0; }
 static void complete_all(struct completion *c)
 {
@@ -150,7 +190,7 @@ static void vdec_input_prepare_bufs(struct input *input, unsigned int width, uns
     ++input_prepares;
 }
 static void vdec_frame_check_init(struct vdec_s *vdec) { assert(vdec->list); ++frame_checks; }
-''' + function(source, 'vdec_connect') + helper + function(source, 'vdec_disconnect') +
+''' + function(source, 'vdec_connect') + helper + function(source, 'vdec_disconnect') + begin_release +
         function(source, 'vdec_reset') + function(source, 'vdec_v4l2_reset') + '''
 static void retire(struct vdec_s *vdec)
 {
@@ -205,6 +245,50 @@ static void check_close_after_disengagement(int master_first)
     assert(!forced_stops);
 }
 
+static void check_timed_out_close(void)
+{
+    struct vdec_s target = { .status = VDEC_STATUS_CONNECTED, .list = 1 };
+    struct vdec_s other = { .status = VDEC_STATUS_ACTIVE, .list = 1 };
+    struct vdec_s retired = { .status = VDEC_STATUS_DISCONNECTED };
+    assert(!dispatch_waits && !sync_count && !forced_stops);
+    complete_all(&retired.inactive_done);
+    assert(!vdec_begin_release(&retired));
+    assert(!vdec_dispatch_mutex);
+
+    core.isr_context[0] = (struct irq_context){ &target, 42 };
+    core.isr_context[1] = (struct irq_context){ &other, 43 };
+    core.isr_context[2].irq = -1;
+    core.active_hevc = core.last_vdec = &target;
+    core.active_vdec = &other;
+    core.sched_mask = 3;
+    target.sched_mask = 2;
+    dispatching = &target;
+    assert(vdec_begin_release(&target));
+    assert(!dispatching && dispatch_waits == 1 && vdec_dispatch_mutex);
+    assert(!target.list && !core.active_hevc && !core.last_vdec);
+    assert(!target.sched_mask && core.sched_mask == 1 && other.list);
+    assert(core.active_vdec == &other && core.isr_context[1].vdec == &other);
+    assert(!core.isr_context[0].vdec && !forced_stops);
+    vdec_sync_routed_irqs(&core);
+    assert(sync_count == 2 && vdec_dispatch_mutex);
+    mutex_unlock(&vdec_dispatch_mutex);
+
+    target.status = VDEC_STATUS_ACTIVE;
+    target.list = 1;
+    dispatching = &target;
+    assert(vdec_begin_release(&target));
+    assert(!target.list && dispatch_waits == 2 && forced_stops == 1);
+    mutex_unlock(&vdec_dispatch_mutex);
+
+    target.status = VDEC_STATUS_ACTIVE;
+    target.list = 1;
+    dispatching = &target;
+    finish_on_dispatch_exit = true;
+    assert(!vdec_begin_release(&target));
+    assert(!target.list && dispatch_waits == 3 && forced_stops == 1);
+    assert(!vdec_dispatch_mutex);
+}
+
 int main(void)
 {
     struct dimensions size = { 3840, 2160 };
@@ -252,9 +336,11 @@ int main(void)
     check_close_after_disengagement(1);
     check_close_after_disengagement(0);
     check_retirement_order();
+    check_timed_out_close();
     puts("PASS: reset waits for scheduler and peer, preserves buffers on timeout, and retries");
     puts("PASS: acknowledged close does not touch its released peer in either order");
     puts("PASS: scheduler confirms retirement before the next codec run");
+    puts("PASS: timeout close waits for dispatch, unpublishes only the target, and handles late retirement");
 }
 ''')
     subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror', str(test),
