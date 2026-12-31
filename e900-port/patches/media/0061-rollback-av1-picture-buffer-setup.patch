@@ -1,0 +1,167 @@
+Subject: [E900] roll back AV1 picture setup when buffer allocation fails
+
+--- a/drivers/frame_provider/decoder/vav1/vav1.c
++++ b/drivers/frame_provider/decoder/vav1/vav1.c
+@@ -1392,16 +1392,13 @@
+ 			return ret;
+ 		}
+ 
+-		if (alloc_mv_buf(hw, ret, size) >= 0) {
+-			pic_config->mv_buf_index = ret;
+-			pic_config->mpred_mv_wr_start_addr =
+-				(hw->m_mv_BUF[ret].start_adr + 0xffff) &
+-				(~0xffff);
+-		} else {
+-			pr_info(
+-			"%s: Error, mv buf alloc fail\n",
+-			__func__);
+-		}
++		if (alloc_mv_buf(hw, ret, size) < 0) {
++			pr_info("%s: Error, mv buf alloc fail\n", __func__);
++			return -ENOMEM;
++		}
++		pic_config->mv_buf_index = ret;
++		pic_config->mpred_mv_wr_start_addr =
++			(hw->m_mv_BUF[ret].start_adr + 0xffff) & (~0xffff);
+ 		return ret;
+ 	}
+ 
+@@ -7473,48 +7470,48 @@
+ #else
+ 		config_pic_size(hw, hw->aom_param.p.bit_depth);
+ #endif
+-		if (get_mv_buf(hw, &cm->cur_frame->buf) < 0) {
+-			av1_print(hw, 0,
+-				"%s: Error get_mv_buf fail\n",
+-				__func__);
+-			ret = -1;
+-		}
+-
+-		if (ret >= 0 && hw->mmu_enable && ((hw->double_write_mode & 0x10) == 0)) {
++		ret = get_mv_buf(hw, cur_pic_config);
++		if (ret < 0) {
++			av1_print(hw, 0, "%s: Error get_mv_buf fail\n", __func__);
++			goto discard_frame;
++		}
++		ret = 0;
++
++		if (hw->mmu_enable && !(hw->double_write_mode & 0x10)) {
+ 			ATRACE_COUNTER(hw->trace.decode_header_memory_time_name, TRACE_HEADER_MEMORY_START);
+-			ret = av1_alloc_mmu(hw,
+-				cm->cur_frame->buf.index,
++			ret = av1_alloc_mmu(hw, cur_pic_config->index,
+ 				cur_pic_config->y_crop_width,
+ 				cur_pic_config->y_crop_height,
+ 				hw->aom_param.p.bit_depth,
+ 				hw->frame_mmu_map_addr);
+ 			ATRACE_COUNTER(hw->trace.decode_header_memory_time_name, TRACE_HEADER_MEMORY_END);
+-			if (ret >= 0)
+-				cm->cur_fb_idx_mmu = cm->cur_frame->buf.index;
+-			else
++			if (ret < 0) {
+ 				pr_err("can't alloc need mmu1,idx %d ret =%d\n",
+-				cm->cur_frame->buf.index, ret);
++					cur_pic_config->index, ret);
++				goto release_mv;
++			}
+ #ifdef AOM_AV1_MMU_DW
+ 			if (hw->dw_mmu_enable) {
+-				ret = av1_alloc_mmu_dw(hw,
+-				cm->cur_frame->buf.index,
+-				cur_pic_config->y_crop_width,
+-				cur_pic_config->y_crop_height,
+-				hw->aom_param.p.bit_depth,
+-				hw->dw_frame_mmu_map_addr);
+-				if (ret >= 0)
+-					cm->cur_fb_idx_mmu_dw = cm->cur_frame->buf.index;
+-				else
++				ret = av1_alloc_mmu_dw(hw, cur_pic_config->index,
++					cur_pic_config->y_crop_width,
++					cur_pic_config->y_crop_height,
++					hw->aom_param.p.bit_depth,
++					hw->dw_frame_mmu_map_addr);
++				if (ret < 0) {
+ 					pr_err("can't alloc need dw mmu1,idx %d ret =%d\n",
+-					cm->cur_frame->buf.index, ret);
++						cur_pic_config->index, ret);
++					decoder_mmu_box_free_idx(hw->mmu_box,
++						hw->buffer_wrap[cur_pic_config->index]);
++					goto release_mv;
++				}
++				cm->cur_fb_idx_mmu_dw = cur_pic_config->index;
+ 			}
+ #endif
++			cm->cur_fb_idx_mmu = cur_pic_config->index;
+ #ifdef DEBUG_CRC_ERROR
+ 			if (crc_debug_flag & 0x40)
+-				mv_buffer_fill_zero(hw, &cm->cur_frame->buf);
+-#endif
+-		} else {
+-			ret = 0;
++				mv_buffer_fill_zero(hw, cur_pic_config);
++#endif
+ 		}
+ 		if (av1_frame_is_inter(&hw->common)) {
+ 			//if ((pbi->common.frame_type != KEY_FRAME) && (!pbi->common.intra_only)) {
+@@ -7561,6 +7558,17 @@
+ 		else
+ 			WRITE_VREG(HEVC_PARSER_MEM_RW_DATA, 0);
+ 	}
++	ATRACE_COUNTER(hw->trace.decode_header_memory_time_name, TRACE_HEADER_REGISTER_END);
++	return ret;
++
++release_mv:
++	put_mv_buf(hw, &cm->cur_frame->buf.mv_buf_index);
++	cm->cur_frame->buf.mpred_mv_wr_start_addr = 0;
++discard_frame:
++	av1_bufmgr_abort_frame(pbi);
++	hw->has_keyframe = 0;
++	hw->one_compressed_data_done = 1;
++	WRITE_VREG(HEVC_DEC_STATUS_REG, AOM_AV1_DISCARD_NAL);
+ 	ATRACE_COUNTER(hw->trace.decode_header_memory_time_name, TRACE_HEADER_REGISTER_END);
+ 	return ret;
+ 
+--- a/drivers/frame_provider/decoder/vav1/av1_bufmgr.c
++++ b/drivers/frame_provider/decoder/vav1/av1_bufmgr.c
+@@ -583,6 +583,31 @@
+       buf->raw_frame_buffer.priv = NULL;
+     }
+   }
++}
++
++void av1_bufmgr_abort_frame(AV1Decoder *pbi)
++{
++  AV1_COMMON *const cm = pbi->common;
++  BufferPool *const pool = cm->buffer_pool;
++  unsigned long flags;
++  int i;
++
++  lock_buffer_pool(pool, flags);
++  if (pbi->hold_ref_buf) {
++    for (i = 0; i < REF_FRAMES; ++i) {
++      decrease_ref_count(pbi, cm->next_ref_frame_map[i], pool);
++      cm->next_ref_frame_map[i] = NULL;
++    }
++    pbi->hold_ref_buf = 0;
++  }
++  decrease_ref_count(pbi, cm->cur_frame, pool);
++  cm->cur_frame = NULL;
++  for (i = 0; i < INTER_REFS_PER_FRAME; ++i)
++    cm->remapped_ref_idx[i] = INVALID_IDX;
++  unlock_buffer_pool(pool, flags);
++
++  pbi->seen_frame_header = 0;
++  pbi->need_resync = 1;
+ }
+ 
+ static void swap_frame_buffers(AV1Decoder *pbi, int frame_decoded) {
+--- a/drivers/frame_provider/decoder/vav1/av1_global.h
++++ b/drivers/frame_provider/decoder/vav1/av1_global.h
+@@ -2267,6 +2267,7 @@
+ 
+ void av1_release_buf(AV1Decoder *pbi, RefCntBuffer *const buf);
+ 
++void av1_bufmgr_abort_frame(AV1Decoder *pbi);
+ int av1_bufmgr_postproc(AV1Decoder *pbi, unsigned char frame_decoded);
+ 
+ AV1Decoder *av1_decoder_create(BufferPool *const pool, AV1_COMMON *cm);

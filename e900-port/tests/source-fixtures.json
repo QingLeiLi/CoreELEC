@@ -1478,5 +1478,21 @@
     "git_blob_sha1": "072d2f88fff51efbc7ac2a58608e6648b3d34029",
     "sha256": "5c6c13f31eb1ebaa94dc98c76c9d1efb15ee07f4575427effe5238871955c107",
     "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/vav1/av1_bufmgr.c",
+    "git_blob_sha1": "fea3fecb849426c72ba8babdf2954db03e217733",
+    "sha256": "a0f7974f754b931adb3b063f68e1dc3a438c3eeb475bd50c1ad24587b1667254",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/vav1/av1_global.h",
+    "git_blob_sha1": "98442f9f3bade3e5fedf7f1026dd4f772dc6dd9a",
+    "sha256": "4610453ef8d1896abba7b448f8b7c15b62fe902b7cfd034c192732d75b8dc28a",
+    "verified": true
   }
 ]
