@@ -1,0 +1,68 @@
+Subject: [E900] drain decoder mailbox before timeout stop
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -2297,10 +2297,42 @@
+ 	return vdec_wait_disconnected(vdec);
+ }
+ 
++/* The dispatch mutex prevents a new run while this route is being drained. */
++static void vdec_drain_irq_route(struct vdec_s *vdec)
++{
++	unsigned long flags;
++	unsigned long irqs = 0;
++	int i;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	for (i = 0; i < VDEC_IRQ_MAX; i++) {
++		struct vdec_isr_context_s *c = &vdec_core->isr_context[i];
++
++		if (c->vdec == vdec) {
++			c->vdec = NULL;
++			irqs |= BIT(i);
++		}
++		if (c->irq_vdec == vdec)
++			irqs |= BIT(i);
++	}
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	for (i = 0; i < VDEC_IRQ_MAX; i++) {
++		int irq;
++
++		if (!(irqs & BIT(i)))
++			continue;
++		irq = READ_ONCE(vdec_core->isr_context[i].irq);
++		if (irq >= 0)
++			synchronize_irq(irq);
++	}
++}
++
+ static void vdec_stop_timed_out(struct vdec_s *vdec)
+ {
+ 	pr_err("%s: decoder %d timeout, status: 0x%x\n",
+ 		__func__, vdec->id, vdec->status);
++	vdec_drain_irq_route(vdec);
+ 	if (vdec->status != VDEC_STATUS_ACTIVE)
+ 		return;
+ 
+@@ -2855,7 +2887,6 @@
+ static void vdec_force_unlink(struct vdec_core_s *core, struct vdec_s *vdec)
+ {
+ 	unsigned long flags;
+-	int i;
+ 
+ 	flags = vdec_core_lock(core);
+ 	list_del_init(&vdec->list);
+@@ -2867,12 +2898,6 @@
+ 		WRITE_ONCE(core->active_hevc, NULL);
+ 	if (core->last_vdec == vdec)
+ 		WRITE_ONCE(core->last_vdec, NULL);
+-	spin_lock(&vdec_irq_callback_lock);
+-	for (i = 0; i < VDEC_IRQ_MAX; i++) {
+-		if (core->isr_context[i].vdec == vdec)
+-			core->isr_context[i].vdec = NULL;
+-	}
+-	spin_unlock(&vdec_irq_callback_lock);
+ 	vdec_core_unlock(core, flags);
+ }
+ 

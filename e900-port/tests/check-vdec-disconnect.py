@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0053-'):
+        if patch.name.startswith('0054-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -96,12 +96,12 @@ struct vdec_s {
     void (*reset)(struct vdec_s *);
     void (*prepare_release)(struct vdec_s *);
 };
-struct irq_context { struct vdec_s *vdec; int irq; };
+struct vdec_isr_context_s { struct vdec_s *vdec, *irq_vdec; int irq; };
 struct vdec_core_s {
     int sem, connected_vdec_list;
     unsigned long sched_mask;
     struct vdec_s *last_vdec, *active_hevc, *active_vdec;
-    struct irq_context isr_context[VDEC_IRQ_MAX];
+    struct vdec_isr_context_s isr_context[VDEC_IRQ_MAX];
 };
 static struct vdec_core_s core;
 static struct vdec_core_s *vdec_core = &core;
@@ -110,6 +110,8 @@ static int resets, input_releases, input_inits, input_prepares, frame_checks, ti
 static int forced_stops;
 static int sync_count, dispatch_waits;
 static struct vdec_s *dispatching;
+static struct vdec_s *irq_pending;
+static bool finish_in_irq;
 static bool finish_on_dispatch_exit;
 static struct vdec_s *pair_master, *pair_slave;
 static int unpublished, drained, unbound, destroyed, shared_released, release_events;
@@ -124,9 +126,16 @@ static int unpublished, drained, unbound, destroyed, shared_released, release_ev
 #define READ_ONCE(target) (target)
 #define spin_lock(lock) ((void)0)
 #define spin_unlock(lock) ((void)0)
+#define spin_lock_irqsave(lock, flags) ((flags) = 0)
+#define spin_unlock_irqrestore(lock, flags) ((void)(flags))
+#define BIT(n) (1UL << (n))
 
-static void amvdec_stop(void) { ++forced_stops; }
-static void amhevc_stop(void) { ++forced_stops; }
+static void amvdec_stop(void)
+{
+    assert(!irq_pending && "forced stop ran before its mailbox drained");
+    ++forced_stops;
+}
+static void amhevc_stop(void) { amvdec_stop(); }
 static void mutex_lock(int *lock)
 {
     if (lock == &vdec_dispatch_mutex && dispatching) {
@@ -148,6 +157,14 @@ static void list_del_init(int *entry) { assert(!dispatching); *entry = 0; }
 static void synchronize_irq(int irq)
 {
     assert(irq >= 0 && !dispatching);
+    if (irq_pending && irq == 42) {
+        assert(!core.isr_context[0].vdec);
+        assert(vdec_dispatch_mutex);
+        if (finish_in_irq)
+            irq_pending->status = VDEC_STATUS_CONNECTED;
+        irq_pending = NULL;
+        core.isr_context[0].irq_vdec = NULL;
+    }
     ++sync_count;
 }
 static void reinit_completion(struct completion *c) { c->done = 0; }
@@ -265,8 +282,8 @@ static void check_timed_out_close(void)
     assert(!vdec_begin_release(&retired));
     assert(!vdec_dispatch_mutex);
 
-    core.isr_context[0] = (struct irq_context){ &target, 42 };
-    core.isr_context[1] = (struct irq_context){ &other, 43 };
+    core.isr_context[0] = (struct vdec_isr_context_s){ .vdec = &target, .irq = 42 };
+    core.isr_context[1] = (struct vdec_isr_context_s){ .vdec = &other, .irq = 43 };
     core.isr_context[2].irq = -1;
     core.active_hevc = core.last_vdec = &target;
     core.active_vdec = &other;
@@ -278,16 +295,18 @@ static void check_timed_out_close(void)
     assert(!target.list && !core.active_hevc && !core.last_vdec);
     assert(!target.sched_mask && core.sched_mask == 1 && other.list);
     assert(core.active_vdec == &other && core.isr_context[1].vdec == &other);
-    assert(!core.isr_context[0].vdec && !forced_stops);
+    assert(!core.isr_context[0].vdec && !forced_stops && sync_count == 1);
     vdec_sync_routed_irqs(&core);
-    assert(sync_count == 2 && vdec_dispatch_mutex);
+    assert(sync_count == 3 && vdec_dispatch_mutex);
     mutex_unlock(&vdec_dispatch_mutex);
 
     target.status = VDEC_STATUS_ACTIVE;
     target.list = 1;
     dispatching = &target;
+    core.isr_context[0].vdec = &target;
+    core.isr_context[0].irq_vdec = irq_pending = &target;
     assert(vdec_begin_release(&target));
-    assert(!target.list && dispatch_waits == 2 && forced_stops == 1);
+    assert(!target.list && dispatch_waits == 2 && forced_stops == 1 && sync_count == 4);
     mutex_unlock(&vdec_dispatch_mutex);
 
     target.status = VDEC_STATUS_ACTIVE;
@@ -297,6 +316,15 @@ static void check_timed_out_close(void)
     assert(!vdec_begin_release(&target));
     assert(!target.list && dispatch_waits == 3 && forced_stops == 1);
     assert(!vdec_dispatch_mutex);
+
+    target.status = VDEC_STATUS_ACTIVE;
+    target.list = 1;
+    reinit_completion(&target.inactive_done);
+    core.isr_context[0].irq_vdec = irq_pending = &target;
+    finish_in_irq = true;
+    assert(vdec_begin_release(&target));
+    assert(!target.list && forced_stops == 1 && sync_count == 5);
+    mutex_unlock(&vdec_dispatch_mutex);
 }
 
 static void vdec_release_event(void) { ++release_events; }
