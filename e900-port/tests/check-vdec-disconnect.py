@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0052-'):
+        if patch.name.startswith('0053-'):
             break
     source = driver.read_text()
     helper = source[source.index('static int vdec_wait_disconnected('):
@@ -59,6 +59,8 @@ with tempfile.TemporaryDirectory(prefix='e900-vdec-disconnect-') as folder:
                        source.index('void vdec_power_reset(', dispatch_at)]
     assert scheduler.index('mutex_lock(&vdec_dispatch_mutex)') < scheduler.index('vdec_ready_to_run(')
     assert scheduler.index('vdec->run(') < scheduler.index('mutex_unlock(&vdec_dispatch_mutex)')
+    assert 'mask = vdec_release_irq_routes(vdec, mask);' in scheduler
+    assert '(vdec->next_status == VDEC_STATUS_DISCONNECTED) &&\n\t\t\t    !vdec->sched_mask)' in scheduler
     assert release.index('vdec_begin_release(') < release.index('vdec_sync_routed_irqs(')
     assert release.index('vdec_sync_routed_irqs(') < release.index('vdec_unregister(')
     assert release.index('vdec_unregister(') < release.index('vdec_end_release(')
@@ -120,6 +122,8 @@ static int unpublished, drained, unbound, destroyed, shared_released, release_ev
 #define WRITE_VREG(reg, value) assert((value) == 0)
 #define WRITE_ONCE(target, value) ((target) = (value))
 #define READ_ONCE(target) (target)
+#define spin_lock(lock) ((void)0)
+#define spin_unlock(lock) ((void)0)
 
 static void amvdec_stop(void) { ++forced_stops; }
 static void amhevc_stop(void) { ++forced_stops; }

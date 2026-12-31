@@ -1,0 +1,241 @@
+Subject: [E900] hold decoder core until mailbox delivery ends
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -185,6 +185,8 @@
+ 	int offset;
+ };
+ 
++static DEFINE_SPINLOCK(vdec_irq_callback_lock);
++
+ struct vdec_irq_work {
+ 	struct vdec_s *vdec;
+ 	irq_handler_t callback;
+@@ -198,6 +200,8 @@
+ 	irq_handler_t dev_threaded_isr;
+ 	void *dev_id;
+ 	struct vdec_s *vdec;
++	struct vdec_s *irq_vdec;
++	bool retry_dispatch;
+ 	struct vdec_irq_work thread_work;
+ };
+ 
+@@ -2863,10 +2867,12 @@
+ 		WRITE_ONCE(core->active_hevc, NULL);
+ 	if (core->last_vdec == vdec)
+ 		WRITE_ONCE(core->last_vdec, NULL);
++	spin_lock(&vdec_irq_callback_lock);
+ 	for (i = 0; i < VDEC_IRQ_MAX; i++) {
+ 		if (core->isr_context[i].vdec == vdec)
+ 			core->isr_context[i].vdec = NULL;
+ 	}
++	spin_unlock(&vdec_irq_callback_lock);
+ 	vdec_core_unlock(core, flags);
+ }
+ 
+@@ -3333,7 +3339,6 @@
+ }
+ 
+ static DEFINE_MUTEX(vdec_irq_registration_mutex);
+-static DEFINE_SPINLOCK(vdec_irq_callback_lock);
+ 
+ static void vdec_set_irq_callbacks(struct vdec_isr_context_s *c,
+ 				   irq_handler_t handler, irq_handler_t thread_fn,
+@@ -3348,33 +3353,38 @@
+ 	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
+ }
+ 
++static void vdec_irq_completed(struct vdec_isr_context_s *c)
++{
++	unsigned long flags;
++	bool retry;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	c->irq_vdec = NULL;
++	retry = c->retry_dispatch;
++	c->retry_dispatch = false;
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	if (retry)
++		up(&vdec_core->sem);
++}
++
+ static irqreturn_t vdec_isr(int irq, void *dev_id)
+ {
+ 	struct vdec_isr_context_s *c = dev_id;
+ 	struct vdec_irq_work work = { 0 };
+-	struct vdec_s *vdec;
++	struct vdec_s *vdec = NULL;
+ 	irq_handler_t callback;
+ 	unsigned long flags;
+ 	irqreturn_t ret;
+ 
+ 	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
+ 	callback = c->dev_isr;
+-	work.callback = c->dev_threaded_isr;
+-	work.owner = c->dev_id;
+-	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
+-
+ 	if (callback) {
+-		ret = callback(irq, work.owner);
+-		if (ret != IRQ_WAKE_THREAD)
+-			return ret;
+-		if (!work.callback)
+-			return IRQ_HANDLED;
+-	} else {
+-		if ((c != &vdec_core->isr_context[VDEC_IRQ_0]) &&
+-		    (c != &vdec_core->isr_context[VDEC_IRQ_1]) &&
+-		    (c != &vdec_core->isr_context[VDEC_IRQ_HEVC_BACK]))
+-			return IRQ_HANDLED;
+-
++		work.callback = c->dev_threaded_isr;
++		work.owner = c->dev_id;
++	} else if (c == &vdec_core->isr_context[VDEC_IRQ_0] ||
++		   c == &vdec_core->isr_context[VDEC_IRQ_1] ||
++		   c == &vdec_core->isr_context[VDEC_IRQ_HEVC_BACK]) {
+ 		vdec = READ_ONCE(vdec_core->last_vdec);
+ 		if (vdec_core->parallel_dec == 1) {
+ 			if (c == &vdec_core->isr_context[VDEC_IRQ_0])
+@@ -3384,17 +3394,32 @@
+ 			else
+ 				vdec = NULL;
+ 		}
+-		if (!vdec || !vdec->irq_handler)
+-			return IRQ_HANDLED;
+-
+-		ret = vdec->irq_handler(vdec, c->index);
++		/* Pin the selected schedule before its hard handler can run. */
++		if (vdec && c->vdec == vdec && vdec->irq_handler)
++			c->irq_vdec = vdec;
++		else
++			vdec = NULL;
++	}
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	if (callback) {
++		ret = callback(irq, work.owner);
+ 		if (ret != IRQ_WAKE_THREAD)
+ 			return ret;
++		if (!work.callback)
++			return IRQ_HANDLED;
++	} else {
++		if (!vdec)
++			return IRQ_HANDLED;
++
++		ret = vdec->irq_handler(vdec, c->index);
++		if (ret != IRQ_WAKE_THREAD) {
++			vdec_irq_completed(c);
++			return ret;
++		}
+ 
+ 		vdec->irq_cnt++;
+ 		work.vdec = vdec;
+-		work.callback = NULL;
+-		work.owner = NULL;
+ 	}
+ 
+ 	/* IRQF_ONESHOT keeps this delivery pending until its thread returns. */
+@@ -3423,6 +3448,7 @@
+ 		if (work.vdec->threaded_irq_handler)
+ 			ret = work.vdec->threaded_irq_handler(work.vdec, c->index);
+ 		work.vdec->irq_thread_cnt++;
++		vdec_irq_completed(c);
+ 	}
+ 	return ret;
+ }
+@@ -3544,22 +3570,54 @@
+ 	return ready_mask;
+ }
+ 
+-/* bridge on/off vdec's interrupt processing to vdec core */
+-static void vdec_route_interrupt(struct vdec_s *vdec, unsigned long mask,
+-	bool enable)
++static void vdec_route_interrupt(struct vdec_s *vdec, unsigned long mask)
+ {
+ 	enum vdec_type_e type;
+-
++	unsigned long flags;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
+ 	for (type = VDEC_1; type < VDEC_MAX; type++) {
+-		if (mask & (1 << type)) {
+-			struct vdec_isr_context_s *c =
+-				&vdec_core->isr_context[cores_int[type]];
+-			if (enable)
+-				c->vdec = vdec;
+-			else if (c->vdec == vdec)
+-				c->vdec = NULL;
+-		}
+-	}
++		if (mask & BIT(type))
++			vdec_core->isr_context[cores_int[type]].vdec = vdec;
++	}
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++}
++
++/* Leave the core reserved until all users of its mailbox have finished. */
++static unsigned long vdec_release_irq_routes(struct vdec_s *vdec,
++					      unsigned long mask)
++{
++	enum vdec_type_e type, other;
++	unsigned long flags;
++
++	if (!mask)
++		return 0;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	for (type = VDEC_1; type < VDEC_MAX; type++) {
++		struct vdec_isr_context_s *c;
++		unsigned long mailbox_mask = 0;
++
++		if (!(mask & BIT(type)))
++			continue;
++		c = &vdec_core->isr_context[cores_int[type]];
++		if (c->vdec != vdec)
++			continue;
++		for (other = VDEC_1; other < VDEC_MAX; other++) {
++			if (cores_int[other] == cores_int[type])
++				mailbox_mask |= BIT(other);
++		}
++		if (c->irq_vdec == vdec) {
++			c->retry_dispatch = true;
++			mask &= ~mailbox_mask;
++		} else if (vdec->active_mask & mailbox_mask) {
++			mask &= ~mailbox_mask;
++		} else {
++			c->vdec = NULL;
++		}
++	}
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++	return mask;
+ }
+ 
+ /*
+@@ -3577,7 +3635,7 @@
+ 	int secure = (vdec_secure(vdec)) ? DMC_DEV_TYPE_SECURE :
+ 			DMC_DEV_TYPE_NON_SECURE;
+ 
+-	vdec_route_interrupt(vdec, mask, true);
++	vdec_route_interrupt(vdec, mask);
+ 
+ 	if (!vdec_core_with_input(mask))
+ 		return;
+@@ -3644,7 +3702,7 @@
+ 			unsigned long mask = vdec->sched_mask &
+ 				(vdec->active_mask ^ vdec->sched_mask);
+ 
+-			vdec_route_interrupt(vdec, mask, false);
++			mask = vdec_release_irq_routes(vdec, mask);
+ 
+ #ifdef VDEC_DEBUG_SUPPORT
+ 			update_profi_clk_stop(vdec, mask, get_current_clk());
+@@ -3695,7 +3753,8 @@
+ 		list_for_each_entry_safe(vdec, tmp,
+ 			&core->connected_vdec_list, list) {
+ 			if ((vdec->status == VDEC_STATUS_CONNECTED) &&
+-			    (vdec->next_status == VDEC_STATUS_DISCONNECTED)) {
++			    (vdec->next_status == VDEC_STATUS_DISCONNECTED) &&
++			    !vdec->sched_mask) {
+ 				if (core->parallel_dec == 1) {
+ 					if (vdec_core->active_hevc == vdec)
+ 						WRITE_ONCE(vdec_core->active_hevc, NULL);

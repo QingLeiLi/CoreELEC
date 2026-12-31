@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
         if any(f'+++ b/{name}\n' in patch.read_text() for name in files):
             subprocess.run(['git', 'apply', *(f'--include={name}' for name in files), str(patch)],
                            cwd=root, check=True)
-        if patch.name.startswith('0052-'):
+        if patch.name.startswith('0053-'):
             break
     source = (root / SOURCE).read_text()
     avs = (root / AVS).read_text()
@@ -38,6 +38,8 @@ with tempfile.TemporaryDirectory(prefix='e900-irq-owner-') as folder:
                        source.index('int vdec_check_rec_num_enough(')]
     work = source[source.index('struct vdec_irq_work {'):
                   source.index('struct decode_fps_s {')]
+    routes = source[source.index('static void vdec_route_interrupt('):
+                    source.index('/*\n * Set up secure protection')]
     request = source[source.index('s32 vdec_request_threaded_irq('):
                      source.index('EXPORT_SYMBOL(vdec_request_threaded_irq);')]
     release = source[source.index('void vdec_free_irq('):source.index('EXPORT_SYMBOL(vdec_free_irq);')]
@@ -55,12 +57,15 @@ typedef int irqreturn_t;
 typedef int s32;
 typedef irqreturn_t (*irq_handler_t)(int, void *);
 enum vdec_irq_num { VDEC_IRQ_0, VDEC_IRQ_1, VDEC_IRQ_HEVC_BACK, PARSER_IRQ, VDEC_IRQ_MAX };
+enum vdec_type_e { VDEC_1, VDEC_HCODEC, VDEC_2, VDEC_HEVC, VDEC_HEVC_BACK, VDEC_MAX };
+static const int cores_int[] = { VDEC_IRQ_1, PARSER_IRQ, VDEC_IRQ_0, VDEC_IRQ_0, VDEC_IRQ_HEVC_BACK };
 enum { IRQ_HANDLED, IRQ_WAKE_THREAD, IRQF_ONESHOT };
 
 struct vdec_s {
     irqreturn_t (*irq_handler)(struct vdec_s *, int);
     irqreturn_t (*threaded_irq_handler)(struct vdec_s *, int);
     int irq_cnt, irq_thread_cnt;
+    unsigned long active_mask;
 };
 ''' + work + r'''
 struct core {
@@ -68,11 +73,13 @@ struct core {
     struct vdec_s *last_vdec, *active_hevc, *active_vdec;
     struct vdec_isr_context_s isr_context[VDEC_IRQ_MAX];
     void *vdec_core_platform_device;
+    int sem;
 };
 static struct core core;
 static struct core *vdec_core = &core;
 static int fail, requests, synced, old_calls, new_calls, thread_calls;
 static struct vdec_s *last_thread;
+static bool retire_in_hard;
 static int racing, first_entered, second_waiting, second_done, release_first;
 static int first_result, second_result;
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
@@ -85,8 +92,11 @@ static int callback_locked;
 #define spin_lock_irqsave(lock, flags) do { (flags) = 0; assert(!(*(lock))++); ++callback_locked; } while (0)
 #define spin_unlock_irqrestore(lock, flags) do { assert(!(flags) && !--(*(lock))); --callback_locked; } while (0)
 #define READ_ONCE(x) (x)
+#define BIT(x) (1UL << (x))
 #define WRITE_ONCE(x, value) ((x) = (value))
 #define pr_err(...) ((void)0)
+static DEFINE_SPINLOCK(vdec_irq_callback_lock);
+static void up(int *sem) { ++*sem; }
 
 static void mutex_lock(pthread_mutex_t *lock)
 {
@@ -122,7 +132,7 @@ static int request_threaded_irq(int irq, irq_handler_t hard, irq_handler_t threa
     return fail;
 }
 static void synchronize_irq(int irq) { assert(irq >= 20 && !callback_locked); ++synced; }
-''' + callbacks + request + release + r'''
+''' + callbacks + request + release + routes + r'''
 static int old_handler(int irq, void *owner)
 {
     assert(!callback_locked && irq == 20 && owner == &old_calls);
@@ -144,6 +154,11 @@ static int new_thread(int irq, void *owner)
 static int scheduled_handler(struct vdec_s *vdec, int index)
 {
     assert(!callback_locked && vdec == core.last_vdec && index == VDEC_IRQ_0);
+    if (retire_in_hard) {
+        assert(!vdec_release_irq_routes(vdec, BIT(VDEC_HEVC))
+               && "core was released while its hard handler still ran");
+        return IRQ_HANDLED;
+    }
     return IRQ_WAKE_THREAD;
 }
 
@@ -237,12 +252,32 @@ int main(void)
     vdec_free_irq(VDEC_IRQ_0, &old_calls);
     assert(!c->dev_isr && !c->dev_threaded_isr && !c->dev_id && synced == 3);
     core.last_vdec = &scheduled;
+    vdec_route_interrupt(&scheduled, BIT(VDEC_HEVC));
     assert(vdec_isr(20, c) == IRQ_WAKE_THREAD && scheduled.irq_cnt == 1);
+    assert(!vdec_release_irq_routes(&scheduled, BIT(VDEC_HEVC)) && c->vdec == &scheduled);
+    assert(!core.sem);
     core.last_vdec = &next;
     assert(vdec_thread_isr(20, c) == IRQ_HANDLED && last_thread == &scheduled);
     assert(scheduled.irq_thread_cnt == 1 && !next.irq_thread_cnt);
+    assert(core.sem == 1);
+    assert(vdec_release_irq_routes(&scheduled, BIT(VDEC_HEVC)) == BIT(VDEC_HEVC));
+    assert(!c->vdec);
+    core.last_vdec = &scheduled;
+    assert(vdec_isr(20, c) == IRQ_HANDLED && scheduled.irq_cnt == 1);
+    vdec_route_interrupt(&scheduled, BIT(VDEC_HEVC) | BIT(VDEC_2));
+    scheduled.active_mask = BIT(VDEC_2);
+    assert(!vdec_release_irq_routes(&scheduled, BIT(VDEC_HEVC)));
+    scheduled.active_mask = 0;
+    assert(vdec_release_irq_routes(&scheduled, BIT(VDEC_HEVC) | BIT(VDEC_2)) ==
+           (BIT(VDEC_HEVC) | BIT(VDEC_2)));
+    vdec_route_interrupt(&scheduled, BIT(VDEC_HEVC));
+    retire_in_hard = true;
+    assert(vdec_isr(20, c) == IRQ_HANDLED && core.sem == 2);
+    assert(vdec_release_irq_routes(&scheduled, BIT(VDEC_HEVC)) == BIT(VDEC_HEVC));
+    retire_in_hard = false;
     test_first_registration();
     puts("PASS: threaded IRQ follows the original legacy callback or scheduled decoder");
+    puts("PASS: core handoff waits for both hard-only and threaded mailbox delivery");
     puts("PASS: a concurrent requester retries after the first IRQ registration fails");
     puts("PASS: IRQ cleanup preserves a different registration, drains in-flight delivery, and retains scheduler routing");
 }
