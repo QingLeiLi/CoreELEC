@@ -34,6 +34,30 @@
   {
     "repo": "CoreELEC/media_modules-aml",
     "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/utils/vdec_sync.h",
+    "git_blob_sha1": "1cd920e8d9d34cef43287069dff402d17824e217",
+    "sha256": "f93b2c6f42c600ebca69b5acaad9b789de660469af31695e2c5bd633e06a2b34",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/h264_multi/vmh264.c",
+    "git_blob_sha1": "0b03df38ce4d808fa1fc0b74a1ebc624c8d3d625",
+    "sha256": "847c6c4a3af65e2ee8f618bbdeefd7f73d64729487e8640cf458591c07b9ed6d",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
+    "path": "drivers/frame_provider/decoder/vp9/vvp9.c",
+    "git_blob_sha1": "39879d73a6ef9fde830e11eaede3cd33afce3ba2",
+    "sha256": "28f4605174fc03c948dd3f588300cec369716165148512cf2d6be1868d7f0866",
+    "verified": true
+  },
+  {
+    "repo": "CoreELEC/media_modules-aml",
+    "revision": "60561618f2bf154c1438d3c790b625ff01f215c3",
     "path": "drivers/frame_provider/decoder/utils/vdec_power_ctrl.h",
     "git_blob_sha1": "e7ab77ed7213a49f15904eddd8de1af5cfc8264f",
     "sha256": "11208874e723d1d9aa37c58ff1b64304cdbfc7a73093a0417f79fcc7ecf283ac",

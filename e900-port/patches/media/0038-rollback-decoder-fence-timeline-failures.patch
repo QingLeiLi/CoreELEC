@@ -1,0 +1,244 @@
+Subject: [E900] roll back decoder fence timeline allocation failures
+
+--- a/drivers/frame_provider/decoder/utils/vdec_sync.c
++++ b/drivers/frame_provider/decoder/utils/vdec_sync.c
+@@ -54,6 +54,17 @@
+ 	return core;
+ }
+ 
++static void vdec_sync_release_slot(struct vdec_sync *sync)
++{
++	struct vdec_sync_core_s *core = READ_ONCE(vdec_sync_core);
++	ulong flags;
++
++	spin_lock_irqsave(&core->vdec_sync_lock, flags);
++	sync->timeline = NULL;
++	atomic_set(&sync->use_flag, 0);
++	spin_unlock_irqrestore(&core->vdec_sync_lock, flags);
++}
++
+ extern u32 debug;
+ 
+ static const struct fence_ops timeline_fence_ops;
+@@ -98,8 +109,7 @@
+ 
+ 	pr_info("[VDEC-FENCE] free timeline: %lx\n", (ulong) obj);
+ 	kfree(obj);
+-	atomic_set(&sync->use_flag, 0);
+-	sync->timeline = NULL;
++	vdec_sync_release_slot(sync);
+ }
+ 
+ static void sync_timeline_get(struct sync_timeline *obj)
+@@ -375,20 +385,22 @@
+ EXPORT_SYMBOL(vdec_sync_get);
+ 
+ 
+-void vdec_timeline_create(struct vdec_sync *sync, u8 *name)
++int vdec_timeline_create(struct vdec_sync *sync, u8 *name)
+ {
+ 	struct sync_timeline *obj;
++
+ 	snprintf(sync->name, sizeof(sync->name), "%s", name);
+-
+ 	obj = sync_timeline_create(sync->name);
++	if (!obj) {
++		pr_err("[VDEC-FENCE]: create timeline failed.\n");
++		vdec_sync_release_slot(sync);
++		return -ENOMEM;
++	}
+ 	obj->parent_sync = sync;
+-	sync->timeline = (void *)obj;
+-
+-	if (sync->timeline)
+-		pr_info("[VDEC-FENCE]: create timeline %lx, name: %s\n",
+-			(ulong) sync->timeline, sync->name);
+-	else
+-		pr_err("[VDEC-FENCE]: create timeline faild.\n");
++	sync->timeline = obj;
++	pr_info("[VDEC-FENCE]: create timeline %lx, name: %s\n",
++		(ulong) obj, sync->name);
++	return 0;
+ }
+ EXPORT_SYMBOL(vdec_timeline_create);
+ 
+--- a/drivers/frame_provider/decoder/utils/vdec_sync.h
++++ b/drivers/frame_provider/decoder/utils/vdec_sync.h
+@@ -79,7 +79,7 @@
+ 
+ int vdec_fence_wait(struct fence *fence, long timeout);
+ 
+-void vdec_timeline_create(struct vdec_sync *sync, u8 *name);
++int vdec_timeline_create(struct vdec_sync *sync, u8 *name);
+ 
+ int vdec_timeline_create_fence(struct vdec_sync *sync);
+ 
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -10857,7 +10857,26 @@
+ 	if (hw->mmu_enable)
+ 		hevc_source_changed(VFORMAT_HEVC, 3840, 2160, 60);
+ 
++	mutex_init(&hw->fence_mutex);
++	if (hw->enable_fence) {
++		pdata->sync = vdec_sync_get();
++		if (!pdata->sync ||
++		    vdec_timeline_create(pdata->sync, DRIVER_NAME) < 0) {
++			dpb_print(DECODE_ID(hw), 0, "alloc fence timeline error\n");
++			pdata->sync = NULL;
++			ammvdec_h264_mmu_release(hw);
++			h264_free_hw_stru(&pdev->dev, (void *)hw);
++			pdata->dec_status = NULL;
++			return -ENODEV;
++		}
++		pdata->sync->usage = hw->fence_usage;
++	}
++
+ 	if (vh264_init(hw) < 0) {
++		if (hw->enable_fence) {
++			vdec_timeline_put(pdata->sync);
++			pdata->sync = NULL;
++		}
+ 		pr_info("\nammvdec_h264 init failed.\n");
+ 		ammvdec_h264_mmu_release(hw);
+ 		h264_free_hw_stru(&pdev->dev, (void *)hw);
+@@ -10891,20 +10910,6 @@
+ 	display_frame_count[DECODE_ID(hw)] = 0;
+ 	decode_frame_count[DECODE_ID(hw)] = 0;
+ 	hw->dpb.without_display_mode = without_display_mode;
+-	mutex_init(&hw->fence_mutex);
+-	if (hw->enable_fence) {
+-		pdata->sync = vdec_sync_get();
+-		if (!pdata->sync) {
+-			dpb_print(DECODE_ID(hw), 0, "alloc fence timeline error\n");
+-			ammvdec_h264_mmu_release(hw);
+-			h264_free_hw_stru(&pdev->dev, (void *)hw);
+-			pdata->dec_status = NULL;
+-			return -ENODEV;
+-		}
+-		pdata->sync->usage = hw->fence_usage;
+-		/* creat timeline. */
+-		vdec_timeline_create(pdata->sync, DRIVER_NAME);
+-	}
+ 
+ 	return 0;
+ }
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -15294,21 +15294,31 @@
+ 		hevc->double_write_mode);
+ 
+ 	hevc->cma_dev = pdata->cma_dev;
++	mutex_init(&hevc->fence_mutex);
++	if (hevc->enable_fence) {
++		pdata->sync = vdec_sync_get();
++		if (!pdata->sync ||
++		    vdec_timeline_create(pdata->sync, DRIVER_NAME) < 0) {
++			hevc_print(hevc, 0, "alloc fence timeline error\n");
++			pdata->sync = NULL;
++			goto release_buffers;
++		}
++		pdata->sync->usage = hevc->fence_usage;
++	}
++
+ 	vh265_vdec_info_init(hevc);
+-
+ 	if (vh265_init(pdata) < 0) {
++		if (hevc->enable_fence) {
++			vdec_timeline_put(pdata->sync);
++			pdata->sync = NULL;
++		}
+ 		hevc_print(hevc, 0,
+ 			"\namvdec_h265 init failed.\n");
+ 		hevc_local_uninit(hevc);
+ 		if (hevc->gvs)
+ 			kfree(hevc->gvs);
+ 		hevc->gvs = NULL;
+-		uninit_mmu_buffers(hevc);
+-		/* devm_kfree(&pdev->dev, (void *)hevc); */
+-		if (hevc)
+-			vfree((void *)hevc);
+-		pdata->dec_status = NULL;
+-		return -ENODEV;
++		goto release_buffers;
+ 	}
+ 
+ #ifdef AUX_DATA_CRC
+@@ -15325,28 +15335,17 @@
+ 	else
+ 		vdec_core_request(pdata, CORE_MASK_VDEC_1 | CORE_MASK_HEVC
+ 					| CORE_MASK_COMBINE);
+-	mutex_init(&hevc->fence_mutex);
+-	if (hevc->enable_fence) {
+-		pdata->sync = vdec_sync_get();
+-		if (!pdata->sync) {
+-			hevc_print(hevc, 0, "alloc fence timeline error\n");
+-			hevc_local_uninit(hevc);
+-			if (hevc->gvs)
+-				kfree(hevc->gvs);
+-			hevc->gvs = NULL;
+-			uninit_mmu_buffers(hevc);
+-			/* devm_kfree(&pdev->dev, (void *)hevc); */
+-			if (hevc)
+-				vfree((void *)hevc);
+-			pdata->dec_status = NULL;
+-			return -ENODEV;
+-		}
+-		pdata->sync->usage = hevc->fence_usage;
+-		/* creat timeline. */
+-		vdec_timeline_create(pdata->sync, DRIVER_NAME);
+-	}
+ 
+ 	return 0;
++
++release_buffers:
++	uninit_mmu_buffers(hevc);
++	if (hevc->rdma_adr)
++		dma_free_coherent(amports_get_dma_device(), RDMA_SIZE,
++				  hevc->rdma_adr, hevc->rdma_phy_adr);
++	vfree(hevc);
++	pdata->dec_status = NULL;
++	return -ENODEV;
+ }
+ 
+ static void vdec_fence_release(struct hevc_state_s *hw,
+--- a/drivers/frame_provider/decoder/vp9/vvp9.c
++++ b/drivers/frame_provider/decoder/vp9/vvp9.c
+@@ -11716,24 +11716,33 @@
+ 
+ 	if (pbi->enable_fence) {
+ 		pdata->sync = vdec_sync_get();
+-		if (!pdata->sync) {
++		if (!pdata->sync ||
++		    vdec_timeline_create(pdata->sync, DRIVER_NAME) < 0) {
+ 			vp9_print(pbi, 0, "alloc fence timeline error\n");
+-			vp9_local_uninit(pbi);
++			pdata->sync = NULL;
+ 			uninit_mmu_buffers(pbi);
++			if (pbi->rdma_adr)
++				dma_free_coherent(amports_get_dma_device(),
++					RDMA_SIZE, pbi->rdma_adr, pbi->rdma_phy_adr);
+ 			/* devm_kfree(&pdev->dev, (void *)pbi); */
+ 			vfree((void *)pbi);
+ 			pdata->dec_status = NULL;
+ 			return -1;
+ 		}
+ 		pdata->sync->usage = pbi->fence_usage;
+-		vdec_timeline_create(pdata->sync, DRIVER_NAME);
+ 	}
+ 
+ 	if (vvp9_init(pdata) < 0) {
+ 		pr_info("\namvdec_vp9 init failed.\n");
+-		vdec_timeline_put(pdata->sync);
++		if (pbi->enable_fence) {
++			vdec_timeline_put(pdata->sync);
++			pdata->sync = NULL;
++		}
+ 		vp9_local_uninit(pbi);
+ 		uninit_mmu_buffers(pbi);
++		if (pbi->rdma_adr)
++			dma_free_coherent(amports_get_dma_device(),
++				RDMA_SIZE, pbi->rdma_adr, pbi->rdma_phy_adr);
+ 		/* devm_kfree(&pdev->dev, (void *)pbi); */
+ 		vfree((void *)pbi);
+ 		pdata->dec_status = NULL;
