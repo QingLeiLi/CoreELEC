@@ -100,7 +100,7 @@ static struct vdec_s *vdec_create(struct stream_port_s *port, struct vdec_s *mas
     return &decoder;
 }
 static void vdec_destroy(struct vdec_s *d) { assert(d && live-- == 1); destroys++; }
-static void vdec_release(struct vdec_s *d) { assert(d && live-- == 1 && gates); releases++; }
+static void vdec_release_pair(struct vdec_s *d) { assert(d && live-- == 1 && gates); releases++; }
 static void vdec_connect(struct vdec_s *d) { assert(d && live); connects++; }
 static void stbuf_fetch_init(void) {}
 static void user_buffer_init(void) {}

@@ -24,10 +24,10 @@ with tempfile.TemporaryDirectory(prefix='e900-hevc-stop-') as folder:
     for patch in sorted((PORT / 'patches/media').glob('*.patch')):
         if f'+++ b/{SOURCE}\n' in patch.read_text():
             subprocess.run(['git', 'apply', f'--include={SOURCE}', str(patch)], cwd=root, check=True)
-        if patch.name.startswith('0043-'):
+        if patch.name.startswith('0044-'):
             break
     source = driver.read_text()
-    start = source.index('static int vmh265_stop(struct hevc_state_s *hevc)\n{')
+    start = source.index('static void vmh265_stop_sources(struct hevc_state_s *hevc)\n{')
     stop = source[start:source.index('static unsigned char get_data_check_sum', start)]
     test = root / 'test.c'
     test.write_text(r'''
@@ -45,6 +45,7 @@ struct hevc_state_s {
     void *gvs, *fw;
     const char *provider_name;
 };
+struct vdec_s { void *private; };
 static struct hevc_state_s *session;
 static int fr_hint_status, use_cma, vh265_vf_prov;
 static int timer_stopped, irq_drained, local_released, canvas_released;
@@ -97,18 +98,24 @@ static void uninit_mmu_buffers(struct hevc_state_s *hevc)
     assert(!hevc->work && local_released == 1 && canvas_released == use_cma);
 }
 ''' + stop + r'''
-static void check_stop(int cma, int pending)
+static void check_stop(int cma, int pending, int pair)
 {
     struct hevc_state_s state = {
         .stat = STAT_TIMER_ARM | STAT_VDEC_RUN | STAT_ISR_REG | STAT_VF_HOOK,
         .work = pending, .timeout_work = pending, .notify_work = pending, .set_clk_work = pending,
         .init_flag = 1, .first_sc_checked = 1,
     };
+    struct vdec_s vdec = { &state };
     session = &state;
     state.gvs = state.fw = &state;
     use_cma = cma;
     timer_stopped = irq_drained = local_released = canvas_released = 0;
     hw_stopped = workers_released = timed_out = 0;
+    if (pair) {
+        vh265_prepare_release(&vdec);
+        assert(!local_released && !canvas_released && workers_released == 4);
+        workers_released = 0;
+    }
     assert(!vmh265_stop(&state));
     assert(!state.stat && !state.gvs && !state.fw && !state.init_flag && !state.first_sc_checked);
     assert(timed_out == pending && canvas_released == cma);
@@ -116,10 +123,11 @@ static void check_stop(int cma, int pending)
 
 int main(void)
 {
-    check_stop(0, 0);
-    check_stop(0, 1);
-    check_stop(1, 0);
-    check_stop(1, 1);
+    check_stop(0, 0, 0);
+    check_stop(0, 1, 0);
+    check_stop(1, 0, 0);
+    check_stop(1, 1, 0);
+    check_stop(1, 1, 1);
     puts("PASS: HEVC retires timers, IRQs and playback work before freeing buffers; CMA canvas cleanup still runs");
 }
 ''')

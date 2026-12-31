@@ -1,0 +1,419 @@
+Subject: [E900] retire paired decoders before releasing shared input
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -2874,6 +2874,16 @@
+ 	}
+ }
+ 
++static bool vdec_force_pending_release(struct vdec_s *vdec)
++{
++	if (completion_done(&vdec->inactive_done))
++		return false;
++
++	vdec_stop_timed_out(vdec);
++	vdec_force_unlink(vdec_core, vdec);
++	return true;
++}
++
+ /* Return with dispatch excluded only when scheduler retirement is pending. */
+ static bool vdec_begin_release(struct vdec_s *vdec)
+ {
+@@ -2881,13 +2891,11 @@
+ 		return false;
+ 
+ 	mutex_lock(&vdec_dispatch_mutex);
+-	if (completion_done(&vdec->inactive_done)) {
++	if (!vdec_force_pending_release(vdec)) {
+ 		mutex_unlock(&vdec_dispatch_mutex);
+ 		return false;
+ 	}
+ 
+-	vdec_stop_timed_out(vdec);
+-	vdec_force_unlink(vdec_core, vdec);
+ 	return true;
+ }
+ 
+@@ -2921,15 +2929,8 @@
+ 	return;
+ }
+ 
+-/* vdec_create/init/release/destroy are applied to both dual running decoders
+- */
+-void vdec_release(struct vdec_s *vdec)
+-{
+-	bool dispatch_excluded;
+-	u32 wcount = 0;
+-	bool initialized = vdec->status != VDEC_STATUS_UNINITIALIZED;
+-
+-	//trace_vdec_release(vdec);/*DEBUG_TMP*/
++static void vdec_release_event(void)
++{
+ #ifdef VDEC_DEBUG_SUPPORT
+ 	if (step_mode) {
+ 		pr_info("VDEC_DEBUG: in step_mode, wait release\n");
+@@ -2940,9 +2941,11 @@
+ #endif
+ 	/* When release, userspace systemctl need this duration 0 event */
+ 	vframe_rate_uevent(0);
+-	dispatch_excluded = vdec_begin_release(vdec);
+-	if (initialized || dispatch_excluded)
+-		vdec_sync_routed_irqs(vdec_core);
++}
++
++static void vdec_unpublish(struct vdec_s *vdec)
++{
++	bool initialized = vdec->status != VDEC_STATUS_UNINITIALIZED;
+ 
+ 	if (initialized && vdec->vframe_provider.name) {
+ 		if (!vdec_single(vdec)) {
+@@ -2969,6 +2972,12 @@
+ 			vdec->vfm_map_id[0] = 0;
+ 		}
+ 	}
++}
++
++static void vdec_unregister(struct vdec_s *vdec, int remaining)
++{
++	u32 wcount = 0;
++	bool initialized = vdec->status != VDEC_STATUS_UNINITIALIZED;
+ 
+ 	while (vdec->irq_cnt > vdec->irq_thread_cnt) {
+ 		if ((wcount & 0x1f) == 0)
+@@ -2989,18 +2998,10 @@
+ #endif
+ 	vdec_fps_clear(vdec->id);
+ 	if ((initialized || vdec->cma_dev) &&
+-	    atomic_read(&vdec_core->vdec_nr) == 1)
++	    remaining && atomic_read(&vdec_core->vdec_nr) == remaining)
+ 		vdec_disable_DMC(vdec);
+ 	if (!IS_ERR_OR_NULL(vdec->dev))
+ 		platform_device_unregister(vdec->dev);
+-	if (dispatch_excluded) {
+-		mutex_unlock(&vdec_dispatch_mutex);
+-		up(&vdec_core->sem);
+-	}
+-
+-	if (vdec->vbuf.ops && !vdec->master)
+-		vdec->vbuf.ops->release(&vdec->vbuf);
+-
+ 
+ 	pr_debug("vdec_release instance %p, total %d id = %d\n", vdec,
+ 		atomic_read(&vdec_core->vdec_nr), vdec->id);
+@@ -3022,10 +3023,88 @@
+ 		inited_vcodec_num--;
+ 		mutex_unlock(&vdec_mutex);
+ 	}
+-
++}
++
++static void vdec_end_release(bool dispatch_excluded)
++{
++	if (dispatch_excluded) {
++		mutex_unlock(&vdec_dispatch_mutex);
++		up(&vdec_core->sem);
++	}
++}
++
++static void vdec_release_input(struct vdec_s *vdec)
++{
++	if (vdec->vbuf.ops && !vdec->master)
++		vdec->vbuf.ops->release(&vdec->vbuf);
++}
++
++void vdec_release(struct vdec_s *vdec)
++{
++	bool dispatch_excluded;
++	bool initialized = vdec->status != VDEC_STATUS_UNINITIALIZED;
++
++	vdec_release_event();
++	dispatch_excluded = vdec_begin_release(vdec);
++	if (initialized || dispatch_excluded)
++		vdec_sync_routed_irqs(vdec_core);
++	vdec_unpublish(vdec);
++	vdec_unregister(vdec, 1);
++	vdec_end_release(dispatch_excluded);
++	vdec_release_input(vdec);
+ 	vdec_destroy(vdec);
+ }
+ EXPORT_SYMBOL(vdec_release);
++
++static bool vdec_begin_pair_release(struct vdec_s *master, struct vdec_s *slave)
++{
++	bool forced;
++
++	if (!vdec_wait_disconnected(master))
++		return false;
++
++	mutex_lock(&vdec_dispatch_mutex);
++	forced = vdec_force_pending_release(master);
++	forced |= vdec_force_pending_release(slave);
++	if (!forced)
++		mutex_unlock(&vdec_dispatch_mutex);
++	return forced;
++}
++
++static void vdec_drain_codec(struct vdec_s *vdec)
++{
++	if (vdec->prepare_release) {
++		vdec->prepare_release(vdec);
++		vdec->prepare_release = NULL;
++	}
++}
++
++/* Both devices and the shared input belong to the same closing stream. */
++void vdec_release_pair(struct vdec_s *master)
++{
++	struct vdec_s *slave = master->slave;
++	bool dispatch_excluded;
++
++	if (!slave) {
++		vdec_release(master);
++		return;
++	}
++
++	vdec_release_event();
++	dispatch_excluded = vdec_begin_pair_release(master, slave);
++	vdec_sync_routed_irqs(vdec_core);
++	vdec_unpublish(master);
++	vdec_unpublish(slave);
++	vdec_drain_codec(master);
++	vdec_drain_codec(slave);
++	vdec_unregister(slave, 0);
++	vdec_unregister(master, 2);
++	vdec_end_release(dispatch_excluded);
++	vdec_release_input(master);
++	vdec_destroy(slave);
++	vdec_destroy(master);
++}
++EXPORT_SYMBOL(vdec_release_pair);
+ 
+ /* For dual running decoders, vdec_reset is only called with master vdec.
+  */
+--- a/drivers/frame_provider/decoder/utils/vdec.h
++++ b/drivers/frame_provider/decoder/utils/vdec.h
+@@ -332,6 +332,7 @@
+ 	void (*run)(struct vdec_s *vdec, unsigned long mask,
+ 			void (*callback)(struct vdec_s *, void *), void *);
+ 	void (*reset)(struct vdec_s *vdec);
++	void (*prepare_release)(struct vdec_s *vdec);
+ 	void (*dump_state)(struct vdec_s *vdec);
+ 	irqreturn_t (*irq_handler)(struct vdec_s *vdec, int irq);
+ 	irqreturn_t (*threaded_irq_handler)(struct vdec_s *vdec, int irq);
+@@ -525,6 +526,7 @@
+ extern int vdec_init(struct vdec_s *vdec, int is_4k);
+ 
+ extern void vdec_release(struct vdec_s *vdec);
++extern void vdec_release_pair(struct vdec_s *master);
+ 
+ extern int vdec_status(struct vdec_s *vdec, struct vdec_info *vstatus);
+ 
+--- a/drivers/stream_input/amports/amstream.c
++++ b/drivers/stream_input/amports/amstream.c
+@@ -615,7 +615,6 @@
+ 	  struct stream_buf_s *pbuf, int release_num)
+ {
+ 	struct vdec_s *vdec = priv->vdec;
+-	struct vdec_s *slave = NULL;
+ 
+ 	if (!vdec)
+ 		return;
+@@ -629,11 +628,7 @@
+ 		if (fcc_enable & 0x1)
+ 			amstream_fcc_release_one_slot(vdec);
+ #endif
+-		if (vdec->slave)
+-			slave = vdec->slave;
+-		vdec_release(vdec);
+-		if (slave)
+-			vdec_release(slave);
++		vdec_release_pair(vdec);
+ 		priv->vdec = NULL;
+ 	/*fallthrough*/
+ 	case 1:
+@@ -770,10 +765,7 @@
+ 
+ 	return 0;
+ err:
+-	if (vdec->slave)
+-		vdec_release(vdec->slave);
+-
+-	vdec_release(vdec);
++	vdec_release_pair(vdec);
+ 
+ 	priv->vdec = NULL;
+ 
+@@ -1920,7 +1912,6 @@
+ {
+ 	struct port_priv_s *priv = file->private_data;
+ 	struct stream_port_s *port = priv->port;
+-	struct vdec_s *slave = NULL;
+ 	if (vdec_get_debug_flags() & 0x10000000)
+ 		pr_info("%s, port type %d\n", __func__, port->type);
+ 
+@@ -1933,11 +1924,7 @@
+ 		amstream_port_release(priv);
+ 
+ 	if (priv->vdec) {
+-		if (priv->vdec->slave)
+-			slave = priv->vdec->slave;
+-		vdec_release(priv->vdec);
+-		if (slave)
+-			vdec_release(slave);
++		vdec_release_pair(priv->vdec);
+ 		priv->vdec = NULL;
+ 	}
+ 
+--- a/drivers/amvdec_ports/aml_vcodec_adapt.c
++++ b/drivers/amvdec_ports/aml_vcodec_adapt.c
+@@ -278,9 +278,7 @@
+ 
+ 	slave = vdec->slave;
+ 	if (adapt->decoder_init_started) {
+-		vdec_release(vdec);
+-		if (slave)
+-			vdec_release(slave);
++		vdec_release_pair(vdec);
+ 	} else {
+ 		if (slave)
+ 			vdec_destroy(slave);
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -13566,7 +13566,7 @@
+ }
+ 
+ 
+-static int vmh265_stop(struct hevc_state_s *hevc)
++static void vmh265_stop_sources(struct hevc_state_s *hevc)
+ {
+ 	if (hevc->stat & STAT_TIMER_ARM) {
+ 		del_timer_sync(&hevc->timer);
+@@ -13580,6 +13580,29 @@
+ 		vdec_free_irq(VDEC_IRQ_0, (void *)hevc);
+ 		hevc->stat &= ~STAT_ISR_REG;
+ 	}
++
++}
++
++static void vmh265_drain_work(struct hevc_state_s *hevc)
++{
++	/* The timeout worker can queue decode work before it exits. */
++	cancel_work_sync(&hevc->timeout_work);
++	cancel_work_sync(&hevc->work);
++	cancel_work_sync(&hevc->notify_work);
++	cancel_work_sync(&hevc->set_clk_work);
++}
++
++static void vh265_prepare_release(struct vdec_s *vdec)
++{
++	struct hevc_state_s *hevc = vdec->private;
++
++	vmh265_stop_sources(hevc);
++	vmh265_drain_work(hevc);
++}
++
++static int vmh265_stop(struct hevc_state_s *hevc)
++{
++	vmh265_stop_sources(hevc);
+ 
+ 	if (hevc->stat & STAT_VF_HOOK) {
+ 		if (fr_hint_status == VDEC_HINTED)
+@@ -13591,12 +13614,7 @@
+ 		hevc->stat &= ~STAT_VF_HOOK;
+ 	}
+ 
+-	/* The timeout worker can queue decode work before it exits. */
+-	cancel_work_sync(&hevc->timeout_work);
+-	cancel_work_sync(&hevc->work);
+-	cancel_work_sync(&hevc->notify_work);
+-	cancel_work_sync(&hevc->set_clk_work);
+-
++	vmh265_drain_work(hevc);
+ 	hevc_local_uninit(hevc);
+ 
+ 	if (hevc->gvs)
+@@ -15338,6 +15356,7 @@
+ 		vdec_core_request(pdata, CORE_MASK_VDEC_1 | CORE_MASK_HEVC
+ 					| CORE_MASK_COMBINE);
+ 
++	pdata->prepare_release = vh265_prepare_release;
+ 	return 0;
+ 
+ release_buffers:
+--- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
++++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
+@@ -10537,6 +10537,8 @@
+ 	return 0;
+ }
+ 
++static void vh264_prepare_release(struct vdec_s *vdec);
++
+ static int ammvdec_h264_probe(struct platform_device *pdev)
+ {
+ 	struct vdec_s *pdata = *(struct vdec_s **)pdev->dev.platform_data;
+@@ -10910,6 +10912,7 @@
+ 	display_frame_count[DECODE_ID(hw)] = 0;
+ 	decode_frame_count[DECODE_ID(hw)] = 0;
+ 	hw->dpb.without_display_mode = without_display_mode;
++	pdata->prepare_release = vh264_prepare_release;
+ 
+ 	return 0;
+ }
+@@ -10939,14 +10942,9 @@
+ 	vdec_timeline_put(sync);
+ }
+ 
+-static int ammvdec_h264_remove(struct platform_device *pdev)
+-{
+-	struct vdec_h264_hw_s *hw =
+-		(struct vdec_h264_hw_s *)
+-		(((struct vdec_s *)(platform_get_drvdata(pdev)))->private);
+-	int i;
+-
+-	struct vdec_s *vdec = hw_to_vdec(hw);
++static void vh264_prepare_release(struct vdec_s *vdec)
++{
++	struct vdec_h264_hw_s *hw = vdec->private;
+ 
+ 	if (vdec->next_status == VDEC_STATUS_DISCONNECTED
+ 				&& (vdec->status == VDEC_STATUS_ACTIVE)) {
+@@ -10959,15 +10957,36 @@
+ 				msecs_to_jiffies(1000));  /* wait for work done */
+ 	}
+ 
+-	for (i = 0; i < BUFSPEC_POOL_SIZE; i++)
+-		release_aux_data(hw, i);
+-
+ 	atomic_set(&hw->vh264_active, 0);
+ 
+ 	if (hw->stat & STAT_TIMER_ARM) {
+ 		del_timer_sync(&hw->check_timer);
+ 		hw->stat &= ~STAT_TIMER_ARM;
+ 	}
++
++	cancel_work_sync(&hw->timeout_work);
++	cancel_work_sync(&hw->work);
++	cancel_work_sync(&hw->notify_work);
++#ifdef MH264_USERDATA_ENABLE
++	cancel_work_sync(&hw->user_data_ready_work);
++#endif
++}
++
++static int ammvdec_h264_remove(struct platform_device *pdev)
++{
++	struct vdec_h264_hw_s *hw =
++		(struct vdec_h264_hw_s *)
++		(((struct vdec_s *)(platform_get_drvdata(pdev)))->private);
++	int i;
++
++	struct vdec_s *vdec = hw_to_vdec(hw);
++
++	/* Paired close already drained both codecs before either remove. */
++	if (vdec->prepare_release)
++		vh264_prepare_release(vdec);
++
++	for (i = 0; i < BUFSPEC_POOL_SIZE; i++)
++		release_aux_data(hw, i);
+ 
+ 	vh264_stop(hw);
+ #ifdef MH264_USERDATA_ENABLE
