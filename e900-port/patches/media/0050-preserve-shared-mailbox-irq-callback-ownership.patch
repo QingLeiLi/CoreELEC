@@ -1,0 +1,191 @@
+Subject: [E900] preserve shared mailbox IRQ callback ownership
+
+--- a/drivers/frame_provider/decoder/utils/vdec.c
++++ b/drivers/frame_provider/decoder/utils/vdec.c
+@@ -3321,12 +3321,42 @@
+ 	up(&core->sem);
+ }
+ 
++static DEFINE_SPINLOCK(vdec_irq_callback_lock);
++
++static irq_handler_t vdec_get_irq_callback(struct vdec_isr_context_s *c,
++					   bool threaded, void **owner)
++{
++	unsigned long flags;
++	irq_handler_t callback;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	callback = threaded ? c->dev_threaded_isr : c->dev_isr;
++	*owner = c->dev_id;
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++	return callback;
++}
++
++static void vdec_set_irq_callbacks(struct vdec_isr_context_s *c,
++				   irq_handler_t handler, irq_handler_t thread_fn,
++				   void *owner)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	c->dev_isr = handler;
++	c->dev_threaded_isr = thread_fn;
++	c->dev_id = owner;
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++}
++
+ static irqreturn_t vdec_isr(int irq, void *dev_id)
+ {
+ 	struct vdec_isr_context_s *c =
+ 		(struct vdec_isr_context_s *)dev_id;
+ 	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
+ 	irqreturn_t ret = IRQ_HANDLED;
++	irq_handler_t callback;
++	void *owner;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+ 		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
+@@ -3337,8 +3367,9 @@
+ 			vdec = NULL;
+ 	}
+ 
+-	if (c->dev_isr) {
+-		ret = c->dev_isr(irq, c->dev_id);
++	callback = vdec_get_irq_callback(c, false, &owner);
++	if (callback) {
++		ret = callback(irq, owner);
+ 		goto isr_done;
+ 	}
+ 
+@@ -3380,6 +3411,8 @@
+ 		(struct vdec_isr_context_s *)dev_id;
+ 	struct vdec_s *vdec = READ_ONCE(vdec_core->last_vdec);
+ 	irqreturn_t ret = IRQ_HANDLED;
++	irq_handler_t callback;
++	void *owner;
+ 
+ 	if (vdec_core->parallel_dec == 1) {
+ 		if (irq == vdec_core->isr_context[VDEC_IRQ_0].irq)
+@@ -3390,8 +3423,9 @@
+ 			vdec = NULL;
+ 	}
+ 
+-	if (c->dev_threaded_isr) {
+-		ret = c->dev_threaded_isr(irq, c->dev_id);
++	callback = vdec_get_irq_callback(c, true, &owner);
++	if (callback) {
++		ret = callback(irq, owner);
+ 		goto thread_isr_done;
+ 	}
+ 	if (!vdec)
+@@ -4792,9 +4826,8 @@
+ 		}
+ 
+ 		vdec_core->isr_context[num].irq = res_irq;
+-		vdec_core->isr_context[num].dev_isr = handler;
+-		vdec_core->isr_context[num].dev_threaded_isr = thread_fn;
+-		vdec_core->isr_context[num].dev_id = dev;
++		vdec_set_irq_callbacks(&vdec_core->isr_context[num], handler,
++				       thread_fn, dev);
+ 
+ 		ret = request_threaded_irq(res_irq,
+ 			vdec_isr,
+@@ -4805,17 +4838,15 @@
+ 
+ 		if (ret) {
+ 			vdec_core->isr_context[num].irq = -1;
+-			vdec_core->isr_context[num].dev_isr = NULL;
+-			vdec_core->isr_context[num].dev_threaded_isr = NULL;
+-			vdec_core->isr_context[num].dev_id = NULL;
++			vdec_set_irq_callbacks(&vdec_core->isr_context[num], NULL,
++					       NULL, NULL);
+ 
+ 			pr_err("vdec irq register error for %s.\n", devname);
+ 			return -EIO;
+ 		}
+ 	} else {
+-		vdec_core->isr_context[num].dev_isr = handler;
+-		vdec_core->isr_context[num].dev_threaded_isr = thread_fn;
+-		vdec_core->isr_context[num].dev_id = dev;
++		vdec_set_irq_callbacks(&vdec_core->isr_context[num], handler,
++				       thread_fn, dev);
+ 	}
+ 
+ 	return ret;
+@@ -4838,18 +4869,28 @@
+ 
+ void vdec_free_irq(enum vdec_irq_num num, void *dev)
+ {
++	struct vdec_isr_context_s *c;
++	unsigned long flags;
++	int irq;
++
+ 	if (num >= VDEC_IRQ_MAX) {
+ 		pr_err("[%s] request irq error, irq num too big!", __func__);
+ 		return;
+ 	}
+-	/*
+-	 *assume amrisc is stopped already and there is no mailbox interrupt
+-	 * when we reset pointers here.
+-	 */
+-	vdec_core->isr_context[num].dev_isr = NULL;
+-	vdec_core->isr_context[num].dev_threaded_isr = NULL;
+-	vdec_core->isr_context[num].dev_id = NULL;
+-	synchronize_irq(vdec_core->isr_context[num].irq);
++
++	c = &vdec_core->isr_context[num];
++	spin_lock_irqsave(&vdec_irq_callback_lock, flags);
++	if (c->dev_id == dev) {
++		c->dev_isr = NULL;
++		c->dev_threaded_isr = NULL;
++		c->dev_id = NULL;
++	}
++	spin_unlock_irqrestore(&vdec_irq_callback_lock, flags);
++
++	/* Scheduler-routed callers still need to drain an in-flight handler. */
++	irq = READ_ONCE(c->irq);
++	if (irq >= 0)
++		synchronize_irq(irq);
+ }
+ EXPORT_SYMBOL(vdec_free_irq);
+ 
+@@ -5802,9 +5843,8 @@
+ 			free_irq(vdec_core->isr_context[i].irq,
+ 				&vdec_core->isr_context[i]);
+ 			vdec_core->isr_context[i].irq = -1;
+-			vdec_core->isr_context[i].dev_isr = NULL;
+-			vdec_core->isr_context[i].dev_threaded_isr = NULL;
+-			vdec_core->isr_context[i].dev_id = NULL;
++			vdec_set_irq_callbacks(&vdec_core->isr_context[i], NULL,
++					       NULL, NULL);
+ 		}
+ 	}
+ }
+--- a/drivers/frame_provider/decoder/avs_multi/avs_multi.c
++++ b/drivers/frame_provider/decoder/avs_multi/avs_multi.c
+@@ -246,7 +246,6 @@
+ static int vavs_vf_states(struct vframe_states *states, void *);
+ static int vavs_event_cb(int type, void *data, void *private_data);
+ 
+-static const char vavs_dec_id[] = "vavs-dev";
+ 
+ #define PROVIDER_NAME   "decoder.avs"
+ static DEFINE_SPINLOCK(lock);
+@@ -2422,7 +2421,7 @@
+ 	}
+ 
+ 	if (hw->stat & STAT_ISR_REG) {
+-		vdec_free_irq(VDEC_IRQ_1, (void *)vavs_dec_id);
++		vdec_free_irq(VDEC_IRQ_1, (void *)hw);
+ 		hw->stat &= ~STAT_ISR_REG;
+ 	}
+ 
+@@ -4728,7 +4727,7 @@
+ 	}
+ 
+ 	if (hw->stat & STAT_ISR_REG) {
+-		vdec_free_irq(VDEC_IRQ_1, (void *)vavs_dec_id);
++		vdec_free_irq(VDEC_IRQ_1, (void *)hw);
+ 		hw->stat &= ~STAT_ISR_REG;
+ 	}
+ 
