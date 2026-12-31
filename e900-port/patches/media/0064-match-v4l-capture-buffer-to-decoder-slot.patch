@@ -1,0 +1,190 @@
+Subject: [E900] select V4L2 capture slots by their buffer index
+
+--- a/drivers/frame_provider/decoder/h265/vh265.c
++++ b/drivers/frame_provider/decoder/h265/vh265.c
+@@ -6400,7 +6400,7 @@
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+-			pic = hevc->m_PIC[i];
++			pic = index < MAX_REF_PIC_NUM ? hevc->m_PIC[index] : NULL;
+ 			if (pic && (pic->index != -1) &&
+ 				(pic->output_mark == 0) &&
+ 				(pic->referenced == 0) &&
+@@ -6413,17 +6413,19 @@
+ 			}
+ 			break;
+ 		case V4L_CAP_BUFF_IN_M2M:
++			if (index >= MAX_REF_PIC_NUM)
++				return NULL;
+ 			pic = hevc->m_PIC[index];
++			if (!pic || pic->index == -1)
++				return NULL;
+ 			pic->width = hevc->pic_w;
+ 			pic->height = hevc->pic_h;
+-			if (pic->index != -1) {
+-				/* Do not advance to the next slot without a dequeue. */
+-				if (v4l_alloc_buf(hevc, pic))
+-					return NULL;
+-				v4l_config_pic(hevc, pic);
+-				init_pic_list_hw(hevc);
+-				new_pic = pic;
+-			}
++			/* Do not advance to the next slot without a dequeue. */
++			if (v4l_alloc_buf(hevc, pic))
++				return NULL;
++			v4l_config_pic(hevc, pic);
++			init_pic_list_hw(hevc);
++			new_pic = pic;
+ 			break;
+ 		default:
+ 			pr_err("v4l buffer state err %d.\n", state);
+--- a/drivers/frame_provider/decoder/vp9/vvp9.c
++++ b/drivers/frame_provider/decoder/vp9/vvp9.c
+@@ -2389,15 +2389,19 @@
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+-			pic = &frame_bufs[i].buf;
+-			if ((frame_bufs[i].ref_count == 0) &&
++			if (index >= FRAME_BUFFERS)
++				break;
++			pic = &frame_bufs[index].buf;
++			if ((frame_bufs[index].ref_count == 0) &&
+ 				(pic->vf_ref == 0) &&
+ 				(pic->index != -1) &&
+ 				pic->cma_alloc_addr) {
+-				idx = i;
++				idx = index;
+ 			}
+ 			break;
+ 		case V4L_CAP_BUFF_IN_M2M:
++			if (index >= FRAME_BUFFERS)
++				goto unlock;
+ 			pic = &frame_bufs[index].buf;
+ 			pic->y_crop_width = pbi->frame_width;
+ 			pic->y_crop_height = pbi->frame_height;
+@@ -2405,6 +2409,8 @@
+ 				set_canvas(pbi, pic);
+ 				init_pic_list_hw(pbi);
+ 				idx = index;
++			} else {
++				goto unlock;
+ 			}
+ 			break;
+ 		default:
+@@ -2418,6 +2424,7 @@
+ 		}
+ 	}
+ 
++unlock:
+ 	unlock_buffer_pool(cm->buffer_pool, flags);
+ 
+ 	return idx;
+--- a/drivers/frame_provider/decoder/vav1/vav1.c
++++ b/drivers/frame_provider/decoder/vav1/vav1.c
+@@ -1507,18 +1507,17 @@
+ 	}
+ }
+ 
+-static int get_free_fb_idx(AV1_COMMON *cm)
+-{
++static int get_free_fb_idx(struct AV1HW_s *hw)
++{
++	struct RefCntBuffer_s *const frame_bufs = hw->common.buffer_pool->frame_bufs;
+ 	int i;
+-	RefCntBuffer *const frame_bufs = cm->buffer_pool->frame_bufs;
+-
+-	for (i = 0; i < FRAME_BUFFERS; ++i) {
+-		if (frame_bufs[i].ref_count == 0
+-			&& frame_bufs[i].buf.vf_ref == 0)
+-			break;
+-	}
+-
+-	return i;
++
++	for (i = 0; i < hw->used_buf_num; ++i)
++		if (frame_bufs[i].ref_count == 0 && frame_bufs[i].buf.vf_ref == 0 &&
++		    frame_bufs[i].buf.index != -1 && !frame_bufs[i].buf.cma_alloc_addr)
++			return i;
++
++	return INVALID_IDX;
+ }
+ 
+ static int v4l_get_free_fb(struct AV1HW_s *hw)
+@@ -1540,24 +1539,30 @@
+ 
+ 		switch (state) {
+ 		case V4L_CAP_BUFF_IN_DEC:
+-			pic = &frame_bufs[i].buf;
+-			if ((frame_bufs[i].ref_count == 0) &&
+-				(pic->vf_ref == 0) &&
+-				(pic->index != -1) &&
+-				pic->cma_alloc_addr) {
+-				free_pic = pic;
++			for (idx = 0; idx < hw->used_buf_num; ++idx) {
++				pic = &frame_bufs[idx].buf;
++				if (hw->buffer_wrap[idx] == (int)index &&
++				    frame_bufs[idx].ref_count == 0 &&
++				    pic->vf_ref == 0 && pic->index != -1 &&
++				    pic->cma_alloc_addr) {
++					free_pic = pic;
++					break;
++				}
+ 			}
+ 			break;
+ 		case V4L_CAP_BUFF_IN_M2M:
+-			idx = get_free_fb_idx(cm);
++			idx = get_free_fb_idx(hw);
++			if (idx == INVALID_IDX)
++				goto unlock;
+ 			pic = &frame_bufs[idx].buf;
+ 			pic->y_crop_width = hw->frame_width;
+ 			pic->y_crop_height = hw->frame_height;
+-			hw->buffer_wrap[idx] = index;
+ 			if (!v4l_alloc_and_config_pic(hw, pic)) {
+ 				set_canvas(hw, pic);
+ 				init_pic_list_hw(hw);
+ 				free_pic = pic;
++			} else {
++				goto unlock;
+ 			}
+ 			break;
+ 		default:
+@@ -1566,11 +1571,11 @@
+ 		}
+ 
+ 		if (free_pic) {
+-			if (frame_bufs[i].buf.use_external_reference_buffers) {
++			if (frame_bufs[idx].buf.use_external_reference_buffers) {
+ 				// If this frame buffer's y_buffer, u_buffer, and v_buffer point to the
+ 				// external reference buffers. Restore the buffer pointers to point to the
+ 				// internally allocated memory.
+-				PIC_BUFFER_CONFIG *ybf = &frame_bufs[i].buf;
++				PIC_BUFFER_CONFIG *ybf = &frame_bufs[idx].buf;
+ 
+ 				ybf->y_buffer = ybf->store_buf_adr[0];
+ 				ybf->u_buffer = ybf->store_buf_adr[1];
+@@ -1578,11 +1583,12 @@
+ 				ybf->use_external_reference_buffers = 0;
+ 			}
+ 
+-			frame_bufs[i].ref_count = 1;
++			frame_bufs[idx].ref_count = 1;
+ 			break;
+ 		}
+ 	}
+ 
++unlock:
+ 	unlock_buffer_pool(cm->buffer_pool, flags);
+ 
+ 	return free_pic ? free_pic->index : INVALID_IDX;
+@@ -2912,6 +2918,8 @@
+ 		return ret;
+ 	}
+ 
++	hw->buffer_wrap[i] = fb->buf_idx;
++
+ 	if (hw->mmu_enable) {
+ 		hw->m_BUF[i].header_addr = decoder_bmmu_box_get_phy_addr(
+ 			hw->bmmu_box, HEADER_BUFFER_IDX(hw->buffer_wrap[i]));
