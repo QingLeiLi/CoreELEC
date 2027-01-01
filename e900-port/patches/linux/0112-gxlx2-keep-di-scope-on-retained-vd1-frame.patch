@@ -1,0 +1,281 @@
+Subject: [E900] keep one VD1 scope owner during legacy DI retained-frame handoff
+
+--- a/include/linux/amlogic/media/registers/e900_debug.h
++++ b/include/linux/amlogic/media/registers/e900_debug.h
+@@ -121,7 +121,20 @@
+ {
+ 	return e900_playback_selected(reg);
+ }
++/* Marks refer to unpublished entries in a single normal VSYNC table. */
++struct e900_scope_mark {
++	int handle;
++	int count;
++	u32 epoch;
++};
++
+ #if IS_REACHABLE(CONFIG_AMLOGIC_MEDIA_RDMA)
++void e900_rdma_scope_mark(int handle, struct e900_scope_mark *mark);
++void e900_rdma_keep_di_scope(const struct e900_scope_mark *start,
++	const struct e900_scope_mark *end, const struct e900_scope_mark *di);
++void e900_vsync_scope_mark(struct e900_scope_mark *mark);
++void e900_vsync_keep_di_scope(const struct e900_scope_mark *start,
++	const struct e900_scope_mark *end, const struct e900_scope_mark *di);
+ void e900_playback_note(u32 source, u32 kind, u32 session,
+ 			 u32 batch, u32 handle, u32 reg, u32 value, u32 aux);
+ u32 e900_playback_begin(u32 source, u32 handle, u32 trigger, u32 total);
+@@ -138,6 +151,12 @@
+ static inline u32 e900_playback_begin(u32 source, u32 handle,
+ 				      u32 trigger, u32 total) { (void)source; (void)handle; (void)trigger; (void)total; return 0; }
+ static inline bool e900_playback_active(void) { return false; }
++static inline void e900_vsync_scope_mark(struct e900_scope_mark *mark)
++{
++	mark->handle = 0;
++}
++static inline void e900_vsync_keep_di_scope(const struct e900_scope_mark *start,
++	const struct e900_scope_mark *end, const struct e900_scope_mark *di) { }
+ static inline bool e900_playback_batch_valid(u32 batch) { (void)batch; return false; }
+ static inline bool e900_playback_sample_available(void) { return false; }
+ static inline bool e900_playback_sample_take(void) { return false; }
+--- a/drivers/amlogic/media/common/rdma/rdma.c
++++ b/drivers/amlogic/media/common/rdma/rdma.c
+@@ -341,6 +341,24 @@
+ }
+ EXPORT_SYMBOL(VSYNC_RD_MPEG_REG);
+ 
++void e900_vsync_scope_mark(struct e900_scope_mark *mark)
++{
++	mark->handle = 0;
++	if (!IS_ENABLED(CONFIG_AML_VSYNC_FIQ_ENABLE) &&
++	    (cur_enable[VSYNC_RDMA] & 0xf))
++		e900_rdma_scope_mark(vsync_rdma_handle[VSYNC_RDMA], mark);
++}
++EXPORT_SYMBOL(e900_vsync_scope_mark);
++
++void e900_vsync_keep_di_scope(const struct e900_scope_mark *start,
++	const struct e900_scope_mark *end, const struct e900_scope_mark *di)
++{
++	if ((cur_enable[VSYNC_RDMA] & 0xf) &&
++	    start->handle == vsync_rdma_handle[VSYNC_RDMA])
++		e900_rdma_keep_di_scope(start, end, di);
++}
++EXPORT_SYMBOL(e900_vsync_keep_di_scope);
++
+ int VSYNC_WR_MPEG_REG(u32 adr, u32 val)
+ {
+ 	int enable_ = cur_enable[VSYNC_RDMA] & 0xf;
+--- a/drivers/amlogic/media/common/rdma/rdma_mgr.c
++++ b/drivers/amlogic/media/common/rdma/rdma_mgr.c
+@@ -112,6 +112,7 @@
+ 	u32 *rdma_table_addr;
+ 	u32 rdma_table_phy_addr;
+ 	int rdma_item_count;
++	u32 scope_epoch;
+ 	int rdma_write_count;
+ 	unsigned char keep_buf;
+ 	unsigned char used;
+@@ -297,6 +298,7 @@
+ 	if (i < RDMA_NUM) {
+ 		info->rdma_ins[i].not_process = 0;
+ 		info->rdma_ins[i].op_arg = op_arg;
++		info->rdma_ins[i].scope_epoch++;
+ 		info->rdma_ins[i].rdma_item_count = 0;
+ 		info->rdma_ins[i].rdma_write_count = 0;
+ 		if (info->rdma_ins[i].rdma_table_size == 0) {
+@@ -642,6 +644,7 @@
+ 		}
+ 		ret = 1;
+ 	}
++	ins->scope_epoch++;
+ 	ins->rdma_item_count = 0;
+ 	spin_unlock_irqrestore(&rdma_lock, flags);
+ 
+@@ -673,6 +676,7 @@
+ 		ins->rdma_regadr->trigger_mask_reg,
+ 		0, ins->rdma_regadr->trigger_mask_reg_bitpos,
+ 		rdma_meson_dev.trigger_mask_len);
++	ins->scope_epoch++;
+ 	ins->rdma_item_count = 0;
+ 	ins->rdma_write_count = 0;
+ 	spin_unlock_irqrestore(&rdma_lock, flags);
+@@ -850,6 +854,111 @@
+ 	}
+ }
+ 
++/* Legacy VD1 IF0 Canvas and picture-zero scope register bank. */
++#define E900_DI_CANVAS0	0x1a51U
++#define E900_DI_SCOPE_X	0x1a53U
++#define E900_DI_SCOPE_Y	0x1a54U
++#define E900_DI_SCOPE_LAST	0x1a56U
++
++/* The caller supplies distinct ranges from primary render and DI post.
++ * Keep the complete DI tuple in its original position and preserve the
++ * order and values of all other writes.
++ */
++static int e900_keep_di_scope(u32 *table, int count, int start, int end, int di)
++{
++	unsigned int seen = 0;
++	int i, j, found = -1, out;
++
++	if (start < 0 || start >= end || end > di || di >= count)
++		return count;
++
++	for (i = start; i < end; i++) {
++		u32 reg = table[2 * i];
++		unsigned int bit;
++
++		if (reg < E900_DI_SCOPE_X || reg > E900_DI_SCOPE_LAST)
++			continue;
++		bit = 1U << (reg - E900_DI_SCOPE_X);
++		if (seen & bit)
++			return count;
++		if (reg == E900_DI_SCOPE_Y && table[2 * i + 1] != (1079U << 16))
++			return count;
++		seen |= bit;
++	}
++	if (seen != 0xf)
++		return count;
++
++	for (i = end; i < count; i++) {
++		u32 reg = table[2 * i];
++
++		if (reg < E900_DI_SCOPE_X || reg > E900_DI_SCOPE_LAST)
++			continue;
++		if (found >= 0 || i <= di || i + 3 >= count ||
++		    table[2 * (i - 1)] != E900_DI_CANVAS0 ||
++		    table[2 * i + 3] != (539U << 16))
++			return count;
++		for (j = 0; j < 4; j++)
++			if (table[2 * (i + j)] != E900_DI_SCOPE_X + j)
++				return count;
++		found = i;
++		i += 3;
++	}
++	if (found < 0)
++		return count;
++
++	out = start;
++	for (i = start; i < count; i++) {
++		u32 reg = table[2 * i];
++
++		if (i < end && reg >= E900_DI_SCOPE_X &&
++		    reg <= E900_DI_SCOPE_LAST)
++			continue;
++		table[2 * out] = reg;
++		table[2 * out + 1] = table[2 * i + 1];
++		out++;
++	}
++	return out;
++}
++
++void e900_rdma_scope_mark(int handle, struct e900_scope_mark *mark)
++{
++	struct rdma_instance_s *ins;
++	unsigned long flags;
++
++	if (handle <= 0 || handle >= RDMA_NUM || !is_meson_gxlx2_cpu())
++		return;
++	spin_lock_irqsave(&rdma_lock, flags);
++	ins = &rdma_info.rdma_ins[handle];
++	if (ins->op && ins->reg_buf && ins->rdma_table_size) {
++		mark->handle = handle;
++		mark->count = ins->rdma_item_count;
++		mark->epoch = ins->scope_epoch;
++	}
++	spin_unlock_irqrestore(&rdma_lock, flags);
++}
++EXPORT_SYMBOL(e900_rdma_scope_mark);
++
++void e900_rdma_keep_di_scope(const struct e900_scope_mark *start,
++	const struct e900_scope_mark *end, const struct e900_scope_mark *di)
++{
++	int handle = start->handle;
++	struct rdma_instance_s *ins;
++	unsigned long flags;
++
++	if (handle <= 0 || handle >= RDMA_NUM || end->handle != handle ||
++	    di->handle != handle || !is_meson_gxlx2_cpu())
++		return;
++	spin_lock_irqsave(&rdma_lock, flags);
++	ins = &rdma_info.rdma_ins[handle];
++	if (ins->op && ins->reg_buf && ins->rdma_table_size &&
++	    start->epoch == ins->scope_epoch && end->epoch == ins->scope_epoch &&
++	    di->epoch == ins->scope_epoch)
++		ins->rdma_item_count = e900_keep_di_scope(ins->reg_buf,
++			ins->rdma_item_count, start->count, end->count, di->count);
++	spin_unlock_irqrestore(&rdma_lock, flags);
++}
++EXPORT_SYMBOL(e900_rdma_keep_di_scope);
++
+ /* E900 queue boundary: append a CPU submission to the manager table. The
+  * existing overflow path directly replays queued writes; therefore a stalled
+  * completion IRQ can coexist with occasional register/pixel changes. The
+@@ -886,6 +995,7 @@
+ 		for (i = 0; i < ins->rdma_item_count; i++)
+ 			WRITE_VCBUS_REG(ins->reg_buf[i << 1],
+ 				ins->reg_buf[(i << 1) + 1]);
++		ins->scope_epoch++;
+ 		ins->rdma_item_count = 0;
+ 		ins->rdma_write_count = 0;
+ 		ins->reg_buf[ins->rdma_item_count << 1] = adr;
+--- a/drivers/amlogic/media/video_sink/video.c
++++ b/drivers/amlogic/media/video_sink/video.c
+@@ -19,6 +19,7 @@
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ #include <linux/amlogic/media/registers/e900_debug.h>
++#include <linux/amlogic/cpu_version.h>
+ #include <linux/spinlock.h>
+ #include <linux/interrupt.h>
+ #include <linux/fs.h>
+@@ -4654,6 +4655,8 @@
+ 	int enc_line;
+ 	int enc_line_start = 0;
+ 	unsigned char frame_par_di_set = 0;
++	struct e900_scope_mark kept_start = { 0 }, kept_end, kept_di;
++	struct vframe_s *kept_scope = NULL;
+ 	s32 vout_type;
+ 	struct vframe_s *vf;
+ 	bool show_nosync = false;
+@@ -6540,7 +6543,19 @@
+ 	}
+ 
+ 	/* filter setting management */
++	if (is_meson_gxlx2_cpu() && !vd_layer[0].vd1_vd2_mux &&
++	    !vd_layer[0].switch_vf && vd_layer[0].new_vpp_setting &&
++	    vd_layer[0].dispbuf && is_local_vf(vd_layer[0].dispbuf) &&
++	    vd_layer[0].dispbuf->process_fun &&
++	    !(vd_layer[0].dispbuf->type & VIDTYPE_COMPRESS) &&
++	    vd_layer[0].dispbuf->width == 1920 &&
++	    vd_layer[0].dispbuf->height == 1080) {
++		kept_scope = vd_layer[0].dispbuf;
++		e900_vsync_scope_mark(&kept_start);
++	}
+ 	frame_par_di_set = primary_render_frame(&vd_layer[0]);
++	if (kept_start.handle)
++		e900_vsync_scope_mark(&kept_end);
+ 	pip_render_frame(&vd_layer[1]);
+ 	video_secure_set();
+ 
+@@ -6640,7 +6655,11 @@
+ 				di_post_vf->index, E900_PB_KEPT_DI_POST,
+ 				vd_layer[0].start_y_lines,
+ 				vd_layer[0].end_y_lines);
+-		if (cur_frame_par)
++		if (cur_frame_par) {
++			bool keep_scope = kept_start.handle && di_post_vf == kept_scope;
++
++			if (keep_scope)
++				e900_vsync_scope_mark(&kept_di);
+ 			di_post_vf->process_fun(
+ 				di_post_vf->private_data,
+ 				vd_layer[0].start_x_lines |
+@@ -6650,6 +6669,9 @@
+ 				vd_layer[0].start_y_lines,
+ 				vd_layer[0].end_y_lines,
+ 				di_post_vf);
++			if (keep_scope)
++				e900_vsync_keep_di_scope(&kept_start, &kept_end, &kept_di);
++		}
+ 		di_post_process_done = true;
+ 	}
+ 

@@ -3,6 +3,24 @@
   "meaning": "Existing selector debt baseline plus centralized DI/VPP change. Presence is not hardware validation. New or changed CPU dispatch requires review; see CPU-DISPATCH-AUDIT-20261205.md.",
   "entries": [
     {
+      "patch": "linux/0112-gxlx2-keep-di-scope-on-retained-vd1-frame.patch",
+      "path": "drivers/amlogic/media/common/rdma/rdma_mgr.c",
+      "code": "if(handle<=0||handle>=RDMA_NUM||!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0112-gxlx2-keep-di-scope-on-retained-vd1-frame.patch",
+      "path": "drivers/amlogic/media/common/rdma/rdma_mgr.c",
+      "code": "di->handle!=handle||!is_meson_gxlx2_cpu())",
+      "count": 1
+    },
+    {
+      "patch": "linux/0112-gxlx2-keep-di-scope-on-retained-vd1-frame.patch",
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "code": "if(is_meson_gxlx2_cpu()&&!vd_layer[0].vd1_vd2_mux&&",
+      "count": 1
+    },
+    {
       "patch": "linux/0001-gxlx2-identity.patch",
       "path": "include/linux/amlogic/cpu_version.h",
       "code": "#defineMESON_CPU_MAJOR_ID_GXLX20x2A",

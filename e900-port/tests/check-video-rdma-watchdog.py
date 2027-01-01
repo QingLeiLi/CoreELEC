@@ -84,6 +84,7 @@ typedef unsigned u32;
 struct rdma_instance_s {
     int rdma_table_size;
     int rdma_item_count;
+    u32 scope_epoch;
     int rdma_write_count;
     u32 *reg_buf;
     const void *op;

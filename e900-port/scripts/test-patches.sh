@@ -161,6 +161,7 @@ checks=(
   check-playback-timeline
   check-playback-osd-table
   check-playback-audit
+  check-kept-di-scope
   check-playback-session
   check-iptv-events
   check-vd1-call-boundaries

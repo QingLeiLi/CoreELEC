@@ -62,7 +62,7 @@ static void wr(u32 r,u32 v,u32 s,u32 l){assert(hw_calls<10000);calls[hw_calls++]
 #define WRITE_VCBUS_REG(r,v) wr(r,v,0,32)
 #define WRITE_VCBUS_REG_BITS(r,v,s,l) wr(r,v,s,l)
 #define pr_info(...) ((void)0)
-'''+''.join(struct(old,n)+'\n' for n in ['rdma_regadr_s','rdma_instance_s','rdma_conflict_regs_s','rdma_device_info'])+r'''
+'''+''.join(struct(new,n)+'\n' for n in ['rdma_regadr_s','rdma_instance_s','rdma_conflict_regs_s','rdma_device_info'])+r'''
 static struct rdma_device_info rdma_info;
 static struct rdma_device_data_s rdma_meson_dev;
 static unsigned debug_flag;static int rdma_lock;
