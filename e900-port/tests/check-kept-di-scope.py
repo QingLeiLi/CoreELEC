@@ -7,7 +7,7 @@ import tempfile
 PORT = Path(__file__).resolve().parents[1]
 patch, = (PORT / 'patches/linux').glob('0112-*.patch')
 raw = patch.read_text()
-start = raw.index('+#define E900_DI_CANVAS0')
+start = raw.index('+static bool gxlx2_keep_di_scope')
 end = raw.index('+EXPORT_SYMBOL(e900_rdma_keep_di_scope);', start)
 code = '\n'.join(line[1:] for line in raw[start:end].splitlines() if line.startswith('+'))
 
@@ -33,6 +33,9 @@ static bool is_meson_gxlx2_cpu(void) { return cpu_ok; }
 #define spin_lock_irqsave(lock, flags) do { assert(!locked); locked = true; (flags) = 1; } while (0)
 #define spin_unlock_irqrestore(lock, flags) do { assert(locked && (flags)); locked = false; } while (0)
 #define EXPORT_SYMBOL(sym)
+#define module_param_named(name, value, type, perm)
+#define MODULE_PARM_DESC(name, text)
+#define READ_ONCE(value) (value)
 ''' + code + r'''
 enum { count = 189, primary_end = 115, di_start = 115 };
 static const int removed[] = {18, 19, 23, 24};
@@ -92,6 +95,11 @@ int main(void)
     e900_rdma_keep_di_scope(&start, &end, &di);
     assert(ins->rdma_item_count == count && !memcmp(table, original, sizeof(table)));
     cpu_ok = true;
+    assert(gxlx2_keep_di_scope);
+    gxlx2_keep_di_scope = false;
+    e900_rdma_keep_di_scope(&start, &end, &di);
+    assert(ins->rdma_item_count == count && !memcmp(table, original, sizeof(table)));
+    gxlx2_keep_di_scope = true;
     e900_rdma_keep_di_scope(&start, &end, &di);
     assert(ins->rdma_item_count == count - 4 && !locked);
     for (i = 0, j = 0; i < count; i++) {
@@ -113,7 +121,7 @@ int main(void)
     make_table(table);
     table[2 * 23 + 1] = 0x86f0000;
     unchanged(table, di_start); /* New or unrelated geometry. */
-    puts("PASS: retained DI is the sole scope writer; all other writes retain their order");
+    puts("PASS: default-on handoff preserves DI scope; disabling preserves the complete original table");
     return 0;
 }
 ''')

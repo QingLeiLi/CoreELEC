@@ -97,10 +97,14 @@ Subject: [E900] keep one VD1 scope owner during legacy DI retained-frame handoff
  	ins->rdma_item_count = 0;
  	ins->rdma_write_count = 0;
  	spin_unlock_irqrestore(&rdma_lock, flags);
-@@ -850,6 +854,111 @@
+@@ -850,6 +854,116 @@
  	}
  }
  
++static bool gxlx2_keep_di_scope = true;
++module_param_named(gxlx2_keep_di_scope, gxlx2_keep_di_scope, bool, 0644);
++MODULE_PARM_DESC(gxlx2_keep_di_scope, "Use one VD1 scope writer for a retained GXLX2 DI frame");
++
 +/* Legacy VD1 IF0 Canvas and picture-zero scope register bank. */
 +#define E900_DI_CANVAS0	0x1a51U
 +#define E900_DI_SCOPE_X	0x1a53U
@@ -197,7 +201,8 @@ Subject: [E900] keep one VD1 scope owner during legacy DI retained-frame handoff
 +		return;
 +	spin_lock_irqsave(&rdma_lock, flags);
 +	ins = &rdma_info.rdma_ins[handle];
-+	if (ins->op && ins->reg_buf && ins->rdma_table_size &&
++	if (READ_ONCE(gxlx2_keep_di_scope) &&
++	    ins->op && ins->reg_buf && ins->rdma_table_size &&
 +	    start->epoch == ins->scope_epoch && end->epoch == ins->scope_epoch &&
 +	    di->epoch == ins->scope_epoch)
 +		ins->rdma_item_count = e900_keep_di_scope(ins->reg_buf,
@@ -209,7 +214,7 @@ Subject: [E900] keep one VD1 scope owner during legacy DI retained-frame handoff
  /* E900 queue boundary: append a CPU submission to the manager table. The
   * existing overflow path directly replays queued writes; therefore a stalled
   * completion IRQ can coexist with occasional register/pixel changes. The
-@@ -886,6 +995,7 @@
+@@ -886,6 +1000,7 @@
  		for (i = 0; i < ins->rdma_item_count; i++)
  			WRITE_VCBUS_REG(ins->reg_buf[i << 1],
  				ins->reg_buf[(i << 1) + 1]);

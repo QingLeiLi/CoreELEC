@@ -132,6 +132,7 @@ def snapshot():
                        'global': '/sys/class/video/video_global_output',
                        'disable': '/sys/class/video/disable_video',
                        'hold': '/sys/module/amvideo/parameters/gxlx2_blend_hold',
+                       'keep_di_scope': ROOT / 'gxlx2_keep_di_scope',
                        'hdr_experiment': '/sys/module/am_vecm/parameters/gxlx2_hdr_recovery'}.items():
         try: result[name] = Path(path).read_text().strip()
         except OSError as error: result[name] = {'unavailable': str(error)}
