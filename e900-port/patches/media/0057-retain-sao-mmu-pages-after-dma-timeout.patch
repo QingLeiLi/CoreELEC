@@ -76,7 +76,7 @@ Subject: [E900] retain frame MMU pages when SAO DMA stop times out
  
 --- a/drivers/frame_provider/decoder/h264_multi/vmh264.c
 +++ b/drivers/frame_provider/decoder/h264_multi/vmh264.c
-@@ -9615,11 +9615,11 @@
+@@ -9615,11 +9615,12 @@
  					PRINT_FLAG_MMU_DETAIL,
  					"release unused buf , used_4k_num %ld index %d\n",
  					used_4k_num, hw->hevc_cur_buf_idx);
@@ -85,12 +85,14 @@ Subject: [E900] retain frame MMU pages when SAO DMA stop times out
 -					hw->mmu_box,
 -					hw->hevc_cur_buf_idx,
 -					used_4k_num);
-+				if (!hevc_mmu_dma_check(hw_to_vdec(hw)))
++				if (!hevc_mmu_dma_check(hw_to_vdec(hw))) {
 +					decoder_mmu_box_free_idx_tail(
 +						hw->mmu_box,
 +						hw->hevc_cur_buf_idx,
 +						used_4k_num);
- 					hw->hevc_cur_buf_idx = 0xffff;
+-					hw->hevc_cur_buf_idx = 0xffff;
++				}
++				hw->hevc_cur_buf_idx = 0xffff;
  				}
  			}
 --- a/drivers/frame_provider/decoder/h265/vh265.c

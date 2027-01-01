@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+port="$root/e900-port"
+cache="$port/local/test-patches"
+export E900_AUDIT_ROOT=${E900_AUDIT_ROOT:-"$cache/fixtures"}
+export E900_CE_REFERENCE=${E900_CE_REFERENCE:-"$cache/CoreELEC"}
+export E900_TEST_REQUIRE_GCC=1
+if [ -z "${E900_TEST_CC:-}" ] && [ -x "$cache/cc" ]; then
+  export E900_TEST_CC="$cache/cc"
+fi
+export PATH="$PATH:$port/local/tools/aml-native"
+
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/e900-staged.XXXXXX")
+trap 'rm -rf "$snapshot"' EXIT
+git diff --cached --check
+git checkout-index --all --prefix="$snapshot/"
+
+# Tests create their own Git repositories and must not inherit this index.
+local_git_vars=$(git rev-parse --local-env-vars)
+for name in $local_git_vars; do unset "$name"; done
+cd "$snapshot"
+bash e900-port/scripts/test-patches.sh
