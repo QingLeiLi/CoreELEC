@@ -719,6 +719,7 @@ def image_overlay_files(profile):
         # build.sh starts from pinned upstream, not this repository's projects/.
         # Explicitly export the backup-derived keymap and its selection rule.
         "usr/lib/e900-boot/e900-boot-mark.sh": (PORT / "scripts/e900-boot-mark.sh").read_bytes(),
+        "usr/lib/e900-boot/e900-boot-next.sh": (PORT / "scripts/e900-boot-next.sh").read_bytes(),
         "usr/lib/e900-boot/e900-boot-timing.py": (PORT / "scripts/e900-boot-timing.py").read_bytes(),
         "usr/lib/systemd/system/e900-boot-timing.service": (PORT / "config/e900-boot-timing.service").read_bytes(),
         "usr/lib/systemd/system/kodi.service.d/40-e900-boot-timing.conf": (PORT / "config/40-e900-boot-timing.conf").read_bytes(),

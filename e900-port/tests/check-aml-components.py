@@ -95,8 +95,10 @@ with tempfile.TemporaryDirectory(prefix='e900-aml-components-') as directory:
     rejected(lambda: builder.raw_boot(files, layout, target))
 
     original = dict(preboot='run init_display', bootcmd='run storeboot',
+                    e900_boot_once='usb',
                     ethaddr='DO-NOT-COPY', usid='DO-NOT-COPY', serverip='DO-NOT-COPY')
     env = builder.environment(original, layout)
+    assert 'e900_boot_once' not in env
     assert 'loglevel=7 ";' in env['start_emmc_autoscript']
     assert env['hdmimode'] == env['outputmode'] == '1080p50hz'
     assert 'vout=1080p50hz,en ' in env['start_emmc_autoscript']
@@ -156,5 +158,91 @@ printf '%s\n' "$count"
         if seen.exists():
             assert 'e900_emmc_mpt=rw' in seen.read_text()
             assert 'boot=LABEL=CE_E900BOOT' in seen.read_text()
+    dispatch = r'''
+setenv() { unset "$1"; }
+run() { eval "${!1}"; }
+saveenv() {
+    printf 'consume\n'
+    [ -z "${e900_boot_once+x}" ] || exit 33
+    if [ "$save_result" -eq 0 ]; then persisted=; fi
+    return "$save_result"
+}
+mmcinfo() { return 0; }
+usb() { [ "$1" = start ]; }
+start_mmc_autoscript='printf "sd\n"'
+start_usb_autoscript='printf "usb\n"'
+start_emmc_autoscript='printf "emmc\n"'
+record_storeboot() { printf 'storeboot\n'; }
+storeboot=record_storeboot
+e900_boot_once=$persisted
+eval "$bootcmd"
+printf '%s\n' restart
+e900_boot_once=$persisted
+save_result=0
+eval "$bootcmd"
+'''
+    default_order = ['sd', 'usb', 'emmc', 'storeboot']
+    for target, save_result, first, repeats in (
+        ('', 0, default_order, False),
+        ('unsupported', 0, default_order, False),
+        ('sd', 0, ['consume', *default_order], False),
+        ('usb', 0, ['consume', 'usb', 'sd', 'emmc', 'storeboot'], False),
+        ('emmc', 0, ['consume', 'emmc', 'sd', 'usb', 'storeboot'], False),
+        ('emmc', 1, ['consume', *default_order], True),
+    ):
+        result = subprocess.run([shutil.which('bash'), '-c', dispatch],
+            env=dict(os.environ, **env, persisted=target, save_result=str(save_result)),
+            check=True, text=True, stdout=subprocess.PIPE)
+        second = ['consume', 'emmc', 'sd', 'usb', 'storeboot'] if repeats else default_order
+        assert result.stdout.splitlines() == [*first, 'restart', *second], (target, save_result, result.stdout)
+
+    # Use a regular fixture and model the established fw_env command interface.
+    compatible = root/'compatible'
+    compatible.write_bytes(b'skyworth,e900v21c\0amlogic,gxlx2\0')
+    config_script = (Path(__file__).resolve().parents[1]/'scripts/e900-boot-next.sh').read_text()
+    config_script = config_script.replace('/proc/device-tree/compatible', str(compatible))
+    config_script = config_script.replace('! -b /dev/env', f'! -f "{root / "env"}"')
+    config_script = config_script.replace('/run/e900-boot-next.XXXXXX', str(root/'fw-config.XXXXXX'))
+    setter = root/'e900-boot-next.sh'
+    setter.write_text(config_script)
+    tool = r"""#!/bin/sh
+set -eu
+test "$1" = -c
+test "$(cat "$2")" = '/dev/env 0x0000 0x10000'
+shift 2
+case "${0##*/}" in
+    fw_printenv)
+        test "$1" = -n
+        case "$2" in
+            bootcmd) printf '%s\n' "$E900_TEST_BOOTCMD" ;;
+            e900_boot_once) cat "$E900_TEST_SETTING" ;;
+            *) exit 1 ;;
+        esac
+        ;;
+    fw_setenv)
+        test "$1" = e900_boot_once
+        printf '%s\n' "${2-}" >"$E900_TEST_SETTING"
+        printf 'write\n' >>"$E900_TEST_WRITES"
+        ;;
+esac
+"""
+    for name in ('fw_printenv', 'fw_setenv'):
+        command = root/name
+        command.write_text(tool)
+        command.chmod(0o755)
+    setting = root/'setting'
+    writes = root/'writes'
+    runtime = dict(os.environ, PATH=f'{root}:{os.environ["PATH"]}',
+                   E900_TEST_BOOTCMD=env['bootcmd'], E900_TEST_SETTING=str(setting),
+                   E900_TEST_WRITES=str(writes))
+    def set_next(target, settings=runtime):
+        return subprocess.run(['sh', str(setter), target], env=settings, capture_output=True, text=True)
+    assert set_next('emmc', dict(runtime, E900_TEST_BOOTCMD='run storeboot')).returncode == 1
+    assert set_next('invalid').returncode == 2 and not writes.exists()
+    assert set_next('emmc').returncode == 0 and setting.read_text().strip() == 'emmc'
+    assert set_next('emmc').returncode == 0 and writes.read_text().count('write') == 1
+    assert set_next('default').returncode == 0 and not setting.read_text().strip()
+    assert writes.read_text().count('write') == 2
+print('PASS: one-shot boot selection clears before override, defaults safely and does not repeat after save')
 print('PASS: build-source archive, sparse roundtrip, raw slot readback, environment and loader fallback')
 print('PENDING: actual ARM boot, Windows keyless import and physical flashing')

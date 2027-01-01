@@ -84,6 +84,12 @@ flowchart LR
 
 内部启动依赖 raw `boot` 和 FAT 副本同步，`post-sysroot.sh` 在内部模式禁用上游通用 OTA。`install-internal-emmc.py` 是独立开发工具，默认只读，见[内部安装与回退](../../boards/AML-INTERNAL-INSTALL-PLAN.md)。
 
+## 一次性启动选择
+
+包含新版引导环境且当前 Linux 已识别内部 ENV 时，可用 `sh /usr/lib/e900-boot/e900-boot-next.sh emmc` 设置下一次优先从 eMMC 启动。也可指定 `usb`、`sd` 或用 `default` 清除请求。命令只设置下一次选择，重启仍由用户发起。
+
+引导器先保存已清除的参数，再按本次请求试启动。无请求或保存失败时走 SD、USB、eMMC 默认顺序。目标在 U-Boot 阶段返回时继续试其他介质。当前救援 SD 的设备树隐藏内部 ENV，因此不能从该环境设置。主机已验证设置和消费流程，实际引导与跨介质设置仍待验收。
+
 ## 私有预设
 
 默认查找 `e900-port/private-extensions/radio-preset.tar.gz`。存在时自动注入私有 Wi-Fi 和蓝牙配置；也可用 `--private-radio PATH` 显式指定。构建通用包时，确保默认位置没有预设并且未传入 `--private-radio`。脚本对公开 GitHub Actions 仓库拒绝私有打包。私有 AML、其工作目录与预设可能包含设备凭据，按私有数据保管。通用包中另附的安卓恢复原包可能包含原 license，同型号交付时也要检查分发范围。

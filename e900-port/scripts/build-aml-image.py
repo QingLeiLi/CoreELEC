@@ -118,12 +118,30 @@ def environment(original, layout):
                 'serial#', 'serialno', 'usid', 'mac', 'wifiaddr', 'btaddr', 'deviceid'}
     for key in identity:
         result.pop(key, None)
-    result.update(bootcmd='run start_autoscript; run storeboot',
+    result.pop('e900_boot_once', None)
+    result.update(bootcmd='run e900_boot_dispatch; run storeboot',
                   hdmimode=BOOT_VIDEO_MODE, outputmode=BOOT_VIDEO_MODE,
                   upgrade_step='2', wipe_data='successful', wipe_cache='successful',
                   start_autoscript='if mmcinfo; then run start_mmc_autoscript; fi; if usb start; then run start_usb_autoscript; fi; run start_emmc_autoscript',
                   start_mmc_autoscript='if fatload mmc 0 1020000 s905_autoscript; then autoscr 1020000; fi;',
                   start_usb_autoscript='for usbdev in 0 1 2 3; do if fatload usb ${usbdev} 1020000 s905_autoscript; then autoscr 1020000; fi; done')
+    result.update(
+        e900_consume_boot_once='setenv e900_boot_once && saveenv',
+        e900_boot_sd='if mmcinfo; then run start_mmc_autoscript; fi',
+        e900_boot_usb='if usb start; then run start_usb_autoscript; fi',
+        e900_boot_dispatch=(
+            'if test "${e900_boot_once}" = "emmc"; then '
+            'if run e900_consume_boot_once; then '
+            'run start_emmc_autoscript; run e900_boot_sd; run e900_boot_usb; '
+            'else run start_autoscript; fi; '
+            'elif test "${e900_boot_once}" = "usb"; then '
+            'if run e900_consume_boot_once; then '
+            'run e900_boot_usb; run e900_boot_sd; run start_emmc_autoscript; '
+            'else run start_autoscript; fi; '
+            'else if test "${e900_boot_once}" = "sd"; then '
+            'run e900_consume_boot_once; fi; run start_autoscript; fi'
+        ),
+    )
     args = (f'boot=LABEL={BOOT_LABEL} disk=LABEL={DATA_LABEL} '
             'console=ttyS0,115200 console=tty0 no_console_suspend '
             f'vout={BOOT_VIDEO_MODE},en logo=osd0,loaded,0x3dc00000 frac_rate_policy=0 '
