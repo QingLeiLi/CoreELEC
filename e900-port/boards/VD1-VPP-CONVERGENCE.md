@@ -160,7 +160,9 @@ media 0073 核对 HEVC 分场复制。旧 `memcpy` 复制 HDR10+ 指针，两个
 
 12 月 31 日硬解阶段构建以 `02e27c2f3c` 为代码基线，包含 media 0036–0051。USB 验证使用 `decoder / image`。51 个媒体补丁在固定源码上零模糊应用，构建前复跑 IRQ 登记、调度器退场、fence、HEVC 收尾、V4L2 停流与 DMA 归属等八项主机检查均通过。ARM 编译及实机待验，同一次 IRQ 的硬中断与线程处理归属留待后续审查。
 
-用户报告 Actions 的 GCC 在 `gnu89 -Werror` 下拒绝 HEVC 收尾夹具的 `main()`，因为它缺少显式返回值。已补 `return 0;`。本机 Clang 的普通及 freestanding GNU89 模式均通过，后者在修正前复现返回类型错误。两种 CMA 清理配置及相邻的 IRQ 主机回归通过，云端复跑待执行。
+用户报告 Actions 的 GCC 在 `gnu89 -Werror` 下拒绝 HEVC 收尾夹具的 `main()`，因为它缺少显式返回值。已补 `return 0;`。本机 Clang 的普通及 freestanding GNU89 模式均通过，后者在修正前复现返回类型错误。两种 CMA 清理配置及相邻的 IRQ 主机回归通过。修正后的云端构建也已通过。
+
+阶段收尾以本地代码提交 `45a4a7f9b1` 为新版构建基线。逐项检查 `decoder` 安装列表覆盖全部 media 0001–0073，固定源码和 profile 安装门禁复跑通过，合计安装 216 个候选补丁。诊断追踪保留原默认值。上一个成功的 Actions 构建为 `52949961684`，代码 `b4e2768050`，产物 `e900-decoder-image-52949961684`。Actions 已确认成功，其中媒体修正截至 0051。该产物可验证首批修正，0052–0073 需用新版。 [上一个构建](https://github.com/QingLeiLi/CoreELEC/actions/runs/52949961684)
 
 Actions `52591468404` 已成功，产物为 `e900-decoder-image-52591468404`，源码 `96139a4ab1`。用户报告盒子开机后只读确认新 boot `ecc1c3dd` 仍从旧 SD 镜像 `52440686862` 启动，未见 0109 的 OSD 表参数。三秒基线中 720×576 H.264 帧计数 3637→3712，三项错误计数为 0，输出 1080p50、HPD／ready 为 1。SD 系统分区可用 52,847 KiB，数据分区可用 1,028,148 KiB。采用新产物部署前，以其实际启动文件大小重新核算；本次未写设备。原始读回在本地 `52440686862/sd-before-52591468404.36t5lP`。 [新构建](https://github.com/QingLeiLi/CoreELEC/actions/runs/52591468404)
 
